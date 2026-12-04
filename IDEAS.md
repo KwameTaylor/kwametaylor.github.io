@@ -355,3 +355,16 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - Tag a release when a big batch of eggs ships, with release notes written like a 90s software readme.
 - Periodically review the `secrets` list so `cat .secrets` stays fresh and includes newer eggs.
 - Add every new command to the README's "Every terminal command" list as part of the same commit.
+
+## Audit, December 4, 2026
+
+A quick pass over the site against the README's own rules. These are findings, not changes.
+
+- The README's style rules hold: no em dashes in any page or script, and every arrow carries `&#xFE0E;`.
+- The portrait has no EXIF data and no location tags.
+- All 24 asset links use the same `?v=883da53`, so cache-busting is consistent.
+- Three projects in `content.js` still say a description "will go here": GiveDirectly (line 121), SpotiScry (line 124), and GitHub Language Classifier (line 130).
+- No page has Open Graph tags, so links shared on LinkedIn get a bare title and no image.
+- There's no `robots.txt`, `sitemap.xml`, or web app manifest.
+- Four `<img>` tags have no `width` and `height`, which can cause layout shift while they load.
+- The eight card PNGs total about 410 KB. WebP versions would likely come in well under half that.
