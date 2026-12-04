@@ -278,19 +278,16 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 ## Bigger swings
 
 - A real AI chat in the terminal, scoped to Kwame's public info, using a small serverless function (Cloudflare Worker) so the API key never ships to the browser. This matches the "Custom AI prompt libraries" service and would be a live demo of it. Needs rate limiting and a cost cap.
-- A "Hire Kwame" quest: a short point-and-click adventure on the desktop where the visitor collects three items (the PMP certificate, a dataset, and a logo) to unlock the contact form. The `sudo hire kwame` egg already teases this.
-- A multiplayer cursor presence feature where visitors see other visitors' cursors on the desktop in real time (would need a small realtime backend like PartyKit or a free Cloudflare Durable Object). Fun, but think about moderation and cost.
 - A daily puzzle (like the wordle idea) that gives people a reason to come back.
 - A small, original browser game in the style of an Oregon Trail homage but about running a program: "The Program Trail." You manage budget, scope, and team morale across milestones. Random events: "Your stakeholder has dysentery." Ending screen recommends contacting Kwame. Original setting, writing, and art, with the Oregon Trail references kept to jokes in the terminal.
 - A data viz playground: drop in a CSV and get a cleaned preview and a chart, all client side. A working demo of the spreadsheet cleanup service.
-- A design generator that produces a mini brand board from a few inputs, exported as PNG.
-- Localize the site into Spanish, given LA and the NLACRC community.
-- An RSS feed for the Notes or Changelog page.
+- Localize the site into Spanish, given LA and the NLACRC community. Swahili could come next, and potentially Japanese.
+- A Games page that would include nostalgic retro flash-style games reminiscent of the games played by kids during the 90s and 2000s. This will give users a reason to return outside of being interested in Kwame or Kwame's professional services.
 
 ## Housekeeping
 
 - Tag a release when a big batch of eggs ships, with release notes written like a 90s software readme.
-- Periodically review the `secrets` list so `cat .secrets` stays fresh and includes newer eggs.
+- Periodically review the `secrets` list so `cat .secrets` stays fresh and includes newer eggs. Review the terminal hints and tips as well.
 - Add every new command to the README's "Every terminal command" list as part of the same commit.
 
 ## Audit, December 4, 2026
