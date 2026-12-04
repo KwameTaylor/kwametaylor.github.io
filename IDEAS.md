@@ -120,48 +120,32 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - `joke` prints a data or PM joke.
 - `pun` prints a design pun.
 - `lorem` prints lorem ipsum, then `kwame ipsum` prints lorem in Kwame's voice using words from the site.
-- 'kanban' generates a fun kanban board
+- `kanban` generates a fun kanban board
 
 ## Desktop toys and windows
 
 - A boot screen on first visit per session: a BIOS-style text block ("Kwame BIOS v2026, Memory test: 8+ years OK, Detecting PMP... found"), skippable with any key, disabled under reduced motion, shown at most once per session.
 - A screensaver after two minutes idle on desktop: Nyan cat, starfield, a bouncing "Kwame V. Taylor" logo that changes to the accent color when it hits a corner, or the 3D pipes idea in the accent color.
-- A Recycle Bin icon on the desktop. Drag a window onto it to close it. Open it to see "Deleted" items like "first_draft_logo_v17_final_FINAL.ai" and "spreadsheet_before_cleanup.xlsx". Empty it with a crumple sound.
-- Desktop icons (double-click to open) for each page, arranged on a grid, with right-click "Open," "Rename" (fake), and "Properties."
-- A right-click context menu on the desktop: "New folder" (adds a folder named "New folder (3)" that lasts for the visit), "Change wallpaper," "Arrange windows," "Refresh," and "About this site."
+- Builds on desktop icons: A Recycle Bin icon on the desktop. Drag a desktop icon onto it to close/remove it. Open it to see "Deleted" items like "first_draft_logo_v17_final_FINAL.ai" and "spreadsheet_before_cleanup.xlsx". Empty it with a crumple sound.
+- Desktop icons (double-click to open), for something other than the pages on the site (as there are already many ways to navigate the pages) , arranged on a grid, with right-click "Open," "Rename" (fake), and "Properties." One option are bookmarks that are distinguished from the ones on the About page, including maybe open linking to Github.com with the Github mascot as its icon.
+- A right-click context menu on the desktop: "New folder" (adds a folder named "New folder (3)" that lasts for the visit), "Change wallpaper," "Arrange windows," "Refresh," and perhaps "About this site."
 - Wallpaper picker: solid accent, a subtle grid, a starfield for the Afrofuturism theme, a paper texture, a photo of LA. Saved per session like the accent.
-- Window snapping: drag to the left or right edge to snap to half the screen, top edge to maximize, like modern desktops.
-- Arrange windows: a taskbar button or keyboard shortcut that tiles every open window neatly, and another that cascades them.
-- "Show desktop" button at the far end of the taskbar that minimizes everything.
-- Alt+Tab (or Ctrl+` to avoid browser conflicts) window switcher overlay.
-- Window resize handles on every window, not just the terminal's double-click.
-- Window shake to minimize all others (Aero Shake homage).
-- A Notepad window with a short welcome note that visitors can edit, saved for the session. "Save" downloads it as a .txt.
-- A Calculator window with a "PMP mode" that computes earned value metrics: enter PV, EV, AC, and it shows CPI, SPI, CV, SV, EAC with plain-English labels. Practical and on-brand.
+- "Show desktop" button (icon) at the far end of the taskbar that minimizes everything.
 - A Minesweeper-style game with the mines replaced by "scope creep" and flags as "change requests." Original art, different name, like "Scope Sweeper."
-- A Solitaire-like card game using the business card art as the card backs. The fig-1 through fig-7 images already exist as card backs.
-- A Paint window (see `paint` above).
+- A Paint window (see `paint` above), only opened by the terminal command.
 - A Clock window with world clocks for cities in the GiveDirectly countries, since Kwame worked across 8 countries.
 - A Music player window ("Kwame FM") with a short curated tracklist and a fake equalizer animation, linking out to Spotify. Afrofuturist picks: Sun Ra, Parliament, Janelle Monáe, Flying Lotus, Shabazz Palaces.
-- A Sticky notes window where visitors can leave themselves notes during the visit.
-- A Guestbook window. Static site, so it'd need a service (Formspree already exists; a "sign the guestbook" form that posts to Formspree with a different form, and Kwame manually adds approved entries to `content.js`). Classic 90s homepage energy.
-- A hit counter in the taskbar with the old odometer digits. Could be fake (session-based) or real via a free counter service. A fake one that says "You are visitor #000001" for everyone is funnier and has no privacy cost.
-- An "Under construction" GIF-style banner that appears only on the 404 page, drawn in CSS so there's no actual GIF.
+- A Guestbook page. Static site, so it'd need a service (Formspree already exists; a "sign the guestbook" form that posts to Formspree with a different form, and Kwame manually adds approved entries to `content.js`). Classic 90s homepage energy.
+- A hit counter in the taskbar or on the Guestbook page with the old odometer digits circa 90s/early 2000s. Real via a free counter service.
+- An "Under construction" GIF-style banner that appears only on the Design page, drawn in CSS so there's no actual GIF.
 - A Webring bar in the footer linking to friends' sites, if Kwame has any. Prev / Random / Next.
-- A Tamagotchi-style pet window. Feed it by visiting pages. It gets sad if you never visit the contact page. Name it something from the Homestar universe or an Afrofuturist reference.
-- A Breakout game where the bricks are the actual open windows on the desktop. Hitting a window makes it shake; clearing all windows shows the empty desktop with "Say hello" in the middle.
 - Window physics toy: toggle gravity so all windows fall to the taskbar and stack, then throw them around. Pairs with `import antigravity`.
 - Desktop pets that walk along the top edges of windows (an original small sprite, like a cat or a tiny Kwame).
-- A cursor trail toggle in the accent color.
-- Confetti when the contact form submits successfully, on the thanks page.
-- A "Do not disturb" toggle in the taskbar that pauses the rotating phrase and animations.
-- Notifications: occasional toasts from the taskbar such as "Queue Tip: your 7am playlist is ready," "Reminder: hydrate," or "New achievement unlocked." Rare, dismissible, off under reduced motion, and never more than one or two per visit.
-- A Calendar window showing availability for new freelance work by month (Open, Limited, Booked). Very practical for a services site.
-- A Spotlight / command palette (Cmd+K or Ctrl+K) that searches pages, services, projects, design pieces, and terminal commands from one input.
-- A "Properties" dialog for each window showing fake file metadata: "Created 2011, Modified today, Size 1 Kwame."
+- A "Do not disturb" toggle (crescent moon icon) in the taskbar that pauses the rotating phrase and animations and disables the auto-play on the rickroll video.
 - A Control Panel window that gathers settings in one place: theme, accent, wallpaper, sound, reduced motion override, font, and "Reset everything."
 - A taskbar tray with tiny icons: Wi-Fi (always full), volume (toggles sound), battery (drains as the visitor spends time on the site, charges while they visit Contact page, showing a lighting icon on the battery).
-- A pop-up 'ad' with a circa-90s or early 2000s joke
+- A pop-up 'ad' with a circa-90s or early 2000s joke.
+- By using the save slot feature, it also saves the user's settings for their next visit.
 
 ## Achievements
 
@@ -196,6 +180,7 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - Dark mode lock screen photo vs. light mode lock screen photo.
 - Landscape layout for the phone home screen (currently probably just portrait-friendly).
 - Add to Home Screen support: a web app manifest with icons so the phone layout opens full screen like a real app. Pairs with a simple service worker for offline (see "Technical").
+- Add a message, notification, or pop-up somewhere that lets the user know that the desktop version is a much better experience and in fact does not look like the phone app at all, but is a desktop with better features and aesthetics.
 
 ## Content and pages
 
@@ -246,6 +231,7 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 
 ## Accessibility
 
+- Fix bug that broke the double-click on the top bar of the terminal window to make the terminal window bigger.
 - Audit every window for keyboard reachability: dragging should have a keyboard alternative (the arrow keys move feature exists; document it in a visible "Keyboard" help window).
 - Announce terminal output to screen readers with an `aria-live="polite"` region, and make sure long eggs aren't announced in full by default.
 - Reduced motion: verify every animation (Trogdor flames, rickroll, boot screen, confetti, matrix) has a still alternative.
