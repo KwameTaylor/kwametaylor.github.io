@@ -120,11 +120,12 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - `joke` prints a data or PM joke.
 - `pun` prints a design pun.
 - `lorem` prints lorem ipsum, then `kwame ipsum` prints lorem in Kwame's voice using words from the site.
+- 'kanban' generates a fun kanban board
 
 ## Desktop toys and windows
 
 - A boot screen on first visit per session: a BIOS-style text block ("Kwame BIOS v2026, Memory test: 8+ years OK, Detecting PMP... found"), skippable with any key, disabled under reduced motion, shown at most once per session.
-- A screensaver after two minutes idle on desktop: flying toasters as an homage (original art, not the trademarked After Dark look), starfield, a bouncing "Kwame V. Taylor" logo that changes to the accent color when it hits a corner, or the 3D pipes idea in the accent color.
+- A screensaver after two minutes idle on desktop: Nyan cat, starfield, a bouncing "Kwame V. Taylor" logo that changes to the accent color when it hits a corner, or the 3D pipes idea in the accent color.
 - A Recycle Bin icon on the desktop. Drag a window onto it to close it. Open it to see "Deleted" items like "first_draft_logo_v17_final_FINAL.ai" and "spreadsheet_before_cleanup.xlsx". Empty it with a crumple sound.
 - Desktop icons (double-click to open) for each page, arranged on a grid, with right-click "Open," "Rename" (fake), and "Properties."
 - A right-click context menu on the desktop: "New folder" (adds a folder named "New folder (3)" that lasts for the visit), "Change wallpaper," "Arrange windows," "Refresh," and "About this site."
@@ -159,11 +160,8 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - A Spotlight / command palette (Cmd+K or Ctrl+K) that searches pages, services, projects, design pieces, and terminal commands from one input.
 - A "Properties" dialog for each window showing fake file metadata: "Created 2011, Modified today, Size 1 Kwame."
 - A Control Panel window that gathers settings in one place: theme, accent, wallpaper, sound, reduced motion override, font, and "Reset everything."
-- A taskbar tray with tiny icons: Wi-Fi (always full), volume (toggles sound), battery (drains as the visitor spends time on the site, charges when they visit Contact).
-- The taskbar clock could open a calendar flyout when clicked.
-- Multiple desktops (virtual workspaces): Desktop 1 is the current one, Desktop 2 is a "design studio" with only design work, Desktop 3 is a "data lab" with project windows. Switch with Ctrl+Alt+Arrow or a taskbar control.
-- A "Screenshot" button that downloads a PNG of the current desktop arrangement (html2canvas or a hand-rolled SVG foreignObject approach). Visitors share their layouts.
-- Shareable layouts: encode window positions in the URL hash so a visitor can send someone their exact desktop.
+- A taskbar tray with tiny icons: Wi-Fi (always full), volume (toggles sound), battery (drains as the visitor spends time on the site, charges while they visit Contact page, showing a lighting icon on the battery).
+- A pop-up 'ad' with a circa-90s or early 2000s joke
 
 ## Achievements
 
