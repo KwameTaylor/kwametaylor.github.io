@@ -146,7 +146,7 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - A "Do not disturb" toggle (crescent moon icon) in the taskbar that pauses the rotating phrase and animations and disables the auto-play on the rickroll video.
 - A Control Panel window that gathers settings in one place: theme, accent, wallpaper, sound, reduced motion override, font, and "Reset everything."
 - A taskbar tray with tiny icons: Wi-Fi (always full), volume (toggles sound), battery (drains as the visitor spends time on the site, charges while they visit Contact page, showing a lighting icon on the battery).
-- A pop-up 'ad' with a circa-90s or early 2000s joke.
+- A pop-up 'ad' with a circa-90s or early 2000s joke (doesn't necessarily have to be on the homepage).
 - By using the save slot feature, it also saves the user's settings for their next visit.
 
 ## Achievements
@@ -216,7 +216,6 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 
 ## Accessibility
 
-- Fix bug that broke the double-click on the top bar of the terminal window to make the terminal window bigger.
 - Audit every window for keyboard reachability: dragging should have a keyboard alternative (the arrow keys move feature exists; document it in a visible "Keyboard" help window).
 - Announce terminal output to screen readers with an `aria-live="polite"` region, and make sure long eggs aren't announced in full by default.
 - Reduced motion: verify every animation (Trogdor flames, rickroll, boot screen, confetti, matrix) has a still alternative.
@@ -229,6 +228,8 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 
 ## Technical work
 
+- Fix: Dark mode's "see projects" and "see design work" buttons are white on a white button background in dark mode.
+- Fix bug that broke the double-click on the top bar of the terminal window to make the terminal window bigger.
 - Automate the `?v=` cache-busting codes. Right now every page's `?v=` is updated by hand after editing assets. Options: a tiny GitHub Action that rewrites `?v=` to the commit SHA on push to main, or a pre-commit hook script. Keeps the no-build-step promise for editing while removing a manual chore.
 - Add a GitHub Action that runs an HTML validator and a link checker on every push and opens an issue on failure.
 - Add Lighthouse CI in an Action to track performance, accessibility, best practices, and SEO scores over time.
@@ -263,15 +264,15 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - Validate content.js in CI: every project has `name` and `text`, every `homeServices` entry matches a service name, every image path exists.
 - An internal style lint in CI that flags em dashes and emojis in HTML and content.js, enforcing the README's writing style rules automatically. Also flag missing `&#xFE0E;` after arrows. This one is cheap and directly useful.
 - A check that no email address, phone number, or street address appears in the repo (regex scan in CI), enforcing the "Before committing" rules.
+- A check that makes sure nothing very personal gets accidentally added to publicly viewable files/contents in the repo.
 - An EXIF check in CI that fails if any image under `assets/img/` contains GPS metadata.
 
 ## Writing and copy
 
-- Tighten the GiveDirectly project text once the note is written; numbers make it land (households reached, countries, payment volume handled).
+- Tighten the GiveDirectly project text once the note is written.
 - On the About page, the NLACRC entry could add one concrete outcome with a number.
 - On services, each `line` could add a "Typical turnaround" note.
 - The home page tagline rotates through 17 phrases. Consider ordering them so the first three seen are the most hireable ones.
-- A short "Currently booking for January" line in the hero during slow seasons.
 - Fix any remaining placeholder copy found by a grep for "will go here."
 
 ## Bigger swings
