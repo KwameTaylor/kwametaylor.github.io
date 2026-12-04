@@ -218,18 +218,75 @@ window.SITE = {
   ],
 
 
-  /* One of these is shown in the terminal's welcome line, a different one each visit. */
+  /* One of these is shown in the terminal's welcome line, a different one each visit.
+     Lines are picked at random, so repeat a line to make it show up more often.
+     "Try: fig" is repeated on purpose: one figure in seven opens the rickroll, and nobody sees it coming. */
   tips: [
-    "Try: draw",
+    /* The rickroll, weighted heavily */
     "Try: fig",
-    "Some old cheat codes still work here.",
-    "Ask me about Trogdor.",
+    "Try: fig",
+    "Try: fig",
+    "Try: fig",
+    "Try: fig",
+    "Try: fig",
+    "Try: figure",
+    "Hint: Never gonna give you up.",
+    "Hint: Never gonna give you up.",
+    "Hint: You know the rules, and so do I.",
+
+    /* Plain commands */
+    "Try: draw",
     "Try: save",
     "Try: kern",
-    "Try: it's time to duel",
+    "Try: comic sans",
+    "Try: coffee",
+    "Try: fizzbuzz",
     "Try: xyzzy",
+    "Try: trogdor",
+    "Try: it's time to duel",
+    "Try: sudo hire kwame",
+    "Try: check email",
+    "Try: oregon trail",
+    "Try: ford the river",
+    "Try: homestar",
+    "Try: strong bad",
+    "Try: fhqwhgads",
+    "Try: afrofuturism",
+    "Try: sun ra",
+    "Try: octavia",
+    "Try: cat .secrets",
+    "Try: open contact",
     "Real programmers try ls -a.",
-    "Hint: Never gonna give you up."
+
+    /* References people will recognize */
+    "Hint: The Sims had a cheat for money. It works here too.",
+    "Hint: Rosebud. Not the sled.",
+    "Hint: Simoleons are one cheat away.",
+    "Hint: You have died of dysentery.",
+    "Hint: Caulk the wagon and float it.",
+    "Hint: Burninating the countryside.",
+    "Ask me about Trogdor.",
+    "Hint: Everybody, everybody!",
+    "Hint: Consummate V's.",
+    "Hint: Strong Bad has a new email.",
+    "Hint: Homsar is here. Hey, everybody.",
+    "Hint: The Cheat is to blame.",
+    "Hint: It's time to d-d-d-d-duel.",
+    "Hint: Believe in the heart of the cards. Then draw.",
+    "Hint: Space is the place.",
+    "Hint: Earthseed. Parable of the Sower.",
+    "Hint: Colossal Cave had a magic word. It works here.",
+    "Hint: Some old cheat codes still work here. Up, up, down, down...",
+    "Some old cheat codes still work here.",
+    "Hint: Designers have strong feelings about kerning.",
+    "Hint: Designers fear one font in particular.",
+    "Hint: Every game needs a save point.",
+    "Hint: This terminal is powered by coffee. Ask it for some.",
+    "Hint: Whatever you do, don't type rm -rf /.",
+    "Hint: Stuck in vim? Try it here.",
+    "Hint: Fizz, Buzz, FizzBuzz.",
+    "Hint: There's a sudo command that gets you hired.",
+    "Hint: Kwame's business card has seven figures on the back."
   ],
 
   /* What "cat .secrets" prints. A few commands, never all of them. */
