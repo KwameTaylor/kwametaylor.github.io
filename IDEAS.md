@@ -150,34 +150,31 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 ## Achievements
 
 - An Achievements window that tracks eggs found in this session (or across sessions with localStorage, opt-in).
-- Badges for: found the Konami code, typed `trogdor`, flipped through all seven figures on the card, changed the accent, switched themes, opened every page, sent a message, survived dysentery, found the rot13 secret, typed 25 commands, stayed five minutes, visited the 404 page, opened the site on a phone and unlocked the lock screen, restored every minimized window.
-- Each badge gets a small pixel-art or line icon drawn in SVG, matching the dock icons.
-- Completion percentage shown in the save file slot 2, so the save screen finally has a "100%" goal.
+- Badges for: found the Konami code, typed `trogdor`, flipped through all seven figures on the card, changed the accent, switched themes, opened every page, sent a message, survived dysentery, typed 25 commands, stayed five minutes, visited the 404 page, opened the site on a phone and unlocked the lock screen, restored every minimized window.
+- Each badge gets a fun small, multi-colored pixel-art icon drawn in SVG.
+- Achievement completion percentage shown in the save file slot 2, so the save screen finally has a "100%" goal.
 - Unlocking all achievements reveals a secret page or a "true ending" message from Kwame.
 - A toast in the corner when an achievement unlocks, with a sound if sound is on.
-- Achievement-gated cosmetics: unlock a secret accent color (gold) or a secret wallpaper.
+- Achievement-gated cosmetics: unlock a secret accent color (perhaps with a texture) or a secret wallpaper.
 
 ## Save file
 
-- Make slot 2 richer: pages visited, commands discovered, accent color chosen, achievements, and a "class" assigned from behavior ("Explorer" if they opened everything, "Speedrunner" if they hit Contact within 30 seconds, "Hacker" if they mostly used the terminal).
+- Make slot 2 richer: achievements, and a "class" assigned from behavior ("Explorer" if they opened everything, "Speedrunner" if they hit Contact within 30 seconds, "Hacker" if they mostly used the terminal).
 - A slot 3 that's "corrupted" with glitchy text. Typing `fsck` in the terminal repairs it and reveals a hidden fact.
 - "Load game" button that restores the visitor's last window layout.
 - "New game" button that resets the session.
-- Export save as a small text file, import it later. Silly, but very on-theme.
 
 ## Phone
 
-- Widgets: a now-playing widget, an availability widget, and a "Today in LA" widget with time and a fake forecast.
 - Control Center pulled down from the top right with theme, accent, and sound toggles.
 - Haptics via `navigator.vibrate` on the lock screen unlock (Android only; no-op on iOS).
 - App Library page that lists every "app" including hidden ones once discovered.
 - Notification grouping on the lock screen, with swipe to dismiss.
-- Face ID joke: tapping the lock icon "scans" and says "Face not recognized. Welcome anyway."
 - A Photos app showing the design work as a grid with the same pinch-to-zoom behavior as the native app.
 - A Maps app placeholder that shows Los Angeles and says "Remote-friendly."
 - A Messages app that's actually the contact form styled as a chat thread, with an opening message from Kwame. This could raise contact form conversions on phones.
 - Home screen wallpaper matching the desktop wallpaper picker.
-- Dark mode lock screen photo vs. light mode lock screen photo.
+- Dark mode lock screen photo/wallpaper vs. light mode lock screen photo/wallpaper.
 - Landscape layout for the phone home screen (currently probably just portrait-friendly).
 - Add to Home Screen support: a web app manifest with icons so the phone layout opens full screen like a real app. Pairs with a simple service worker for offline (see "Technical").
 - Add a message, notification, or pop-up somewhere that lets the user know that the desktop version is a much better experience and in fact does not look like the phone app at all, but is a desktop with better features and aesthetics.
