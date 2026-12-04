@@ -120,7 +120,8 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - `joke` prints a data or PM joke.
 - `pun` prints a design pun.
 - `lorem` prints lorem ipsum, then `kwame ipsum` prints lorem in Kwame's voice using words from the site.
-- `kanban` generates a fun kanban board
+- `kanban` generates a fun kanban board.
+- `dial up` unlocks a theme.
 - Most important item of this section: More beefed up capability for users to actually ask questions about Kwame. Right now the terminal is mostly just for fun Easter eggs which was really not the original intent. Right now a user has to use very particular keyboards to get answers, and when I tried it out as a pretend user, most of my questions were not answered, which defeats the primary and original purpose of the terminal.
 
 ## Desktop toys and windows
@@ -199,21 +200,19 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 
 ## Themes and visual
 
-- Seasonal themes that switch automatically by date: snow on windows in December (today is December 4, so this one has good timing), fall leaves in October, a pride palette in June, a Juneteenth note, Halloween terminal eggs (`trick or treat`).
+- Seasonal themes that switch automatically by date: New Year's Eve confetti or something similar (should be aestheically pleasing though), snow on windows between December 22nd through 29th, fall leaves in from October 20th through November 6th, a pride palette in June, a Juneteenth note, Halloween terminal eggs (`trick or treat`).
 - An Afrofuturism theme: deep purple and gold, starfield wallpaper, a cosmic version of the window chrome. Unlock via `sun ra` or `space is the place`.
-- A retro theme: Windows 95 / Mac OS 9 inspired chrome in original art (beveled grey windows), toggled from the Control Panel. Keep it as a homage, not a copy.
+- A retro theme: Windows 95 / Mac OS 9 inspired chrome in original art (beveled grey windows), unlock via `dial up`. Keep it as a homage, not an exact copy.
 - A terminal-green CRT theme with scanlines and slight curvature, for the terminal window only or the whole site.
 - A high-contrast theme for accessibility, separate from dark mode.
 - A print stylesheet for every page.
 - Variable font play: the Newsreader font is variable in optical size and weight. Use the opsz axis more deliberately (display sizes for the hero, text sizes for body), and maybe animate weight on the hero name on hover.
 - The rotating phrase could use a typewriter or split-flap animation instead of a swap, respecting reduced motion.
-- Hero name hover: letters scatter slightly and return, like a kerning toy (the `kern` egg already hints at this).
 - Window open and close animations that zoom from the dock icon, like classic genie effects but subtle.
 - Custom cursors per theme (a small arrow drawn in the accent color).
 - View Transitions API for page navigations so windows morph between pages instead of a hard reload.
 - Accent color applies to more surfaces: selection color, focus rings, scrollbars, and the favicon (dynamic SVG favicon in the chosen accent).
 - Dynamic favicon that shows a tiny dot when the terminal has unread output.
-- Dynamic document title: "Kwame V. Taylor, PMP" changes to "Come back! Say hello" when the tab loses focus. Tasteful and quick to undo.
 
 ## Accessibility
 
