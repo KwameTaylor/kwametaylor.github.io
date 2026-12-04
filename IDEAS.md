@@ -10,27 +10,23 @@ The site already has a strong identity: a draggable desktop with windows, a term
 
 The terminal is the most-loved part of the site, so it gets the longest list.
 
-- `whoami` prints "guest". `whoami --kwame` prints a one-line bio.
-- `uptime` prints how long the visitor has had the tab open, plus "Kwame: 8+ years in program management."
 - `date` prints the current date in Los Angeles, and `cal` prints a tiny ASCII calendar of the current month with today highlighted.
-- `weather` prints "Los Angeles: sunny, probably." No API call. Optionally randomize between "sunny," "June gloom," and "Santa Ana winds, stay hydrated."
+- `weather` prints "Los Angeles: sunny, probably." No API call. Optionally randomize between "sunny," "Earthquake season," "surf weather," and "possibly Santa Ana winds, don't get blown away!" - The last one without the " probably" added.
 - `ping kwame` prints four fake ping lines with realistic jitter, then "Kwame is reachable. Say hello: open contact".
 - `traceroute kwame` walks through hops named after past roles: FIERCE!, Audre Lorde Project, Codeup, GiveDirectly, NLACRC.
 - `git log` prints the site's real recent commit messages (bake them in at deploy time, or hardcode a few).
 - `git blame` prints "Everything here: Kwame. The typos too."
-- `man kwame` prints a fake man page: NAME, SYNOPSIS (`kwame [--pmp] [--design] [--data]`), DESCRIPTION, OPTIONS, BUGS ("Will talk about Afrofuturism for an hour if asked"), SEE ALSO (LinkedIn, GitHub).
 - `history` prints the commands the visitor has typed this session. `!!` repeats the last one. `!3` runs the third.
 - Up and down arrow keys cycle through typed history, like a real shell.
 - Tab completion for commands and page names (`open con` + Tab becomes `open contact`).
 - `cowsay` with any text. Bonus: `kwamesay` with a small ASCII Kwame.
-- `fortune` pulls a random line from a list of quotes Kwame likes (Octavia Butler, Sun Ra, Audre Lorde, a PMBOK joke).
+- `fortune` pulls a random line from a list of quotes Kwame likes (Octavia Butler, Sun Ra, Audre Lorde, Assata Shakur, a PMBOK joke).
 - `sl` for people who mistype `ls`: an ASCII train crosses the terminal.
 - `top` shows a fake process list: `coffee.exe 98% CPU`, `roadmap 12%`, `afrofuturism-reading-list 40%`.
 - `ps aux | grep motivation`
-- `df -h` shows disk usage of "ideas," "tabs open," and "side projects" (always 100%).
 - `neofetch` prints an ASCII logo of K next to system info: OS "Kwame OS 2026," Shell "PMP," Theme from the current light or dark mode, Accent from the current swatch, Uptime since page load. This one would be very shareable.
 - `matrix` fills the terminal (or the whole desk) with falling glyphs in the accent color for five seconds.
-- `hack` prints dramatic fake hacking output, ending with "Access granted. Just kidding. Say hello instead."
+- `hack` prints dramatic fake hacking output, ending with "Access granted. Just kidding. You didn't find the white rabbit. Be polite and say hello."
 - `sudo` anything except `sudo hire kwame` prints "kwame is not in the sudoers file. This incident will be reported." Then a fake toast notification appears: "Incident reported to Kwame."
 - `exit` already exists; add `logout` and `shutdown` (which plays a fake shutdown screen and then "It's now safe to turn off your computer" in the classic orange-on-black, click to reboot).
 - `reboot` replays the site's boot sequence (see "Boot screen" below).
@@ -40,45 +36,36 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - `pip install kwame` same idea, Python flavor, since Kwame writes Python.
 - `python` opens a fake REPL prompt `>>>` that responds to `import this` with a custom Zen of Kwame, and `exit()` goes back.
 - `import antigravity` does the XKCD thing: every window gently floats upward for a few seconds.
+- 'xkcd' opens a random XKCD comic
+- 'mandelbrot' creates an ASCII fractal (see: https://pastebin.com/xmeSS26u)
+- 'fibbonaci' lists some numbers from the Fibonacci sequence
 - `42` or `the answer` prints "What was the question?"
 - `hello world` in five languages Kwame codes in: Python, Apex, Java, JavaScript, HTML.
-- `apex` prints a tiny Salesforce joke ("Governor limit exceeded: too many jokes in one transaction").
+- `apex` prints a tiny Salesforce joke.
 - `gantt` prints an ASCII Gantt chart of a pretend project with milestones named after the site's pages.
 - `raci` prints a RACI chart for "Making this website." R: Kwame, A: Kwame, C: Kwame's friends, I: you.
 - `risk register` prints a short, funny risk log with probability, impact, and mitigation columns. "Risk: visitor never says hello. Mitigation: open contact."
 - `critical path` highlights the path through the site to the contact form.
 - `scope creep` makes the terminal window grow slightly every time it's typed.
-- `standup` prints "Yesterday: built this site. Today: talking to you. Blockers: none."
+- `standup` prints "Yesterday: built this site. Today: talking to you. Blockers: needs coffee."
 - `retro` prints a Start / Stop / Continue retrospective for the website.
 - `sprint` starts a 60-second countdown in the taskbar. When it ends, a toast says "Sprint complete. Velocity: excellent."
 - `pmp` prints the five process groups. `pmp quiz` asks a random PMP exam question with four choices.
 - `data` or `pandas` prints a tiny DataFrame of the visitor's session (pages visited, commands typed, time on site).
-- `sql` opens a fake SQL prompt with one table, `services`. `SELECT * FROM services;` prints the real services list from `content.js`. `DROP TABLE services;` triggers a Little Bobby Tables joke and restores it.
+- `sql` opens a fake SQL prompt with one table, `services`. `SELECT * FROM services;` prints the real services list from `content.js`. `DROP TABLE services;` triggers a Little Bobby Tables joke (with a link to the XKCD comic strip) and restores it.
 - `regex` lets visitors test a regex against the rotating phrases list.
-- `jq .services` prints the services as JSON.
 - `ascii` converts whatever follows into big block letters.
 - `color #ff00ff` sets the accent color directly, same as a swatch, with validation.
 - `theme dark` / `theme light` toggles mode from the terminal.
 - `font` cycles through the alternate fonts (the comic sans egg already exists; add `font mono`, `font serif`, `font wingdings` with a quick revert).
-- `zoom` or `enhance` scales the portrait up with a CSI-style "enhance" pixelation effect.
-- `selfie` or `portrait` opens the portrait window.
 - `card` opens and flips the business card.
 - `fig 3` opens a specific figure on the card back.
 - `afk` dims the desktop until the visitor moves the mouse.
 - `lofi` opens a window with a lofi stream embed (youtube-nocookie, like the rickroll window).
-- `playlist` links to a Spotify playlist Kwame curates, and ties into Queue Tip.
-- `podcast` prints three podcast recommendations from Queue Tip's backlog.
-- `queue tip` prints a fake episode recommendation based on the time of day in Los Angeles.
 - `yugioh` or `duel` ties into Duel Magician: draws a random card name and prints its ASCII frame. `its time to duel` already exists, so chain off it.
-- `heart of the cards` prints "Believe in the heart of the cards." Plus a coin flip.
-- `bachelorette` predicts how many weeks the visitor would last, tied to the Bachelorette Predictor project. Seed it with the visitor's typed name for consistency.
-- `zestimate` gives a deliberately wrong estimate of the visitor's house value with a confidence interval of plus or minus 400%.
 - `rom hack` prints a fake ROM header with patch notes.
 - `konami` prints a hint that the code works anywhere on the page.
-- `idkfa`, `iddqd`, `up up down down` and other classic cheat codes. `iddqd` makes windows undraggable-proof ("god mode": windows can't be minimized for 30 seconds).
 - `hesoyam` (GTA) fills a fake health and money bar in the save file.
-- `there is no cow level` prints "There is no cow level." Then `cowsay` fires.
-- `power overwhelming` makes the terminal text bold and red briefly.
 - `simcity` or `sims` cheats already partly exist (`motherlode`, `rosebud`, `kaching`). Add `move_objects on`, which lets visitors drag the hero text and taskbar clock too.
 - `freeallcharacters`, `whatisthematrix`, and other Sims cheats.
 - `zelda` prints "It's dangerous to go alone. Take this." and hands the visitor the contact link.
@@ -86,18 +73,16 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - `pokemon` asks "Who's that program manager?" with an ASCII silhouette that reveals Kwame.
 - `tamagotchi` opens a small window with a pet that needs feeding (see "Desktop toys").
 - More Homestar Runner: `teen girl squad`, `cheat commandos`, `the system is down` (plays a fake BSOD), `crapfest`, `jorb`, `jibblies`, `limozeen`, `dangeresque`, `peasant's quest`. The current list is already deep, so a `strong bad email` that cycles through fake emails would be the next level up.
-- More Afrofuturism: `janelle monae` or `metropolis` prints "Cindi Mayweather is online.", `parliament` or `mothership` lands a small ASCII mothership on the desktop, `kindred`, `binti`, `wakanda` (keep tasteful), `nk jemisin` or `broken earth`, `space is the place` (pairs with `sun ra`).
+- More Afrofuturism: `janelle monae` or `metropolis` prints "Cindi Mayweather is online.", `parliament` or `mothership` lands a small ASCII mothership on the desktop, `kindred`, `binti`, `wakanda`, `nk jemisin` or `broken earth`, `space is the place` (pairs with `sun ra`).
 - `octavia` and `parable` exist; add `earthseed` which prints "All that you touch you change. All that you change changes you."
 - `audre` or `audre lorde` prints a quote and a note about FIERCE! and the Audre Lorde Project.
-- `stonewall` or `christopher street` references the mobile HIV testing campaign win.
 - `givedirectly` prints the one-million-households milestone and links the project page.
 - `cash` animates a tiny counter climbing to 1,000,000 households.
 - `nlacrc` prints a one-line description of the current role.
 - `lgbtq` or `pride` cycles the accent color through a pride palette for the visit.
-- `juneteenth`, `kwanzaa`, `black history month` print short notes, and on those dates the terminal greets visitors differently.
+- `juneteenth`, `kwanzaa`, `black history month` print short notes, and on those dates the terminal greets visitors differently. the site palette can also change to be the Pan-African flag colors.
 - `help --all` lists everything except the truly secret ones, for people who want the map.
 - `achievements` lists eggs found this session (see "Achievements" below).
-- `credits` scrolls a credits sequence: Design by Kwame, Code by Kwame, Inspired by The Brothers Chaps, Sun Ra, Octavia Butler, and Oregon Trail.
 - `secret` rotates a different hint every time.
 - `easter` prints "You're already in an Easter egg."
 - `please` appended to any unknown command says "Since you asked nicely," and then runs the closest match.
@@ -110,49 +95,31 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - Persist terminal history across pages within a session so `history` survives navigation.
 - Let visitors open a second terminal window (`new window` or Ctrl+N inside the terminal). Two terminals can "talk" via a `wall` command.
 - `write kwame` opens the contact form prefilled with whatever was typed after it.
-- `mail` already sort of exists as `check email`; make `mail` show a fake inbox with one unread message from Kwame that says "Thanks for visiting."
-- `crontab -l` prints Kwame's fake weekly routine (podcasts in the morning via Queue Tip, design on weekends).
-- `env` prints fake environment variables: `CITY=Los Angeles`, `CERT=PMP`, `PRONOUNS=...` (only if Kwame wants it), `FAVORITE_GENRE=Afrofuturism`.
+- `env` prints fake environment variables: `CITY=Los Angeles`, `CERT=PMP`, `FAVORITE_GENRE=Afrofuturism`, `FAVORITE_LANGUAGE=Python`.
 - `echo $PATH` prints "/services:/projects:/design:/about:/contact".
 - `cd` into pages: `cd projects` navigates there, `cd ..` goes home, `pwd` prints the current page path.
 - `ls projects` lists project names from `content.js`, and `cat projects/queue-tip` prints its description.
 - `ls design` and `cat design/<piece>` the same way, with `open` showing the image.
 - `tree` prints the whole site as a directory tree.
-- `find . -name "*egg*"` prints a teasing partial list of hidden commands.
 - `grep` searches the site's text content and prints matching lines with page names. This doubles as site search.
-- `wc` counts words on the current page.
-- `diff light dark` prints the color variable differences between themes.
-- `vim` and `nano` exist; add `emacs` ("You'll need more fingers") and `:wq` and `:q!` outside vim for people stuck in their habits.
 - `exit vim` prints the famous Stack Overflow view count joke.
 - `rm` on any page name prints "Permission denied. Kwame worked hard on that."
-- `chmod +x kwame` prints "Kwame is now executable. Deliverables incoming."
 - `make` prints "make: *** No rule to make target 'coffee'. Stop." Then `make coffee` already works.
 - `brew install` responds with coffee jokes, since `brew` already maps to coffee.
 - `tea` for non-coffee people. `matcha` too.
-- `bake` (the About page mentions baking in the facts example) prints a recipe card.
 - `draw` exists; add `paint` that opens a small canvas window with the swatch colors as the palette, and a "save to slot 2" button.
-- `fizzbuzz` exists; add `fizzbuzz --pmp` where multiples of 3 are "Scope," 5 are "Schedule," and 15 are "Budget."
 - `leetcode` prints a random easy problem and a one-line Python solution.
 - `xyzzy` exists; add `plugh` ("A hollow voice says 'Fool.'") and a tiny text adventure triggered by `adventure` set in Kwame's apartment.
 - `zork` or `go north` starts the text adventure too.
 - `wordle` opens a five-letter word game with a daily word from a themed list (PMBOK, design, and data words).
-- `hangman` with project names.
 - `snake` plays snake inside the terminal using block characters. Score saves to slot 2.
 - `tetris` is probably too far; `breakout` where the bricks are the desktop windows is a fun alternative (see "Desktop toys").
-- `typing test` measures WPM on a sentence about the services.
 - `8ball` answers yes-or-no questions with PM-flavored answers ("Ask again after the steering committee meets").
 - `roll d20` dice roller. `roll 3d6+2` with parsing.
-- `coin` flips a coin.
-- `tarot` draws one card with a career reading.
 - `horoscope` with a sign returns a project management horoscope.
 - `joke` prints a data or PM joke.
 - `pun` prints a design pun.
 - `lorem` prints lorem ipsum, then `kwame ipsum` prints lorem in Kwame's voice using words from the site.
-- `uuid` prints a fresh UUID. `password` prints a strong random passphrase (generated client side, never stored).
-- `qr` renders a QR code for the current page in ASCII.
-- `base64 <text>` and `rot13 <text>` for the nerds. Hide a rot13 secret somewhere on the page that unlocks an achievement.
-- `morse <text>` plays the text as beeps.
-- `emoji` is off-brand given the no-emoji rule; skip it on purpose and print "This site doesn't do emoji. Here's a kaomoji instead."
 
 ## Desktop toys and windows
 
