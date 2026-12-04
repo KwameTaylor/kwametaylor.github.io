@@ -626,7 +626,10 @@
       if (v === "draw") { var cs = S.cards || []; say("You drew: " + esc(cs[Math.floor(Math.random() * cs.length)])); return true; }
       if (v === "its time to duel") { say("Kwame draws Duel Magician, a deckbuilding companion for Yu-Gi-Oh! Duel Links. It's still in their hand: in progress. Type draw to play a card."); return true; }
       if (v === "fig" || v === "figure") {
-        var fs = S.figures || [], n = Math.floor(Math.random() * fs.length);
+        /* Fig. 1 is the rickroll. It's in the pool four times, so it comes up 4 times in 10 instead of 1 in 7. */
+        var fs = S.figures || [], pool = [0, 0, 0];
+        for (var fi2 = 0; fi2 < fs.length; fi2++) pool.push(fi2);
+        var n = pool[Math.floor(Math.random() * pool.length)];
         restore("Business card"); if (cards[0]) cards[0].show(n);
         if (n === 0) setTimeout(openVideo, 900);
         say("Fig. " + (n + 1) + " of 7 · " + esc(fs[n][0]) + "\nSource: " + esc(fs[n][1]) + "\nIt's on the back of Kwame's business card.");
