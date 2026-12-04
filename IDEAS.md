@@ -121,6 +121,7 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - `pun` prints a design pun.
 - `lorem` prints lorem ipsum, then `kwame ipsum` prints lorem in Kwame's voice using words from the site.
 - `kanban` generates a fun kanban board
+- Most important item of this section: More beefed up capability for users to actually ask questions about Kwame. Right now the terminal is mostly just for fun Easter eggs which was really not the original intent. Right now a user has to use very particular keyboards to get answers, and when I tried it out as a pretend user, most of my questions were not answered, which defeats the primary and original purpose of the terminal.
 
 ## Desktop toys and windows
 
@@ -185,27 +186,15 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - Add screenshots to projects. Queue Tip especially would benefit from a screenshot or a short looping video.
 - A case study page per major project with problem, approach, outcome, and numbers. GiveDirectly and NLACRC work would make strong case studies, within what's shareable.
 - A "Now" page (nownownow.com style): what Kwame is working on, reading, listening to, and playing this month.
-- A "Uses" page: hardware, software, fonts, and tools Kwame uses for design and data work.
-- A Reading list page with Afrofuturist books, with short notes. Octavia Butler, N.K. Jemisin, Nnedi Okorafor, Samuel R. Delany, Tananarive Due.
-- A Colophon page explaining how the site was built: plain HTML, CSS, and JS, Newsreader font, no build step, the desktop metaphor, and the eggs (without spoiling all of them).
-- A Changelog page generated from commit messages, styled like old software release notes.
-- A Testimonials window or section with quotes from clients and colleagues (with permission).
+- A Testimonials section with quotes from clients and colleagues (with permission).
 - A Process page: how a freelance engagement works from intro call to handoff, drawn as a process map (which also shows off the "Process mapping and SOPs" service).
 - Pricing guidance or "starting at" ranges for services, or a simple "Book a 20-minute call" link via a scheduling service.
 - An FAQ for services: timelines, file formats, revisions, payment.
-- Before-and-after examples for "Spreadsheet cleanup" and "Record deduplication": a tiny interactive demo where the visitor drags a slider from messy to clean. This sells the service better than any sentence.
 - A live demo for "Data consolidation": three tiny fake CSVs that merge into one table with an animation.
-- A demo for "Business cards with data viz": a mini generator where visitors type three numbers and see a sample card back render with a chart. Uses the existing card styling.
 - A demo for "Custom AI prompt libraries": a static before-and-after showing a generic prompt and a tailored one.
-- A "Brand starter" mini tool that suggests color palettes from one picked color using the swatch window's logic, as a taste of the visual identity service.
-- A Writing or Notes section for short posts. Markdown files rendered client side with a tiny parser, or hand-written HTML to keep the no-build rule.
-- A Speaking or Talks section if any exist.
-- A Resume page with a print stylesheet so it prints cleanly to one or two pages, and a "Download PDF" link.
-- Organizations Kwame supports ("Bookmarks") could each get a one-line reason why.
-- Design gallery: add lightbox navigation with arrow keys, captions with client and year, and a "process" view showing sketches next to the final for a few pieces.
+- A Blog page for short posts. Markdown files rendered client side with a tiny parser, or hand-written HTML to keep the no-build rule.
 - Design gallery filter state in the URL so a filtered view can be linked.
 - Show the business card figures in the design gallery too, with notes about each figure's chart.
-- An "Ask me anything" window that's just the terminal facts system with a friendlier input, for visitors who don't know what a terminal is.
 - Expand `facts` with more answers: favorite games, current ROM hack, favorite typefaces, favorite data viz, favorite LA spots, how Kwame got into design, why program management.
 
 ## Themes and visual
