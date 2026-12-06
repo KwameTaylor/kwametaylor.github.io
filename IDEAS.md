@@ -197,6 +197,7 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - Design gallery filter state in the URL so a filtered view can be linked.
 - Show the business card figures in the design gallery too, with notes about each figure's chart.
 - Expand `facts` with more answers: favorite games, current ROM hack, favorite typefaces, favorite data viz, favorite LA spots, how Kwame got into design, why program management.
+- Add service regarding smart home automation setup.
 
 ## Themes and visual
 
