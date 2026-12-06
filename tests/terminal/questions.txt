@@ -65,7 +65,7 @@ gap | What's on your music rotation right now?
 education | What made you study Digital Media for Social Justice at NYU Gallatin?
 contact | How can I book a quick intro chat or send you a message?
 
-## Short, casual, and misspelled (Claude): what people actually type into a terminal
+## Short, casual, and misspelled: what people actually type into a terminal
 intro | who are you
 contact/intro | hi
 intro | how many years of experience do you have
@@ -88,11 +88,33 @@ gap | can I see your CV
 gap | linkedin
 gap | github
 gap | what are your rates
-gap | what are your pronouns
 gap | what's your biggest accomplishment
 gap | why should I hire you
 gap | what is this site
 gap | who made this website
 gap | do you speak any other languages
+## More questions, informed by the résumé
+gap | what is a TPM
+gap | what's the biggest budget you've managed
+gap | MacKenzie Scott
+tools | have you used jira
+tools | do you have SharePoint experience
+gap | what is the Lanterman Act
+morocco | USAID
+skills/education | are you a data scientist
+skills | what programming languages do you know
+methods | have you been a scrum master
+methods | how do you manage risk
+gap | what's your favorite project
+gap | how did you get into tech
+gap | what's your management style
+education | do you have a degree
+buildher/election/givedirectly | kenya
+projects | spotify
+fierce | what did you do before givedirectly
+methods/current | chnage management
+skills | skills
+
+## Out of scope on purpose
 miss | what's the weather like
 miss | tell me a joke
