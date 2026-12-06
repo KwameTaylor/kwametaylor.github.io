@@ -218,18 +218,77 @@ window.SITE = {
   ],
 
 
-  /* One of these is shown in the terminal's welcome line, a different one each visit. */
+  /* One of these is shown in the terminal's welcome line, a different one each visit.
+     Lines are picked at random, so repeat a line to make it show up more often.
+     "Try: fig" is repeated on purpose: Fig. 1 opens the rickroll, and site.js weights it to come up 4 times in 10, and nobody sees it coming. */
   tips: [
-    "Try: draw",
+    /* The rickroll, weighted heavily */
     "Try: fig",
-    "Some old cheat codes still work here.",
-    "Ask me about Trogdor.",
+    "Try: fig",
+    "Try: fig",
+    "Try: fig",
+    "Try: fig",
+    "Try: fig",
+    "Try: fig",
+    "Try: fig",
+    "Try: fig",
+    "Try: fig",
+    "Try: figure",
+    "Hint: Never gonna give you up.",
+    "Hint: Never gonna give you up.",
+
+    /* Plain commands */
+    "Try: draw",
     "Try: save",
     "Try: kern",
-    "Try: it's time to duel",
+    "Try: comic sans",
+    "Try: coffee",
+    "Try: fizzbuzz",
     "Try: xyzzy",
-    "Real programmers try ls -a.",
-    "Hint: Never gonna give you up."
+    "Try: trogdor",
+    "Try: it's time to duel",
+    "Try: sudo hire kwame",
+    "Try: check email",
+    "Try: oregon trail",
+    "Try: ford the river",
+    "Try: homestar",
+    "Try: strong bad",
+    "Try: fhqwhgads",
+    "Try: afrofuturism",
+    "Try: sun ra",
+    "Try: octavia",
+    "Try: cat .secrets",
+    "Try: open contact",
+    "Real programmers try ls -a",
+
+    /* References people will recognize */
+    "Hint: Low on Simoleons?",
+    "Hint: Rosebud, but not the sled",
+    "Hint: You have died of dysentery",
+    "Hint: Caulk the wagon and float it",
+    "Hint: Burninating the countryside",
+    "Ask me about Trogdor",
+    "Hint: Everybody! Everybody!",
+    "Hint: Consummate V's",
+    "Hint: Strong Bad has a new email",
+    "Hint: Who invited Homsar?",
+    "Hint: The Cheat is not dead!",
+    "Hint: It's time to d-d-d-d-duel",
+    "Hint: Believe in the heart of the cards",
+    "Hint: Space is the place",
+    "Hint: All that you touch, you change",
+    "Hint: Say the magic word, adventurer",
+    "Hint: Up, up, down, down...",
+    "Some old cheat codes still work here",
+    "Hint: Mind the kerning",
+    "Hint: Never, ever type comic sans",
+    "Hint: Don't forget to save",
+    "Hint: This terminal runs on coffee",
+    "Hint: Whatever you do, don't type rm -rf /",
+    "Hint: Can you exit vim?",
+    "Hint: Fizz, Buzz, FizzBuzz",
+    "Hint: Got sudo?",
+    "Hint: Seven figures, one business card"
   ],
 
   /* What "cat .secrets" prints. A few commands, never all of them. */
