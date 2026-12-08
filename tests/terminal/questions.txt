@@ -151,10 +151,16 @@ rates | do you offer discounts for nonprofits
 contact | is there a free consultation
 services | what does automation look like in practice, like zapier stuff?
 inclusive | how does he balance tech and equity in program design
-contact | could kwame speak at our conference about data in social services
+speaking | could kwame speak at our conference about data in social services
 site | are you kwame or a bot
 contact | kwame taylor portfolio contact form not working??
 miss | how fast can you turn around a project
+
+engine | is this thing powered by an llm
+engine | how does this terminal work
+speaking | have you spoken at conferences
+speaking | do you run workshops
+ai-prompts | do you use llms at work
 
 ## Out of scope on purpose
 miss | what's the weather like

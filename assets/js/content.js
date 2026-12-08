@@ -190,7 +190,7 @@ window.SITE = {
     { id: "prioritize", keys: ["prioritize", "prioritization", "priority", "urgent", "competing", "triage", "intake"],
       a: "Kwame scores competing projects with a priority matrix, and new requests start with an intake form that records urgency and needs. Within a project, Kwame uses MoSCoW to separate must-have features and deliverables from nice-to-haves, and taught the method to NLACRC's directors and executives." },
     { id: "compliance", keys: ["regulated", "regulation", "regulatory", "high-compliance", "compliance environment", "medi-cal", "medicaid", "government", "public sector", "state contract"],
-      a: "Kwame works in a state-contracted regional center governed by California's Lanterman Act, HIPAA, and Medi-Cal waiver rules, and led the initiative to bring it back into compliance on signed service agreements. At GiveDirectly Kwame brought a $12M USAID program back into compliance and worked under GDPR and Kenya's Data Protection Act." },
+      a: "Kwame works in a state-contracted regional center governed by California's Lanterman Act, HIPAA, and Medi-Cal waiver rules, and led the initiative to bring the agency into compliance on signed service agreements. At GiveDirectly Kwame brought a $12M USAID program back into compliance and worked under GDPR and Kenya's Data Protection Act." },
     { id: "privacy", keys: ["pii", "phi", "hipaa", "gdpr", "privacy", "sensitive data", "confidential", "data protection", "security", "permissions"],
       a: "Kwame protects PII and PHI under HIPAA at NLACRC. At GiveDirectly Kwame worked under GDPR and Kenya's Data Protection Act, set Salesforce permissions so people only had access to the data they needed, and anonymized the recipient data behind a public donor visualization." },
     { id: "vendors", keys: ["vendor", "vendors", "third-party", "third party", "segovia", "integrations", "partner with it", "suppliers"],
@@ -218,12 +218,12 @@ window.SITE = {
     { id: "ocr", keys: ["product owner", "product-owned", "prd", "ocr", "computer vision", "unsigned", "document workflow"],
       a: "Kwame proposed and product-owned an automated OCR and computer-vision pre-check that flags unsigned forms before they reach records staff, wrote the PRD, and planned a phased build with IT." },
     { id: "lanterman", keys: ["lanterman", "lanterman act", "developmental disabilities law"],
-      a: "California's Lanterman Act entitles people with developmental disabilities to services through regional centers like NLACRC. It requires service agreements to be signed before services begin, and Kwame led the two-phase initiative to bring NLACRC back into compliance with that requirement." },
+      a: "California's Lanterman Act entitles people with developmental disabilities to services through regional centers like NLACRC. It requires service agreements to be signed before services begin, and Kwame led the two-phase initiative to bring the agency into compliance with that requirement." },
     { id: "campaign", keys: ["campaign", "communications", "multilingual", "threshold languages", "translation", "community", "outreach"],
       a: "Kwame led a multichannel awareness campaign in all 5 of the agency's threshold languages: email, text, social media, mailed flyers, and a landing page with an infographic." },
     { id: "intranet", keys: ["sharepoint audit", "intranet", "ux audit", "staff adoption", "heuristic", "nielsen", "personas"],
       a: "Kwame proposed and leads a UX audit of the SharePoint site where NLACRC's Quality Improvement department publishes its SOP library, to raise staff adoption. Kwame designed the heuristic evaluation framework, adapted from Nielsen's heuristics, built research-based personas, recruited staff volunteers as evaluators, and recorded a SharePoint analytics baseline." },
-    { id: "ai-prompts", topic: "AI prompt libraries", keys: ["ai", "prompt", "prompts", "claude", "llm", "chatgpt", "gpt", "prompt library", "artificial intelligence"],
+    { id: "ai-prompts", topic: "AI prompt libraries", keys: ["ai", "prompt", "prompts", "claude", "llm", "llms", "chatgpt", "gpt", "prompt library", "artificial intelligence"],
       a: "Kwame built a reusable AI prompt library for change management deliverables: about 95 source files, house style rules, 12 tested prompts, and a blind test that led to 6 prompt fixes." },
 
     /* GiveDirectly */
@@ -296,13 +296,17 @@ window.SITE = {
       a: "Outside of work Kwame works on coding projects, ROM hacks, and games, and is into video games, Afrofuturism, music, and fashion. Try asking about music or Duel Magician." },
 
     /* About this site, and how to reach Kwame */
+    { id: "speaking", keys: ["conference", "conferences", "speak at", "speaker", "speaking", "workshop", "workshops", "panel", "keynote", "talk", "present"],
+      a: "Kwame has led workshops at conferences, including the Gift Conference in Oakland and UCLA's Call to Action Conference. To ask about speaking or a workshop, type open contact." },
+    { id: "engine", keys: ["powered by", "llm you", "are you ai", "are you an ai", "how does this work", "how does the terminal work", "keyword", "keywords"],
+      a: "No AI here. The terminal matches keywords in your question to answers Kwame wrote, so plain questions work best." },
     { id: "site", keys: ["this site", "this website", "website", "this page", "made this", "built this", "what is this", "whats this", "terminal", "bot", "robot", "are you kwame"],
       a: "This is Kwame Taylor's portfolio, set up like a desktop: open windows, drag them around, or type questions here. Kwame designed and built it." },
     { id: "resume", keys: ["resume", "résumé", "cv", "curriculum vitae"],
       a: "Kwame shares a résumé on request. Type open contact to ask for one." },
     { id: "links", topic: "LinkedIn", keys: ["linkedin", "github", "social media", "socials", "profile", "links", "repos", "repositories"],
       a: "LinkedIn: linkedin.com/in/kwame-v-taylor. GitHub: github.com/KwameTaylor." },
-    { id: "contact", keys: ["contact", "email", "reach", "message", "book", "intro chat", "coffee chat", "contact form", "consultation", "interview", "speak at", "speaking", "conference", "call", "meeting", "schedule", "hello", "hi", "hey"],
+    { id: "contact", keys: ["contact", "email", "reach", "message", "book", "intro chat", "coffee chat", "contact form", "consultation", "interview", "call", "meeting", "schedule", "hello", "hi", "hey"],
       a: "The best way to reach them is the contact form. Type open contact." },
     { id: "location", keys: ["location", "based", "~los angeles", "live", "located", "city", "where from"],
       a: "They're based in Los Angeles, California." }
