@@ -56,7 +56,7 @@ Only `name` and `text` are required. Without `link` the page says a link is comi
 
 **Change the portrait.** Replace `assets/img/portrait.jpg` with a new photo of the same name, with location data removed. Then change the `?v=` code.
 
-**Add a terminal answer.** Add an entry to `facts`. When a visitor's question contains any of the `keys`, the terminal prints `a`:
+**Add a terminal answer.** Add an entry to `facts`. When a visitor's question matches the `keys`, the terminal prints `a`. The comment above `facts` in `content.js` explains scoring, weak keys (`~now`), and `topic`, the phrase the dead-end reply suggests:
 
 ```js
 { id: "hobbies", keys: ["hobby", "weekend"], a: "Kwame draws and bakes." },

@@ -225,17 +225,54 @@
       tout.appendChild(tp);
     }
     var say = function (t) { var p = document.createElement("p"); p.innerHTML = t; tout.appendChild(p); tout.scrollTop = 1e6; };
-    var stop = "a an the is are was were do does did i you he his him they them their what whats who where when how which can could tell me about of in on at for to and or with has have kwame kwames s".split(" ");
-    var words = function (t) { return t.toLowerCase().replace(/[^a-z0-9$+ ]/g, " ").split(/\s+/).filter(function (x) { return x && stop.indexOf(x) < 0; }); };
-    var answer = function (q) {
-      var qw = words(q), best = null, bestScore = 0;
-      (S.facts || []).forEach(function (f) {
+    var stop = "a an the is are was were be been do does did i im ive id you youre youve youd your yours u he his him they them their what whats who whos where when how hows which why can could would should will tell me my about of in on at for to and or with has have had kwame kwames s it its this that there any some ever just also so as by from if into please hey see show list view".split(" ");
+    /* Lowercase, drop apostrophes ("what's" becomes "whats"), and split into words, keeping $ for "$32k". */
+    var split = function (t) { return t.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9$+é ]/g, " ").split(/\s+/).filter(Boolean); };
+    var words = function (t) { return split(t).filter(function (x) { return stop.indexOf(x) < 0; }); };
+    /* "payments", "managed", and "building" match "payment", "manage", and "build". */
+    var stem = function (w) { return w.length > 4 ? w.replace(/(ies)$/, "y").replace(/(ing|ed|es|s|e)$/, "") : w; };
+    /* One typo (a wrong, missing, extra, or swapped letter) is forgiven in words of 5 letters or more. */
+    var typo = function (a, b) {
+      if (a.length < 5 || b.length < 5 || Math.abs(a.length - b.length) > 1) return false;
+      var d = [], i, j;
+      for (i = 0; i <= a.length; i++) { d[i] = [i]; }
+      for (j = 0; j <= b.length; j++) { d[0][j] = j; }
+      for (i = 1; i <= a.length; i++) for (j = 1; j <= b.length; j++) {
+        d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+      }
+      return d[a.length][b.length] <= 1;
+    };
+    /* Words that appear in some key are taken as spelled right, so "project" never passes for "protect". */
+    var known = {};
+    (S.facts || []).forEach(function (f) { f.keys.forEach(function (k) { split(k).forEach(function (p) { known[stem(p)] = 1; }); }); });
+    var same = function (w, p) { return w === p || stem(w) === stem(p) || (p.length > 4 && w.indexOf(p) === 0) || (!known[stem(w)] && typo(w, p)); };
+    /* Score every fact against the question. Key words are matched against all the question's words, so
+       a key like "how many years" still works although "how" is a stop word for everything else. */
+    var match = function (q) {
+      var all = split(q), qw = words(q);
+      return (S.facts || []).map(function (f) {
         var score = 0;
-        f.keys.forEach(function (k) { k.split(" ").every(function (p) { return qw.some(function (w) { return w === p || (p.length > 4 && w.indexOf(p) === 0); }); }) && (score += k.split(" ").length); });
-        if (score > bestScore) { bestScore = score; best = f; }
+        f.keys.forEach(function (k) {
+          var weak = k.charAt(0) === "~", parts = split(weak ? k.slice(1) : k);
+          var pool = parts.some(function (p) { return stop.indexOf(p) > -1; }) ? all : qw;
+          if (parts.length && parts.every(function (p) { return pool.some(function (w) { return same(w, p); }); })) score += weak ? parts.length / 2 : parts.length;
+        });
+        return { f: f, score: score };
       });
-      if (!qw.length && (S.facts || []).length) return S.facts[0].a;
-      return best ? best.a : "I don't have that on file. Ask them yourself: type open contact.";
+    };
+    var text = function (f) { return f.use ? f.use.split(".").reduce(function (o, k) { return o && o[k]; }, S) : f.a; };
+    var answer = function (q) {
+      var facts = S.facts || [], scored = match(q), best = null, n = words(q).length;
+      if (!n && facts.length) return text(facts[0]);
+      /* A one-word question ("projects") can be answered by a weak key; longer ones need a full point. */
+      scored.forEach(function (s) { if (s.score >= (n === 1 ? 0.5 : 1) && (!best || s.score > best.score)) best = s; });
+      if (best) return text(best.f);
+      /* No answer: suggest three topics, starting with any that came close. */
+      var near = scored.filter(function (s) { return s.score > 0 && s.f.topic; }).sort(function (a, b) { return b.score - a.score; }).map(function (s) { return s.f.topic; });
+      var rest = facts.filter(function (f) { return f.topic && near.indexOf(f.topic) < 0; }).map(function (f) { return f.topic; }).sort(function () { return Math.random() - 0.5; });
+      var t = near.concat(rest).slice(0, 3);
+      return "I don't have that on file. Try asking about " + t[0] + ", " + t[1] + ", or " + t[2] + ". Or type open contact to ask Kwame directly.";
     };
     $("#tf").addEventListener("submit", function (e) {
       e.preventDefault();

@@ -10,10 +10,14 @@ var S = window.SITE, src = fs.readFileSync(path.join(root, "assets/js/site.js"),
 var m = src.match(/var stop = [\s\S]*?var answer = function[\s\S]*?\n    };/);
 if (!m) { console.error("Couldn't find the matcher in site.js (var stop ... var answer)."); process.exit(1); }
 var answer; eval(m[0]);
-var idOf = function (a) { var f = S.facts.filter(function (x) { return x.a === a; })[0]; return f ? f.id : "miss"; };
+var idOf = function (a) { var f = S.facts.filter(function (x) { return text(x) === a; })[0]; return f ? f.id : "miss"; };
 
 var args = process.argv.slice(2);
-if (args.length && args[0] !== "--all") { var a = answer(args.join(" ")); console.log("[" + idOf(a) + "] " + a); process.exit(0); }
+if (args.length && args[0] !== "--all") {
+  var q1 = args.join(" "), a = answer(q1);
+  console.log("[" + idOf(a) + "] " + a + "\nTop scores: " + match(q1).filter(function (s) { return s.score; }).sort(function (x, y) { return y.score - x.score; }).slice(0, 4).map(function (s) { return s.f.id + " " + s.score; }).join(", "));
+  process.exit(0);
+}
 
 var all = args[0] === "--all", bad = 0, ok = 0, gaps = 0, gapHits = [];
 fs.readFileSync(path.join(__dirname, "questions.txt"), "utf8").split("\n").forEach(function (line) {
@@ -24,6 +28,8 @@ fs.readFileSync(path.join(__dirname, "questions.txt"), "utf8").split("\n").forEa
   if (want.split("/").indexOf(got) > -1) { ok++; return; }
   bad++; console.log("want " + want.padEnd(16) + " got " + got.padEnd(13) + " " + q);
 });
+/* Every topic the dead-end reply suggests has to lead back to its own answer. */
+S.facts.forEach(function (f) { if (f.topic && idOf(answer(f.topic)) !== f.id) { bad++; console.log("topic \"" + f.topic + "\" of " + f.id + " leads to " + idOf(answer(f.topic))); } });
 if (!all) {
   if (gapHits.length) console.log("\nGap questions that now match something (right answer, or a misfire?):\n" + gapHits.join("\n"));
   console.log("\n" + ok + " pass, " + bad + " fail, " + gaps + " gaps still on the dead end, " + gapHits.length + " gaps matching something");

@@ -6,31 +6,31 @@
 #   miss = out of scope on purpose; the dead-end reply is the right result.
 
 ## Recruiters and hiring managers (Gemini)
-gap | What types of TPM or change management roles are you targeting right now?
-gap | Are you open to remote, hybrid, or Los Angeles-based roles?
-gap | What is your current availability and notice period?
-gap | Are you looking for full-time roles, contract work, or both?
-gap | What size teams and budgets have you typically managed?
-gap | Do you prefer hands-on building, high-level strategy, or a mix of both?
-gap | What industries or mission areas are at the top of your list?
-skills | How technical are you, do you still write code or mostly manage delivery?
+roles | What types of TPM or change management roles are you targeting right now?
+remote | Are you open to remote, hybrid, or Los Angeles-based roles?
+availability | What is your current availability and notice period?
+employment | Are you looking for full-time roles, contract work, or both?
+scale | What size teams and budgets have you typically managed?
+hands-on | Do you prefer hands-on building, high-level strategy, or a mix of both?
+industries | What industries or mission areas are at the top of your list?
+skills/hands-on | How technical are you, do you still write code or mostly manage delivery?
 methods/pmp | How do you blend PMP frameworks with Agile and Scrum delivery?
-gap | How do you handle pushback from leadership or resistant stakeholders?
+pushback | How do you handle pushback from leadership or resistant stakeholders?
 gap | Tell me about a time a project's scope or timeline slipped. How did you recover?
-gap | How do you align engineering, operations, and non-technical teams on a roadmap?
-gap | What's your process for turning vague executive goals into actionable plans?
-gap | How do you prioritize competing requests when everything is marked urgent?
+roadmap | How do you align engineering, operations, and non-technical teams on a roadmap?
+roadmap | What's your process for turning vague executive goals into actionable plans?
+prioritize | How do you prioritize competing requests when everything is marked urgent?
 metrics | How do you measure and prove ROI on an organizational change initiative?
-gap | What's your experience working in regulated or high-compliance environments?
-gap | How do you manage vendor relationships and third-party software integrations?
+compliance | What's your experience working in regulated or high-compliance environments?
+vendors | How do you manage vendor relationships and third-party software integrations?
 tools | What project management and data tools are you most fluent in?
-gap | Have you ever had to rescue an off-track or out-of-compliance program?
-gap | What drove your transition from fintech data systems to organizational change?
+rescue | Have you ever had to rescue an off-track or out-of-compliance program?
+transition | What drove your transition from fintech data systems to organizational change?
 
 ## Data science, AI, and tech peers (Gemini)
 legacy-data/households | Have you ever worked with massive or messy legacy datasets?
-gap | Tell me about a time your data work directly helped secure major funding.
-salesforce | How do your Python and Apex scripts connect Salesforce to payment pipelines?
+funding | Tell me about a time your data work directly helped secure major funding.
+autopay/salesforce | How do your Python and Apex scripts connect Salesforce to payment pipelines?
 salesforce | How do you design offline surveys for low-connectivity regions?
 ai-prompts | Are you building any custom AI or prompt workflows right now?
 ai-prompts | How do you test and refine your AI prompts for real-world work?
@@ -41,11 +41,11 @@ payments | How did you build fraud controls for mobile-money payment cycles?
 services | What freelance services do you offer for small businesses or nonprofits?
 services | Can you help automate our messy spreadsheets and manual workflows?
 services/ai-prompts | Do you build custom AI prompt libraries for teams?
-gap | Can you audit our SharePoint or internal intranet for better staff adoption?
+intranet | Can you audit our SharePoint or internal intranet for better staff adoption?
 design | Do you take on standalone logo, brand identity, or print design projects?
 services/households/legacy-data | How can you help us clean and deduplicate an old customer database?
 sops/services | Can you help our leadership team write our first SOPs and process maps?
-gap | How do you handle PII, HIPAA, or sensitive data on client projects?
+privacy | How do you handle PII, HIPAA, or sensitive data on client projects?
 
 ## Social impact and nonprofit networkers (Gemini)
 inclusive | How do you design tech systems that protect marginalized or disabled communities?
@@ -54,14 +54,14 @@ election | Have you ever had to manage a program through a political crisis or e
 buildher | Tell me about any workforce or skills-training partnerships you've managed.
 campaign | How do you roll out compliance initiatives across multilingual communities?
 fundraising | How did you raise $32K on a $0 budget for FIERCE! and the Audre Lorde Project?
-gap | Have you done any historical archiving or digital preservation work?
+archive | Have you done any historical archiving or digital preservation work?
 
 ## Coffee chats, creative, and icebreakers (Gemini)
-gap | How do graphic design and technical program management overlap in your work?
+design-process | How do graphic design and technical program management overlap in your work?
 duel | What's your favorite ROM hack or retro game project you've worked on?
 projects | What data science projects have you built just for fun?
-gap | How does Afrofuturism inspire your design or tech work?
-gap | What's on your music rotation right now?
+afrofuturism | How does Afrofuturism inspire your design or tech work?
+music | What's on your music rotation right now?
 education | What made you study Digital Media for Social Justice at NYU Gallatin?
 contact | How can I book a quick intro chat or send you a message?
 
@@ -72,7 +72,7 @@ intro | how many years of experience do you have
 current | what is nlacrc
 givedirectly | what did kwame do at givedirectly
 builds | what does kwame build
-current/duel | what are you working on right now
+current/duel/favorite | what are you working on right now
 givedirectly | what did you do at give directly
 givedirectly/payments | cash transfers
 methods/current | change management experience
@@ -83,37 +83,61 @@ salesforce | salesforse experience
 givedirectly | givedirectley
 location | where do you live
 contact | whats your email
-gap | resume
-gap | can I see your CV
-gap | linkedin
-gap | github
-gap | what are your rates
-gap | what's your biggest accomplishment
-gap | why should I hire you
-gap | what is this site
-gap | who made this website
-gap | do you speak any other languages
+resume | resume
+resume | can I see your CV
+links | linkedin
+links | github
+rates | what are your rates
+accomplishment | what's your biggest accomplishment
+hire | why should I hire you
+site | what is this site
+site | who made this website
+spoken | do you speak any other languages
 ## More questions, informed by the résumé
-gap | what is a TPM
-gap | what's the biggest budget you've managed
-gap | MacKenzie Scott
+tpm | what is a TPM
+scale | what's the biggest budget you've managed
+funding | MacKenzie Scott
 tools | have you used jira
-tools | do you have SharePoint experience
-gap | what is the Lanterman Act
+tools/intranet | do you have SharePoint experience
+lanterman | what is the Lanterman Act
 morocco | USAID
 skills/education | are you a data scientist
 skills | what programming languages do you know
 methods | have you been a scrum master
 methods | how do you manage risk
-gap | what's your favorite project
-gap | how did you get into tech
-gap | what's your management style
+favorite | what's your favorite project
+origin | how did you get into tech
+management | what's your management style
 education | do you have a degree
 buildher/election/givedirectly | kenya
 projects | spotify
 fierce | what did you do before givedirectly
 methods/current | chnage management
 skills | skills
+
+## Fun-fact routing (Kwame wants the origin story to come up often)
+origin | when did you start coding
+origin | what was your first computer
+origin | what were you like as a kid
+origin | tell me something fun about Kwame
+origin | fun fact
+origin | hobbies growing up
+origin | furby
+origin | soldering iron
+
+## More phrasings of the new answers
+spoken | do you speak japanese
+availability | what's your notice period
+remote | can you work remotely?
+employment | are you open to contract work
+rates | how much do you charge
+music | what music do you like
+afrofuturism | afrofuturism
+links | where's your github
+hobby | what do you do for fun
+hire | what makes you different from other PMs
+compliance | have you worked in government
+funding | how did you help with fundraising at givedirectly
 
 ## Out of scope on purpose
 miss | what's the weather like
