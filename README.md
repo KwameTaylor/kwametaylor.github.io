@@ -56,11 +56,13 @@ Only `name` and `text` are required. Without `link` the page says a link is comi
 
 **Change the portrait.** Replace `assets/img/portrait.jpg` with a new photo of the same name, with location data removed. Then change the `?v=` code.
 
-**Add a terminal answer.** Add an entry to `facts`. When a visitor's question contains any of the `keys`, the terminal prints `a`:
+**Add a terminal answer.** Add an entry to `facts`. When a visitor's question matches the `keys`, the terminal prints `a`. The comment above `facts` in `content.js` explains scoring, weak keys (`~now`), and `topic`, the phrase the dead-end reply suggests:
 
 ```js
-{ keys: ["hobby", "weekend"], a: "Kwame draws and bakes." },
+{ id: "hobbies", keys: ["hobby", "weekend"], a: "Kwame draws and bakes." },
 ```
+
+**Test the terminal's answers.** `tests/terminal/questions.txt` lists visitor questions and the `id` of the fact that should answer each one. Run `node tests/terminal/run.js` to see which ones miss or get the wrong answer, or `node tests/terminal/run.js "your question"` to try one.
 
 **Add a terminal hint.** Edit `tips` (lines like "Try: fig") or `secrets` (what `cat .secrets` lists).
 

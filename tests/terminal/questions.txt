@@ -1,0 +1,167 @@
+# Visitor questions for the home page terminal. Run: node tests/terminal/run.js
+# Each line is   expected | question
+#   expected is the id of the fact in assets/js/content.js that should answer it.
+#   Several ids separated by / means any of them is fine.
+#   gap  = no answer exists yet; the dead-end reply is expected for now.
+#   miss = out of scope on purpose; the dead-end reply is the right result.
+
+## Recruiters and hiring managers (Gemini)
+roles | What types of TPM or change management roles are you targeting right now?
+remote | Are you open to remote, hybrid, or Los Angeles-based roles?
+availability | What is your current availability and notice period?
+employment | Are you looking for full-time roles, contract work, or both?
+scale | What size teams and budgets have you typically managed?
+hands-on | Do you prefer hands-on building, high-level strategy, or a mix of both?
+industries | What industries or mission areas are at the top of your list?
+skills/hands-on | How technical are you, do you still write code or mostly manage delivery?
+methods/pmp | How do you blend PMP frameworks with Agile and Scrum delivery?
+pushback | How do you handle pushback from leadership or resistant stakeholders?
+gap | Tell me about a time a project's scope or timeline slipped. How did you recover?
+roadmap | How do you align engineering, operations, and non-technical teams on a roadmap?
+roadmap | What's your process for turning vague executive goals into actionable plans?
+prioritize | How do you prioritize competing requests when everything is marked urgent?
+metrics | How do you measure and prove ROI on an organizational change initiative?
+compliance | What's your experience working in regulated or high-compliance environments?
+vendors | How do you manage vendor relationships and third-party software integrations?
+tools | What project management and data tools are you most fluent in?
+rescue | Have you ever had to rescue an off-track or out-of-compliance program?
+transition | What drove your transition from fintech data systems to organizational change?
+
+## Data science, AI, and tech peers (Gemini)
+legacy-data/households | Have you ever worked with massive or messy legacy datasets?
+funding | Tell me about a time your data work directly helped secure major funding.
+autopay/salesforce | How do your Python and Apex scripts connect Salesforce to payment pipelines?
+salesforce | How do you design offline surveys for low-connectivity regions?
+ai-prompts | Are you building any custom AI or prompt workflows right now?
+ai-prompts | How do you test and refine your AI prompts for real-world work?
+ocr | Have you explored computer vision or OCR for document workflows?
+payments | How did you build fraud controls for mobile-money payment cycles?
+
+## Freelance clients (Gemini)
+services | What freelance services do you offer for small businesses or nonprofits?
+services | Can you help automate our messy spreadsheets and manual workflows?
+services/ai-prompts | Do you build custom AI prompt libraries for teams?
+intranet | Can you audit our SharePoint or internal intranet for better staff adoption?
+design | Do you take on standalone logo, brand identity, or print design projects?
+services/households/legacy-data | How can you help us clean and deduplicate an old customer database?
+sops/services | Can you help our leadership team write our first SOPs and process maps?
+privacy | How do you handle PII, HIPAA, or sensitive data on client projects?
+
+## Social impact and nonprofit networkers (Gemini)
+inclusive | How do you design tech systems that protect marginalized or disabled communities?
+inclusive | How do you make digital payments work for people without IDs or phones?
+election | Have you ever had to manage a program through a political crisis or election?
+buildher | Tell me about any workforce or skills-training partnerships you've managed.
+campaign | How do you roll out compliance initiatives across multilingual communities?
+fundraising | How did you raise $32K on a $0 budget for FIERCE! and the Audre Lorde Project?
+archive | Have you done any historical archiving or digital preservation work?
+
+## Coffee chats, creative, and icebreakers (Gemini)
+design-process | How do graphic design and technical program management overlap in your work?
+duel | What's your favorite ROM hack or retro game project you've worked on?
+projects | What data science projects have you built just for fun?
+afrofuturism | How does Afrofuturism inspire your design or tech work?
+music | What's on your music rotation right now?
+education | What made you study Digital Media for Social Justice at NYU Gallatin?
+contact | How can I book a quick intro chat or send you a message?
+
+## Short, casual, and misspelled: what people actually type into a terminal
+intro | who are you
+contact/intro | hi
+intro | how many years of experience do you have
+current | what is nlacrc
+givedirectly | what did kwame do at givedirectly
+builds | what does kwame build
+current/duel/favorite | what are you working on right now
+givedirectly | what did you do at give directly
+givedirectly/payments | cash transfers
+methods/current | change management experience
+skills/projects | machine learning
+skills | do you know sql
+skills | pyhton
+salesforce | salesforse experience
+givedirectly | givedirectley
+location | where do you live
+contact | whats your email
+resume | resume
+resume | can I see your CV
+links | linkedin
+links | github
+rates | what are your rates
+accomplishment | what's your biggest accomplishment
+hire | why should I hire you
+site | what is this site
+site | who made this website
+spoken | do you speak any other languages
+## More questions, informed by the résumé
+tpm | what is a TPM
+scale | what's the biggest budget you've managed
+funding | MacKenzie Scott
+tools | have you used jira
+tools/intranet | do you have SharePoint experience
+lanterman | what is the Lanterman Act
+morocco | USAID
+skills/education | are you a data scientist
+skills | what programming languages do you know
+methods | have you been a scrum master
+methods | how do you manage risk
+favorite | what's your favorite project
+origin | how did you get into tech
+management | what's your management style
+education | do you have a degree
+buildher/election/givedirectly | kenya
+projects | spotify
+fierce | what did you do before givedirectly
+methods/current | chnage management
+skills | skills
+
+## Fun-fact routing
+origin | when did you start coding
+origin | what was your first computer
+origin | what were you like as a kid
+origin | tell me something fun about Kwame
+origin | fun fact
+origin | hobbies growing up
+origin | furby
+origin | soldering iron
+
+## More phrasings of the new answers
+spoken | do you speak japanese
+availability | what's your notice period
+remote | can you work remotely?
+employment | are you open to contract work
+rates | how much do you charge
+music | what music do you like
+afrofuturism | afrofuturism
+links | where's your github
+hobby | what do you do for fun
+hire | what makes you different from other PMs
+compliance | have you worked in government
+funding | how did you help with fundraising at givedirectly
+
+## From the blind test (questions written without seeing the answers)
+roles | is he open to new roles?
+site | did you build this terminal yourself
+autopay | has he shipped anything to production
+tools | can he write a dashboard in tableau or is it all looker
+services | what does "data cleanup" actually mean for a business like mine
+services | i have like 4000 donor records in excel with duplicates everywhere, is that something kwame fixes
+services | can you set up a chatbot for my nonprofit website
+rates | do you offer discounts for nonprofits
+contact | is there a free consultation
+services | what does automation look like in practice, like zapier stuff?
+inclusive | how does he balance tech and equity in program design
+speaking | could kwame speak at our conference about data in social services
+site | are you kwame or a bot
+contact | kwame taylor portfolio contact form not working??
+miss | how fast can you turn around a project
+
+engine | is this thing powered by an llm
+engine | how does this terminal work
+speaking | have you spoken at conferences
+speaking | do you run workshops
+ai-prompts | do you use llms at work
+
+## Out of scope on purpose
+miss | what's the weather like
+miss | tell me a joke
