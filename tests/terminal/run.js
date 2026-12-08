@@ -13,6 +13,11 @@ var answer; eval(m[0]);
 var idOf = function (a) { var f = S.facts.filter(function (x) { return text(x) === a; })[0]; return f ? f.id : "miss"; };
 
 var args = process.argv.slice(2);
+/* --list file: print the answer id for every line of a plain question list, such as blind.txt */
+if (args[0] === "--list") {
+  fs.readFileSync(args[1], "utf8").split("\n").filter(Boolean).forEach(function (q, i) { console.log(String(i + 1).padStart(3) + " " + idOf(answer(q)).padEnd(14) + " " + q); });
+  process.exit(0);
+}
 if (args.length && args[0] !== "--all") {
   var q1 = args.join(" "), a = answer(q1);
   console.log("[" + idOf(a) + "] " + a + "\nTop scores: " + match(q1).filter(function (s) { return s.score; }).sort(function (x, y) { return y.score - x.score; }).slice(0, 4).map(function (s) { return s.f.id + " " + s.score; }).join(", "));

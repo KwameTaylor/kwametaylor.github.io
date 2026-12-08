@@ -115,7 +115,7 @@ fierce | what did you do before givedirectly
 methods/current | chnage management
 skills | skills
 
-## Fun-fact routing (Kwame wants the origin story to come up often)
+## Fun-fact routing
 origin | when did you start coding
 origin | what was your first computer
 origin | what were you like as a kid
@@ -138,6 +138,23 @@ hobby | what do you do for fun
 hire | what makes you different from other PMs
 compliance | have you worked in government
 funding | how did you help with fundraising at givedirectly
+
+## From the blind test (questions written without seeing the answers)
+roles | is he open to new roles?
+site | did you build this terminal yourself
+autopay | has he shipped anything to production
+tools | can he write a dashboard in tableau or is it all looker
+services | what does "data cleanup" actually mean for a business like mine
+services | i have like 4000 donor records in excel with duplicates everywhere, is that something kwame fixes
+services | can you set up a chatbot for my nonprofit website
+rates | do you offer discounts for nonprofits
+contact | is there a free consultation
+services | what does automation look like in practice, like zapier stuff?
+inclusive | how does he balance tech and equity in program design
+contact | could kwame speak at our conference about data in social services
+site | are you kwame or a bot
+contact | kwame taylor portfolio contact form not working??
+miss | how fast can you turn around a project
 
 ## Out of scope on purpose
 miss | what's the weather like

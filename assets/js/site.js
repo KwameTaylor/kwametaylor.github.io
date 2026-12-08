@@ -225,7 +225,7 @@
       tout.appendChild(tp);
     }
     var say = function (t) { var p = document.createElement("p"); p.innerHTML = t; tout.appendChild(p); tout.scrollTop = 1e6; };
-    var stop = "a an the is are was were be been do does did i im ive id you youre youve youd your yours u he his him they them their what whats who whos where when how hows which why can could would should will tell me my about of in on at for to and or with has have had kwame kwames s it its this that there any some ever just also so as by from if into please hey see show list view".split(" ");
+    var stop = "a an the is are was were be been do does did i im ive id you youre youve youd your yours u he his him they them their what whats who whos where when how hows which why can could would should will tell me my about of in on at for to and or with has have had kwame kwames s it its this that there any some ever just also so as by from if into please hey see show list view stuff thing things".split(" ");
     /* Lowercase, drop apostrophes ("what's" becomes "whats"), and split into words, keeping $ for "$32k". */
     var split = function (t) { return t.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9$+é ]/g, " ").split(/\s+/).filter(Boolean); };
     var words = function (t) { return split(t).filter(function (x) { return stop.indexOf(x) < 0; }); };
