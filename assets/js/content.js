@@ -364,7 +364,6 @@ window.SITE = {
     "Hint: Burninating the countryside",
     "Ask me about Trogdor",
     "Hint: Everybody! Everybody!",
-    "Hint: Consummate V's",
     "Hint: Strong Bad has a new email",
     "Hint: Who invited Homsar?",
     "Hint: The Cheat is not dead!",
