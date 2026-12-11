@@ -180,6 +180,7 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - Landscape layout for the phone home screen (currently probably just portrait-friendly).
 - Add to Home Screen support: a web app manifest with icons so the phone layout opens full screen like a real app. Pairs with a simple service worker for offline (see "Technical").
 - Add a message, notification, or pop-up somewhere that lets the user know that the desktop version is a much better experience and in fact does not look like the phone app at all, but is a desktop with better features and aesthetics.
+- Built-in/native on-screen keyboard for phone and potentially tablet so that the pop-up keyboard on mobile (and tablet) doesn't disrupt the site as it does currently
 
 ## Content and pages
 
