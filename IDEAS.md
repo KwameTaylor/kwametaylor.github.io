@@ -181,6 +181,7 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - Add to Home Screen support: a web app manifest with icons so the phone layout opens full screen like a real app. Pairs with a simple service worker for offline (see "Technical").
 - Add a message, notification, or pop-up somewhere that lets the user know that the desktop version is a much better experience and in fact does not look like the phone app at all, but is a desktop with better features and aesthetics.
 - Built-in/native on-screen keyboard for phone and potentially tablet so that the pop-up keyboard on mobile (and tablet) doesn't disrupt the site as it does currently
+- A pop-up notification that looks similar to an iPhone pop-up notification window that pops up after the user slides up to unlock the lock screen and is on the home screen - It should say something to the effect of that the main or full or better or full concept (however we decided to word it) version of the website can only be viewed on computer browser (tablet is a close second since it's like the desktop version except still with a buggy terminal because of the on-screen keyboard popping up, and I'm sure other drawbacks, although on the plus side you can drag the windows with your finger which is satisfying)
 
 ## Content and pages
 
