@@ -627,6 +627,13 @@ body.consummate .hero h1 em { transform: scale(1.35) rotate(-8deg); color: var(-
   .phdock.tabs .ic > i svg { width: 24px; height: 24px; }
   .phdock .ic[aria-current="page"] > i { background: var(--sel); color: var(--on-sel); }
   .phdock .ic[aria-current="page"] { font-weight: 600; }
+  /* A small phone held sideways: a slim dock, each icon beside its name */
+  @media (max-height: 440px) {
+    .phdock, .phdock.tabs { left: 6%; right: 6%; bottom: calc(6px + env(safe-area-inset-bottom, 0px)); padding: 5px 8px; border-radius: 20px; }
+    .phdock .ic, .phdock.tabs .ic { flex-direction: row; justify-content: center; gap: 7px; font-size: 13px; }
+    .phdock .ic > i, .phdock.tabs .ic > i { width: 34px; height: 34px; border-radius: 10px; box-shadow: 1.5px 1.5px 0 var(--shadow); }
+    .phdock .ic > i svg, .phdock.tabs .ic > i svg { width: 20px; height: 20px; }
+  }
   @media (max-width: 360px) { .w-proj p { font-size: 13px; } .w-svc a.s { font-size: 13.5px; } }
 
   .hero { position: relative; left: auto; top: auto; }
