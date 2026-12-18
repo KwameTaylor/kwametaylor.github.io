@@ -33,6 +33,8 @@ fs.readFileSync(path.join(__dirname, "questions.txt"), "utf8").split("\n").forEa
   if (want.split("/").indexOf(got) > -1) { ok++; return; }
   bad++; console.log("want " + want.padEnd(16) + " got " + got.padEnd(13) + " " + q);
 });
+/* Every question button in asks has to get a real answer. */
+(S.asks || []).forEach(function (q) { if (idOf(answer(q)) === "miss") { bad++; console.log("ask \"" + q + "\" gets the dead end"); } else ok++; });
 /* Every topic the dead-end reply suggests has to lead back to its own answer. */
 S.facts.forEach(function (f) { if (f.topic && idOf(answer(f.topic)) !== f.id) { bad++; console.log("topic \"" + f.topic + "\" of " + f.id + " leads to " + idOf(answer(f.topic))); } });
 if (!all) {

@@ -64,6 +64,8 @@ Only `name` and `text` are required. Without `link` the page says a link is comi
 
 **Test the terminal's answers.** `tests/terminal/questions.txt` lists visitor questions and the `id` of the fact that should answer each one. Run `node tests/terminal/run.js` to see which ones miss or get the wrong answer, or `node tests/terminal/run.js "your question"` to try one.
 
+**Change the terminal's question buttons.** On phones and tablets the terminal shows a row of questions to tap, so nobody has to type on a small keyboard. Edit `asks`. Each one must get a real answer; the test script checks.
+
 **Add a terminal hint.** Edit `tips` (lines like "Try: fig") or `secrets` (what `cat .secrets` lists).
 
 **Add a terminal command.** New commands are code, in `assets/js/site.js`. Search for `if (v === "exit"` and add a line above it:

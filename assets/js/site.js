@@ -234,11 +234,17 @@
 
     /* Terminal */
     var tout = $("#tout"), ti = $("#ti"), pages = ["services", "projects", "design", "about", "contact"];
-    if (S.tips && S.tips.length) {
+    /* On a phone the terminal says so, and it leads with question buttons instead of a hint. */
+    var place = function () { return phone.matches ? "phone" : "desktop"; };
+    var tip = function () {
+      if (!S.tips || !S.tips.length) return;
       var tp = document.createElement("p"); tp.className = "tip";
       tp.textContent = S.tips[Math.floor(Math.random() * S.tips.length)];
-      tout.appendChild(tp);
-    }
+      tout.appendChild(tp); tout.scrollTop = 1e6;
+    };
+    var asked = 0, tipped = !phone.matches;
+    if (phone.matches) $("p", tout).innerHTML = "This is Kwame's phone. Ask me about them: tap a question below, or type your own.";
+    else tip();
     var say = function (t) { var p = document.createElement("p"); p.innerHTML = t; tout.appendChild(p); tout.scrollTop = 1e6; };
     var stop = "a an the is are was were be been do does did i im ive id you youre youve youd your yours u he his him they them their what whats who whos where when how hows which why can could would should will tell me my about of in on at for to and or with has have had kwame kwames s it its this that there any some ever just also so as by from if into please hey see show list view stuff thing things".split(" ");
     /* Lowercase, drop apostrophes ("what's" becomes "whats"), and split into words, keeping $ for "$32k". */
@@ -289,15 +295,14 @@
       var t = near.concat(rest).slice(0, 3);
       return "I don't have that on file. Try asking about " + t[0] + ", " + t[1] + ", or " + t[2] + ". Or type open contact to ask Kwame directly.";
     };
-    $("#tf").addEventListener("submit", function (e) {
-      e.preventDefault();
-      var v = ti.value.trim(), w = v.toLowerCase().split(/\s+/); ti.value = "";
+    var run = function (v) {
+      var w = v.toLowerCase().split(/\s+/);
       if (!v) return;
       say("<b>kwame $</b> " + esc(v));
       /* less, more, head, tail, and bat read a file the same way cat does */
       var reader = /^(less|more|head|tail|bat)$/.test(w[0]) ? w[0] : "cat";
       if (reader !== "cat") { w = ["cat", w[w.length - 1] === w[0] ? "" : w[w.length - 1]]; }
-      if (w[0] === "help") say("This is Kwame's desktop. Ask me about them in plain words, for example: what did Kwame do at GiveDirectly? What do they build? Commands: ls, open &lt;page&gt;, clear.");
+      if (w[0] === "help") say("This is Kwame's " + place() + ". Ask me about them in plain words, for example: what did Kwame do at GiveDirectly? What do they build? Commands: ls, open &lt;page&gt;, clear.");
       else if (w[0] === "ls" && (w[1] === "-a" || w[1] === "-la" || w[1] === "-al")) say(".  ..  .secrets  " + pages.map(function (p) { return p + ".html"; }).join("  "));
       else if (w[0] === "ls") say(pages.map(function (p) { return p + ".html"; }).join("  "));
       else if (/^(nano|vim|vi|emacs|edit)$/.test(w[0])) say(esc(w[0]) + ": " + esc(w[1] || "file") + " is read-only. You can look, but you can't touch.");
@@ -307,7 +312,26 @@
       else if (w[0] === "open") say("No page called " + esc(w[1] || "") + ". Try ls.");
       else if (w[0] === "clear") tout.innerHTML = "";
       else if (!egg(v)) say(esc(answer(v)));
+      /* The hint a phone skipped at the start arrives after a few questions */
+      if (!tipped && ++asked === 3) { tipped = true; tip(); }
+    };
+    $("#tf").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var v = ti.value.trim(); ti.value = "";
+      run(v);
     });
+    /* Question buttons: tap one to ask it. The keyboard stays down, and a used button leaves the row. */
+    var asks = $("#asks");
+    if (asks && S.asks && S.asks.length) {
+      var fill = function () { asks.innerHTML = S.asks.map(function (q) { return '<button type="button">' + esc(q) + "</button>"; }).join(""); };
+      fill();
+      asks.addEventListener("click", function (e) {
+        var b = e.target.closest("button"); if (!b) return;
+        e.stopPropagation();
+        var q = b.textContent; b.remove(); if (!asks.children.length) fill();
+        asks.scrollLeft = 0; run(q);
+      });
+    }
     $("#term").addEventListener("click", function (e) { if (!e.target.closest("a")) ti.focus(); });
 
     /* Windows: drag by the title bar, minimize to the dock, restore from it */

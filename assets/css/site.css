@@ -357,6 +357,14 @@ dialog .big img { position: absolute; inset: 0; width: 100%; height: 100%; objec
   .st .keys { display: none; }
   .ring, .planet { display: none; }
 }
+/* Terminal question buttons, wherever typing means an on-screen keyboard */
+@media (max-width: 900px), (pointer: coarse) {
+  .term .asks { display: flex; gap: 8px; overflow-x: auto; flex: none; padding: 10px 14px 2px; margin: 6px -14px 0; scrollbar-width: none; border-top: 1px solid #2e2e2e; }
+  .term .asks::-webkit-scrollbar { display: none; }
+  .term .asks button { flex: none; border: 1px solid #efede7; border-radius: 99px; background: none; color: #efede7; font: 14px/1 var(--serif); padding: 8px 12px; white-space: nowrap; cursor: pointer; }
+  .term .asks button:active { background: var(--sel); border-color: var(--sel); color: #111111; }
+  .term .asks button:focus-visible { outline: 2px solid var(--sel); outline-offset: 2px; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   @view-transition { navigation: none; }
@@ -616,7 +624,13 @@ body.consummate .hero h1 em { transform: scale(1.35) rotate(-8deg); color: var(-
   .desk .termwin.sheet .term input { font-size: 16px; }
   body .desk .win.sheet { bottom: var(--kb, 0px); max-height: min(86dvh, calc(var(--vvh, 100dvh) - 8px)); }
   .desk .termwin.sheet { height: min(74dvh, calc(var(--vvh, 100dvh) - 8px)); }
-  .desk .termwin.sheet #tout { overflow-y: auto; min-height: 0; }
+  .desk .termwin.sheet #tout { overflow-y: auto; min-height: 0; display: flex; flex-direction: column; }
+  /* Output gathers at the bottom, next to the input, the way a chat does */
+  .desk .termwin.sheet #tout > :first-child { margin-top: auto; }
+  .desk .termwin.sheet .term { padding: 12px 0 10px; }
+  .desk .termwin.sheet #tout, .desk .termwin.sheet .term form { padding-inline: 14px; }
+  .desk .termwin.sheet .term form { padding-top: 10px; }
+  .desk .termwin.sheet .term .asks { margin: 6px 0 0; }
   .lk-notes .nt header i.svg { display: grid; place-items: center; }
   .lk-notes .nt header i.svg svg { width: 70%; height: 70%; }
   .desk .win.sheet.dragging { animation: none; transition: none; }

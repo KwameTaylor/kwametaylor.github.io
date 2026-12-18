@@ -385,6 +385,24 @@ window.SITE = {
     "Hint: Seven figures, one business card"
   ],
 
+  /* Questions shown as buttons above the terminal's input on phones and tablets, so a visitor can ask
+     without typing. Each one is sent to the terminal exactly as written, so it has to match a fact:
+     tests/terminal/run.js checks that. Short ones fit best. */
+  asks: [
+    "What does Kwame do?",
+    "Why hire Kwame?",
+    "Current role?",
+    "Open to remote work?",
+    "What roles is Kwame looking for?",
+    "What services does Kwame offer?",
+    "What did Kwame do at GiveDirectly?",
+    "Proudest accomplishment?",
+    "Technical skills?",
+    "Is Kwame available?",
+    "Tell me a fun fact",
+    "How do I contact Kwame?"
+  ],
+
   /* What "cat .secrets" prints. A few commands, never all of them. */
   secrets: ["draw", "fig", "save", "kern", "rickroll", "comic sans", "trogdor", "coffee"],
 
