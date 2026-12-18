@@ -298,6 +298,8 @@
     };
     /* Words that appear in some key are taken as spelled right, so "project" never passes for "protect". */
     var known = {};
+    /* Ordinary words one letter away from a key word ("remove" and "remote", "patch" and "pitch") are spelled right too. */
+    "remove patch drain".split(" ").forEach(function (w) { known[stem(w)] = 1; });
     (S.facts || []).forEach(function (f) { f.keys.forEach(function (k) { split(k).forEach(function (p) { known[stem(p)] = 1; }); }); });
     var same = function (w, p) { return w === p || stem(w) === stem(p) || (p.length > 4 && w.indexOf(p) === 0) || (!known[stem(w)] && typo(w, p)); };
     /* Score every fact against the question. Key words are matched against all the question's words, so

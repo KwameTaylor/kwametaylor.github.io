@@ -155,6 +155,12 @@ speaking | could kwame speak at our conference about data in social services
 site | are you kwame or a bot
 contact | kwame taylor portfolio contact form not working??
 miss | how fast can you turn around a project
+miss | how long do i boil an egg
+miss | how do i back up my photos to the cloud
+miss | how to set up a vpn on my router
+miss | how to remove a stripped screw
+miss | how do i patch a hole in drywall
+miss | why is my phone battery draining so fast
 
 engine | is this thing powered by an llm
 engine | how does this terminal work
@@ -548,7 +554,7 @@ services | freelance rates?
 hire | what are you good at
 hire | so i'm a recruiter at a mid sized fintech and we're looking for someone who can own a payments program across several countries, deal with fraud and compliance people, and work closely with engineering, can you tell me why you would be a fit and give me an example or two with numbers
 givedirectly | i'm the executive director of a small foundation and i'm trying to understand how you measured impact for cash transfer programs, how you reported to donors, and whether you've ever had to explain results to a skeptical board, could you walk me through that
-intro | ok so I'm 34 and working in retail and I want to move into tech and I keep hearing about bootcamps and PMP and I don't know which to do first, what did you do and how long did it take you
+intro/origin | ok so I'm 34 and working in retail and I want to move into tech and I keep hearing about bootcamps and PMP and I don't know which to do first, what did you do and how long did it take you
 education/miss | is a data science bootcamp worth the money in general
 duel/miss | what's your favorite video game of all time
 

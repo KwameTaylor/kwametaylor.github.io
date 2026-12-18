@@ -170,9 +170,9 @@ window.SITE = {
      back to this answer if typed; the test script checks that.
      use instead of a reuses text from elsewhere in this file, such as "afrofuturism.intro". */
   facts: [
-    { id: "intro", keys: ["summary", "background", "introduce", "bio", "~yourself", "years experience", "how many years", "whats your deal", "~experience", "how much experience", "how long doing", "~name", "story"],
+    { id: "intro", keys: ["summary", "background", "introduce", "bio", "~yourself", "years experience", "how many years", "whats your deal", "~experience", "how much experience", "how long been doing", "~name", "story"],
       a: "Kwame is a PMP-certified technical program manager in Los Angeles with a data science background and 8+ years leading social impact programs." },
-    { id: "current", topic: "NLACRC", keys: ["~current", "~now", "nlacrc", "regional center", "job", "~role", "position", "~working on", "where work", "employer", "company", "who work for", "day job", "these days", "work now", "up to"],
+    { id: "current", topic: "NLACRC", keys: ["~current", "~now", "nlacrc", "regional center", "job", "~role", "position", "~working on", "where work", "employer", "company", "who work for", "day job", "these days", "work now", "you up to", "been up to"],
       a: "Since May 2025, Kwame has been the Change Management Project Manager and Business Transformation Lead at NLACRC, a regional center in Los Angeles serving 44,000+ people with developmental disabilities. Kwame leads organization-wide process redesign and data-informed change." },
     { id: "transfer", keys: ["nlacrc accomplish", "nlacrc achieve", "nlacrc impact", "case transfer", "cycle time", "smart form", "~shipped"],
       a: "At NLACRC Kwame designed, coded, and shipped a smart form and validation checklist that cut median inter-office case transfer time from 13 to 8 business days." },
