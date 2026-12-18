@@ -82,7 +82,7 @@ if (v === "hello") { say("Hi there."); return true; }
 
 Built in: `help`, `ls`, `ls -a`, `clear`, `cat .secrets` (also `less`, `more`, `head`, `tail`, `bat`), `open` plus a page name (`open contact`), `nano`, `vim`, `exit`, `quit`. Any question that matches a `facts` key also works.
 
-Hidden: `fig` (or `figure`), `rickroll`, `draw`, `save`, `kern`, `comic sans` (then `y` or `n`; `serif` undoes it), `coffee` (also `brew`, `make coffee`), `check email`, `rm -rf /`, `sudo hire kwame`, `xyzzy`, `fizzbuzz`, `motherlode`, `rosebud`, `kaching`, `dysentery`, `oregon trail`, `ford the river`, `caulk the wagon`, `its time to duel`, `trogdor` (or `burninate`), `homestar`, `homsar`, `strong bad`, `sbemail`, `the cheat`, `fhqwhgads`, `everybody everybody`, `consummate v`, `afrofuturism`, `sun ra`, `octavia`, `parable`.
+Hidden: `fig` (or `figure`), `rickroll`, `draw`, `save`, `kern`, `comic sans` (then `y` or `n`; `serif` undoes it), `coffee` (also `brew`, `make coffee`), `check email`, `rm -rf /`, `sudo hire kwame`, `xyzzy`, `fizzbuzz`, `motherlode`, `rosebud`, `kaching`, `dysentery`, `oregon trail`, `ford the river`, `caulk the wagon`, `its time to duel`, `trogdor` (or `burninate`), `homestar`, `homsar`, `strong bad`, `sbemail`, `the cheat`, `fhqwhgads`, `everybody everybody`, `consummate v`, `afrofuturism`, `sun ra`, `octavia`, `parable`, `snow` (and `snow off`).
 
 Not typed: the Konami code (up up down down left right left right B A) anywhere on the page.
 
@@ -118,6 +118,10 @@ This repository is public, including its history.
 ## Link previews
 
 When a page is shared on LinkedIn or in a message, the preview uses that page's title and description and the picture `assets/img/share.png`, a 1200 by 630 screenshot of the home page on a computer. If the home page changes enough that the picture looks out of date, take a new screenshot at the same size and replace the file. `sitemap.xml` lists the pages for search engines: add a line there when a page is added.
+
+## Snow
+
+From December 22 through 29, Los Angeles time, the home page gets snow: a drift on top of each window and flakes falling behind them. Visitors who ask for reduced motion get the drifts and no falling flakes. To see it on any other day, type `snow` in the terminal. The dates are near the end of `assets/js/site.js`: search for `snow(true)`.
 
 ## Light and dark
 

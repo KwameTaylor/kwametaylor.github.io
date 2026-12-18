@@ -915,9 +915,68 @@
       if (/^(dysentery|oregon trail|ford the river|caulk the wagon)$/.test(v)) { say(v === "ford the river" ? "You attempt to ford the river. Kwame's résumé floats. Your oxen do not." : v === "caulk the wagon" ? "You caulk the wagon and float across. Kwame approves of this process improvement." : "You have died of dysentery.\n\nHere lies a visitor. Should have typed open contact."); return true; }
       if (v === "fizzbuzz" || v === "fizz buzz") { var fb = []; for (var i = 1; i <= 15; i++) fb.push(i % 15 ? i % 5 ? i % 3 ? i : "Fizz" : "Buzz" : "FizzBuzz"); say(fb.join("\n") + "\n\nHired? Type open contact."); return true; }
       if (v === "motherlode" || v === "rosebud" || v === "kaching") { say(v === "motherlode" ? "Cheat activated. §50,000 Simoleons added to your household funds.\nKwame's rates are unchanged." : "Cheat activated. §1,000 Simoleons added. Try motherlode."); return true; }
+      if (v === "snow" || v === "let it snow" || v === "snow on") { snow(true); say("It never snows in Los Angeles. Except here, December 22 to 29. Type snow off to melt it."); return true; }
+      if (v === "snow off" || v === "melt" || v === "no snow") { snow(false); say("Melted. Back to 72 and sunny."); return true; }
       if (v === "exit" || v === "quit") { say("Bye."); setTimeout(function () { $('section[aria-label="Terminal"] .x').click(); }, 400); return true; }
       return false;
     };
+
+    /* Snow: December 22 through 29 in Los Angeles, or any day with the snow command. A drift settles on
+       top of every open window and follows it when it moves; flakes fall behind the windows. With
+       reduced motion the drifts stay and nothing falls. */
+    var snowOn = false, drifts = [], flakes = null, watch = null;
+    var driftPath = function (W) {
+      var H = 16, n = Math.max(3, Math.round(W / 34)), pts = [], i;
+      for (i = 0; i <= n; i++) pts.push([i / n * W, i === 0 || i === n ? H - 3 : 3 + Math.random() * 7]);
+      var d = "M1 " + H + " Q 0 " + (H - 5) + " " + pts[0][0] + " " + pts[0][1];
+      for (i = 1; i < pts.length; i++) { var mx = (pts[i - 1][0] + pts[i][0]) / 2, my = (pts[i - 1][1] + pts[i][1]) / 2; d += " Q " + pts[i - 1][0].toFixed(1) + " " + pts[i - 1][1].toFixed(1) + " " + mx.toFixed(1) + " " + my.toFixed(1); }
+      return d + " Q " + W + " " + (H - 5) + " " + (W - 1) + " " + H + " Z";
+    };
+    var placeDrift = function (o) {
+      var w = o.w, hidden = !w.offsetParent || w.classList.contains("sheet") || w.offsetWidth < 40;
+      o.el.style.display = hidden ? "none" : "";
+      if (hidden) return;
+      if (o.ow !== w.offsetWidth) { o.ow = w.offsetWidth; var rad = parseFloat(getComputedStyle(w).borderTopLeftRadius) || 0; o.inset = rad > 8 ? rad - 4 : -3; }
+      var W = w.offsetWidth - o.inset * 2;
+      if (o.W !== W) { o.W = W; o.el.setAttribute("viewBox", "0 0 " + W + " 16"); o.el.setAttribute("width", W); o.el.firstChild.setAttribute("d", driftPath(W)); }
+      o.el.style.left = (w.offsetLeft + o.inset) + "px"; o.el.style.top = (w.offsetTop - 13) + "px";
+      o.el.style.zIndex = w.style.zIndex || "";
+      if (o.el.previousSibling !== w && w.parentNode === desk) desk.insertBefore(o.el, w.nextSibling);
+    };
+    var placeDrifts = function () { drifts.forEach(placeDrift); };
+    var snow = function (on) {
+      if (on === snowOn) return; snowOn = on;
+      document.body.classList.toggle("snowing", on);
+      if (!on) {
+        drifts.forEach(function (o) { o.el.remove(); }); drifts = [];
+        if (flakes) { flakes.remove(); flakes = null; }
+        if (watch) { watch.m.disconnect(); if (watch.r) watch.r.disconnect(); removeEventListener("resize", placeDrifts); watch = null; }
+        return;
+      }
+      var m = new MutationObserver(placeDrifts), r = window.ResizeObserver ? new ResizeObserver(placeDrifts) : null;
+      $$(".desk .win, .desk .hero, .desk .wdg").forEach(function (w) {
+        if (w.classList.contains("hero") && !phone.matches) return;
+        var el = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        el.setAttribute("class", "drift"); el.setAttribute("height", 16); el.setAttribute("aria-hidden", "true");
+        el.appendChild(document.createElementNS("http://www.w3.org/2000/svg", "path"));
+        desk.appendChild(el);
+        var o = { w: w, el: el, W: 0 }; drifts.push(o);
+        m.observe(w, { attributes: true, attributeFilter: ["style", "class", "data-start"] }); if (r) r.observe(w);
+      });
+      watch = { m: m, r: r }; addEventListener("resize", placeDrifts);
+      placeDrifts(); setTimeout(placeDrifts, 1300);
+      if (!reduce) {
+        flakes = document.createElement("div"); flakes.className = "flakes"; flakes.setAttribute("aria-hidden", "true");
+        var html = "", count = phone.matches ? 16 : 34;
+        for (var i = 0; i < count; i++) {
+          var size = 4 + Math.round(Math.random() * 5), dur = (11 + Math.random() * 13).toFixed(1);
+          html += '<i style="left:' + (Math.random() * 100).toFixed(1) + "%;width:" + size + "px;height:" + size + "px;animation-duration:" + dur + "s," + (3 + Math.random() * 4).toFixed(1) + "s;animation-delay:-" + (Math.random() * 24).toFixed(1) + 's,0s"></i>';
+        }
+        flakes.innerHTML = html; desk.insertBefore(flakes, desk.firstChild);
+      }
+    };
+    var md = new Date().toLocaleDateString("en-US", { timeZone: "America/Los_Angeles", month: "numeric", day: "numeric" }).split("/");
+    if (+md[0] === 12 && +md[1] >= 22 && +md[1] <= 29) snow(true);
 
     /* Konami code, anywhere on the page */
     var seq = ["arrowup", "arrowup", "arrowdown", "arrowdown", "arrowleft", "arrowright", "arrowleft", "arrowright", "b", "a"], pos = 0;
