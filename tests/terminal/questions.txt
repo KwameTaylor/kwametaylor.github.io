@@ -155,6 +155,8 @@ speaking | could kwame speak at our conference about data in social services
 site | are you kwame or a bot
 contact | kwame taylor portfolio contact form not working??
 miss | how fast can you turn around a project
+miss | i am bored talk to me
+miss | what is the smallest country in the world
 miss | how long do i boil an egg
 miss | how do i back up my photos to the cloud
 miss | how to set up a vpn on my router
@@ -696,6 +698,7 @@ miss | How do you handle alerts and incidents?
 contact | Can you connect me with a reference?
 
 ## Questions nobody has written an answer for yet
+gap | What level is he, senior, staff, or principal?
 gap | does he hold any security clearance
 gap | can he travel, like 20% or so
 gap | How does he recover a program that is behind schedule?

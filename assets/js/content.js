@@ -220,7 +220,7 @@ window.SITE = {
       a: "A technical program manager leads complex technical programs that span multiple teams and organizations, coordinating multiple projects and integrating technical and business objectives. Kwame was a TPM at GiveDirectly, building the data and payment systems behind a $60M+ cash transfer portfolio." },
 
     /* NLACRC */
-    { id: "sops", keys: ["sop", "process", "standard", "training", "rollout", "staff", "process map", "redesigning processes", "process redesign"],
+    { id: "sops", keys: ["sop", "process", "standard", "training", "rollout", "train staff", "teach staff", "staff training", "staff adoption", "process map", "redesigning processes", "process redesign"],
       a: "Kwame leads process redesigns end to end: staff interviews, participatory design workgroups, process mapping, pilots, the agency's first SOPs, and a train-the-trainer rollout to 800+ case management staff across 3 offices." },
     { id: "metrics", topic: "the strategic plan", keys: ["metrics", "kpi", "kpis", "strategic plan", "governance", "measure", "roi", "prove", "baseline", "track metrics", "metrics track"],
       a: "Kwame co-leads NLACRC's 2027 to 2031 Strategic Plan, which Kwame co-developed with the Executive Director and external consultants. Kwame coaches objective owners on choosing priorities, metrics, timelines, and workgroups, and built the agency's first metrics framework and KPIs, starting from data it already collects to suit an early stage of data maturity." },
@@ -250,7 +250,7 @@ window.SITE = {
       a: "Kwame wrote the rule-based deduplication that isolated unique households across a 15-year, 8M+ record dataset, delivering GiveDirectly's 1 million households milestone and the data model behind its public visualization." },
     { id: "legacy-data", keys: ["data engineering", "legacy", "pandas", "schema", "dataset", "datasets", "reconcile", "messy data", "massive"],
       a: "Kwame re-engineered an 8M+ record legacy dataset in Python and pandas: reconciling name variants, ages, birthdates, multi-format locations, and currencies into one clean model." },
-    { id: "morocco", keys: ["morocco", "usaid", "liberia", "international", "countries"],
+    { id: "morocco", keys: ["morocco", "usaid", "liberia", "international", "which countries", "how many countries", "countries worked", "other countries"],
       a: "Their GiveDirectly work included a $12M USAID drought relief program in Morocco and a county-wide pilot in Maryland County, Liberia, built to lay groundwork for national rollout." },
     { id: "buildher", keys: ["buildher", "nairobi", "kenya", "cash plus", "women", "workforce", "skills training", "skills-training", "job training", "construction"],
       a: "In Nairobi Kwame ran a cash-plus program pairing cash transfers with BuildHer's construction training for women entering the trade, from program design through payments." },
@@ -307,7 +307,7 @@ window.SITE = {
       a: "Outside of work Kwame works on coding projects, ROM hacks, and games, and is into video games, Afrofuturism, music, and fashion. Try asking about music or Duel Magician." },
 
     /* About this site, and how to reach Kwame */
-    { id: "speaking", keys: ["conference", "conferences", "speak at", "speaker", "speaking", "workshop", "workshops", "panel", "keynote", "talk", "present"],
+    { id: "speaking", keys: ["conference", "conferences", "speak at", "speaker", "speaking", "workshop", "workshops", "panel", "keynote", "give talk", "public talk", "talk events", "present"],
       a: "Kwame has led workshops at conferences, including the Gift Conference in Oakland and UCLA's Call to Action Conference. To ask about speaking or a workshop, type open contact." },
     { id: "engine", keys: ["powered by", "llm you", "are you ai", "are you an ai", "how does this work", "how does the terminal work", "keyword", "keywords", "is this chatgpt", "is this ai", "is this an ai", "are you real", "are you human", "a real person", "llm", "canned", "gpt", "language model", "make stuff up", "makes stuff up", "hallucinate", "real person", "this chat"],
       a: "No AI here. The terminal matches keywords in your question to answers Kwame wrote, so plain questions work best." },
