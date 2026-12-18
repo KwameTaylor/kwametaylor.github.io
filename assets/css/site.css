@@ -312,7 +312,8 @@ dialog .big img { position: absolute; inset: 0; width: 100%; height: 100%; objec
 .compose input { border: 0; padding: 10px 8px; background: none; min-width: 0; width: 100%; }
 .compose textarea { display: block; width: 100%; border: 0; padding: 14px; min-height: 200px; resize: vertical; background: none; }
 .compose input::placeholder { color: var(--mute); opacity: .7; }
-.compose input:focus-visible, .compose textarea:focus-visible { outline: 2px solid var(--sel); outline-offset: -2px; }
+/* The accent alone is too pale to mark the current field on a light window, so a dark bar goes with it */
+.compose input:focus-visible, .compose textarea:focus-visible { outline: 2px solid var(--sel); outline-offset: -2px; box-shadow: inset 3px 0 0 var(--win-ink); }
 .compose .st { align-items: center; }
 .compose .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .btn { border: 1.5px solid var(--on-sel); background: var(--sel); color: var(--on-sel); padding: 4px 16px; cursor: pointer; font-size: 18px; }
@@ -544,7 +545,7 @@ body.consummate .hero h1 em { transform: scale(1.35) rotate(-8deg); color: var(-
   .compose .f label { padding-left: 2px; }
   .compose textarea { min-height: 112px; width: auto; margin: 14px 14px 4px 15%; width: calc(85% - 14px); padding: 10px 13px; border: 1.5px solid var(--line); border-radius: 18px 18px 4px 18px; background: var(--sel); color: var(--on-sel); resize: none; }
   .compose textarea::placeholder { color: var(--on-sel); opacity: .6; }
-  .compose textarea:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .compose textarea:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; box-shadow: none; }
   .page .compose .st { border-top: 0; align-items: center; padding: 6px 14px 14px; flex-wrap: nowrap; }
   .compose .st span { font-size: 13px; line-height: 1.25; }
   .compose .btn { border-radius: 99px; padding: 8px 18px; flex: none; }
@@ -608,7 +609,7 @@ body.consummate .hero h1 em { transform: scale(1.35) rotate(-8deg); color: var(-
   .ic { border: 0; background: none; padding: 0; cursor: pointer; color: var(--ink); display: flex; flex-direction: column; align-items: center; gap: 6px; font: 13px/1.15 var(--serif); text-align: center; }
   .ic > i { width: 56px; height: 56px; border: 1.5px solid var(--line); border-radius: 16px; box-shadow: 3px 3px 0 var(--shadow); background: var(--win); color: var(--win-ink); display: grid; place-items: center; font: italic 26px/1 var(--serif); overflow: hidden; transition: transform .12s; }
   .ic:active > i { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--shadow); }
-  .ic:focus-visible { outline: 0; } .ic:focus-visible > i { outline: 2px solid var(--sel); outline-offset: 3px; }
+  .ic:focus-visible { outline: 0; } .ic:focus-visible > i { outline: 2px solid var(--ink); outline-offset: 3px; }
   .ic > i img { width: 100%; height: 100%; object-fit: contain; padding: 3px; background: #fff; }
   .ic.i-term > i { background: #111111; color: var(--sel); font: 16px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
   .ic.i-sw > i { background: linear-gradient(90deg, #ffe24a 0 25%, #c9b3ec 25% 50%, #a9c8ee 50% 75%, #d99a6c 75%); }

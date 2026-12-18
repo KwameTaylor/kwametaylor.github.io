@@ -218,7 +218,7 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - Terminal output is now announced to screen readers. Still to do: make sure long eggs aren't announced in full by default.
 - Reduced motion: verify every animation (Trogdor flames, rickroll, boot screen, confetti, matrix) has a still alternative.
 - A "Plain mode" link that shows every page as a simple document with no desktop metaphor, for people who find the desktop confusing or are on assistive tech. Could also be what search engines index.
-- Check color contrast for every swatch accent against both themes, and nudge or disable swatches that fail. A small runtime contrast check could pick a readable text color on top of the accent.
+- If a darker swatch is ever added, add a small runtime contrast check that picks a readable text color on top of the accent. The six current accents were checked and need nothing (see "Built").
 - Skip links already exist; add landmark labels audit.
 - Test with VoiceOver on iOS and TalkBack on Android, since the phone layout is elaborate.
 - Make sure the business card image alt text matches the latest card design.
@@ -313,5 +313,6 @@ December 17, 2026:
 - Link previews: every page has Open Graph and Twitter tags, a canonical URL, and a 1200 by 630 share image. There is a `robots.txt` and a `sitemap.xml`, and a Person schema on the home page.
 - Snow on the windows from December 22nd through 29th, or any day with the terminal command `snow`.
 - Accessibility: terminal output is announced, the page behind the lock screen cannot take keyboard focus, and closing a sheet returns focus to what opened it.
+- Accent contrast: dark text on each of the six swatch colors measures 7.9 to 1 or better (Clay is the lowest, Yellow the highest at 14.6), in both themes. The one failure was the accent used alone as a focus ring on a light window, about 1.3 to 1; the contact form's fields now get a dark bar with the ring.
 
 Not checked yet, and worth a few minutes on real devices: Safari on an iPhone (everything was tested in Chromium only), the share sheet behind "Send myself the link," and how a real link preview looks on LinkedIn and in Messages.
