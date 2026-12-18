@@ -112,16 +112,17 @@ window.SITE = {
   /* status, year, and stack are optional. link is optional; without one the page says a link is coming.
      linkLabel is optional: the button text for the link. Without it the button names the site, e.g. "View on GitHub".
      image is optional: a screenshot path such as "assets/img/queue-tip.png". */
+  /* A sentence that says a description "will go here" is left off the page, so a placeholder never shows. */
   projects: [
     { name: "Queue Tip", status: "Python, Spotify API, Streamlit, Postgres",
       text: "Queue Tip is a personal web application I built to help me clear the 10,000 podcast episode backlog I have saved in my Spotify library. By automating this, I avoid decision fatigue and save time. I tell it what time of day it is, how much time I have, how I’m feeling, and what’s on my mind. It picks episodes that fit those preferences and generates a playlist automatically pushed to my Spotify for my morning and night listening routines. It prioritizes episodes I’ve had saved the longest or shows I’ve neglected, in addition to prioritizing new episodes for categories such as News or Stocks. A free local embedded model matches my plain-language requests to episode descriptions. Built in Python with Streamlit, the Spotify Web API, and Postgres with pgvector.", link: "https://queue-tip.streamlit.app/", linkLabel: "View on Streamlit", image: "" },
     { name: "Duel Magician", status: "In progress", stack: "Python, scikit-learn",
       text: "A deckbuilding companion for Yu-Gi-Oh! Duel Links.", link: "", image: "" },
     { name: "One million households", status: "GiveDirectly", year: "2021",
-      text: "GiveDirectly sent a cash transfer to its one millionth household in 2021. A note on my part in this will go here.",
+      text: "GiveDirectly sent a cash transfer to its one millionth household in 2021. I wrote the rule-based deduplication that isolated unique households across a 15-year, 8M+ record dataset with conflicting names, birthdates, locations, and currencies, and built the data model behind the public visualization.",
       link: "https://www.givedirectly.org/1-million-households", image: "" },
     { name: "SpotiScry", status: "Data science capstone", year: "2021",
-      text: "My capstone project. A short description will go here.",
+      text: "My data science capstone project: a model that predicts popularity on Spotify.",
       link: "https://github.com/SpotiScryers/SpotiScry", image: "" },
     { name: "Bachelorette Predictor", year: "2020",
       text: "A machine learning model that predicts how many weeks a contestant will last on The Bachelorette.",

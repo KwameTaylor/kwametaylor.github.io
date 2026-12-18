@@ -991,7 +991,8 @@
       btns.forEach(function (b, j) { b.classList.toggle("cur", j === c); b.setAttribute("aria-current", j === c); });
       $("#pmeta").textContent = [p.status, p.year, p.stack].filter(Boolean).join(" · ");
       $("#pname").textContent = p.name;
-      $("#ptext").textContent = p.text || "";
+      /* A placeholder sentence ("A short description will go here.") stays off the page */
+      $("#ptext").textContent = (p.text || "").replace(/[^.!?]*will go here[.!?]?/gi, "").trim();
       $("#ppath").textContent = "Projects / " + p.name;
       $("#pgo").innerHTML = p.link
         ? '<a class="cta" href="' + esc(p.link) + '" target="_blank" rel="noopener">' + esc(p.linkLabel || linkName(p.link)) + ' <b>↗︎</b></a>'
