@@ -512,6 +512,7 @@
     var openSheet = function (w) {
       if (!w || w.classList.contains("sheet")) return;
       w.classList.remove("closing"); w.style.transform = "";
+      w.sheetFrom = document.activeElement;
       w.classList.add("sheet"); w.style.zIndex = 70 + sheets.length; sheets.push(w);
       dim.classList.add("on"); document.body.classList.add("sheetopen");
       try { history.pushState({ sheet: w.getAttribute("aria-label") }, ""); } catch (e) {}
@@ -525,6 +526,9 @@
       w.classList.add("closing");
       setTimeout(function () { w.classList.remove("sheet", "closing"); w.style.zIndex = ""; w.style.transform = ""; }, reduce ? 0 : 200);
       if (!sheets.length) { dim.classList.remove("on"); document.body.classList.remove("sheetopen"); if (noteWaiting) deskNote(); }
+      /* Hand the keyboard back to whatever opened the sheet */
+      var from = w.sheetFrom; w.sheetFrom = null;
+      if (from && from !== document.body && document.contains(from) && w.contains(document.activeElement)) { try { from.focus({ preventScroll: true }); } catch (e) {} }
     };
     /* Once per visit, after the first unlock: a banner saying the site is a full desktop on a computer.
        It waits for any open sheet to close, leaves on its own after a while, and can be swiped away. */
@@ -641,13 +645,15 @@
     };
     tick2(); setInterval(tick2, 15000);
     var unlocked = false; try { unlocked = sessionStorage.getItem("unlocked") === "1"; } catch (e) {}
+    /* While locked, nothing behind the lock screen takes the keyboard or a screen reader */
+    var behind = function (on) { [].forEach.call(document.body.children, function (c) { if (c !== lk && c.tagName !== "SCRIPT") c.inert = on; }); };
     var unlock = function () {
       try { sessionStorage.setItem("unlocked", "1"); } catch (e) {}
       lk.style.transform = ""; document.body.classList.remove("locked"); tint();
-      lk.setAttribute("aria-hidden", "true"); lk.inert = true;
+      lk.setAttribute("aria-hidden", "true"); lk.inert = true; behind(false);
       setTimeout(deskNote, reduce ? 300 : 1100);
     };
-    if (phone.matches && !unlocked) { document.body.classList.add("locked"); tint(); }
+    if (phone.matches && !unlocked) { document.body.classList.add("locked"); tint(); behind(true); }
     else { lk.setAttribute("aria-hidden", "true"); lk.inert = true; }
     $$(".nt", lk).forEach(function (n) {
       if (n.tagName === "A") { n.addEventListener("click", unlock); return; }
@@ -663,7 +669,8 @@
       while (sheets.length) closeTop();
       $$(".nt.open", lk).forEach(function (o) { o.classList.remove("open"); });
       lk.removeAttribute("aria-hidden"); lk.inert = false; lk.style.transform = "";
-      document.body.classList.add("locked"); tint();
+      document.body.classList.add("locked"); tint(); behind(true);
+      var first = $("#lkopen"); if (first) first.focus();
       try { sessionStorage.removeItem("unlocked"); } catch (e) {}
     };
     var lb = document.createElement("button"); lb.type = "button"; lb.className = "lockbtn"; lb.setAttribute("aria-label", "Lock the phone");
@@ -683,7 +690,7 @@
     };
     foot.addEventListener("pointerup", lend); foot.addEventListener("pointercancel", lend);
     addEventListener("keydown", function (e) { if (e.key === "Escape" && sheets.length && phone.matches) sheetBack(); });
-    if (phone.addEventListener) phone.addEventListener("change", function () { while (sheets.length) closeTop(); if (!phone.matches) document.body.classList.remove("locked"); });
+    if (phone.addEventListener) phone.addEventListener("change", function () { while (sheets.length) closeTop(); if (!phone.matches) { document.body.classList.remove("locked"); behind(false); } });
 
     /* Double-click the Terminal's title bar to make it bigger; double-click again to put it back. */
     var tw = $('section[aria-label="Terminal"]');
