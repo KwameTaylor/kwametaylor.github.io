@@ -1122,6 +1122,13 @@
     var form = $("#form"), status = $("#fstatus"), send = $("#send");
     var about = new URLSearchParams(location.search).get("about");
     if (about) $("#subject").value = about.slice(0, 120);
+    /* Phone: the form reads as a message thread. Kwame's side opens it; the visitor's reply is the form. */
+    var svcAsked = about && (S.services || []).filter(function (s) { return s.name === about; })[0];
+    $("h1", form).insertAdjacentHTML("afterend", '<div class="thread" aria-hidden="true"><div class="who">' +
+      (S.portrait ? '<img src="' + esc(S.portrait) + '" alt="">' : "<i>K</i>") + "<span><b>Kwame V. Taylor</b><small>Replies by email</small></span></div>" +
+      '<p class="bub">Hi, I\'m Kwame. Tell me what you\'re working on, or just say hello.</p>' +
+      (svcAsked ? '<p class="bub">You\'re asking about ' + esc(svcAsked.name.charAt(0).toLowerCase() + svcAsked.name.slice(1)) + ". A few details about what you have now will help me answer.</p>" : "") +
+      "</div>");
     /* Subject suggestions: every service by name, plus the two other reasons people write */
     $("#topics").innerHTML = (S.services || []).map(function (s) { return s.name; }).concat(["A role or job opportunity", "Something else"]).map(function (t) { return '<option value="' + esc(t) + '">'; }).join("");
     form.addEventListener("submit", function (e) {
