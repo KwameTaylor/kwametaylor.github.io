@@ -268,12 +268,15 @@
     if (S.facts && !S.svcFacts) {
       S.svcFacts = true;
       (S.services || []).forEach(function (sv) {
+        if (!sv || !sv.name) return;
         var keys = (sv.asks || []).slice();
         sv.name.toLowerCase().split(/ and | with /).forEach(function (part) {
-          var w = part.split(" "); if (w.length < 2) return;
-          var two = w.slice(-2).join(" "); keys.push(two);
+          var w = part.split(" "), two = w.slice(-2).join(" ");
+          /* A one-word half ("SOPs") is too loose a key alone, so it only counts next to a word like "included" */
+          if (w.length > 1) keys.push(two);
           ["included", "includes", "get", "deliverables", "package", "service", "involve", "details"].forEach(function (x) { keys.push(two + " " + x); });
         });
+        if (sv.name.indexOf(" ") < 0) keys.push(sv.name.toLowerCase());
         var inc = (sv.includes || []).map(function (x) { return x.charAt(0).toLowerCase() + x.slice(1); }).join("; ");
         S.facts.push({ id: "svc-" + sv.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"), keys: keys,
           a: sv.name + ": " + sv.line + (inc ? " It includes " + inc + "." : "") + " Type open services to see them all, or open contact to ask about this one." });
@@ -299,7 +302,7 @@
     /* Words that appear in some key are taken as spelled right, so "project" never passes for "protect". */
     var known = {};
     /* Ordinary words one letter away from a key word ("remove" and "remote", "patch" and "pitch") are spelled right too. */
-    "remove patch drain".split(" ").forEach(function (w) { known[stem(w)] = 1; });
+    "remove patch drain passive".split(" ").forEach(function (w) { known[stem(w)] = 1; });
     (S.facts || []).forEach(function (f) { f.keys.forEach(function (k) { split(k).forEach(function (p) { known[stem(p)] = 1; }); }); });
     var same = function (w, p) { return w === p || stem(w) === stem(p) || (p.length > 4 && w.indexOf(p) === 0) || (!known[stem(w)] && typo(w, p)); };
     /* Score every fact against the question. Key words are matched against all the question's words, so
@@ -321,10 +324,18 @@
     var answer = function (q) {
       var facts = S.facts || [], scored = match(q), best = null, n = words(q).length;
       /* A one-word question ("projects") can be answered by a weak key; longer ones need a full point. */
-      /* Requests for something else entirely ("write me a poem about spreadsheets"), and for advice or opinions
-         ("should I get a PMP"), get the dead end, whatever words they share with an answer. */
-      var off = /\b(write|compose|sing) me\b|^\s*translate\b|\bstock price\b|\bshould i (get|go|learn|take|study|do|become|switch|quit|use|try)\b|\byou recommend\b|\bwhat advice\b|\bwhich is better\b|\bwhat do (you|u) think (of|about)\b/i.test(q);
-      if (!off) scored.forEach(function (s) { if (s.score >= (n === 1 ? 0.5 : 1) && (!best || s.score > best.score || (s.score === best.score && best.f.id === "services" && /^svc-/.test(s.f.id)))) best = s; });
+      /* Requests for something else entirely ("write me a poem about spreadsheets") get the dead end, whatever
+         words they share with an answer. So do requests for advice or an opinion ("should I get a PMP"), unless
+         the best answer is about working with Kwame ("should I use the contact form"). */
+      var off = /\b(write|compose|sing) me\b(?!.*\b(quote|proposal|estimate)\b)|^\s*translate\b|\bstock price\b/i.test(q);
+      var advice = /\bshould i (get|go|learn|take|study|do|become|switch|quit|use|try)\b|\byou recommend\b|\bwhat advice\b|\bwhich is better\b|\bwhat do (you|u) think (of|about)\b/i.test(q);
+      /* A question that names a past employer is about Kwame's work there, not about a service for sale. */
+      var past = /\b(givedirectly|give directly|nlacrc|regional center|fierce)\b/i.test(q);
+      if (!off) scored.forEach(function (s) {
+        if (past && /^(svc-.*|services)$/.test(s.f.id)) return;
+        if (s.score >= (n === 1 ? 0.5 : 1) && (!best || s.score > best.score || (s.score === best.score && best.f.id === "services" && /^svc-/.test(s.f.id)))) best = s;
+      });
+      if (best && advice && !/^(contact|services|rates|remote|svc-.*)$/.test(best.f.id)) { best = null; off = true; }
       if (best) return text(best.f);
       /* Nothing but small words ("who are you", "what do you do") and no key for them: the introduction. */
       if (!n && !off && facts.length) return text(facts[0]);
@@ -978,7 +989,15 @@
       if (v === "motherlode" || v === "rosebud" || v === "kaching") { say(v === "motherlode" ? "Cheat activated. §50,000 Simoleons added to your household funds.\nKwame's rates are unchanged." : "Cheat activated. §1,000 Simoleons added. Try motherlode."); return true; }
       if (v === "snow" || v === "let it snow" || v === "snow on") { snow(true); say("It never snows in Los Angeles. Except here, December 22 to 29. Type snow off to melt it."); return true; }
       if (v === "snow off" || v === "melt" || v === "no snow") { snow(false); say("Melted. Back to 72 and sunny."); return true; }
-      if (v === "exit" || v === "quit" || /^(bye|goodbye|good bye|bye bye|see ya|see you|cya|later)[.!]*$/.test(v)) { say("Bye."); setTimeout(function () { $('section[aria-label="Terminal"] .x').click(); }, 400); return true; }
+      if (v === "exit" || v === "quit" || /^(ok |okay |thanks |thank you )?(bye|goodbye|good bye|bye bye|see ya|see you|see you later|cya|later)( kwame| now| for now)?[.!]*$/.test(v)) {
+        say("Bye.");
+        setTimeout(function () {
+          var tw = $('section[aria-label="Terminal"]');
+          if (tw.classList.contains("min") || (phone.matches && sheets[sheets.length - 1] !== tw)) return;
+          $(".x", tw).click();
+        }, 400);
+        return true;
+      }
       return false;
     };
 

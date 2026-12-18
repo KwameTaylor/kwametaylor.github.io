@@ -607,7 +607,7 @@ households/rates/svc-record-deduplication-and-matching | price for dedupe
 svc-process-mapping-and-sops | my team has no written procedures, everything is in peoples heads. can you help
 svc-graphic-design-and-visual-identity | logo + colors + fonts, is that one package?
 services | how fast can you finish a data cleanup
-services | what do i get at the end of record matching
+services/svc-record-deduplication-and-matching | what do i get at the end of record matching
 svc-business-cards-with-data-viz | busines card design how does it work
 svc-automation-tools-and-workflows | can you connect quickbooks to my spreadsheet
 svc-graphic-design-and-visual-identity | formal inquiry: what are your rates for a full visual identity package for a small nonprofit?
@@ -654,7 +654,55 @@ svc-record-deduplication-and-matching | how long will matching records take
 contact | is there a free consult
 services | which of your services is best for a founder just starting out
 
+## Found in a second review and a recruiter list, December 17, 2026
+# Advice and opinion questions get the dead end unless the best answer is about working with Kwame.
+# A question that names a past employer never gets a service for sale.
+contact | Should I use the contact form?
+contact | Do you recommend a call or email?
+services | Which service would you recommend for a small business?
+services/svc-spreadsheet-cleanup/svc-data-consolidation | Should I go with spreadsheet cleanup or data consolidation?
+rates | Can you write me a quote?
+remote | What do you think of remote work?
+contact | How do I connect with you?
+contact | Let's connect
+contact | I'd love to connect about a role
+givedirectly/households | What did you do with duplicate records at GiveDirectly?
+givedirectly | Tell me about your manual work at GiveDirectly
+methods | What's the difference between agile and scrum?
+skills | What Python packages do you use?
+current | Do you love it at NLACRC?
+svc-automation-tools-and-workflows | What's included in the automation service?
+svc-process-mapping-and-sops | What's included in SOPs?
+svc-record-deduplication-and-matching | What does the deduplication service include?
+current | current title?
+intro | how many yrs of exp as a tpm
+availability | when could he start if we moved fast
+industries | Does he have healthcare or nonprofit experience specifically?
+roles | Is he open to a senior program manager title instead of TPM?
+roles | is he actively interviewing or just passive
+scale | Tell me about the biggest program he has run end to end.
+contact | Would you be up for coffee if I am in LA next month?
+availability | whats his notice period
+employment | contract or full time, wich does he prefer
+resume | Is there a resume I can download?
+methods | agile or waterfall, which does he default to
+vendors | has he managed external vendors or contracts
+skills | can he write sql himself or does he rely on analysts
+current | Are you still at NLACRC?
+speaking | Do you ever speak at events or meetups?
+location | where is he based
+miss | Have you worked with vector databases?
+miss | How do you handle alerts and incidents?
+contact | Can you connect me with a reference?
+
 ## Questions nobody has written an answer for yet
+gap | does he hold any security clearance
+gap | can he travel, like 20% or so
+gap | How does he recover a program that is behind schedule?
+gap | has he ever had to kill a project, what happened
+gap | How does he get things done with teams that do not report to him?
+gap | How many programs does he usually run at the same time?
+gap | What does he do in the first 90 days on a new program?
 gap | how many revisions do i get
 gap | do you sign nda
 gap | how do i send you my files securely

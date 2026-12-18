@@ -69,7 +69,7 @@ window.SITE = {
   },
   { 
     name: "Graphic design and visual identity", 
-    asks: ["visual identity", "identity package", "logo files", "logo concepts", "logo colors", "colors fonts", "file formats logo", "vector", "brand identity", "need logo"],
+    asks: ["visual identity", "identity package", "logo files", "logo concepts", "logo colors", "colors fonts", "file formats logo", "vector file", "vector files", "vector logo", "brand identity", "need logo"],
     line: "A cohesive set of logo, color palette, and typography.",
     includes: [
       "A variety of directions to choose from", 
@@ -79,7 +79,7 @@ window.SITE = {
   },
   { 
     name: "Automation tools and workflows", 
-    asks: ["automation", "connect apps", "connect quickbooks", "data entry", "copying data", "copy paste", "copy-paste", "alerts", "form submitted", "manual work", "by hand", "connect", "quickbooks"],
+    asks: ["automation", "connect apps", "connect quickbooks", "data entry", "copying data", "copy paste", "copy-paste", "automatic alerts", "alerts when", "form submitted", "manual work", "by hand", "connect my apps", "connect spreadsheet", "automation service", "automation include", "quickbooks"],
     line: "Repetitive tasks handled in the background so you don't have to.",
     includes: [
       "Custom connections between your existing apps", 
@@ -99,7 +99,7 @@ window.SITE = {
   },
   { 
     name: "Record deduplication and matching", 
-    asks: ["dedupe", "duplicate records", "duplicated records", "duplicate contacts", "duplicate patients", "entered twice", "listed twice", "listed three times", "different spellings", "appear in both", "two lists", "matching records", "record matching", "merge duplicates", "mailchimp", "duplicates"],
+    asks: ["dedupe", "deduplication service", "deduplication include", "duplicate records", "duplicated records", "duplicate contacts", "duplicate patients", "entered twice", "listed twice", "listed three times", "different spellings", "appear in both", "two lists", "matching records", "record matching", "merge duplicates", "mailchimp", "duplicates"],
     line: "Years of duplicate, mismatched entries reconciled into one reliable list.",
     includes: [
       "Custom matching rules for names, dates, and locations", 
@@ -170,25 +170,25 @@ window.SITE = {
      back to this answer if typed; the test script checks that.
      use instead of a reuses text from elsewhere in this file, such as "afrofuturism.intro". */
   facts: [
-    { id: "intro", keys: ["summary", "background", "introduce", "bio", "~yourself", "years experience", "how many years", "whats your deal", "~experience", "how much experience", "how long been doing", "~name", "story"],
+    { id: "intro", keys: ["summary", "background", "introduce", "bio", "~yourself", "years experience", "how many years", "whats your deal", "~experience", "how much experience", "how long been doing", "~name", "story", "yrs", "yrs exp", "years exp"],
       a: "Kwame is a PMP-certified technical program manager in Los Angeles with a data science background and 8+ years leading social impact programs." },
-    { id: "current", topic: "NLACRC", keys: ["~current", "~now", "nlacrc", "regional center", "job", "~role", "position", "~working on", "where work", "employer", "company", "who work for", "day job", "these days", "work now", "you up to", "been up to"],
+    { id: "current", topic: "NLACRC", keys: ["~current", "~now", "nlacrc", "regional center", "job", "~role", "position", "~working on", "where work", "employer", "company", "who work for", "day job", "these days", "work now", "you up to", "been up to", "title", "job title"],
       a: "Since May 2025, Kwame has been the Change Management Project Manager and Business Transformation Lead at NLACRC, a regional center in Los Angeles serving 44,000+ people with developmental disabilities. Kwame leads organization-wide process redesign and data-informed change." },
     { id: "transfer", keys: ["nlacrc accomplish", "nlacrc achieve", "nlacrc impact", "case transfer", "cycle time", "smart form", "~shipped"],
       a: "At NLACRC Kwame designed, coded, and shipped a smart form and validation checklist that cut median inter-office case transfer time from 13 to 8 business days." },
 
     /* Hiring: roles, availability, and how Kwame works */
-    { id: "roles", keys: ["targeting", "new role", "new roles", "looking for", "kind of role", "type of role", "what roles", "job search", "next role", "seeking", "kind of job", "job want", "dream job", "ideal role", "ideal job"],
+    { id: "roles", keys: ["targeting", "new role", "new roles", "looking for", "kind of role", "type of role", "what roles", "job search", "next role", "seeking", "kind of job", "job want", "dream job", "ideal role", "ideal job", "interviewing", "passive", "tpm roles", "manager title", "open to title"],
       a: "Kwame is looking at technical program manager, change management, business transformation, strategy, and implementation manager roles, in tech, fintech, and social impact." },
     { id: "remote", topic: "remote work", keys: ["remote", "hybrid", "relocate", "relocation", "in person", "in-person", "onsite", "on site", "time zone", "office", "wfh", "work from home", "would move", "willing move", "remotely", "remote work", "open to remote", "work remotely", "same city", "over zoom", "zoom"],
       a: "Kwame is open to remote work, hybrid roles in LA County, and in-person roles in Los Angeles. Kwame has worked across time zones before, including early-morning standing meetings with a team in Morocco, and is open to remote teams based in places like London or East Africa." },
-    { id: "availability", topic: "availability", keys: ["availability", "available", "notice", "notice period", "start date", "when can", "opportunities", "new opportunity", "looking for work", "open to work", "job hunting", "job hunt", "hiring", "on the market", "available hire", "for hire"],
+    { id: "availability", topic: "availability", keys: ["availability", "available", "notice", "notice period", "start date", "when can", "opportunities", "new opportunity", "looking for work", "open to work", "job hunting", "job hunt", "hiring", "on the market", "available hire", "for hire", "could start", "can start", "when start", "soonest"],
       a: "Kwame is open to new opportunities that are a strong fit and would give a standard two weeks' notice. Type open contact to talk about a role." },
     { id: "employment", keys: ["full time", "full-time", "fulltime", "contract", "contractor", "part time", "part-time", "permanent", "w2", "1099", "contract work", "open to contract"],
       a: "Kwame is open to both full-time roles and contract work. Type open contact to talk about either." },
-    { id: "industries", keys: ["industries", "industry", "sector", "sectors", "mission areas", "mission", "cause", "causes"],
+    { id: "industries", keys: ["industries", "industry", "sector", "sectors", "mission areas", "mission", "cause", "causes", "healthcare experience", "nonprofit experience"],
       a: "Kwame's top areas are tech, fintech, startups, and social impact, especially work on ending global poverty and supporting marginalized communities. Kwame is also interested in design, music, and video games." },
-    { id: "scale", keys: ["team size", "size teams", "how big", "~budget", "~budgets", "biggest budget", "largest", "scale", "how many people", "managed", "biggest project", "largest project", "ever led", "how big teams", "teams managed", "teams led"],
+    { id: "scale", keys: ["team size", "size teams", "how big", "~budget", "~budgets", "biggest budget", "largest", "scale", "how many people", "managed", "biggest project", "largest project", "ever led", "how big teams", "teams managed", "teams led", "biggest program", "largest program"],
       a: "At GiveDirectly Kwame led technical delivery for a $60M+ cash transfer portfolio in 8 countries, ran $300K to $500K mobile-money payment cycles, and built systems used by hundreds of field officers. At NLACRC Kwame rolls out new processes to all 1,000+ staff across 3 offices." },
     { id: "hands-on", keys: ["hands-on", "hands on", "high-level", "high level", "strategy", "strategic", "big picture", "in the weeds", "individual contributor", "write code", "still code"],
       a: "Kwame works both hands-on and at the strategic level. Kwame co-leads NLACRC's 2027 to 2031 Strategic Plan, and at GiveDirectly designed programs and built their technical systems end to end, including the Salesforce, Python, Apex, and payment systems, then ran the $300K to $500K mobile-money payment cycles." },
@@ -202,7 +202,7 @@ window.SITE = {
       a: "Kwame scores competing projects with a priority matrix, and new requests start with an intake form that records urgency and needs. Within a project, Kwame uses MoSCoW to separate must-have features and deliverables from nice-to-haves, and taught the method to NLACRC's directors and executives." },
     { id: "compliance", keys: ["regulated", "regulation", "regulatory", "high-compliance", "compliance environment", "medi-cal", "medicaid", "government", "public sector", "state contract", "compliance"],
       a: "Kwame works in a state-contracted regional center governed by California's Lanterman Act, HIPAA, and Medi-Cal waiver rules, and led the initiative to bring the agency into compliance on signed service agreements. At GiveDirectly Kwame brought a $12M USAID program back into compliance and worked under GDPR and Kenya's Data Protection Act." },
-    { id: "privacy", keys: ["pii", "phi", "hipaa", "gdpr", "privacy", "sensitive data", "confidential", "data protection", "security", "permissions", "personally identifiable", "personal information", "personal data", "identifiable", "identifiable information", "data safe", "data secure", "confidential data", "kept confidential", "delete data", "delete my data"],
+    { id: "privacy", keys: ["pii", "phi", "hipaa", "gdpr", "privacy", "sensitive data", "confidential", "data protection", "data security", "security practices", "information security", "permissions", "personally identifiable", "personal information", "personal data", "identifiable", "identifiable information", "data safe", "data secure", "confidential data", "kept confidential", "delete data", "delete my data"],
       a: "Kwame protects PII and PHI under HIPAA at NLACRC. At GiveDirectly Kwame worked under GDPR and Kenya's Data Protection Act, set Salesforce permissions so people only had access to the data they needed, and anonymized the recipient data behind a public donor visualization." },
     { id: "vendors", keys: ["vendor", "vendors", "third-party", "third party", "segovia", "integrations", "partner with it", "suppliers"],
       a: "At GiveDirectly Kwame worked with the engineering team at Segovia, a payments and sanctions-screening vendor, on feature requests, bug fixes, and unusually large payment runs. At NLACRC Kwame partners closely with the IT Director across initiatives and products. As a designer, Kwame manages print vendors through setup, paper stock, and quality control." },
@@ -246,7 +246,7 @@ window.SITE = {
       a: "Kwame wrote Python and Apex automations across GiveDirectly's programs, some connected through the Salesforce API. When GiveDirectly automated its payment pipeline, Kwame worked with the growing engineering team to bring programs onto the new system, sending automations for them to integrate into AWS, and built its QC and QA processes." },
     { id: "salesforce", keys: ["salesforce", "architecture", "~systems", "field officers", "offline", "taroworks", "infrastructure", "survey", "surveys", "low-connectivity", "connectivity"],
       a: "Kwame built program architecture on Salesforce, Python, Apex, and TaroWorks so hundreds of field officers could register recipients and track payments offline in low-connectivity regions." },
-    { id: "households", topic: "the 1 million households milestone", keys: ["million", "households", "deduplication", "dedupe", "deduplicate", "duplicates", "milestone", "data clean", "visualization", "deduplicate records", "entity resolution", "fuzzy matching", "record linkage", "deduping"],
+    { id: "households", topic: "the 1 million households milestone", keys: ["million", "households", "deduplication", "dedupe", "deduplicate", "duplicates", "milestone", "data clean", "visualization", "deduplicate records", "entity resolution", "fuzzy matching", "record linkage", "deduping", "matching at scale"],
       a: "Kwame wrote the rule-based deduplication that isolated unique households across a 15-year, 8M+ record dataset, delivering GiveDirectly's 1 million households milestone and the data model behind its public visualization." },
     { id: "legacy-data", keys: ["data engineering", "legacy", "pandas", "schema", "dataset", "datasets", "reconcile", "messy data", "massive"],
       a: "Kwame re-engineered an 8M+ record legacy dataset in Python and pandas: reconciling name variants, ages, birthdates, multi-format locations, and currencies into one clean model." },
@@ -274,7 +274,7 @@ window.SITE = {
       a: "Kwame is a graphic designer: visual identities, logos, business cards, web graphics, and production-ready print files. Type open design." },
     { id: "builds", keys: ["~build", "~make", "~create", "~built"],
       a: "Kwame builds programs, data models, payment systems, dashboards, web apps, prompt libraries, training programs, logos, and more. Type open projects to see some." },
-    { id: "services", keys: ["services", "freelance", "hire for", "small business", "small businesses", "business", "data cleanup", "cleanup", "clean up", "duplicates", "records", "excel", "chatbot", "zapier", "spreadsheet", "spreadsheets", "automate", "automation", "workflows", "consulting", "offer", "hire project", "do for me", "help me", "help my", "help us", "help our", "work with me", "work with us", "work together", "what can you do", "no budget", "included", "deliverables", "what do i get", "packages", "founder", "startup", "which service", "which of your services", "one person", "just you", "agency", "a team or", "difference between"],
+    { id: "services", keys: ["services", "freelance", "hire for", "small business", "small businesses", "business", "data cleanup", "cleanup", "clean up", "duplicates", "records", "excel", "chatbot", "zapier", "spreadsheet", "spreadsheets", "automate", "automation", "workflows", "consulting", "offer", "hire project", "do for me", "help me", "help my", "help us", "help our", "work with me", "work with us", "work together", "what can you do", "no budget", "included", "deliverables", "what do i get", "service packages", "your packages", "founder", "my startup", "our startup", "which service", "which of your services", "one person", "just you", "an agency or", "agency or freelancer", "a team or", "cleanup consolidation"],
       a: "Kwame takes on freelance work: automation tools and workflows, custom AI prompt libraries, process mapping and SOPs, record deduplication and matching, spreadsheet cleanup, data consolidation, graphic design and visual identity, and business cards with data viz. Type open services, or open contact to ask." },
     { id: "rates", keys: ["rate", "rates", "pricing", "price", "cost", "charge", "fee", "fees", "quote", "hourly", "discount", "discounts", "salary", "compensation", "~how much", "expensive", "afford", "how much for"],
       a: "Pricing depends on the project. Type open contact for a quote." },
@@ -322,11 +322,11 @@ window.SITE = {
       a: "Kwame has worked at NLACRC (2025 to now, Change Management Project Manager and Business Transformation Lead), GiveDirectly (2021 to 2023, Technical Program Manager), and FIERCE! and the Audre Lorde Project (2012 to 2016, Program Manager). Ask about any of them." },
     { id: "fonts", keys: ["font", "fonts", "newsreader"],
       a: "This site is set in Newsreader, with a monospace face here in the terminal. Kwame designed and built it." },
-    { id: "praise", keys: ["nice site", "cool site", "great site", "love site", "love this", "love it", "awesome", "work cool", "nice work", "great work", "good job", "impressive", "beautiful"],
+    { id: "praise", keys: ["nice site", "cool site", "great site", "love site", "love this", "i love it", "awesome", "work cool", "nice work", "great work", "good job", "impressive", "beautiful"],
       a: "Thank you. Kwame designed and built this site. To tell them yourself, type open contact." },
     { id: "thanks", keys: ["thanks", "thank you", "thx", "cheers", "appreciate", "ty", "tysm", "thank u"],
       a: "You're welcome. To talk to Kwame, type open contact." },
-    { id: "contact", keys: ["contact", "email", "reach", "message", "book", "intro chat", "coffee chat", "contact form", "consultation", "interview", "call", "meeting", "schedule", "hello", "hi", "hey", "get in touch", "in touch", "touch", "can we talk", "lets talk", "talk to you", "talk to kwame", "chat", "phone number", "your number", "text you", "start project", "next steps", "need from me", "how do i hire", "how to hire", "how do we start", "how do i start", "how do we get started", "how do i get started", "good morning", "good afternoon", "good evening", "talk to someone", "speak to someone", "talk to a person", "consult", "free consult"],
+    { id: "contact", keys: ["contact", "email", "reach", "message", "book", "intro chat", "coffee chat", "contact form", "consultation", "interview", "call", "meeting", "schedule call", "schedule meeting", "schedule time", "schedule chat", "hello", "hi", "hey", "get in touch", "in touch", "touch", "can we talk", "lets talk", "talk to you", "talk to kwame", "chat", "phone number", "your number", "text you", "start project", "next steps", "need from me", "how do i hire", "how to hire", "how do we start", "how do i start", "how do we get started", "how do i get started", "good morning", "good afternoon", "good evening", "talk to someone", "speak to someone", "talk to a person", "consult", "free consult", "grab coffee", "up for coffee", "connect with", "lets connect", "connect about"],
       a: "The best way to reach them is the contact form. Type open contact." },
     { id: "location", keys: ["location", "based", "~los angeles", "live", "located", "city", "where from", "~where are you", "where are you from"],
       a: "They're based in Los Angeles, California." }
