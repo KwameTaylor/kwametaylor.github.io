@@ -1045,6 +1045,8 @@
     var form = $("#form"), status = $("#fstatus"), send = $("#send");
     var about = new URLSearchParams(location.search).get("about");
     if (about) $("#subject").value = about.slice(0, 120);
+    /* Subject suggestions: every service by name, plus the two other reasons people write */
+    $("#topics").innerHTML = (S.services || []).map(function (s) { return s.name; }).concat(["A role or job opportunity", "Something else"]).map(function (t) { return '<option value="' + esc(t) + '">'; }).join("");
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       if (!S.formEndpoint) { status.textContent = "This form is not connected yet. Please reach me on LinkedIn for now."; return; }

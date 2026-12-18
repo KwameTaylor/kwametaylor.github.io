@@ -40,7 +40,7 @@
         <div class="f" style="border-top:1px solid var(--rule)"><label for="to">To</label><input id="to" value="Kwame V. Taylor" readonly tabindex="-1"></div>
         <div class="f"><label for="name">Name</label><input id="name" name="name" autocomplete="name" required></div>
         <div class="f"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required></div>
-        <div class="f"><label for="subject">Subject</label><input id="subject" name="subject"></div>
+        <div class="f"><label for="subject">Subject</label><input id="subject" name="subject" list="topics" placeholder="What is this about?"><datalist id="topics"></datalist></div>
         <div class="hp" aria-hidden="true"><label for="gotcha">Leave this empty</label><input id="gotcha" name="_gotcha" tabindex="-1" autocomplete="off"></div>
         <label for="message" class="hp">Message</label>
         <textarea id="message" name="message" placeholder="Write your message here." required></textarea>
