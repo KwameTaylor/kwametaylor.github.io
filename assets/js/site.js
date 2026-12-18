@@ -1203,7 +1203,17 @@
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       if (!S.formEndpoint) { status.textContent = "This form is not connected yet. Please reach me on LinkedIn for now."; return; }
-      if (!form.reportValidity()) return;
+      /* Say what is missing in the status line, in plain words, and put the cursor there */
+      var bad = null;
+      [["#name", "Add your name so I know who is writing."], ["#email", "Add your email address so I can reply."], ["#message", "Write a message first."]].some(function (n) {
+        var el = $(n[0]);
+        if (!el.value.trim()) bad = [el, n[1]];
+        else if (el.type === "email" && !el.checkValidity()) bad = [el, "That email address does not look right. Check it so my reply reaches you."];
+        return !!bad;
+      });
+      $$("[aria-invalid]", form).forEach(function (el) { el.removeAttribute("aria-invalid"); });
+      status.classList.toggle("err", !!bad);
+      if (bad) { status.textContent = bad[1]; bad[0].setAttribute("aria-invalid", "true"); bad[0].focus(); return; }
       send.disabled = true; status.textContent = "Sending.";
       fetch(S.formEndpoint, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } })
         .then(function (r) {
@@ -1213,7 +1223,11 @@
           form.reset(); status.textContent = "Sent. Thank you.";
           location.href = "thanks.html";
         })
-        .catch(function () { status.textContent = "That did not send. Please try again, or reach me on LinkedIn."; })
+        .catch(function () {
+          status.classList.add("err");
+          status.textContent = navigator.onLine === false ? "You look offline. Your message is still here. Send it again once you are back online."
+            : "That did not send. Your message is still here. Please try again, or reach me on LinkedIn.";
+        })
         .then(function () { send.disabled = false; });
     });
   }

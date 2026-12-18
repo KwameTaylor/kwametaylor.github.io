@@ -240,7 +240,6 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - A `security.txt` (minor, but fun for a technical person's site; only include a contact method Kwame is comfortable publishing, which per the README probably means the contact page URL rather than an email).
 - Check that the 404 page works for deep paths and has the terminal available ("Page not found. Try `ls`.").
 - A Content Security Policy via meta tag, now that the site is mostly self-contained. The rickroll and YouTube embeds need allowances.
-- Formspree: add client-side validation messages that match the site's voice, and a retry state if the network fails.
 - Track nothing by default. If analytics are wanted, use a privacy-friendly option (Plausible, GoatCounter) and note it in the colophon. GoatCounter has a free tier for personal sites.
 - Unit tests for the pure functions in `site.js` (slug, esc, fuzzy match if added) with a zero-dependency test page or Node's built-in test runner.
 - Playwright smoke test in CI: open each page on a desktop and a phone viewport, check for console errors, type `help` in the terminal, submit nothing, take screenshots for visual review.
@@ -310,6 +309,7 @@ December 17, 2026:
 - Phone held sideways: stacked windows, two across, instead of the desktop squeezed into a short screen.
 - Phone: Add to Home Screen has a name, an icon, and a color (`site.webmanifest`, `apple-touch-icon.png`).
 - Contact form: the subject field suggests each service, and arriving from a service's link fills it in.
+- Contact form: a missing name, email, or message is named in plain words with the cursor put there, and a failed send says the message is still on the page (and says so differently when the visitor is offline).
 - Link previews: every page has Open Graph and Twitter tags, a canonical URL, and a 1200 by 630 share image. There is a `robots.txt` and a `sitemap.xml`, and a Person schema on the home page.
 - Snow on the windows from December 22nd through 29th, or any day with the terminal command `snow`.
 - Accessibility: terminal output is announced, the page behind the lock screen cannot take keyboard focus, and closing a sheet returns focus to what opened it.
