@@ -176,7 +176,7 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - Dark mode lock screen photo/wallpaper vs. light mode lock screen photo/wallpaper.
 - A real landscape version of the phone home screen. A phone held sideways now gets tidy stacked windows instead of a pile, but the widget home screen itself is still portrait only.
 - A small service worker so the home screen app opens offline (see "Technical"). The manifest and icons are built.
-- Give tablets the terminal's own on-screen keyboard too. Phones have it; tablets still get the system keyboard.
+- Give tablets the terminal's own on-screen keyboard too. Phones have it; tablets still get the system keyboard. It needs its own layout: on a tablet the terminal is a window in the page (about 300px wide when the tablet is sideways), not the full-width sheet the phone keyboard was drawn for.
 
 ## Content and pages
 
@@ -215,8 +215,8 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 ## Accessibility
 
 - Audit every window for keyboard reachability: dragging should have a keyboard alternative (the arrow keys move feature exists; document it in a visible "Keyboard" help window).
-- Terminal output is now announced to screen readers. Still to do: make sure long eggs aren't announced in full by default.
-- Reduced motion: verify every animation (Trogdor flames, rickroll, boot screen, confetti, matrix) has a still alternative.
+- Terminal output is announced to screen readers. Checked December 17, 2026: no egg is longer than 200 characters (the longest is the Strong Bad email), so none needs cutting short. If a long one is added, such as ASCII art, hide it from screen readers and give it a one-line description.
+- Reduced motion: every animation built so far has a still alternative (see "Built"). Check again when a new one is added, such as a boot screen, confetti, or matrix rain.
 - A "Plain mode" link that shows every page as a simple document with no desktop metaphor, for people who find the desktop confusing or are on assistive tech. Could also be what search engines index.
 - If a darker swatch is ever added, add a small runtime contrast check that picks a readable text color on top of the accent. The six current accents were checked and need nothing (see "Built").
 - Test with VoiceOver on iOS and TalkBack on Android, since the phone layout is elaborate.
