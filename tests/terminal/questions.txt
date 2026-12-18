@@ -552,6 +552,20 @@ intro | ok so I'm 34 and working in retail and I want to move into tech and I ke
 education/miss | is a data science bootcamp worth the money in general
 duel/miss | what's your favorite video game of all time
 
+## Each service by name: the answer is built from the services list in content.js
+svc-spreadsheet-cleanup | what's included in spreadsheet cleanup
+svc-custom-ai-prompt-libraries | what do i get with the prompt library package
+svc-business-cards-with-data-viz | tell me about the business cards service
+svc-data-consolidation | what does data consolidation involve
+svc-graphic-design-and-visual-identity | graphic design details
+svc-process-mapping-and-sops | process mapping deliverables
+svc-record-deduplication-and-matching | record deduplication service
+svc-automation-tools-and-workflows | what is included in the automation tools service
+services | whats included
+services | what do i get
+design | do you do graphic design
+sops | what is process mapping
+
 ## Questions nobody has written an answer for yet
 gap | do you want to stay in program management or move into product
 gap | do you need visa sponsorship

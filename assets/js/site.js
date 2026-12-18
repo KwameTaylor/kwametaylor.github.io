@@ -263,6 +263,22 @@
     else tip();
     var say = function (t) { var p = document.createElement("p"); p.innerHTML = t; tout.appendChild(p); tout.scrollTop = 1e6; };
     var stop = "a an the is are was were be been do does did i im ive id you youre youve youd your yours u he his him they them their what whats who whos where when how hows which why can could would should will tell me my about of in on at for to and or with has have had kwame kwames s it its this that there any some ever just also so as by from if into please hey see show list view stuff thing things ur r wats taylor kwami mr done abt yo sup howdy hii hiii".split(" ");
+    /* Every service on the Services page can be asked about by name ("what's included in spreadsheet
+       cleanup"). The answers are built from the services list in content.js, so they never go stale. */
+    if (S.facts && !S.svcFacts) {
+      S.svcFacts = true;
+      (S.services || []).forEach(function (sv) {
+        var keys = [];
+        sv.name.toLowerCase().split(/ and | with /).forEach(function (part) {
+          var w = part.split(" "); if (w.length < 2) return;
+          var two = w.slice(-2).join(" ");
+          ["included", "includes", "get", "deliverables", "package", "service", "involve", "details"].forEach(function (x) { keys.push(two + " " + x); });
+        });
+        var inc = (sv.includes || []).map(function (x) { return x.charAt(0).toLowerCase() + x.slice(1); }).join("; ");
+        S.facts.push({ id: "svc-" + sv.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"), keys: keys,
+          a: sv.name + ": " + sv.line + (inc ? " It includes " + inc + "." : "") + " Type open services to see them all, or open contact to ask about this one." });
+      });
+    }
     /* Lowercase, drop apostrophes ("what's" becomes "whats"), and split into words, keeping $ for "$32k". */
     var split = function (t) { return t.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9$+é ]/g, " ").split(/\s+/).filter(Boolean); };
     var words = function (t) { return split(t).filter(function (x) { return stop.indexOf(x) < 0; }); };
