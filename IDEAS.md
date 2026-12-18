@@ -1,6 +1,6 @@
 # Ideas
 
-A backlog of things that could be fun to add to the site, plus cleanup and maintenance work. Nothing here is built yet. Ideas are grouped loosely and roughly ordered from small to large within each group. Pick freely.
+A backlog of things that could be fun to add to the site, plus cleanup and maintenance work. Ideas are grouped loosely and roughly ordered from small to large within each group. Pick freely. Ideas that have been built are taken out of the lists and noted under "Built" at the bottom, along with whatever is left of each.
 
 The site already has a strong identity: a draggable desktop with windows, a terminal full of eggs (Homestar Runner, Oregon Trail, Afrofuturism, The Sims cheats), a save file, swatches, a business card that flips, and a phone lock screen. Most ideas below lean into that rather than adding something that feels bolted on.
 
@@ -86,8 +86,6 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - `secret` rotates a different hint every time.
 - `easter` prints "You're already in an Easter egg."
 - `please` appended to any unknown command says "Since you asked nicely," and then runs the closest match.
-- Fuzzy matching for unknown commands: "Did you mean `coffee`?" using a small Levenshtein function.
-- Typo-tolerant facts lookup: if a question is close to a `facts` key, answer anyway.
 - A blinking block cursor instead of the native caret.
 - Terminal sounds (keyclicks) behind a `sound on` toggle, off by default.
 - Output that types itself out character by character for the longer eggs, skippable with Enter, and instant when reduced motion is on.
@@ -122,7 +120,7 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - `lorem` prints lorem ipsum, then `kwame ipsum` prints lorem in Kwame's voice using words from the site.
 - `kanban` generates a fun kanban board.
 - `dial up` unlocks a theme.
-- Most important item of this section: More beefed up capability for users to actually ask questions about Kwame. Right now the terminal is mostly just for fun Easter eggs which was really not the original intent. Right now a user has to use very particular keyboards to get answers, and when I tried it out as a pretend user, most of my questions were not answered, which defeats the primary and original purpose of the terminal.
+- Most important item of this section: keep the terminal good at answering real questions about Kwame. The first big pass is built (see "Built"). What is left: the questions listed at the bottom of `tests/terminal/questions.txt` under "Questions nobody has written an answer for yet" need answers from Kwame, and every new way a visitor phrases something belongs in that file.
 
 ## Desktop toys and windows
 
@@ -174,18 +172,15 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - Notification grouping on the lock screen, with swipe to dismiss.
 - A Photos app showing the design work as a grid with the same pinch-to-zoom behavior as the native app.
 - A Maps app placeholder that shows Los Angeles and says "Remote-friendly."
-- A Messages app that's actually the contact form styled as a chat thread, with an opening message from Kwame. This could raise contact form conversions on phones.
 - Home screen wallpaper matching the desktop wallpaper picker.
 - Dark mode lock screen photo/wallpaper vs. light mode lock screen photo/wallpaper.
-- Landscape layout for the phone home screen (currently probably just portrait-friendly).
-- Add to Home Screen support: a web app manifest with icons so the phone layout opens full screen like a real app. Pairs with a simple service worker for offline (see "Technical").
-- Add a message, notification, or pop-up somewhere that lets the user know that the desktop version is a much better experience and in fact does not look like the phone app at all, but is a desktop with better features and aesthetics.
-- Built-in/native on-screen keyboard for phone and potentially tablet so that the pop-up keyboard on mobile (and tablet) doesn't disrupt the site as it does currently
-- A pop-up notification that looks similar to an iPhone pop-up notification window that pops up after the user slides up to unlock the lock screen and is on the home screen - It should say something to the effect of that the main or full or better or full concept (however we decided to word it) version of the website can only be viewed on computer browser (tablet is a close second since it's like the desktop version except still with a buggy terminal because of the on-screen keyboard popping up, and I'm sure other drawbacks, although on the plus side you can drag the windows with your finger which is satisfying)
+- A real landscape version of the phone home screen. A phone held sideways now gets tidy stacked windows instead of a pile, but the widget home screen itself is still portrait only.
+- A small service worker so the home screen app opens offline (see "Technical"). The manifest and icons are built.
+- Give tablets the terminal's own on-screen keyboard too. Phones have it; tablets still get the system keyboard.
 
 ## Content and pages
 
-- Fill in the placeholder project descriptions: SpotiScry, GitHub Language Classifier, and the GiveDirectly note all say "A short description will go here." This is the single highest-value content task.
+- Write the GitHub Language Classifier description, the last placeholder. Until then the page shows nothing where it would go. The "One million households" and SpotiScry descriptions were drafted from facts already on the site and need a read from Kwame.
 - Add screenshots to projects. Queue Tip especially would benefit from a screenshot or a short looping video.
 - A case study page per major project with problem, approach, outcome, and numbers. GiveDirectly and NLACRC work would make strong case studies, within what's shareable.
 - A "Now" page (nownownow.com style): what Kwame is working on, reading, listening to, and playing this month.
@@ -203,7 +198,7 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 
 ## Themes and visual
 
-- Seasonal themes that switch automatically by date: New Year's Eve confetti or something similar (should be aestheically pleasing though), snow on windows between December 22nd through 29th, fall leaves in from October 20th through November 6th, a pride palette in June, a Juneteenth note, Halloween terminal eggs (`trick or treat`).
+- More seasonal themes that switch automatically by date (snow from December 22nd through 29th is built): New Year's Eve confetti or something similar (should be aestheically pleasing though), fall leaves in from October 20th through November 6th, a pride palette in June, a Juneteenth note, Halloween terminal eggs (`trick or treat`).
 - An Afrofuturism theme: deep purple and gold, starfield wallpaper, a cosmic version of the window chrome. Unlock via `sun ra` or `space is the place`.
 - A retro theme: Windows 95 / Mac OS 9 inspired chrome in original art (beveled grey windows), unlock via `dial up`. Keep it as a homage, not an exact copy.
 - A terminal-green CRT theme with scanlines and slight curvature, for the terminal window only or the whole site.
@@ -220,19 +215,16 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 ## Accessibility
 
 - Audit every window for keyboard reachability: dragging should have a keyboard alternative (the arrow keys move feature exists; document it in a visible "Keyboard" help window).
-- Announce terminal output to screen readers with an `aria-live="polite"` region, and make sure long eggs aren't announced in full by default.
+- Terminal output is now announced to screen readers. Still to do: make sure long eggs aren't announced in full by default.
 - Reduced motion: verify every animation (Trogdor flames, rickroll, boot screen, confetti, matrix) has a still alternative.
 - A "Plain mode" link that shows every page as a simple document with no desktop metaphor, for people who find the desktop confusing or are on assistive tech. Could also be what search engines index.
 - Check color contrast for every swatch accent against both themes, and nudge or disable swatches that fail. A small runtime contrast check could pick a readable text color on top of the accent.
-- Focus trapping inside phone sheets and the lock screen.
 - Skip links already exist; add landmark labels audit.
 - Test with VoiceOver on iOS and TalkBack on Android, since the phone layout is elaborate.
 - Make sure the business card image alt text matches the latest card design.
 
 ## Technical work
 
-- Fix: Dark mode's "see projects" and "see design work" buttons are white on a white button background in dark mode.
-- Fix bug that broke the double-click on the top bar of the terminal window to make the terminal window bigger.
 - Automate the `?v=` cache-busting codes. Right now every page's `?v=` is updated by hand after editing assets. Options: a tiny GitHub Action that rewrites `?v=` to the commit SHA on push to main, or a pre-commit hook script. Keeps the no-build-step promise for editing while removing a manual chore.
 - Add a GitHub Action that runs an HTML validator and a link checker on every push and opens an issue on failure.
 - Add Lighthouse CI in an Action to track performance, accessibility, best practices, and SEO scores over time.
@@ -240,21 +232,15 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - Similarly, the Trogdor flames and other heavy eggs could be loaded only when invoked.
 - Self-host the Newsreader font (subset to Latin) to remove the Google Fonts dependency, improve privacy, and speed up first paint.
 - Add `font-display: swap` behavior check and preload the font file.
-- Compress and convert images to AVIF/WebP with `<picture>` fallbacks. The card figures are PNGs and could shrink a lot.
-- Add `width` and `height` attributes to images to prevent layout shift.
-- Add a web app manifest and icons (pairs with phone "Add to Home Screen").
+- Compress and convert images to AVIF/WebP with `<picture>` fallbacks. The card figures are PNGs and could shrink a lot. The share image (`assets/img/share.png`) should stay a PNG or JPG, since link previews do not all read WebP.
 - Add a small service worker for offline support with a custom offline page styled as a disconnected desktop ("No signal. The terminal still works."). The terminal could genuinely still work offline.
-- Open Graph and Twitter card meta tags with a designed share image for every page (a 1200x630 image of the desktop). Links shared on LinkedIn currently probably show a plain title.
-- JSON-LD structured data: Person schema with name, job title, location, and sameAs links to LinkedIn and GitHub. ProfessionalService schema for the services page.
-- `sitemap.xml` and `robots.txt`.
+- A designed share image for each page. Every page now has link preview tags, but they all use one image of the desktop.
+- JSON-LD structured data: a ProfessionalService schema for the services page. The Person schema, with its LinkedIn and GitHub links, is on the home page.
 - A `humans.txt` crediting Kwame, and listing the inspirations. Then the terminal's `cat humans.txt` reads it.
 - A `security.txt` (minor, but fun for a technical person's site; only include a contact method Kwame is comfortable publishing, which per the README probably means the contact page URL rather than an email).
-- Canonical URLs on each page.
 - Check that the 404 page works for deep paths and has the terminal available ("Page not found. Try `ls`.").
 - A Content Security Policy via meta tag, now that the site is mostly self-contained. The rickroll and YouTube embeds need allowances.
 - Formspree: add client-side validation messages that match the site's voice, and a retry state if the network fails.
-- Contact form: add a "What's this about?" select with the service names from `content.js`, so inquiries arrive pre-sorted.
-- Contact form: prefill the service when arriving from a service's "Ask about this" link (`contact.html?service=spreadsheet-cleanup`).
 - Track nothing by default. If analytics are wanted, use a privacy-friendly option (Plausible, GoatCounter) and note it in the colophon. GoatCounter has a free tier for personal sites.
 - Unit tests for the pure functions in `site.js` (slug, esc, fuzzy match if added) with a zero-dependency test page or Node's built-in test runner.
 - Playwright smoke test in CI: open each page on a desktop and a phone viewport, check for console errors, type `help` in the terminal, submit nothing, take screenshots for visual review.
@@ -276,7 +262,7 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - On the About page, the NLACRC entry could add one concrete outcome with a number.
 - On services, each `line` could add a "Typical turnaround" note.
 - The home page tagline rotates through 17 phrases. Consider ordering them so the first three seen are the most hireable ones.
-- Fix any remaining placeholder copy found by a grep for "will go here."
+- One placeholder is left: a grep for "will go here" finds the GitHub Language Classifier project in `content.js`.
 
 ## Bigger swings
 
@@ -305,3 +291,27 @@ A quick pass over the site against the README's own rules. These are findings, n
 - There's no `robots.txt`, `sitemap.xml`, or web app manifest.
 - Four `<img>` tags have no `width` and `height`, which can cause layout shift while they load.
 - The eight card PNGs total about 410 KB. WebP versions would likely come in well under half that.
+
+A second look on December 17, 2026: the three findings about project descriptions, Open Graph tags, and `robots.txt`, `sitemap.xml`, and the manifest are dealt with, apart from one project description. The card images have `width` and `height`. The card PNGs are still PNGs.
+
+## Built
+
+Taken out of the lists above. Each line says what exists now, so nobody builds it twice.
+
+December 17, 2026:
+
+- Two bugs: double-clicking the terminal's title bar grows and shrinks it again, and the two buttons on the thanks page are readable in dark mode.
+- The terminal answers questions asked in plain words. It forgives one-letter typos, offers "Did you mean" for a mistyped command, turns "open contact" in an answer into a link, and has about 270 test questions in `tests/terminal/questions.txt`. Run `node tests/terminal/run.js`.
+- Phone home screen: the portrait sits in the top card, the services and projects widgets show whole names, and nothing is cut off.
+- Phone inner pages: each page is its own app with the dock along the bottom, and Projects has a row of buttons to pick from instead of a long list.
+- Phone terminal: questions to tap, a greeting written for a phone, and its own on-screen keyboard so the system keyboard never covers the answers. A button switches to the system keyboard.
+- Phone: a notification after the first unlock says the site is a full desktop on a computer, with a button to send yourself the link.
+- Phone: the contact form reads as a message thread with an opening message from Kwame. It is the same form and the same page, restyled, so it sends the same way.
+- Phone held sideways: stacked windows, two across, instead of the desktop squeezed into a short screen.
+- Phone: Add to Home Screen has a name, an icon, and a color (`site.webmanifest`, `apple-touch-icon.png`).
+- Contact form: the subject field suggests each service, and arriving from a service's link fills it in.
+- Link previews: every page has Open Graph and Twitter tags, a canonical URL, and a 1200 by 630 share image. There is a `robots.txt` and a `sitemap.xml`, and a Person schema on the home page.
+- Snow on the windows from December 22nd through 29th, or any day with the terminal command `snow`.
+- Accessibility: terminal output is announced, the page behind the lock screen cannot take keyboard focus, and closing a sheet returns focus to what opened it.
+
+Not checked yet, and worth a few minutes on real devices: Safari on an iPhone (everything was tested in Chromium only), the share sheet behind "Send myself the link," and how a real link preview looks on LinkedIn and in Messages.
