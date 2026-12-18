@@ -146,6 +146,9 @@
   }
   /* ===== Phones: a Menu button on every page ===== */
   var phone = matchMedia("(max-width: 700px)");
+  /* Stacked windows instead of a desktop: tablets, and phones held sideways */
+  var stackMq = matchMedia("(max-width: 900px), (max-height: 500px) and (pointer: coarse)");
+  var stacked = function () { return stackMq.matches; };
   var bar = $(".bar");
   if (bar) {
     var mb = document.createElement("button");
@@ -453,7 +456,7 @@
     var z = 10, dock = $("#dock"), desk = $(".desk");
     /* Keep a window's bottom edge inside the desktop so the page never scrolls on a laptop screen. */
     var fit = function (w) {
-      if (innerWidth <= 900 || w.classList.contains("min") || w.hasAttribute("data-moved")) return;
+      if (stacked() || w.classList.contains("min") || w.hasAttribute("data-moved")) return;
       w.style.top = "";
       var bar = $(".taskbar"), limit = bar ? bar.getBoundingClientRect().top : innerHeight;
       var room = limit - desk.getBoundingClientRect().top - 28;
@@ -463,7 +466,7 @@
     var dragify = function (w, handle, isLink) {
       var sx, sy, ox, oy, down = false, moved = false;
       handle.addEventListener("pointerdown", function (e) {
-        if (innerWidth <= 900 || e.target.closest(".x")) return;
+        if (stacked() || e.target.closest(".x")) return;
         down = true; moved = false; sx = e.clientX; sy = e.clientY; ox = w.offsetLeft; oy = w.offsetTop;
         handle.setPointerCapture(e.pointerId); w.classList.add("drag"); w.style.zIndex = ++z;
       });
@@ -496,7 +499,7 @@
       if (w.dataset.start === "min") { minimize(false); w.style.animation = "none"; }
     });
     addEventListener("resize", function () {
-      if (innerWidth <= 900) $$(".desk .win").forEach(function (w) { w.style.left = ""; w.style.top = ""; w.removeAttribute("data-moved"); });
+      if (stacked()) $$(".desk .win").forEach(function (w) { w.style.left = ""; w.style.top = ""; w.removeAttribute("data-moved"); });
       else fitAll();
     });
     fitAll();
@@ -685,7 +688,7 @@
     /* Double-click the Terminal's title bar to make it bigger; double-click again to put it back. */
     var tw = $('section[aria-label="Terminal"]');
     if (tw) $(".tb", tw).addEventListener("dblclick", function (e) {
-      if (innerWidth <= 900 || e.target.closest(".x")) return;
+      if (stacked() || e.target.closest(".x")) return;
       tw.classList.add("anim");
       setTimeout(function () { tw.classList.remove("anim"); }, 260);
       if (tw.hasAttribute("data-big")) {
@@ -747,7 +750,7 @@
     /* The tip is remembered for 3 days, then offered again on the next visit */
     try { var t = +localStorage.getItem("fsNudgeAt"); seen = t && Date.now() - t < 3 * 864e5; localStorage.removeItem("fsNudge"); } catch (e) {}
     var cramped = innerHeight < 860 && (screen.height - innerHeight) > 90;
-    if (fsEnter && !seen && innerWidth > 900 && cramped && !fsOn()) {
+    if (fsEnter && !seen && !stacked() && cramped && !fsOn()) {
       var mac = /Mac/.test(navigator.platform || navigator.userAgent);
       var nw = document.createElement("section");
       nw.className = "win nudge"; nw.setAttribute("aria-label", "Full screen tip");
