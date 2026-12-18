@@ -207,6 +207,7 @@ input[type="range"] { width: 100%; accent-color: var(--ink); margin: 0; }
 #tout { flex: 1; overflow-y: auto; min-height: 0; }
 .term p { margin: 0; white-space: pre-wrap; word-break: break-word; }
 .term p b { color: var(--sel); font-weight: 400; }
+.term p a { color: var(--sel); text-decoration: underline; text-underline-offset: 2px; }
 .term form { display: flex; gap: 8px; margin-top: auto; padding-top: 6px; }
 .term input { flex: 1; background: none; border: 0; color: var(--sel); min-width: 0; padding: 0; outline: 0; }
 .term label { color: #9b9890; }

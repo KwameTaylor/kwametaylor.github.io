@@ -162,6 +162,138 @@ speaking | have you spoken at conferences
 speaking | do you run workshops
 ai-prompts | do you use llms at work
 
+## Casual phrasings, December 2026 (written cold, the way someone types on a phone)
+intro | who is kwame
+intro | whats your deal
+intro | tell me about yourself
+intro | experience
+intro | how long have you been doing this
+intro | about
+intro | who are you
+current | where do you work
+current | where does kwame work now
+current | whats your day job
+current | employer
+current | what company do you work for
+current | what are you doing these days
+givedirectly | what was your last job
+givedirectly | previous job
+fierce | what did you do in new york
+fierce | nyc
+education | where did you go to school
+education | do you have a degree
+education | bootcamp
+education | did you go to college
+skills | do you know python
+skills | can you code
+skills | what languages do you program in
+skills | tech stack
+tools | do you use jira
+salesforce/tools | salesforce experience
+pmp | are you certified
+pmp | certs
+pmp | credentials
+pmp | certifications
+location | where are you
+location | where is kwame located
+location | where do you live
+location | what city
+location | where are you from
+remote | can you work remotely
+remote | wfh
+remote | would you move
+remote | willing to relocate
+availability | are you looking for work
+availability | are you open to work
+availability | when can you start
+availability/roles | open to new roles
+availability | are you job hunting
+availability | hiring
+roles | what kind of job do you want
+roles | what are you looking for
+roles | dream job
+rates | how much
+rates | how much do you charge
+rates | whats your hourly rate
+rates | salary expectations
+rates | what would it cost me
+rates | expensive
+services | can you help with my spreadsheet
+services | do you do freelance
+services | can i hire you for a project
+services | what can you do for me
+services | what do you offer
+services | help me with my data
+services | work with me
+design | can you design a logo
+design/services | do you make business cards
+design | i need a logo
+contact | how do i get in touch
+contact | can we talk
+contact | phone number
+contact | whats your email
+contact | lets chat
+contact | get in touch
+links | are you on linkedin
+links | github
+resume | can i see your resume
+resume | download cv
+builds/projects | what have you built
+projects/design | show me your work
+projects | side projects
+hobby/projects | what are you working on outside work
+hobby | what do you do for fun
+hobby | what are you into
+hobby | what do you like
+music | what music do you like
+music | favorite artist
+duel | do you play video games
+duel | gaming
+origin | how did you get started
+origin | how did you get into this
+origin | when did you start programming
+hire | what are you good at
+hire | what makes you different
+hire | superpower
+intro/hire | why you
+hire | what do you bring
+management | how do you manage teams
+management | are you a good manager
+management | leadership
+methods | agile or waterfall
+methods | do you do scrum
+methods | how do you run projects
+ai-prompts | do you use ai
+ai-prompts | experience with ai
+engine | is this chatgpt
+engine/site | are you a bot
+engine | are you real
+site | who made this site
+site | how was this site built
+site | what is this place
+spoken | do you speak spanish
+spoken | what languages do you speak
+accomplishment | what are you most proud of
+accomplishment | biggest achievement
+accomplishment | best thing youve done
+scale | how big was your team
+scale | largest budget
+givedirectly/morocco | have you worked internationally
+fierce | lgbtq work
+fierce | activism
+inclusive/fierce | social justice work
+intro | years of experience
+thanks | thanks
+thanks | thank you
+
+## Questions nobody has written an answer for yet
+gap | what is your biggest weakness
+gap | do you have references
+gap | pronouns
+gap | what are you reading
+gap | favorite game
+gap | what typefaces do you like
+
 ## Out of scope on purpose
 miss | what's the weather like
 miss | tell me a joke

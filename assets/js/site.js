@@ -285,16 +285,40 @@
     var text = function (f) { return f.use ? f.use.split(".").reduce(function (o, k) { return o && o[k]; }, S) : f.a; };
     var answer = function (q) {
       var facts = S.facts || [], scored = match(q), best = null, n = words(q).length;
-      if (!n && facts.length) return text(facts[0]);
       /* A one-word question ("projects") can be answered by a weak key; longer ones need a full point. */
       scored.forEach(function (s) { if (s.score >= (n === 1 ? 0.5 : 1) && (!best || s.score > best.score)) best = s; });
       if (best) return text(best.f);
+      /* Nothing but small words ("who are you", "what do you do") and no key for them: the introduction. */
+      if (!n && facts.length) return text(facts[0]);
       /* No answer: suggest three topics, starting with any that came close. */
       var near = scored.filter(function (s) { return s.score > 0 && s.f.topic; }).sort(function (a, b) { return b.score - a.score; }).map(function (s) { return s.f.topic; });
       var rest = facts.filter(function (f) { return f.topic && near.indexOf(f.topic) < 0; }).map(function (f) { return f.topic; }).sort(function () { return Math.random() - 0.5; });
       var t = near.concat(rest).slice(0, 3);
       return "I don't have that on file. Try asking about " + t[0] + ", " + t[1] + ", or " + t[2] + ". Or type open contact to ask Kwame directly.";
     };
+    /* A near miss on a command ("hlep", "opne contact", "trogdr") gets a suggestion instead of the dead end. */
+    var cmds = ["help", "ls", "open", "clear", "cat"].concat(S.secrets || []);
+    var nearCmd = function (v) {
+      var w = v.toLowerCase().split(/\s+/), best = null;
+      if (w.length > 2 || w[0].length < 3) return null;
+      var dist = function (a, b) {
+        if (Math.abs(a.length - b.length) > 1) return 9;
+        var d = [], i, j;
+        for (i = 0; i <= a.length; i++) d[i] = [i];
+        for (j = 0; j <= b.length; j++) d[0][j] = j;
+        for (i = 1; i <= a.length; i++) for (j = 1; j <= b.length; j++) {
+          d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+          if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+        }
+        return d[a.length][b.length];
+      };
+      cmds.forEach(function (c) { if (!best && c.length > 2 && (dist(w[0], c) === 1 || (w.length === 1 && dist(v.toLowerCase(), c) === 1))) best = c; });
+      if (!best) return null;
+      if (best === "open" || best === "cat") best += w[1] ? " " + w[1] : "";
+      return best;
+    };
+    /* "Type open contact" in an answer becomes a link, so nobody has to type it. */
+    var linked = function (t) { return esc(t).replace(/\bopen (services|projects|design|about|contact)\b/g, '<a href="$1.html">open $1</a>'); };
     var run = function (v) {
       var w = v.toLowerCase().split(/\s+/);
       if (!v) return;
@@ -311,7 +335,10 @@
       else if (w[0] === "open" && pages.indexOf(w[1]) > -1) { say("Opening " + w[1] + "..."); location.href = w[1] + ".html"; }
       else if (w[0] === "open") say("No page called " + esc(w[1] || "") + ". Try ls.");
       else if (w[0] === "clear") tout.innerHTML = "";
-      else if (!egg(v)) say(esc(answer(v)));
+      else if (!egg(v)) {
+        var ans = answer(v), guess = ans.indexOf("I don't have that on file") === 0 ? nearCmd(v) : null;
+        say(guess ? "No command called " + esc(w[0]) + ". Did you mean <b>" + esc(guess) + "</b>?" : linked(ans));
+      }
       /* The hint a phone skipped at the start arrives after a few questions */
       if (!tipped && ++asked === 3) { tipped = true; tip(); }
     };
