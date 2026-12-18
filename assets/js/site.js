@@ -268,10 +268,10 @@
     if (S.facts && !S.svcFacts) {
       S.svcFacts = true;
       (S.services || []).forEach(function (sv) {
-        var keys = [];
+        var keys = (sv.asks || []).slice();
         sv.name.toLowerCase().split(/ and | with /).forEach(function (part) {
           var w = part.split(" "); if (w.length < 2) return;
-          var two = w.slice(-2).join(" ");
+          var two = w.slice(-2).join(" "); keys.push(two);
           ["included", "includes", "get", "deliverables", "package", "service", "involve", "details"].forEach(function (x) { keys.push(two + " " + x); });
         });
         var inc = (sv.includes || []).map(function (x) { return x.charAt(0).toLowerCase() + x.slice(1); }).join("; ");
@@ -315,13 +315,14 @@
       });
     };
     var text = function (f) { return f.use ? f.use.split(".").reduce(function (o, k) { return o && o[k]; }, S) : f.a; };
+    // The best score wins and the earlier fact wins a tie, except that one service beats the list of all of them.
     var answer = function (q) {
       var facts = S.facts || [], scored = match(q), best = null, n = words(q).length;
       /* A one-word question ("projects") can be answered by a weak key; longer ones need a full point. */
       /* Requests for something else entirely ("write me a poem about spreadsheets"), and for advice or opinions
          ("should I get a PMP"), get the dead end, whatever words they share with an answer. */
       var off = /\b(write|compose|sing) me\b|^\s*translate\b|\bstock price\b|\bshould i (get|go|learn|take|study|do|become|switch|quit|use|try)\b|\byou recommend\b|\bwhat advice\b|\bwhich is better\b|\bwhat do (you|u) think (of|about)\b/i.test(q);
-      if (!off) scored.forEach(function (s) { if (s.score >= (n === 1 ? 0.5 : 1) && (!best || s.score > best.score)) best = s; });
+      if (!off) scored.forEach(function (s) { if (s.score >= (n === 1 ? 0.5 : 1) && (!best || s.score > best.score || (s.score === best.score && best.f.id === "services" && /^svc-/.test(s.f.id)))) best = s; });
       if (best) return text(best.f);
       /* Nothing but small words ("who are you", "what do you do") and no key for them: the introduction. */
       if (!n && !off && facts.length) return text(facts[0]);

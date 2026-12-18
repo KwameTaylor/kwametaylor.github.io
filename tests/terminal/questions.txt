@@ -40,7 +40,7 @@ payments | How did you build fraud controls for mobile-money payment cycles?
 ## Freelance clients (Gemini)
 services | What freelance services do you offer for small businesses or nonprofits?
 services | Can you help automate our messy spreadsheets and manual workflows?
-services/ai-prompts | Do you build custom AI prompt libraries for teams?
+services/ai-prompts/svc-custom-ai-prompt-libraries | Do you build custom AI prompt libraries for teams?
 intranet | Can you audit our SharePoint or internal intranet for better staff adoption?
 design | Do you take on standalone logo, brand identity, or print design projects?
 services/households/legacy-data | How can you help us clean and deduplicate an old customer database?
@@ -145,7 +145,7 @@ site | did you build this terminal yourself
 autopay | has he shipped anything to production
 tools | can he write a dashboard in tableau or is it all looker
 services | what does "data cleanup" actually mean for a business like mine
-services | i have like 4000 donor records in excel with duplicates everywhere, is that something kwame fixes
+services/svc-record-deduplication-and-matching | i have like 4000 donor records in excel with duplicates everywhere, is that something kwame fixes
 services | can you set up a chatbot for my nonprofit website
 rates | do you offer discounts for nonprofits
 contact | is there a free consultation
@@ -226,8 +226,8 @@ services | what do you offer
 services | help me with my data
 services | work with me
 design | can you design a logo
-design/services | do you make business cards
-design | i need a logo
+design/services/svc-business-cards-with-data-viz | do you make business cards
+design/svc-graphic-design-and-visual-identity | i need a logo
 contact | how do i get in touch
 contact | can we talk
 contact | phone number
@@ -333,7 +333,7 @@ scale | do you have experience with budgets
 management | how do you communicate risk to leadership
 management | what is your management style
 services | do you do data cleanup
-services | can you fix my spreadsheet
+services/svc-spreadsheet-cleanup | can you fix my spreadsheet
 services | my spreadsheet is a mess can you help
 rates | how much do you charge
 contact | how do we start
@@ -341,7 +341,7 @@ contact | how do i hire you
 contact | what do you need from me to get started
 design | do you do logos
 design | can you design a logo for my nonprofit
-services | do you make business cards
+services/svc-business-cards-with-data-viz | do you make business cards
 rates | how much for a logo
 services | i run a small bakery and need help with my customer list, can you consolidate data from a few different files
 services | what services do you offer
@@ -349,7 +349,7 @@ services | what do you offer small businesses
 rates | do you offer discounts for nonprofits
 services | we are a tiny nonprofit with no budget what can you do
 services | can you automate our reporting
-sops | what is process mapping
+sops/svc-process-mapping-and-sops/svc-process-mapping-and-sops | what is process mapping
 ai-prompts | do you build ai prompt libraries
 ai-prompts | what is a prompt library
 contact | free consultation?
@@ -564,9 +564,96 @@ svc-automation-tools-and-workflows | what is included in the automation tools se
 services | whats included
 services | what do i get
 design | do you do graphic design
-sops | what is process mapping
+sops/svc-process-mapping-and-sops/svc-process-mapping-and-sops | what is process mapping
+
+## A blind list of client questions, December 17, 2026
+# Prospective freelance clients asking about the eight services. An id starting with svc- is the
+# answer built from that service in content.js.
+svc-spreadsheet-cleanup | spredsheet cleanup - what does that actually mean
+rates | logo price?
+households/svc-record-deduplication-and-matching | dedupe
+svc-business-cards-with-data-viz | how much for a busines card with a chart on it
+svc-record-deduplication-and-matching | Hi, I'm an office manager and our donor spreadsheet is a disaster. Some people are listed three times with different spellings, phone numbers are in every format imaginable, and half the addresses ended up in the wrong column. Can you fix something like that?
+design/svc-graphic-design-and-visual-identity | how long does a logo take
+contact | can i just talk to someone
+services | what file formats do i get my logo in
+svc-automation-tools-and-workflows | automaton tools?
+svc-process-mapping-and-sops | what is included in process mapping
+svc-data-consolidation | can you merge a bunch of excel files into one
+services | i need a logo for my startup what do you need from me
+contact | how do i get started
+ai-prompts | Could you please explain what a custom AI prompt library is and what I would receive at the end of the engagement?
+privacy | is my data kept confidential
+svc-record-deduplication-and-matching | we have patient records that are duplicated, is that something you can fix
+svc-data-consolidation | what does data consolidation mean
+rates | cost?
+svc-spreadsheet-cleanup | whats the turnaround for spreadsheet cleanup
+svc-custom-ai-prompt-libraries | i run a nonprofit and my board keeps asking about ai, where do i even start
+svc-business-cards-with-data-viz | can you make a business card that shows my sales numbers
+svc-custom-ai-prompt-libraries | ai prompts for my team?
+remote | do i need to be in the same city as you
+rates | how do i request a quote
+svc-automation-tools-and-workflows | I am the operations lead at a small company and I spend about three hours a day copying data from our CRM into our invoicing tool and then into a spreadsheet and then emailing people when something changes. there has to be a better way. is that what your automation service does?
+sops | whats a sop
+svc-graphic-design-and-visual-identity | visual identity what is that
+services | can you work with google sheets or just excel
+households/rates/svc-record-deduplication-and-matching | price for dedupe
+svc-process-mapping-and-sops | my team has no written procedures, everything is in peoples heads. can you help
+svc-graphic-design-and-visual-identity | logo + colors + fonts, is that one package?
+services | how fast can you finish a data cleanup
+services | what do i get at the end of record matching
+svc-business-cards-with-data-viz | busines card design how does it work
+svc-automation-tools-and-workflows | can you connect quickbooks to my spreadsheet
+svc-graphic-design-and-visual-identity | formal inquiry: what are your rates for a full visual identity package for a small nonprofit?
+svc-spreadsheet-cleanup | my spredsheet has like 20000 rows and its a mess
+contact | what do you need from me to start
+privacy | can you do this for a small clinic with hipaa stuff
+services | whats the difference between cleanup and consolidation
+svc-process-mapping-and-sops | can you document how we process orders
+ai-prompts | ai?? what would we use it for
+services/svc-automation-tools-and-workflows | how long to build an automation
+svc-graphic-design-and-visual-identity | will i own the logo files after
+rates | how do you price things
+svc-data-consolidation | i have 14 different spreadsheets from different volunteers and none of them match, we need one list for our fundraising push. how would consolidation work and what would i end up with
+svc-graphic-design-and-visual-identity | do you do vector files
+svc-business-cards-with-data-viz | can the business card have a graph of my yearly growth
+services | are you a company or one person
+services | do you work with small businesses only
+projects | can i see examples of your work
+svc-record-deduplication-and-matching | i have two lists of customers and want to find the ones that appear in both, can you do that
+svc-automation-tools-and-workflows | email alerts when a form is submitted?
+privacy | how do i know my data is safe with you
+contact | Good afternoon. I would like to understand whether your services are suitable for a three-person nonprofit with limited budget.
+ai-prompts | whats a prompt library
+svc-custom-ai-prompt-libraries | can you write prompts in our brand voice
+design | logo for a bakery, how
+contact | i dont know what i need, can we talk
+rates | is it a flat fee or hourly
+svc-spreadsheet-cleanup | do you clean data in csv files
+svc-spreadsheet-cleanup | can you fix dates that are all in different formats
+contact | what happens after i fill out the contact form
+svc-graphic-design-and-visual-identity | how many logo concepts do i get
+svc-process-mapping-and-sops | my manager wants flowcharts of our onboarding process, can you do that
+remote | can the work be done over zoom or email
+privacy/miss | do you delete my data when the project is done
+svc-record-deduplication-and-matching | duplicate contacts in our mailchimp list, help
+svc-automation-tools-and-workflows | automate data entry from emails into a sheet?
+svc-business-cards-with-data-viz | can you make cards that look techy and clever for my hardware shop
+svc-record-deduplication-and-matching | I run a small clinic and we have patients entered twice, sometimes with a maiden name, sometimes with a typo in the birthdate. we need to merge those safely without losing history. can you explain how you would approach that and what it would cost
+svc-process-mapping-and-sops | what will the sop look like when its done
+svc-business-cards-with-data-viz | what is a data visualization business card
+design | do you do branding
+sops | can you teach my staff to use what you build
+svc-record-deduplication-and-matching | how long will matching records take
+contact | is there a free consult
+services | which of your services is best for a founder just starting out
 
 ## Questions nobody has written an answer for yet
+gap | how many revisions do i get
+gap | do you sign nda
+gap | how do i send you my files securely
+gap | is there a rush option
+gap | what if i dont like the result
 gap | do you want to stay in program management or move into product
 gap | do you need visa sponsorship
 gap | are you authorized to work in the us

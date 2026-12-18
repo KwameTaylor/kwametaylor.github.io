@@ -44,7 +44,7 @@ Only `name` and `text` are required. Without `link` the page says a link is comi
 { name: "Organization name", url: "https://example.org/" },
 ```
 
-**Add or change a service.** Edit `services`. `includes` is the short list shown when the service is opened.
+**Add or change a service.** Edit `services`. `includes` is the short list shown when the service is opened. `asks` is optional: words and short phrases a visitor might type for that service ("messy spreadsheet"), so the terminal answers with it.
 
 **Change the rotating phrase.** Edit `phrases`.
 

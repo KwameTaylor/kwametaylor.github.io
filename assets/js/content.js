@@ -34,9 +34,12 @@ window.SITE = {
   /* The four services shown on the home page (desktop window and phone widget), by name, in order. */
   homeServices: ["Automation tools and workflows", "Custom AI prompt libraries", "Process mapping and SOPs", "Graphic design and visual identity"],
 
+  /* Each service: name, a one-line pitch, and what it includes. asks is optional: words and short phrases a
+     visitor might use for this service, so the terminal answers with it ("my spreadsheet is a mess"). */
   services: [
   { 
     name: "Spreadsheet cleanup", 
+    asks: ["messy spreadsheet", "spreadsheet mess", "spreadsheet disaster", "clean spreadsheet", "fix spreadsheet", "spreadsheet rows", "dates formats", "date formats", "csv files", "google sheets", "typos spreadsheet", "clean data", "csv"],
     line: "Your file, tidied and made consistent.",
     includes: [
       "One file, any size", 
@@ -46,6 +49,7 @@ window.SITE = {
   },
   { 
     name: "Data consolidation", 
+    asks: ["consolidation", "consolidate", "merge files", "merge excel", "merge spreadsheets", "combine files", "combine spreadsheets", "different spreadsheets", "spreadsheets match", "one list", "several files", "scattered data"],
     line: "Scattered data brought into one place you can easily use.",
     includes: [
       "Sources combined", 
@@ -55,6 +59,7 @@ window.SITE = {
   },
   { 
     name: "Business cards with data viz", 
+    asks: ["business card", "card chart", "card graph", "card numbers", "data visualization card", "make cards", "card design", "clever card"],
     line: "A card that shows your quantified success.",
     includes: [
       "Front and back design", 
@@ -64,6 +69,7 @@ window.SITE = {
   },
   { 
     name: "Graphic design and visual identity", 
+    asks: ["visual identity", "identity package", "logo files", "logo concepts", "logo colors", "colors fonts", "file formats logo", "vector", "brand identity", "need logo"],
     line: "A cohesive set of logo, color palette, and typography.",
     includes: [
       "A variety of directions to choose from", 
@@ -73,6 +79,7 @@ window.SITE = {
   },
   { 
     name: "Automation tools and workflows", 
+    asks: ["automation", "connect apps", "connect quickbooks", "data entry", "copying data", "copy paste", "copy-paste", "alerts", "form submitted", "manual work", "by hand", "connect", "quickbooks"],
     line: "Repetitive tasks handled in the background so you don't have to.",
     includes: [
       "Custom connections between your existing apps", 
@@ -82,6 +89,7 @@ window.SITE = {
   },
   { 
     name: "Custom AI prompt libraries", 
+    asks: ["prompt library", "prompts team", "brand voice", "our voice", "ai team", "ai nonprofit"],
     line: "Tailored AI workspaces trained on your organization's voice and templates.",
     includes: [
       "Audit of your existing documents and style rules", 
@@ -91,6 +99,7 @@ window.SITE = {
   },
   { 
     name: "Record deduplication and matching", 
+    asks: ["dedupe", "duplicate records", "duplicated records", "duplicate contacts", "duplicate patients", "entered twice", "listed twice", "listed three times", "different spellings", "appear in both", "two lists", "matching records", "record matching", "merge duplicates", "mailchimp", "duplicates"],
     line: "Years of duplicate, mismatched entries reconciled into one reliable list.",
     includes: [
       "Custom matching rules for names, dates, and locations", 
@@ -100,6 +109,7 @@ window.SITE = {
   },
   { 
     name: "Process mapping and SOPs", 
+    asks: ["written procedures", "no procedures", "document how", "document process", "flowcharts", "flowchart", "sop look like", "playbook", "in peoples heads", "onboarding process"],
     line: "Messy daily operations turned into clear, repeatable playbooks.",
     includes: [
       "Current- and future-state workflow diagrams", 
@@ -170,7 +180,7 @@ window.SITE = {
     /* Hiring: roles, availability, and how Kwame works */
     { id: "roles", keys: ["targeting", "new role", "new roles", "looking for", "kind of role", "type of role", "what roles", "job search", "next role", "seeking", "kind of job", "job want", "dream job", "ideal role", "ideal job"],
       a: "Kwame is looking at technical program manager, change management, business transformation, strategy, and implementation manager roles, in tech, fintech, and social impact." },
-    { id: "remote", topic: "remote work", keys: ["remote", "hybrid", "relocate", "relocation", "in person", "in-person", "onsite", "on site", "time zone", "office", "wfh", "work from home", "would move", "willing move", "remotely", "remote work", "open to remote", "work remotely"],
+    { id: "remote", topic: "remote work", keys: ["remote", "hybrid", "relocate", "relocation", "in person", "in-person", "onsite", "on site", "time zone", "office", "wfh", "work from home", "would move", "willing move", "remotely", "remote work", "open to remote", "work remotely", "same city", "over zoom", "zoom"],
       a: "Kwame is open to remote work, hybrid roles in LA County, and in-person roles in Los Angeles. Kwame has worked across time zones before, including early-morning standing meetings with a team in Morocco, and is open to remote teams based in places like London or East Africa." },
     { id: "availability", topic: "availability", keys: ["availability", "available", "notice", "notice period", "start date", "when can", "opportunities", "new opportunity", "looking for work", "open to work", "job hunting", "job hunt", "hiring", "on the market", "available hire", "for hire"],
       a: "Kwame is open to new opportunities that are a strong fit and would give a standard two weeks' notice. Type open contact to talk about a role." },
@@ -192,11 +202,11 @@ window.SITE = {
       a: "Kwame scores competing projects with a priority matrix, and new requests start with an intake form that records urgency and needs. Within a project, Kwame uses MoSCoW to separate must-have features and deliverables from nice-to-haves, and taught the method to NLACRC's directors and executives." },
     { id: "compliance", keys: ["regulated", "regulation", "regulatory", "high-compliance", "compliance environment", "medi-cal", "medicaid", "government", "public sector", "state contract", "compliance"],
       a: "Kwame works in a state-contracted regional center governed by California's Lanterman Act, HIPAA, and Medi-Cal waiver rules, and led the initiative to bring the agency into compliance on signed service agreements. At GiveDirectly Kwame brought a $12M USAID program back into compliance and worked under GDPR and Kenya's Data Protection Act." },
-    { id: "privacy", keys: ["pii", "phi", "hipaa", "gdpr", "privacy", "sensitive data", "confidential", "data protection", "security", "permissions", "personally identifiable", "personal information", "personal data", "identifiable", "identifiable information"],
+    { id: "privacy", keys: ["pii", "phi", "hipaa", "gdpr", "privacy", "sensitive data", "confidential", "data protection", "security", "permissions", "personally identifiable", "personal information", "personal data", "identifiable", "identifiable information", "data safe", "data secure", "confidential data", "kept confidential", "delete data", "delete my data"],
       a: "Kwame protects PII and PHI under HIPAA at NLACRC. At GiveDirectly Kwame worked under GDPR and Kenya's Data Protection Act, set Salesforce permissions so people only had access to the data they needed, and anonymized the recipient data behind a public donor visualization." },
     { id: "vendors", keys: ["vendor", "vendors", "third-party", "third party", "segovia", "integrations", "partner with it", "suppliers"],
       a: "At GiveDirectly Kwame worked with the engineering team at Segovia, a payments and sanctions-screening vendor, on feature requests, bug fixes, and unusually large payment runs. At NLACRC Kwame partners closely with the IT Director across initiatives and products. As a designer, Kwame manages print vendors through setup, paper stock, and quality control." },
-    { id: "funding", topic: "the $50M donation", keys: ["funding", "funder", "donation", "donor", "mackenzie", "mackenzie scott", "$50m", "50 million", "fundraising givedirectly", "grant", "secure", "impact recipients", "outcomes"],
+    { id: "funding", topic: "the $50M donation", keys: ["funding", "funder", "donation", "donor", "mackenzie", "mackenzie scott", "$50m", "50 million", "fundraising givedirectly", "grant", "secure donation", "secure funding", "secured", "impact recipients", "outcomes"],
       a: "At GiveDirectly Kwame built the data behind a donor visualization that helped secure a $50M donation. Kwame also fixed the records problem that had put the $12M USAID Morocco program out of compliance, and USAID, which approved each phase based on the one before, went on to fund its next two phases." },
     { id: "accomplishment", keys: ["accomplishment", "proudest", "proud", "biggest win", "greatest", "achievement", "best work", "best thing"],
       a: "One accomplishment Kwame is proud of: delivering GiveDirectly's 1 million households milestone after multiple outside contractors had failed, using deterministic deduplication across a 15-year, 8M+ record dataset with conflicting names, birthdates, locations, and currencies." },
@@ -264,7 +274,7 @@ window.SITE = {
       a: "Kwame is a graphic designer: visual identities, logos, business cards, web graphics, and production-ready print files. Type open design." },
     { id: "builds", keys: ["~build", "~make", "~create", "~built"],
       a: "Kwame builds programs, data models, payment systems, dashboards, web apps, prompt libraries, training programs, logos, and more. Type open projects to see some." },
-    { id: "services", keys: ["services", "freelance", "hire for", "small business", "small businesses", "business", "data cleanup", "cleanup", "clean up", "duplicates", "records", "excel", "chatbot", "zapier", "spreadsheet", "spreadsheets", "automate", "automation", "workflows", "consulting", "offer", "hire project", "do for me", "help me", "help my", "help us", "help our", "work with me", "work with us", "work together", "what can you do", "no budget", "included", "deliverables", "what do i get", "packages"],
+    { id: "services", keys: ["services", "freelance", "hire for", "small business", "small businesses", "business", "data cleanup", "cleanup", "clean up", "duplicates", "records", "excel", "chatbot", "zapier", "spreadsheet", "spreadsheets", "automate", "automation", "workflows", "consulting", "offer", "hire project", "do for me", "help me", "help my", "help us", "help our", "work with me", "work with us", "work together", "what can you do", "no budget", "included", "deliverables", "what do i get", "packages", "founder", "startup", "which service", "which of your services", "one person", "just you", "agency", "a team or", "difference between"],
       a: "Kwame takes on freelance work: automation tools and workflows, custom AI prompt libraries, process mapping and SOPs, record deduplication and matching, spreadsheet cleanup, data consolidation, graphic design and visual identity, and business cards with data viz. Type open services, or open contact to ask." },
     { id: "rates", keys: ["rate", "rates", "pricing", "price", "cost", "charge", "fee", "fees", "quote", "hourly", "discount", "discounts", "salary", "compensation", "~how much", "expensive", "afford", "how much for"],
       a: "Pricing depends on the project. Type open contact for a quote." },
@@ -316,7 +326,7 @@ window.SITE = {
       a: "Thank you. Kwame designed and built this site. To tell them yourself, type open contact." },
     { id: "thanks", keys: ["thanks", "thank you", "thx", "cheers", "appreciate", "ty", "tysm", "thank u"],
       a: "You're welcome. To talk to Kwame, type open contact." },
-    { id: "contact", keys: ["contact", "email", "reach", "message", "book", "intro chat", "coffee chat", "contact form", "consultation", "interview", "call", "meeting", "schedule", "hello", "hi", "hey", "get in touch", "in touch", "touch", "can we talk", "lets talk", "talk to you", "talk to kwame", "chat", "phone number", "your number", "text you", "start project", "next steps", "need from me", "how do i hire", "how to hire", "how do we start", "how do i start", "how do we get started", "how do i get started", "good morning", "good afternoon", "good evening"],
+    { id: "contact", keys: ["contact", "email", "reach", "message", "book", "intro chat", "coffee chat", "contact form", "consultation", "interview", "call", "meeting", "schedule", "hello", "hi", "hey", "get in touch", "in touch", "touch", "can we talk", "lets talk", "talk to you", "talk to kwame", "chat", "phone number", "your number", "text you", "start project", "next steps", "need from me", "how do i hire", "how to hire", "how do we start", "how do i start", "how do we get started", "how do i get started", "good morning", "good afternoon", "good evening", "talk to someone", "speak to someone", "talk to a person", "consult", "free consult"],
       a: "The best way to reach them is the contact form. Type open contact." },
     { id: "location", keys: ["location", "based", "~los angeles", "live", "located", "city", "where from", "~where are you", "where are you from"],
       a: "They're based in Los Angeles, California." }
