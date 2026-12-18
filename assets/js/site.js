@@ -165,6 +165,21 @@
     addEventListener("keydown", function (e) { if (e.key === "Escape" && sh.classList.contains("on")) { setSheet(false); mb.focus(); } });
   }
 
+  /* ===== Phones: the dock. Four pages on the home screen; on every other page it also has Home. ===== */
+  var ico = function (d) { return '<svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">' + d + "</svg>"; };
+  var dockIcons = [["services.html", "i-svg", ico('<path d="M10 8h12M10 14h12M10 20h12"/><rect x="5" y="7" width="2" height="2" fill="currentColor" stroke="none"/><rect x="5" y="13" width="2" height="2" fill="currentColor" stroke="none"/><rect x="5" y="19" width="2" height="2" fill="currentColor" stroke="none"/>'), "Services"],
+    ["projects.html", "i-svg", ico('<path d="M4 8.5V21a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1V10.5a1 1 0 0 0-1-1H13l-2-2.5H5a1 1 0 0 0-1 1z"/>'), "Projects"],
+    ["design.html", "", "Aa", "Design"],
+    ["contact.html", "i-svg", ico('<rect x="4" y="7.5" width="20" height="14" rx="1"/><path d="M4.5 8l9.5 7.5L23.5 8"/>'), "Contact"]];
+  var makeDock = function (parent) {
+    var here = (page === "thanks" ? "contact" : page) + ".html", root = page === "404" ? "/" : "";
+    var list = page === "home" ? dockIcons : [["index.html", "i-svg", ico('<path d="M4.5 13.5L14 5l9.5 8.5"/><path d="M7 11.5V23h14V11.5"/><path d="M11.5 23v-6.5h5V23"/>'), "Home"]].concat(dockIcons);
+    var pd = document.createElement("nav"); pd.className = "phdock" + (page === "home" ? "" : " tabs"); pd.setAttribute("aria-label", "Pages");
+    pd.innerHTML = list.map(function (d) { return '<a class="ic ' + d[1] + '" href="' + root + d[0] + '"' + (d[0] === here ? ' aria-current="page"' : "") + '><i aria-hidden="true">' + d[2] + "</i><span>" + d[3] + "</span></a>"; }).join("");
+    parent.appendChild(pd);
+  };
+  /*DOCK*/
+
   /* Start menu on the home taskbar */
   var sb = $("#startbtn"), sm = $("#startmenu");
   if (sb) {
@@ -388,10 +403,14 @@
     var hero = $(".hero"), home = document.createElement("div");
     home.className = "phome";
     var P = S.projects || [], SV = S.services || [];
+    /* The portrait sits in the name card and opens About */
+    if (S.portrait) {
+      hero.classList.add("hasphoto");
+      hero.insertAdjacentHTML("beforeend", '<a class="hphoto" href="about.html"><img src="' + esc(S.portrait) + '" alt="Portrait of Kwame V. Taylor"><span>About</span></a>');
+    }
     home.innerHTML =
-      '<a class="wdg w-photo" href="about.html">' + (S.portrait ? '<img src="' + esc(S.portrait) + '" alt="Portrait of Kwame V. Taylor">' : "") + "<span>About</span></a>" +
-      '<div class="wdg w-svc"><h3>Services</h3>' + homeSvc.map(function (s) { return '<a href="services.html#' + slug(s.name) + '">' + esc(s.name) + "</a>"; }).join("") + (SV.length > 4 ? '<a class="wmore" href="services.html">+ ' + (SV.length - 4) + " more</a>" : "") + "</div>" +
-      '<a class="wdg w-proj" href="projects.html"><h3>Projects · ' + P.length + "</h3><p>" + P.slice(0, 3).map(function (p) { return esc(p.name); }).join(" · ") + " →︎</p></a>" +
+      '<div class="wdg w-svc"><h3><span>Services</span><a href="services.html">All ' + SV.length + " →︎</a></h3>" + homeSvc.map(function (s) { return '<a class="s" href="services.html#' + slug(s.name) + '">' + esc(s.name) + "</a>"; }).join("") + "</div>" +
+      '<a class="wdg w-proj" href="projects.html"><h3><span>Projects</span><span>All ' + P.length + " →︎</span></h3><p>" + P.slice(0, 2).map(function (p) { return "<span>" + esc(p.name) + "</span>"; }).join("") + (P.length > 2 ? "<em>+ " + (P.length - 2) + " more</em>" : "") + "</p></a>" +
       '<span class="plabel">Extras</span>';
     var TOYS = [["Terminal", "i-term", "&gt;_"], ["Business card", "i-card", '<img src="assets/img/card/front.png" alt="">'], ["Swatches", "i-sw", ""], ["Save file", "i-svg", '<svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h15l3 3v15H5z"/><path d="M9 5v6h9V5"/><rect x="8.5" y="15" width="11" height="8"/></svg>']];
     TOYS.forEach(function (t) {
@@ -403,11 +422,7 @@
       home.appendChild(bt);
     });
     hero.insertAdjacentElement("afterend", home);
-    var pd = document.createElement("nav"); pd.className = "phdock"; pd.setAttribute("aria-label", "Pages");
-    var dockIcons = [["services.html", "i-svg", '<svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M10 8h12M10 14h12M10 20h12"/><rect x="5" y="7" width="2" height="2" fill="currentColor" stroke="none"/><rect x="5" y="13" width="2" height="2" fill="currentColor" stroke="none"/><rect x="5" y="19" width="2" height="2" fill="currentColor" stroke="none"/></svg>', "Services"], ["projects.html", "i-svg", '<svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 8.5V21a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1V10.5a1 1 0 0 0-1-1H13l-2-2.5H5a1 1 0 0 0-1 1z"/></svg>', "Projects"], ["design.html", "", "Aa", "Design"], ["contact.html", "i-svg", '<svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="4" y="7.5" width="20" height="14" rx="1"/><path d="M4.5 8l9.5 7.5L23.5 8"/></svg>', "Contact"]];
-    pd.innerHTML = dockIcons
-      .map(function (d) { return '<a class="ic ' + d[1] + '" href="' + d[0] + '"><i aria-hidden="true">' + d[2] + "</i><span>" + d[3] + "</span></a>"; }).join("");
-    desk.appendChild(pd);
+    makeDock(desk);
 
     if (window.visualViewport) {
       var vv = window.visualViewport, fitKb = function () {
@@ -425,6 +440,7 @@
       var rg = document.createRange(); rg.selectNodeContents(leadEl);
       var right = 0; [].forEach.call(rg.getClientRects(), function (q) { right = Math.max(right, q.right); });
       var h = heroEl.getBoundingClientRect(), inner = h.right - parseFloat(getComputedStyle(heroEl).borderRightWidth);
+      var ph = $(".hphoto", heroEl); if (ph) inner = ph.getBoundingClientRect().left;
       heroEl.style.setProperty("--sx", ((right + inner) / 2 - h.left) + "px");
     };
     placeStar(); addEventListener("resize", placeStar); if (document.fonts) document.fonts.ready.then(placeStar);
