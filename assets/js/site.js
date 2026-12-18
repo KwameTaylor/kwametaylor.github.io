@@ -82,7 +82,7 @@
     var cur = 0;
     function go(i, byKey) { cur = (i + count) % count; set(cur, !!byKey); }
     addEventListener("keydown", function (e) {
-      if (e.target.matches("input, textarea, select")) return;
+      if (e.target.matches("input, textarea, select") || document.body.classList.contains("sheetopen")) return;
       if (e.key === "ArrowDown") { go(cur + 1, true); e.preventDefault(); }
       else if (e.key === "ArrowUp") { go(cur - 1, true); e.preventDefault(); }
       else if (e.key === "Enter" && document.activeElement === document.body && open) open(cur);
@@ -372,7 +372,82 @@
         asks.scrollLeft = 0; run(q);
       });
     }
-    $("#term").addEventListener("click", function (e) { if (!e.target.closest("a")) ti.focus(); });
+    /* Phone: the terminal has its own keyboard, drawn inside the sheet, so the phone's keyboard never
+       slides up over the page. Tap the terminal to open it. The button at the end of the prompt line
+       switches to the phone's keyboard and back; the choice lasts for the visit. */
+    var termEl = $("#term"), tform = $("#tf"), termWin = termEl.closest(".win");
+    var nativeKb = false; try { nativeKb = sessionStorage.getItem("nativeKb") === "1"; } catch (e) {}
+    var ownKb = function () { return phone.matches && !nativeKb; };
+    var tline = document.createElement("span"); tline.className = "tline"; tline.setAttribute("aria-hidden", "true");
+    tline.innerHTML = "<span></span><i></i>"; tform.appendChild(tline);
+    var kbsw = document.createElement("button"); kbsw.type = "button"; kbsw.className = "kbsw";
+    kbsw.innerHTML = '<svg viewBox="0 0 24 16" width="24" height="16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="1" y="1" width="22" height="14" rx="2"/><path d="M5 5h1M9 5h1M13 5h1M17 5h1M5 8h1M9 8h1M13 8h1M17 8h1M7 11.5h10"/></svg>';
+    tform.appendChild(kbsw);
+    var osk = document.createElement("div"); osk.className = "osk"; osk.setAttribute("role", "group"); osk.setAttribute("aria-label", "Terminal keyboard");
+    termEl.appendChild(osk);
+    var layers = {
+      abc: ["qwertyuiop".split(""), "asdfghjkl".split(""), ["123"].concat("zxcvbnm".split(""), ["del"]), ["hide", "?", "space", ".", "return"]],
+      num: ["1234567890".split(""), "-/:;()$&@".split(""), ["abc"].concat([".", ",", "?", "!", "'", "\"", "+"], ["del"]), ["hide", "?", "space", ".", "return"]]
+    };
+    var names = { del: "Delete", space: "Space", "return": "Return", hide: "Hide the keyboard", "123": "Numbers and symbols", abc: "Letters" };
+    var faces = { del: "\u232b\ufe0e", space: "space", "return": "return", hide: "\u25be", "123": "123", abc: "abc" };
+    var drawKeys = function (which) {
+      osk.innerHTML = layers[which].map(function (row, r) {
+        return '<div class="r r' + r + '">' + row.map(function (k) {
+          return '<button type="button" data-k="' + esc(k) + '"' + (k.length > 1 ? ' class="fn k-' + k + '" aria-label="' + names[k] + '"' : "") + ">" + esc(faces[k] || k) + "</button>";
+        }).join("") + "</div>";
+      }).join("");
+    };
+    drawKeys("abc");
+    var syncLine = function () { tline.firstChild.textContent = ti.value; tline.scrollLeft = 1e5; };
+    var setKb = function (on) { termWin.classList.toggle("kb", !!on && ownKb()); tout.scrollTop = 1e6; };
+    var kbMode = function () {
+      termWin.classList.toggle("ownkb", ownKb());
+      kbsw.setAttribute("aria-label", nativeKb ? "Switch to the terminal's own keyboard" : "Switch to your phone's keyboard");
+      kbsw.setAttribute("aria-pressed", !nativeKb);
+      if (!ownKb()) setKb(false);
+    };
+    kbMode();
+    if (phone.addEventListener) phone.addEventListener("change", kbMode);
+    kbsw.addEventListener("click", function (e) {
+      e.stopPropagation();
+      nativeKb = !nativeKb; try { sessionStorage.setItem("nativeKb", nativeKb ? "1" : "0"); } catch (err) {}
+      kbMode(); syncLine();
+      if (nativeKb) ti.focus(); else { ti.blur(); setKb(true); }
+    });
+    var enter = function () { var v = ti.value.trim(); ti.value = ""; syncLine(); run(v); };
+    var press = function (k) {
+      if (k === "return") enter();
+      else if (k === "del") ti.value = ti.value.slice(0, -1);
+      else if (k === "hide") { setKb(false); hidAt = Date.now(); }
+      else if (k === "123" || k === "abc") drawKeys(k === "123" ? "num" : "abc");
+      else if (ti.value.length < 200) ti.value += k === "space" ? " " : k;
+      syncLine();
+    };
+    /* Keys answer on touch-down, and Delete repeats while held */
+    var hidAt = 0, held = null, stopHeld = function () { clearTimeout(held); clearInterval(held); held = null; };
+    osk.addEventListener("pointerdown", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      e.preventDefault(); stopHeld();
+      var k = b.dataset.k; press(k);
+      if (navigator.vibrate) try { navigator.vibrate(4); } catch (err) {}
+      if (k === "del") held = setTimeout(function () { held = setInterval(function () { press("del"); }, 70); }, 380);
+    });
+    ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) { osk.addEventListener(ev, stopHeld); });
+    /* Keys reached with a screen reader or a switch arrive as clicks with no pointer */
+    osk.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b && e.detail === 0) press(b.dataset.k); });
+    /* A real keyboard (Bluetooth, or a test) still types while the terminal's own keyboard is in use */
+    addEventListener("keydown", function (e) {
+      if (!ownKb() || !termWin.classList.contains("sheet") || e.metaKey || e.ctrlKey || e.altKey || e.target.matches("input, textarea")) return;
+      if (e.key === "Enter") { enter(); e.preventDefault(); }
+      else if (e.key === "Backspace") { press("del"); e.preventDefault(); }
+      else if (e.key.length === 1) { press(e.key === " " ? "space" : e.key); e.preventDefault(); }
+    });
+    termEl.addEventListener("click", function (e) {
+      if (e.target.closest("a, button")) return;
+      /* the tap that hid the keyboard can land on the terminal underneath: don't let it reopen it */
+      if (ownKb()) { if (Date.now() - hidAt > 450) setKb(true); } else ti.focus();
+    });
 
     /* Windows: drag by the title bar, minimize to the dock, restore from it */
     var z = 10, dock = $("#dock"), desk = $(".desk");
@@ -443,6 +518,7 @@
     var closeTop = function () {
       var w = sheets.pop(); if (!w) return;
       if (w.id === "rick" && afterVideo) { var go = afterVideo; afterVideo = null; setTimeout(go, 260); }
+      w.classList.remove("kb");
       w.classList.add("closing");
       setTimeout(function () { w.classList.remove("sheet", "closing"); w.style.zIndex = ""; w.style.transform = ""; }, reduce ? 0 : 200);
       if (!sheets.length) { dim.classList.remove("on"); document.body.classList.remove("sheetopen"); if (noteWaiting) deskNote(); }

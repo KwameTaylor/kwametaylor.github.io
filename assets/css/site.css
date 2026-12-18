@@ -468,7 +468,7 @@ body.consummate .hero h1 em { transform: scale(1.35) rotate(-8deg); color: var(-
 
 /* ===================== Phones ===================== */
 /* Parts that only exist on phones. Hidden everywhere else. */
-.menubtn, .msheet, .phome, .phdock, .phdim, .lockscr, .lockbtn, .tb .back, .hphoto, .asks, .phnote { display: none; }
+.menubtn, .msheet, .phome, .phdock, .phdim, .lockscr, .lockbtn, .tb .back, .hphoto, .asks, .phnote, .osk, .tline, .kbsw { display: none; }
 
 @media (max-width: 700px) {
   /* Menu bar: your name and a Menu button */
@@ -635,6 +635,25 @@ body.consummate .hero h1 em { transform: scale(1.35) rotate(-8deg); color: var(-
   .desk .termwin.sheet #tout, .desk .termwin.sheet .term form { padding-inline: 14px; }
   .desk .termwin.sheet .term form { padding-top: 10px; }
   .desk .termwin.sheet .term .asks { margin: 6px 0 0; }
+  /* The terminal's own keyboard. The prompt line shows what has been typed, with a block cursor. */
+  .term form { align-items: center; }
+  .term .kbsw { display: grid; place-items: center; flex: none; width: 40px; height: 32px; margin: -6px -6px -6px 0; border: 0; background: none; color: #9b9890; cursor: pointer; }
+  .term .kbsw[aria-pressed="true"] { color: var(--sel); }
+  .ownkb .term input { position: absolute; opacity: 0; pointer-events: none; width: 1px; }
+  .ownkb .term .tline { display: flex; align-items: center; flex: 1; min-width: 0; overflow: hidden; white-space: pre; color: var(--sel); font-size: 16px; min-height: 24px; }
+  .ownkb .term .tline i { flex: none; width: .6em; height: 1.15em; margin-left: 1px; background: var(--sel); animation: caret 1.1s steps(1) infinite; }
+  @keyframes caret { 50% { opacity: 0; } }
+  .termwin.sheet.kb .osk { display: block; flex: none; padding: 8px 3px 4px; margin-top: 8px; background: #1c1c1c; border-top: 1px solid #2e2e2e; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+  .osk .r { display: flex; justify-content: center; gap: 5px; margin-bottom: 8px; }
+  .osk .r1 { padding: 0 5%; }
+  .osk button { flex: 1 1 0; min-width: 0; height: 42px; border: 0; border-radius: 6px; background: #3a3a3a; color: #efede7; font: 18px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; padding: 0; cursor: pointer; box-shadow: 0 1px 0 #000; -webkit-tap-highlight-color: transparent; }
+  .osk button:active { background: #6a6a6a; }
+  .osk button.fn { flex: 1.5 1 0; background: #262626; font-size: 14px; }
+  .osk button.k-space { flex: 5 1 0; background: #3a3a3a; }
+  .osk button.k-return { flex: 2.4 1 0; background: var(--sel); color: #111111; }
+  .osk button.k-return:active { filter: brightness(.85); }
+  .osk button:focus-visible { outline: 2px solid var(--sel); outline-offset: 1px; }
+  .desk .termwin.sheet.kb { height: min(94dvh, calc(var(--vvh, 100dvh) - 8px)); max-height: none; }
   .lk-notes .nt header i.svg { display: grid; place-items: center; }
   .lk-notes .nt header i.svg svg { width: 70%; height: 70%; }
   .desk .win.sheet.dragging { animation: none; transition: none; }
