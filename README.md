@@ -113,6 +113,10 @@ This repository is public, including its history.
 - Do not commit keys, tokens, or passwords.
 - Remove location and device data from photos before adding them. On most phones, sharing a photo with location turned off does this; `exiftool -all= photo.jpg` does it on a computer.
 
+## Link previews
+
+When a page is shared on LinkedIn or in a message, the preview uses that page's title and description and the picture `assets/img/share.png`, a 1200 by 630 screenshot of the home page on a computer. If the home page changes enough that the picture looks out of date, take a new screenshot at the same size and replace the file. `sitemap.xml` lists the pages for search engines: add a line there when a page is added.
+
 ## Light and dark
 
 The site follows the visitor's device setting and has a switch in the menu bar. Both sets of colors are at the top of `assets/css/site.css`.
