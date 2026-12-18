@@ -262,7 +262,7 @@
     if (phone.matches) $("p", tout).innerHTML = "This is Kwame's phone. Ask me about them: tap a question below, or type your own.";
     else tip();
     var say = function (t) { var p = document.createElement("p"); p.innerHTML = t; tout.appendChild(p); tout.scrollTop = 1e6; };
-    var stop = "a an the is are was were be been do does did i im ive id you youre youve youd your yours u he his him they them their what whats who whos where when how hows which why can could would should will tell me my about of in on at for to and or with has have had kwame kwames s it its this that there any some ever just also so as by from if into please hey see show list view stuff thing things".split(" ");
+    var stop = "a an the is are was were be been do does did i im ive id you youre youve youd your yours u he his him they them their what whats who whos where when how hows which why can could would should will tell me my about of in on at for to and or with has have had kwame kwames s it its this that there any some ever just also so as by from if into please hey see show list view stuff thing things ur r wats taylor kwami mr done".split(" ");
     /* Lowercase, drop apostrophes ("what's" becomes "whats"), and split into words, keeping $ for "$32k". */
     var split = function (t) { return t.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9$+é ]/g, " ").split(/\s+/).filter(Boolean); };
     var words = function (t) { return split(t).filter(function (x) { return stop.indexOf(x) < 0; }); };
@@ -302,10 +302,12 @@
     var answer = function (q) {
       var facts = S.facts || [], scored = match(q), best = null, n = words(q).length;
       /* A one-word question ("projects") can be answered by a weak key; longer ones need a full point. */
-      scored.forEach(function (s) { if (s.score >= (n === 1 ? 0.5 : 1) && (!best || s.score > best.score)) best = s; });
+      /* Requests for something else entirely ("write me a poem about spreadsheets") get the dead end, whatever words they share with an answer. */
+      var off = /\b(write|compose|sing) me\b|^\s*translate\b|\bstock price\b/i.test(q);
+      if (!off) scored.forEach(function (s) { if (s.score >= (n === 1 ? 0.5 : 1) && (!best || s.score > best.score)) best = s; });
       if (best) return text(best.f);
       /* Nothing but small words ("who are you", "what do you do") and no key for them: the introduction. */
-      if (!n && facts.length) return text(facts[0]);
+      if (!n && !off && facts.length) return text(facts[0]);
       /* No answer: suggest three topics, starting with any that came close. */
       var near = scored.filter(function (s) { return s.score > 0 && s.f.topic; }).sort(function (a, b) { return b.score - a.score; }).map(function (s) { return s.f.topic; });
       var rest = facts.filter(function (f) { return f.topic && near.indexOf(f.topic) < 0; }).map(function (f) { return f.topic; }).sort(function () { return Math.random() - 0.5; });
@@ -956,7 +958,7 @@
       if (v === "motherlode" || v === "rosebud" || v === "kaching") { say(v === "motherlode" ? "Cheat activated. §50,000 Simoleons added to your household funds.\nKwame's rates are unchanged." : "Cheat activated. §1,000 Simoleons added. Try motherlode."); return true; }
       if (v === "snow" || v === "let it snow" || v === "snow on") { snow(true); say("It never snows in Los Angeles. Except here, December 22 to 29. Type snow off to melt it."); return true; }
       if (v === "snow off" || v === "melt" || v === "no snow") { snow(false); say("Melted. Back to 72 and sunny."); return true; }
-      if (v === "exit" || v === "quit") { say("Bye."); setTimeout(function () { $('section[aria-label="Terminal"] .x').click(); }, 400); return true; }
+      if (v === "exit" || v === "quit" || /^(bye|goodbye|good bye|bye bye|see ya|see you|cya|later)[.!]*$/.test(v)) { say("Bye."); setTimeout(function () { $('section[aria-label="Terminal"] .x').click(); }, 400); return true; }
       return false;
     };
 

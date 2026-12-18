@@ -80,7 +80,7 @@ if (v === "hello") { say("Hi there."); return true; }
 
 ### Every terminal command
 
-Built in: `help`, `ls`, `ls -a`, `clear`, `cat .secrets` (also `less`, `more`, `head`, `tail`, `bat`), `open` plus a page name (`open contact`), `nano`, `vim`, `exit`, `quit`. Any question that matches a `facts` key also works.
+Built in: `help`, `ls`, `ls -a`, `clear`, `cat .secrets` (also `less`, `more`, `head`, `tail`, `bat`), `open` plus a page name (`open contact`), `nano`, `vim`, `exit`, `quit` (also `bye` and `goodbye`). Any question that matches a `facts` key also works.
 
 Hidden: `fig` (or `figure`), `rickroll`, `draw`, `save`, `kern`, `comic sans` (then `y` or `n`; `serif` undoes it), `coffee` (also `brew`, `make coffee`), `check email`, `rm -rf /`, `sudo hire kwame`, `xyzzy`, `fizzbuzz`, `motherlode`, `rosebud`, `kaching`, `dysentery`, `oregon trail`, `ford the river`, `caulk the wagon`, `its time to duel`, `trogdor` (or `burninate`), `homestar`, `homsar`, `strong bad`, `sbemail`, `the cheat`, `fhqwhgads`, `everybody everybody`, `consummate v`, `afrofuturism`, `sun ra`, `octavia`, `parable`, `snow` (and `snow off`).
 

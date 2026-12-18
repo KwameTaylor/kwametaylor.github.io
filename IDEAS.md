@@ -298,7 +298,7 @@ Taken out of the lists above. Each line says what exists now, so nobody builds i
 December 17, 2026:
 
 - Two bugs: double-clicking the terminal's title bar grows and shrinks it again, and the two buttons on the thanks page are readable in dark mode.
-- The terminal answers questions asked in plain words. It forgives one-letter typos, offers "Did you mean" for a mistyped command, turns "open contact" in an answer into a link, and has about 270 test questions in `tests/terminal/questions.txt`. Run `node tests/terminal/run.js`.
+- The terminal answers questions asked in plain words. It forgives one-letter typos, offers "Did you mean" for a mistyped command, turns "open contact" in an answer into a link, and has about 400 test questions in `tests/terminal/questions.txt`. Run `node tests/terminal/run.js`.
 - Phone home screen: the portrait sits in the top card, the services and projects widgets show whole names, and nothing is cut off.
 - Phone inner pages: each page is its own app with the dock along the bottom, and Projects has a row of buttons to pick from instead of a long list.
 - Phone terminal: questions to tap, a greeting written for a phone, and its own on-screen keyboard so the system keyboard never covers the answers. A button switches to the system keyboard.

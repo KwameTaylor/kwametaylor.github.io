@@ -286,7 +286,140 @@ intro | years of experience
 thanks | thanks
 thanks | thank you
 
+## A blind list, December 17, 2026
+# Written by someone who had not seen the answers or the keys: a recruiter, a hiring manager,
+# a small business owner, a designer, and a curious stranger, typos and texting included.
+hire | is kwame a good fit for a senior technical program manager role
+intro | how many years of experience does he have
+location | where is kwame located
+remote | remote
+remote | is he open to remote work
+rates | rates?
+rates | what's your salary expectation
+availability | avalable for hire?
+availability | when can you start
+resume | resume
+resume | can i get a copy of your resume
+links | linkedin
+links | whats ur linkedin
+pmp | Do you have PMP certification?
+intro | experiance
+remote | are you willing to relocate
+roles | what kind of roles are you looking for
+employment | full time or contract
+intro | what does kwame do
+intro | quick summary of your background pls
+location | are you based in la
+remote | hybrid ok?
+rates | what is your hourly rate
+skills | tell me about your data science background
+accomplishment | whats your biggest accomplishment
+scale | what is the biggest project you have ever led and how did it turn out
+roadmap | how do you manage stakeholders
+pushback | how do you handle stakeholders who disagree with each other
+tools | what tools do you use for project management
+tools | jira or asana?
+methods | what methodologies do you use agile waterfall hybrid
+scale | how big were the teams you managed
+scale | what size team have you led
+pmp | do you have any certifications besides pmp
+education | where did you go to school
+education | what did you study
+transition | why did you leave your last job
+hire | what are your strengths
+history | what was your role at the nonprofits you worked at
+history | which nonprofits has kwame worked with
+scale | do you have experience with budgets
+management | how do you communicate risk to leadership
+management | what is your management style
+services | do you do data cleanup
+services | can you fix my spreadsheet
+services | my spreadsheet is a mess can you help
+rates | how much do you charge
+contact | how do we start
+contact | how do i hire you
+contact | what do you need from me to get started
+design | do you do logos
+design | can you design a logo for my nonprofit
+services | do you make business cards
+rates | how much for a logo
+services | i run a small bakery and need help with my customer list, can you consolidate data from a few different files
+services | what services do you offer
+services | what do you offer small businesses
+rates | do you offer discounts for nonprofits
+services | we are a tiny nonprofit with no budget what can you do
+services | can you automate our reporting
+sops | what is process mapping
+ai-prompts | do you build ai prompt libraries
+ai-prompts | what is a prompt library
+contact | free consultation?
+rates | do you do free quotes
+contact | how do i contact you
+contact | whats your email
+site | what is this site built with
+fonts | what fonts does the site use
+tools | what tools do you design with
+tools | figma or illustrator
+links | do you have a github
+links | github?
+site | is the code for this site open source
+projects | what side projects are you working on
+skills | do you code
+skills | what languages do you know
+skills | python?
+site | what stack is this terminal built on
+site | how did you make this terminal
+tools | whats your favorite design tool
+skills | do you do front end
+hobby | what are your hobbies
+hobby | what do you do for fun
+duel | do you play video games
+location | where are you from
+origin | where did you grow up
+origin | fun fact
+hobby | tell me something interesting about you
+current | what are you up to now
+current | what are you working on right now
+contact | hi
+contact | hello
+contact | hey there
+contact | yo
+contact | good morning
+thanks | thanks
+thanks | thank you so much
+thanks | ty
+praise | lol nice site
+intro | wats ur name
+intro | what do u do
+location | where r u based
+availability | u available for freelance?
+rates | whats ur rate
+design | can u make logos
+praise | ur work is cool
+intro | kwami taylor
+intro | who is kwame taylor
+history | Could you please tell me more about Mr. Taylor's professional experience?
+contact | Good afternoon, I would like to inquire about your availability for a consulting engagement.
+design | Would you kindly share your portfolio of design work?
+remote | hi so im a recruiter at a mid size company and we have an opening for a program manager and i was wondering if you could tell me a bit about what you have done before and whether you would be open to something in person a few days a week and also what your comp range looks like
+services | hey i own a small landscaping business and my records are all over the place in like five different spreadsheets and a notebook, i dont really know where to start, is this something you could help with and roughly how much would it cost
+projects | show me your projects
+projects | projects
+design | design work
+intro | about
+services | services
+projects | what projects has he done
+design | show me your design portfolio
+accomplishment | which projects are you most proud of
+
 ## Questions nobody has written an answer for yet
+gap | do you need visa sponsorship
+gap | are you authorized to work in the us
+gap | how do you handle scope creep
+gap | tell me about a time a project went off the rails and how you fixed it
+gap | how long does a typical project take
+gap | how do i say your name
+gap | is kwame your real name
 gap | what is your biggest weakness
 gap | do you have references
 gap | pronouns
@@ -295,5 +428,19 @@ gap | favorite game
 gap | what typefaces do you like
 
 ## Out of scope on purpose
+miss | how old r u
+location/miss | whats the weather in los angeles today
+miss | who won the lakers game last night
+miss | what is 47 times 23
+miss | write me a python script to scrape a website
+miss | what is the capital of france
+miss | tell me a joke
+miss | what is the meaning of life
+miss | what's the stock price of apple
+miss | translate hello into spanish
+miss | write me a poem about spreadsheets
+miss | what time is it
+miss | how do i make pancakes
+miss | who is the president
 miss | what's the weather like
 miss | tell me a joke
