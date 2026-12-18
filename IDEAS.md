@@ -236,7 +236,7 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - JSON-LD structured data: a ProfessionalService schema for the services page. The Person schema, with its LinkedIn and GitHub links, is on the home page.
 - A `humans.txt` crediting Kwame, and listing the inspirations. Then the terminal's `cat humans.txt` reads it.
 - A `security.txt` (minor, but fun for a technical person's site; only include a contact method Kwame is comfortable publishing, which per the README probably means the contact page URL rather than an email).
-- Check that the 404 page works for deep paths and has the terminal available ("Page not found. Try `ls`.").
+- Put the terminal on the 404 page ("Page not found. Try `ls`."). The page itself was checked at a deep address on December 17, 2026: its styles, scripts, and every link use paths from the site root, so it works at any depth.
 - A Content Security Policy via meta tag, now that the site is mostly self-contained. The rickroll and YouTube embeds need allowances.
 - Track nothing by default. If analytics are wanted, use a privacy-friendly option (Plausible, GoatCounter) and note it in the colophon. GoatCounter has a free tier for personal sites.
 - Unit tests for the pure functions in `site.js` (slug, esc, fuzzy match if added) with a zero-dependency test page or Node's built-in test runner.
