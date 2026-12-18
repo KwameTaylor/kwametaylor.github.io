@@ -407,7 +407,7 @@ window.SITE = {
   ],
 
   /* What "cat .secrets" prints. A few commands, never all of them. */
-  secrets: ["draw", "fig", "save", "kern", "rickroll", "comic sans", "trogdor", "coffee"],
+  secrets: ["draw", "fig", "save", "kern", "rickroll", "comic sans", "trogdor", "coffee", "snow"],
 
   /* Hidden terminal commands. Not listed in help; people find them. */
   cards: [

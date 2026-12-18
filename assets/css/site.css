@@ -646,12 +646,12 @@ body.consummate .hero h1 em { transform: scale(1.35) rotate(-8deg); color: var(-
   .cardwin.sheet .cardnote { order: -1; margin: 0 0 10px; }
   body.peek .desk .win.sheet { transform: translateY(105%); transition: transform .3s; }
   body.peek .phdim { opacity: 0; }
-  body.peek .phdock, body.peek .phome, body.peek .hero { visibility: visible; }
+  body.peek .phdock, body.peek .phome, body.peek .hero, body.peek .drift { visibility: visible; }
   .desk #rick.sheet { top: 16%; bottom: auto; left: 18px; right: 18px; border-bottom: 1.5px solid var(--line); border-radius: 16px; box-shadow: 5px 5px 0 var(--shadow); animation: none; }
   .desk #rick.sheet::before { display: none; }
   .desk #rick.sheet > .tb { border-top: 0; }
   /* while a sheet is open, nothing behind it can take taps */
-  body.sheetopen .phdock, body.sheetopen .phome, body.sheetopen .hero { visibility: hidden; }
+  body.sheetopen .phdock, body.sheetopen .phome, body.sheetopen .hero, body.sheetopen .drift { visibility: hidden; }
   /* Toys open as a bottom sheet, keeping the window's title bar */
   .phdim { display: block; position: fixed; inset: 0; z-index: 60; background: rgba(17, 17, 17, .4); opacity: 0; pointer-events: none; transition: opacity .2s; }
   .phdim.on { opacity: 1; pointer-events: auto; }
@@ -694,6 +694,15 @@ body.consummate .hero h1 em { transform: scale(1.35) rotate(-8deg); color: var(-
   .osk button.k-return:active { filter: brightness(.85); }
   .osk button:focus-visible { outline: 2px solid var(--sel); outline-offset: 1px; }
   .desk .termwin.sheet.kb { height: min(94dvh, calc(var(--vvh, 100dvh) - 8px)); max-height: none; }
+  /* A small phone held sideways: smaller keys, and the question buttons make room while typing */
+  @media (max-height: 440px) {
+    .termwin.sheet.kb .osk { padding: 5px 3px 0; margin-top: 4px; }
+    .osk .r { gap: 4px; margin-bottom: 5px; }
+    .osk .r1 { padding: 0 4%; }
+    .osk button { height: 30px; font-size: 15px; }
+    .termwin.sheet.kb .asks { display: none; }
+    .desk .termwin.sheet.kb { height: calc(var(--vvh, 100dvh) - 4px); }
+  }
   .lk-notes .nt header i.svg { display: grid; place-items: center; }
   .lk-notes .nt header i.svg svg { width: 70%; height: 70%; }
   .desk .win.sheet.dragging { animation: none; transition: none; }

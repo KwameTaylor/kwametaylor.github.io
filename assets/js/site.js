@@ -408,10 +408,15 @@
       termWin.classList.toggle("ownkb", ownKb());
       kbsw.setAttribute("aria-label", nativeKb ? "Switch to the terminal's own keyboard" : "Switch to your phone's keyboard");
       kbsw.setAttribute("aria-pressed", !nativeKb);
+      if (ownKb()) ti.setAttribute("inputmode", "none"); else ti.removeAttribute("inputmode");
       if (!ownKb()) setKb(false);
     };
     kbMode();
     if (phone.addEventListener) phone.addEventListener("change", kbMode);
+    /* The prompt is a label for the real input. With the terminal's own keyboard, tapping it opens that keyboard instead. */
+    var plabel = $('label[for="ti"]', tform);
+    if (plabel) plabel.addEventListener("click", function (e) { if (ownKb()) e.preventDefault(); });
+    ti.addEventListener("input", syncLine);
     kbsw.addEventListener("click", function (e) {
       e.stopPropagation();
       nativeKb = !nativeKb; try { sessionStorage.setItem("nativeKb", nativeKb ? "1" : "0"); } catch (err) {}
@@ -432,16 +437,22 @@
     osk.addEventListener("pointerdown", function (e) {
       var b = e.target.closest("button"); if (!b) return;
       e.preventDefault(); stopHeld();
-      var k = b.dataset.k; press(k);
+      var k = b.dataset.k;
+      /* Hide waits for the click: hiding on touch-down would hand the rest of the tap to whatever is underneath */
+      if (k === "hide") return;
+      press(k);
       if (navigator.vibrate) try { navigator.vibrate(4); } catch (err) {}
       if (k === "del") held = setTimeout(function () { held = setInterval(function () { press("del"); }, 70); }, 380);
     });
     ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) { osk.addEventListener(ev, stopHeld); });
     /* Keys reached with a screen reader or a switch arrive as clicks with no pointer */
-    osk.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b && e.detail === 0) press(b.dataset.k); });
+    osk.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b && (e.detail === 0 || b.dataset.k === "hide")) press(b.dataset.k); });
     /* A real keyboard (Bluetooth, or a test) still types while the terminal's own keyboard is in use */
     addEventListener("keydown", function (e) {
       if (!ownKb() || !termWin.classList.contains("sheet") || e.metaKey || e.ctrlKey || e.altKey || e.target.matches("input, textarea")) return;
+      /* On a button or a link, Enter and Space press it, unless a question is half typed */
+      var ctl = e.target.closest ? e.target.closest("button, a") : null;
+      if (ctl && (e.key === "Enter" || e.key === " ") && (!ti.value || ctl.closest(".osk"))) return;
       if (e.key === "Enter") { enter(); e.preventDefault(); }
       else if (e.key === "Backspace") { press("del"); e.preventDefault(); }
       else if (e.key.length === 1) { press(e.key === " " ? "space" : e.key); e.preventDefault(); }
@@ -509,13 +520,13 @@
     /* ===== Phones: a lock screen, then a widget home screen. Toys open as bottom sheets. ===== */
     var sheets = [], dim = document.createElement("div");
     dim.className = "phdim"; desk.appendChild(dim);
-    var openSheet = function (w) {
+    var openSheet = function (w, restoring) {
       if (!w || w.classList.contains("sheet")) return;
       w.classList.remove("closing"); w.style.transform = "";
       w.sheetFrom = document.activeElement;
       w.classList.add("sheet"); w.style.zIndex = 70 + sheets.length; sheets.push(w);
       dim.classList.add("on"); document.body.classList.add("sheetopen");
-      try { history.pushState({ sheet: w.getAttribute("aria-label") }, ""); } catch (e) {}
+      if (!restoring) { try { history.pushState({ sheet: w.getAttribute("aria-label") }, ""); } catch (e) {} }
       var x = $(".tb .x", w); if (x) x.focus();
     };
     var afterVideo = null;
@@ -564,6 +575,12 @@
       n.addEventListener("pointerup", nend); n.addEventListener("pointercancel", nend);
     };
     addEventListener("popstate", function () { if (sheets.length) closeTop(); });
+    /* Close every sheet at once (locking, or the screen turning), and take their entries out of the history
+       so the back button has no dead presses left in it */
+    var closeAll = function () {
+      var n = sheets.length; while (sheets.length) closeTop();
+      if (n && history.state && history.state.sheet) { try { history.go(-n); } catch (e) {} }
+    };
     var sheetBack = function () { if (history.state && history.state.sheet) history.back(); else closeTop(); };
     dim.addEventListener("click", function (e) { if (e.target === dim) sheetBack(); });
     var wireApp = function (w) {
@@ -666,7 +683,7 @@
     });
     $("#lkopen").addEventListener("click", unlock);
     var lockAgain = function () {
-      while (sheets.length) closeTop();
+      closeAll();
       $$(".nt.open", lk).forEach(function (o) { o.classList.remove("open"); });
       lk.removeAttribute("aria-hidden"); lk.inert = false; lk.style.transform = "";
       document.body.classList.add("locked"); tint(); behind(true);
@@ -682,15 +699,27 @@
     lk.classList.toggle("dk", isDark());
     /* swipe up from the bottom of the lock screen */
     var foot = $(".lk-foot", lk), ly = null;
-    foot.addEventListener("pointerdown", function (e) { if (e.target.closest(".lk-circ")) return; ly = e.clientY; lk.classList.add("dragging"); foot.setPointerCapture(e.pointerId); });
+    var lfrom = null;
+    foot.addEventListener("pointerdown", function (e) { if (e.target.closest(".lk-circ")) return; ly = e.clientY; lfrom = e.target; lk.classList.add("dragging"); foot.setPointerCapture(e.pointerId); });
     foot.addEventListener("pointermove", function (e) { if (ly === null) return; lk.style.transform = "translateY(" + Math.min(0, e.clientY - ly) + "px)"; });
     var lend = function (e) {
       if (ly === null) return; var dy = e.clientY - ly; ly = null; lk.classList.remove("dragging");
-      if (dy < -innerHeight * .18) unlock(); else lk.style.transform = "";
+      /* a plain mouse click on the button: the capture above keeps the click from reaching it */
+      var clicked = e.type === "pointerup" && e.pointerType === "mouse" && Math.abs(dy) < 6 && lfrom && lfrom.closest && lfrom.closest("#lkopen");
+      if (dy < -innerHeight * .18 || clicked) unlock(); else lk.style.transform = "";
     };
     foot.addEventListener("pointerup", lend); foot.addEventListener("pointercancel", lend);
     addEventListener("keydown", function (e) { if (e.key === "Escape" && sheets.length && phone.matches) sheetBack(); });
-    if (phone.addEventListener) phone.addEventListener("change", function () { while (sheets.length) closeTop(); if (!phone.matches) { document.body.classList.remove("locked"); behind(false); } });
+    if (phone.addEventListener) phone.addEventListener("change", function () {
+      closeAll();
+      if (!phone.matches) { document.body.classList.remove("locked"); behind(false); lk.setAttribute("aria-hidden", "true"); lk.inert = true; tint(); }
+    });
+    /* Coming back to the home screen from another page: the sheet that was open is open again, so Back closes it */
+    if (phone.matches && history.state && history.state.sheet) {
+      var was = $$(".desk .win").filter(function (w) { return w.getAttribute("aria-label") === history.state.sheet; })[0];
+      if (was && !document.body.classList.contains("locked")) { wireApp(was); openSheet(was, true); }
+      else { try { history.replaceState(null, ""); } catch (e) {} }
+    }
 
     /* Double-click the Terminal's title bar to make it bigger; double-click again to put it back. */
     var tw = $('section[aria-label="Terminal"]');
