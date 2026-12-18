@@ -383,7 +383,7 @@ current | what are you working on right now
 contact | hi
 contact | hello
 contact | hey there
-contact | yo
+intro | yo
 contact | good morning
 thanks | thanks
 thanks | thank you so much
@@ -412,7 +412,148 @@ projects | what projects has he done
 design | show me your design portfolio
 accomplishment | which projects are you most proud of
 
+## A second blind list, December 17, 2026
+# Same method, deeper questions: a fintech hiring manager, a funder, a former colleague,
+# a data person, and a career changer.
+payments | Walk me through a payments program you ran end to end, including the mobile-money integration
+scale | what scale did the GiveDirectly programs operate at, in dollars and recipients
+payments | how did you handle fraud controls on cash transfers
+payments | fraud
+pushback | Tell me about a time you had to push back on an engineering team about scope
+salesforce | how did you ensure data quality across the Salesforce instance
+compliance | what was your approach to compliance when sending money across borders
+privacy | privacy
+privacy | How do you handle personally identifiable information of recipients in a nonprofit setting?
+vendors | which vendors did you work with for payments and how did you pick them
+roadmap | what's the hardest tradeoff you've made when prioritizing a roadmap
+rescue | describe a project that failed and what you learned
+transition | why are you leaving nonprofit work, or are you
+roles | what kind of role are you looking for next and why
+autopay | how do you work with engineers day to day
+roadmap | what did your roadmap process look like at GiveDirectly
+pushback | tell me about a conflict with a stakeholder and how you resolved it
+scale | how many people were on your team at GiveDirectly
+scale | did you own the budget for any of your programs
+sops/metrics/payments | What metrics did you use to decide whether a payments rollout was healthy?
+inclusive | kyc
+households | how did you reduce duplicate recipients in your data
+election | what was the biggest risk you managed in Kenya
+payments | did you ever deal with failed payments or reconciliation issues
+tools | what tools do you use for project tracking, jira or something else
+roadmap | how do you communicate delays to executives
+compliance | how did you handle the USAID funded program compliance requirements
+availability | what's your timeline for availability
+skills | can you tell me about the data models you built
+salesforce | How did your work with the Salesforce admins and developers go?
+funding | what impact did your work have on recipients in Kenya
+scale | how much money was moved through the programs you managed
+givedirectly | how do you explain cash transfers to a donor who is skeptical
+funding | tell me about the USAID funded work
+morocco | what did you learn working in Liberia
+morocco | morocco?
+givedirectly | Why do cash transfers work better than in-kind aid, in your experience?
+funding | how did you keep donors informed about program results
+morocco | what was it like working across Kenya, Morocco and Liberia at the same time
+current | What does NLACRC do and what is your role there
+inclusive | how do you make services more accessible for people with developmental disabilities
+metrics | tell me about the strategic plan you worked on
+sops | how do you train staff on a new process
+metrics | what metrics do you track at NLACRC
+sops | how did you approach redesigning processes at a regional center
+sops | sop
+funding | I'm a funder, what outcomes can you point to from your work?
+compliance | how do you handle compliance requirements in a regulated environment like a regional center
+methods | what is change management to you
+pushback | how did you get buy-in from staff who resisted change
+inclusive | inclusion
+funding | do you have experience with grant reporting
+fierce | what did you do at FIERCE
+fierce | tell me about the Audre Lorde Project
+current | hey kwame its been ages, what have you been up to since new york
+music | do you still do music
+archive | what was the archive project about
+current/fierce | do you remember the youth organizing days, how did they shape your work now
+music | are you still djing
+duel | what games are you playing lately
+afrofuturism | what's the afrofuturism thing about
+fierce | how did organizing prepare you for program management
+fundraising | did you fundraise back in new york
+fierce | which years were you in New York
+duel | what is a rom hack and have you made one
+music | what kind of music do you dj
+location | miss you man, where are you living now
+archive | did you ever finish that archive
+fierce | tell me about LGBTQ youth organizing at FIERCE
+contact/fierce | do you still talk to the folks from the Audre Lorde Project
+households | how did you deduplicate records at scale
+households | what's your approach to deduping people when names are spelled differently
+legacy-data | do you use pandas
+skills | which sql dialects have you used
+skills | tell me about your machine learning projects
+salesforce | what did you build with Salesforce
+skills | do you build dashboards, and in what tools
+autopay | have you built ETL pipelines
+ai-prompts | what do you do with AI prompts
+ai-prompts | tell me about the prompt library work
+engine | how does this terminal work
+engine | is this thing AI
+engine | are you a chatbot or a real person
+engine | is this terminal using an LLM or just canned answers
+engine | does this chat make stuff up
+skills | what python libraries do you use
+favorite | what is the spotify playlist tool
+duel | tell me about the deckbuilding helper
+givedirectly | how did you model the data for the cash transfer programs
+projects | what ML class projects have you done
+services | data cleanup
+autopay | how do you validate data quality in a pipeline
+skills | what does your tech stack look like
+skills | do you know scikit-learn
+households | did you ever do any entity resolution or fuzzy matching
+origin | how did you get into tech
+education | tell me about the codeup bootcamp
+education | what was it like going to a data science bootcamp
+pmp | why did you get your pmp
+pmp | how long did the PMP take to get
+transition | how did you change careers
+tpm | what is a technical program manager
+tpm | what does a TPM actually do all day
+education | what did you study at NYU
+origin | I want to switch careers into tech, where did you start
+fierce | how did you go from organizing to technical program management
+education | was the bootcamp worth it
+intro | what's your story
+education | Where did kwame go to school?
+intro | what is Kwame's background in a nutshell
+current | what does he do now
+intro | can you tell me about yourself
+intro | who are you
+pmp | what certifications do you have
+salesforce | salesforse experience?
+givedirectly | givedirectley what did you do there
+pmp | certifcation
+pmp | whats ur pmp
+fierce | tell me abt the nonprofit stuff
+buildher/election/morocco | what did u do in kenya
+intro | yo what do u do
+intro | sup
+site | hiii whats this site
+intro | who r u
+site | lol what is this
+morocco | moroco program details
+fierce | audre lord project
+education | codeup?
+current | nlacrc
+services | freelance rates?
+hire | what are you good at
+hire | so i'm a recruiter at a mid sized fintech and we're looking for someone who can own a payments program across several countries, deal with fraud and compliance people, and work closely with engineering, can you tell me why you would be a fit and give me an example or two with numbers
+givedirectly | i'm the executive director of a small foundation and i'm trying to understand how you measured impact for cash transfer programs, how you reported to donors, and whether you've ever had to explain results to a skeptical board, could you walk me through that
+intro | ok so I'm 34 and working in retail and I want to move into tech and I keep hearing about bootcamps and PMP and I don't know which to do first, what did you do and how long did it take you
+education/miss | is a data science bootcamp worth the money in general
+duel/miss | what's your favorite video game of all time
+
 ## Questions nobody has written an answer for yet
+gap | do you want to stay in program management or move into product
 gap | do you need visa sponsorship
 gap | are you authorized to work in the us
 gap | how do you handle scope creep
@@ -428,6 +569,16 @@ gap | favorite game
 gap | what typefaces do you like
 
 ## Out of scope on purpose
+# Advice and opinions: the terminal only knows facts about Kwame
+miss | should I get a PMP
+miss | what bootcamp do you recommend
+miss | what do you think of Salesforce as a company
+miss | what do you think about GiveDirectly's approach compared to other charities
+miss | would you recommend nonprofit work to someone starting out
+miss | what do you think of AI taking over project management jobs
+miss | what advice would you give someone starting a career in program management
+miss | which is better, python or R
+miss | what do you think about universal basic income
 miss | how old r u
 location/miss | whats the weather in los angeles today
 miss | who won the lakers game last night

@@ -262,7 +262,7 @@
     if (phone.matches) $("p", tout).innerHTML = "This is Kwame's phone. Ask me about them: tap a question below, or type your own.";
     else tip();
     var say = function (t) { var p = document.createElement("p"); p.innerHTML = t; tout.appendChild(p); tout.scrollTop = 1e6; };
-    var stop = "a an the is are was were be been do does did i im ive id you youre youve youd your yours u he his him they them their what whats who whos where when how hows which why can could would should will tell me my about of in on at for to and or with has have had kwame kwames s it its this that there any some ever just also so as by from if into please hey see show list view stuff thing things ur r wats taylor kwami mr done".split(" ");
+    var stop = "a an the is are was were be been do does did i im ive id you youre youve youd your yours u he his him they them their what whats who whos where when how hows which why can could would should will tell me my about of in on at for to and or with has have had kwame kwames s it its this that there any some ever just also so as by from if into please hey see show list view stuff thing things ur r wats taylor kwami mr done abt yo sup howdy hii hiii".split(" ");
     /* Lowercase, drop apostrophes ("what's" becomes "whats"), and split into words, keeping $ for "$32k". */
     var split = function (t) { return t.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9$+é ]/g, " ").split(/\s+/).filter(Boolean); };
     var words = function (t) { return split(t).filter(function (x) { return stop.indexOf(x) < 0; }); };
@@ -302,8 +302,9 @@
     var answer = function (q) {
       var facts = S.facts || [], scored = match(q), best = null, n = words(q).length;
       /* A one-word question ("projects") can be answered by a weak key; longer ones need a full point. */
-      /* Requests for something else entirely ("write me a poem about spreadsheets") get the dead end, whatever words they share with an answer. */
-      var off = /\b(write|compose|sing) me\b|^\s*translate\b|\bstock price\b/i.test(q);
+      /* Requests for something else entirely ("write me a poem about spreadsheets"), and for advice or opinions
+         ("should I get a PMP"), get the dead end, whatever words they share with an answer. */
+      var off = /\b(write|compose|sing) me\b|^\s*translate\b|\bstock price\b|\bshould i (get|go|learn|take|study|do|become|switch|quit|use|try)\b|\byou recommend\b|\bwhat advice\b|\bwhich is better\b|\bwhat do (you|u) think (of|about)\b/i.test(q);
       if (!off) scored.forEach(function (s) { if (s.score >= (n === 1 ? 0.5 : 1) && (!best || s.score > best.score)) best = s; });
       if (best) return text(best.f);
       /* Nothing but small words ("who are you", "what do you do") and no key for them: the introduction. */
