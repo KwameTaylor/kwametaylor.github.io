@@ -21,13 +21,20 @@
     themeBtn.textContent = isDark() ? "Light" : "Dark";
     themeBtn.setAttribute("aria-label", "Switch to " + (isDark() ? "light" : "dark") + " mode");
   }
+  /* The color a phone's browser gives its own bars: the page's, or the lock screen's while it shows. */
+  function tint() {
+    var m = $('meta[name="theme-color"]'); if (!m) return;
+    var locked = document.body.classList.contains("locked");
+    m.content = isDark() ? "#151515" : locked ? "#ffe24a" : "#ffffff";
+  }
+  tint();
   if (themeBtn) {
     labelTheme();
     themeBtn.addEventListener("click", function () {
       var next = isDark() ? "light" : "dark";
       document.documentElement.dataset.theme = next;
       try { localStorage.setItem("theme", next); } catch (e) {}
-      labelTheme();
+      labelTheme(); tint();
     });
   }
 
@@ -163,6 +170,12 @@
     sh.addEventListener("click", function (e) { if (e.target === sh) setSheet(false); });
     mt.addEventListener("click", function () { if (themeBtn) themeBtn.click(); mtLabel(); });
     addEventListener("keydown", function (e) { if (e.key === "Escape" && sh.classList.contains("on")) { setSheet(false); mb.focus(); } });
+  }
+
+  /* Phones: nobody clicks, and there is no desktop to go back to */
+  if (phone.matches) {
+    $$(".st span").forEach(function (el) { if (el.textContent === "Click to flip") el.textContent = "Tap to flip"; });
+    $$('a.cta[href$="index.html"]').forEach(function (a) { a.innerHTML = a.innerHTML.replace("Back to the desktop", "Back to the home screen"); });
   }
 
   /* ===== Phones: the dock. Four pages on the home screen; on every other page it also has Home. ===== */
@@ -551,11 +564,11 @@
     var unlocked = false; try { unlocked = sessionStorage.getItem("unlocked") === "1"; } catch (e) {}
     var unlock = function () {
       try { sessionStorage.setItem("unlocked", "1"); } catch (e) {}
-      lk.style.transform = ""; document.body.classList.remove("locked");
+      lk.style.transform = ""; document.body.classList.remove("locked"); tint();
       lk.setAttribute("aria-hidden", "true"); lk.inert = true;
       setTimeout(deskNote, reduce ? 300 : 1100);
     };
-    if (phone.matches && !unlocked) { document.body.classList.add("locked"); }
+    if (phone.matches && !unlocked) { document.body.classList.add("locked"); tint(); }
     else { lk.setAttribute("aria-hidden", "true"); lk.inert = true; }
     $$(".nt", lk).forEach(function (n) {
       if (n.tagName === "A") { n.addEventListener("click", unlock); return; }
@@ -571,7 +584,7 @@
       while (sheets.length) closeTop();
       $$(".nt.open", lk).forEach(function (o) { o.classList.remove("open"); });
       lk.removeAttribute("aria-hidden"); lk.inert = false; lk.style.transform = "";
-      document.body.classList.add("locked");
+      document.body.classList.add("locked"); tint();
       try { sessionStorage.removeItem("unlocked"); } catch (e) {}
     };
     var lb = document.createElement("button"); lb.type = "button"; lb.className = "lockbtn"; lb.setAttribute("aria-label", "Lock the phone");

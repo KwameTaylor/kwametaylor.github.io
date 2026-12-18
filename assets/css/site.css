@@ -620,6 +620,8 @@ body.consummate .hero h1 em { transform: scale(1.35) rotate(-8deg); color: var(-
   .desk .win.sheet > .tb { border-top: 1.5px solid var(--line); font-size: 16px; padding: 8px 10px; touch-action: none; }
   .desk .win.sheet > .tb .x { width: 28px; height: 28px; font-size: 18px; }
   .desk .win.sheet > :not(.tb) { overflow-y: auto; }
+  .desk .win.sheet .sw { gap: 10px; }
+  .desk .win.sheet .sw button { width: 44px; height: 44px; }
   .desk .termwin.sheet { height: 74dvh; resize: none; }
   .desk .termwin.sheet .term { flex: 1; height: auto; font-size: 15px; }
   .desk .termwin.sheet .term input { font-size: 16px; }
