@@ -405,7 +405,40 @@
       if (w.id === "rick" && afterVideo) { var go = afterVideo; afterVideo = null; setTimeout(go, 260); }
       w.classList.add("closing");
       setTimeout(function () { w.classList.remove("sheet", "closing"); w.style.zIndex = ""; w.style.transform = ""; }, reduce ? 0 : 200);
-      if (!sheets.length) { dim.classList.remove("on"); document.body.classList.remove("sheetopen"); }
+      if (!sheets.length) { dim.classList.remove("on"); document.body.classList.remove("sheetopen"); if (noteWaiting) deskNote(); }
+    };
+    /* Once per visit, after the first unlock: a banner saying the site is a full desktop on a computer.
+       It waits for any open sheet to close, leaves on its own after a while, and can be swiped away. */
+    var noteWaiting = false;
+    var deskNote = function () {
+      var seen = false; try { seen = sessionStorage.getItem("deskNote") === "1"; } catch (e) {}
+      if (seen || !phone.matches || $(".phnote")) return;
+      if (sheets.length) { noteWaiting = true; return; }
+      noteWaiting = false;
+      try { sessionStorage.setItem("deskNote", "1"); } catch (e) {}
+      var n = document.createElement("section"); n.className = "phnote nt"; n.setAttribute("role", "status"); n.setAttribute("aria-label", "A note about this site");
+      n.innerHTML = "<header><i>" + (S.portrait ? '<img src="' + esc(S.portrait) + '" alt="">' : "K") + "</i>Kwame V. Taylor<em>now</em></header><b>Best on a computer</b>" +
+        "<p>You're on the phone version. On a computer this site is a full desktop, with windows to drag, a bigger terminal, and more hidden in it.</p>" +
+        '<div class="acts"><button type="button" data-n="send">Send myself the link</button><button type="button" data-n="ok">Got it</button></div>';
+      document.body.appendChild(n);
+      var timer, gone = function () { clearTimeout(timer); n.classList.add("out"); setTimeout(function () { n.remove(); }, reduce ? 0 : 300); };
+      var hold = function (ms) { clearTimeout(timer); timer = setTimeout(gone, ms); };
+      hold(12000);
+      n.addEventListener("click", function (e) {
+        var b = e.target.closest("button"); if (!b) return;
+        if (b.dataset.n === "ok") { gone(); return; }
+        var url = location.href.split(/[?#]/)[0], done = function (t) { b.textContent = t; hold(2500); };
+        clearTimeout(timer);
+        if (navigator.share) navigator.share({ title: document.title, url: url }).then(function () { done("Sent"); }, function () { hold(6000); });
+        else if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function () { done("Link copied"); }, function () { done(url.replace(/^https?:\/\//, "")); });
+        else done(url.replace(/^https?:\/\//, ""));
+      });
+      /* swipe up to dismiss */
+      var ny = null;
+      n.addEventListener("pointerdown", function (e) { if (e.target.closest("button")) return; ny = e.clientY; n.classList.add("dragging"); });
+      n.addEventListener("pointermove", function (e) { if (ny === null) return; n.style.transform = "translateY(" + Math.min(0, e.clientY - ny) + "px)"; });
+      var nend = function (e) { if (ny === null) return; var dy = e.clientY - ny; ny = null; n.classList.remove("dragging"); n.style.transform = ""; if (dy < -30) gone(); };
+      n.addEventListener("pointerup", nend); n.addEventListener("pointercancel", nend);
     };
     addEventListener("popstate", function () { if (sheets.length) closeTop(); });
     var sheetBack = function () { if (history.state && history.state.sheet) history.back(); else closeTop(); };
@@ -493,6 +526,7 @@
       try { sessionStorage.setItem("unlocked", "1"); } catch (e) {}
       lk.style.transform = ""; document.body.classList.remove("locked");
       lk.setAttribute("aria-hidden", "true"); lk.inert = true;
+      setTimeout(deskNote, reduce ? 300 : 1100);
     };
     if (phone.matches && !unlocked) { document.body.classList.add("locked"); }
     else { lk.setAttribute("aria-hidden", "true"); lk.inert = true; }

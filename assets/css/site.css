@@ -663,6 +663,14 @@ body.consummate .hero h1 em { transform: scale(1.35) rotate(-8deg); color: var(-
   .nt .more .bio { display: flex; gap: 10px; padding: 10px 12px; font-size: 15px; line-height: 1.3; }
   .nt .more .bio img { width: 64px; height: 80px; object-fit: cover; border: 1px solid #111111; flex: none; }
   .nt .more a.go { display: block; background: #111111; color: #fff; text-align: center; font: italic 16px/1 var(--serif); padding: 12px; border-radius: 0 0 16px 16px; }
+  /* The banner after unlocking: the same card as a lock screen notification, dropped from the top */
+  .phnote.nt { display: block; position: fixed; z-index: 90; left: 10px; right: 10px; top: calc(8px + env(safe-area-inset-top, 0px)); width: auto; cursor: default; background: #ffffff; box-shadow: 4px 4px 0 #111111; padding: 11px 13px 12px; touch-action: none; animation: notein .4s cubic-bezier(.2, .8, .2, 1) both; transition: transform .28s ease-in, opacity .28s; }
+  .phnote.nt.dragging { transition: none; }
+  .phnote.nt.out { transform: translateY(-130%) !important; opacity: 0; }
+  .phnote .acts { display: flex; gap: 8px; margin-top: 10px; }
+  .phnote .acts button { flex: 1; border: 1.5px solid #111111; border-radius: 99px; background: #ffffff; color: #111111; font: 15px/1 var(--serif); padding: 10px 8px; cursor: pointer; }
+  .phnote .acts button:first-child { background: var(--sel); color: var(--on-sel); font-weight: 600; }
+  @keyframes notein { from { transform: translateY(-130%); } }
   .lk-foot { flex: none; display: flex; justify-content: space-between; align-items: center; padding: 10px 10px calc(16px + env(safe-area-inset-bottom, 0px)); touch-action: none; }
   .lk-circ { width: 48px; height: 48px; border-radius: 50%; background: rgba(255, 255, 255, .92); border: 1.5px solid #111111; display: grid; place-items: center; color: #111111; font: 14px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; cursor: pointer; padding: 0; }
   .lk-circ.dk::before { content: ""; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid #111111; background: linear-gradient(90deg, #111111 50%, transparent 50%); }
