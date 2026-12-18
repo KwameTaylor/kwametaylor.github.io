@@ -178,7 +178,7 @@
     pd.innerHTML = list.map(function (d) { return '<a class="ic ' + d[1] + '" href="' + root + d[0] + '"' + (d[0] === here ? ' aria-current="page"' : "") + '><i aria-hidden="true">' + d[2] + "</i><span>" + d[3] + "</span></a>"; }).join("");
     parent.appendChild(pd);
   };
-  /*DOCK*/
+  if (page !== "home" && bar) makeDock(document.body);
 
   /* Start menu on the home taskbar */
   var sb = $("#startbtn"), sm = $("#startmenu");
@@ -823,6 +823,9 @@
         ? '<a class="cta" href="' + esc(p.link) + '" target="_blank" rel="noopener">' + esc(p.linkLabel || linkName(p.link)) + ' <b>↗︎</b></a>'
         : '<span class="mute">' + (p.status === "In progress" ? "In progress. No link yet." : "Link to come.") + "</span>";
       var shot = $("#pshot");
+      shot.classList.toggle("none", !p.image);
+      /* On a phone the list is a row of chips: keep the chosen one in view */
+      var row = btns[c].parentNode; if (row.scrollWidth > row.clientWidth) row.scrollLeft = Math.max(0, btns[c].offsetLeft - 14);
       if (p.image) shot.innerHTML = '<img src="' + esc(p.image) + '" alt="Screenshot of ' + esc(p.name) + '">';
       else {
         if (!$("i", shot)) shot.innerHTML = "<i></i><i></i><i></i><i></i><i></i><span>Preview to come</span>";
