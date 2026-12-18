@@ -853,21 +853,21 @@
   }
 
   /* Design page: Tracking. One slider for letter spacing, with the mood each setting gives a word. */
-  var tw = $("#tword");
-  if (tw) {
+  var tword = $("#tword");
+  if (tword) {
     var slide = $("#tslide"), mood = $("#tmood"), ghost = $("#tghost"), status = $("#tstatus"), target = null;
     var moods = [[-0.06, "Fashion cover. Tight and loud."], [-0.015, "Headline. Confident."], [0.03, "Book text. The default."],
       [0.12, "Labels and small caps. Calm."], [0.3, "Luxury brand. Expensive."], [9, "Movie poster. Epic."]];
     var moodFor = function (v) { for (var i = 0; i < moods.length; i++) if (v < moods[i][0]) return moods[i][1]; };
     var upd = function () {
-      var v = +slide.value; tw.style.letterSpacing = v + "em";
+      var v = +slide.value; tword.style.letterSpacing = v + "em";
       mood.textContent = (v >= 0 ? "+" : "") + Math.round(v * 1000) + " · " + moodFor(v);
       if (target !== null) {
         if (Math.abs(v - target) < .02) { status.textContent = "Matched. That's the " + moodFor(target).split(".")[0] + " look."; ghost.classList.add("hit"); target = null; }
         else status.textContent = v < target ? "Looser..." : "Tighter...";
       }
     };
-    var setWord = function () { var t = $("#tinput").value.trim() || "KWAME"; tw.textContent = t; ghost.textContent = t; };
+    var setWord = function () { var t = $("#tinput").value.trim() || "KWAME"; tword.textContent = t; ghost.textContent = t; };
     slide.addEventListener("input", upd);
     $("#tinput").addEventListener("input", setWord);
     if ($("#tmatch")) $("#tmatch").addEventListener("click", function () {

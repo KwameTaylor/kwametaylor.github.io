@@ -453,7 +453,7 @@ body.consummate .hero h1 em { transform: scale(1.35) rotate(-8deg); color: var(-
 .thanks h1 em { font-weight: 300; }
 .thanks .lead { font-size: clamp(20px, 2vw, 30px); line-height: 1.15; max-width: 26ch; margin: .6em 0 1.2em; }
 .thanks .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
-.thanks .ghost { display: inline-block; font: italic 400 clamp(20px, 1.9vw, 26px)/1 var(--serif); padding: .3em .5em; border: 1.5px solid var(--line); background: var(--win); color: var(--ink); }
+.thanks .ghost { display: inline-block; font: italic 400 clamp(20px, 1.9vw, 26px)/1 var(--serif); padding: .3em .5em; border: 1.5px solid var(--line); background: var(--win); color: var(--win-ink); }
 .thanks .ghost:hover, .thanks .ghost:focus-visible { background: var(--sel); color: var(--on-sel); }
 
 /* ===================== Phones ===================== */
