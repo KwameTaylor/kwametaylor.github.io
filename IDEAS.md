@@ -298,7 +298,7 @@ December 17, 2026:
 - Two bugs: double-clicking the terminal's title bar grows and shrinks it again, and the two buttons on the thanks page are readable in dark mode.
 - The terminal answers questions asked in plain words. It forgives one-letter typos, offers "Did you mean" for a mistyped command, turns "open contact" in an answer into a link, and has about 690 test questions in `tests/terminal/questions.txt`. It also answers "what's included in" each service, from the services list, and sends a plainly worded problem ("my spreadsheet is a mess") to the service that fits. Run `node tests/terminal/run.js`.
 - Phone home screen: the portrait sits in the top card, the services and projects widgets show whole names, and nothing is cut off.
-- Phone inner pages: each page is its own app with the dock along the bottom, and Projects has a row of buttons to pick from instead of a long list.
+- Phone inner pages: each page is its own app with the page tabs along the bottom, and Projects has a row of buttons to pick from instead of a long list. (Redrawn December 24: see below.)
 - Phone terminal: questions to tap, a greeting written for a phone, and its own on-screen keyboard so the system keyboard never covers the answers. A button switches to the system keyboard.
 - Phone: a notification after the first unlock says the site is a full desktop on a computer, with a button to send yourself the link.
 - Phone: the contact form reads as a message thread with an opening message from Kwame. It is the same form and the same page, restyled, so it sends the same way.
@@ -316,6 +316,8 @@ December 17, 2026:
 
 December 24, 2026:
 
+- Phone: rounded corners are kept for the home and lock screens (widgets, icons, the dock, notifications). Anything opened is square like the website: inner pages are the same windows with title bars, the dock on those pages is a flat tab bar on the bottom edge, and the toys (Terminal, Card, Swatches, Save file) rise from the bottom as square windows. This follows how phones work: an opened app fills the screen as a plain rectangle, and rounding belongs to things that float on the home screen.
+- The terminal's question buttons show on phones only, and are set in the terminal's own typeface.
 - The Newsreader font is served from the site (`assets/fonts`, Latin and extended Latin), with `font-display: swap` and a preload on every page. No page asks Google for anything now.
 
 Not checked yet, and worth a few minutes on real devices: Safari on an iPhone (everything was tested in Chromium only), the share sheet behind "Send myself the link," and how a real link preview looks on LinkedIn and in Messages.

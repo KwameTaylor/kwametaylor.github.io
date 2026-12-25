@@ -383,7 +383,7 @@ dialog .big img { position: absolute; inset: 0; width: 100%; height: 100%; objec
 @media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
   .term .asks { display: flex; gap: 8px; overflow-x: auto; flex: none; padding: 10px 14px 2px; margin: 6px -14px 0; scrollbar-width: none; border-top: 1px solid #2e2e2e; }
   .term .asks::-webkit-scrollbar { display: none; }
-  .term .asks button { flex: none; border: 1px solid #6b6962; border-radius: 99px; background: none; color: #d8d5cc; font: 12px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; padding: 8px 11px; white-space: nowrap; cursor: pointer; }
+  .term .asks button { flex: none; border: 1px solid #6b6962; background: none; color: #d8d5cc; font: 12px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; padding: 8px 11px; white-space: nowrap; cursor: pointer; }
   .term .asks button:active { background: var(--sel); border-color: var(--sel); color: #111111; }
   .term .asks button:focus-visible { outline: 2px solid var(--sel); outline-offset: 2px; }
 }
@@ -522,44 +522,35 @@ body.consummate .hero h1 em { transform: scale(1.35) rotate(-8deg); color: var(-
   .msheet .mfoot span { display: flex; gap: 14px; }
   .msheet .mfoot a { border-bottom: 1.5px solid var(--sel); }
 
-  /* Inner pages: each one is an app. Windows become rounded cards, like the widgets on the home
-     screen, and the dock stays at the bottom with Home added. */
-  .page { padding: 14px var(--gut) 28px; }
+  /* Inner pages: each one is an app, drawn as the website's own square windows with their title bars.
+     Rounded shapes belong to the home and lock screens only. The page tabs sit in a bar on the bottom edge. */
+  .page { padding: 16px var(--gut) 28px; }
   .h { font-size: clamp(38px, 11vw, 52px); }
   .body { padding: 16px 14px; }
   .rows .inc { padding-left: 14px; }
   .bar .me { white-space: nowrap; font-size: min(17px, 4.6vw); }
-  .page .win { border-radius: 22px; box-shadow: 4px 4px 0 var(--shadow); overflow: hidden; }
   .page .cols, .page .sidecol { gap: 16px; }
-  .page .win > .tb { border-bottom: 0; padding: 13px 14px 0; font: 600 11px/1 var(--serif); letter-spacing: .14em; text-transform: uppercase; color: var(--win-mute); }
-  .page .win > .tb::before, .page .win > .tb::after { display: none; }
-  /* A card that opens with its own big heading doesn't need the small label above it */
-  .page .win > .tb:has(+ .body .h), body[data-page="projects"] .page .win > .tb { display: none; }
-  .page .win > .tb + .ba, .page .win > .tb + .bm, .page .win > .tb + .photo, .page .win > .tb + .tstage { margin-top: 11px; border-top: 1px solid var(--win-rule); }
-  .page .win > .tb + .body { padding-top: 10px; }
-  .page .win > .st { border-top: 1px solid var(--win-rule); padding: 9px 14px 11px; }
-  /* Contact: a message thread. Kwame's bubbles on the left, the visitor's reply in the accent color. */
-  .compose > .tb { display: none; }
+  /* Contact: a message thread. Kwame's message on the left, the visitor's reply in the accent color. */
   .compose .h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); padding: 0 !important; }
   .compose .thread { display: block; padding: 14px 14px 4px; }
   .thread .who { display: flex; align-items: center; gap: 10px; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--win-rule); }
-  .thread .who img, .thread .who i { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--line); object-fit: cover; object-position: 50% 15%; flex: none; display: grid; place-items: center; font-style: italic; }
+  .thread .who img, .thread .who i { width: 44px; height: 44px; border: 1.5px solid var(--line); object-fit: cover; object-position: 50% 15%; flex: none; display: grid; place-items: center; font-style: italic; }
   .thread .who b { display: block; font-weight: 600; font-size: 18px; line-height: 1.1; }
   .thread .who small { color: var(--mute); font-size: 13px; }
-  .thread .bub { width: fit-content; max-width: 84%; margin: 0 0 8px; padding: 9px 13px; border: 1.5px solid var(--line); border-radius: 18px 18px 18px 4px; background: var(--win); font-size: 16px; line-height: 1.3; }
+  .thread .bub { width: fit-content; max-width: 84%; margin: 0 0 8px; padding: 9px 13px; border: 1.5px solid var(--line); background: var(--win); font-size: 16px; line-height: 1.3; }
   .compose .f:has(#to) { display: none; }
   .compose .f { margin: 0 14px; grid-template-columns: 4.6em minmax(0, 1fr); }
   .compose .f:has(#name) { margin-top: 10px; border-top: 1px solid var(--rule); }
   .compose .f label { padding-left: 2px; }
-  .compose textarea { min-height: 112px; width: auto; margin: 14px 14px 4px 15%; width: calc(85% - 14px); padding: 10px 13px; border: 1.5px solid var(--line); border-radius: 18px 18px 4px 18px; background: var(--sel); color: var(--on-sel); resize: none; }
+  .compose textarea { min-height: 112px; width: auto; margin: 14px 14px 4px 15%; width: calc(85% - 14px); padding: 10px 13px; border: 1.5px solid var(--line); background: var(--sel); color: var(--on-sel); resize: none; }
   .compose textarea::placeholder { color: var(--on-sel); opacity: .6; }
   .compose textarea:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; box-shadow: none; }
   .page .compose .st { border-top: 0; align-items: center; padding: 6px 14px 14px; flex-wrap: nowrap; }
   .compose .st span { font-size: 13px; line-height: 1.25; }
-  .compose .btn { border-radius: 99px; padding: 8px 18px; flex: none; }
+  .compose .btn { padding: 8px 18px; flex: none; }
   /* While the visitor types, the dock steps aside so it never covers the field above the keyboard */
   body:has(.page input:not([type="range"]):focus, .page textarea:focus) .phdock.tabs { display: none; }
-  .foot { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
+  .foot { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
   body[data-page="home"] .foot { padding-bottom: 0; }
   /* Services: a tap opens a row, so only the open row is highlighted */
   .rows li.cur:not(.open) > button:not(:hover) { background: none; color: inherit; }
@@ -571,7 +562,7 @@ body.consummate .hero h1 em { transform: scale(1.35) rotate(-8deg); color: var(-
   .side { display: flex; gap: 8px; overflow-x: auto; padding: 14px; scrollbar-width: none; scroll-padding: 14px; -webkit-mask: linear-gradient(90deg, #000 calc(100% - 34px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 34px), transparent); }
   .side::-webkit-scrollbar { display: none; }
   .side h2 { display: none; }
-  .side button, body[data-page="projects"] .side button { flex: none; width: auto; border: 1.5px solid var(--line); border-radius: 99px; padding: 8px 14px; font-size: 16px; line-height: 1; white-space: nowrap; }
+  .side button, body[data-page="projects"] .side button { flex: none; width: auto; border: 1.5px solid var(--line); padding: 8px 14px; font-size: 16px; line-height: 1; white-space: nowrap; }
   .side button:last-child { margin-right: 26px; }
   .side button::before { display: none; }
   .side { border-bottom: 0; }
@@ -629,17 +620,23 @@ body.consummate .hero h1 em { transform: scale(1.35) rotate(-8deg); color: var(-
   .phdock { display: flex; justify-content: space-around; position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 30; padding: 10px 6px 8px; background: var(--win); border: 1.5px solid var(--line); border-radius: 28px; box-shadow: 4px 4px 0 var(--shadow); }
   .phdock .ic { color: var(--win-ink); font-size: 12px; }
   .phdock .ic > i { width: 52px; height: 52px; border-radius: 14px; box-shadow: 2px 2px 0 var(--shadow); font-size: 22px; }
-  .phdock.tabs { padding: 8px 4px 7px; border-radius: 24px; view-transition-name: dock; }
-  .phdock.tabs .ic { font-size: 11.5px; gap: 5px; flex: 1; }
-  .phdock.tabs .ic > i { width: 44px; height: 44px; border-radius: 13px; font-size: 19px; }
+  /* On an opened page the dock becomes a square tab bar across the bottom edge, like the taskbar */
+  .phdock.tabs { left: 0; right: 0; bottom: 0; padding: 0 0 env(safe-area-inset-bottom, 0px); border: 0; border-top: 1.5px solid var(--line); border-radius: 0; box-shadow: none; view-transition-name: dock; }
+  .phdock.tabs .ic { font-size: 11.5px; gap: 2px; flex: 1; padding: 7px 0 6px; border-left: 1px solid var(--win-rule); }
+  .phdock.tabs .ic:first-child { border-left: 0; }
+  .phdock.tabs .ic > i, .phdock.tabs .ic:active > i { width: auto; height: 26px; border: 0; border-radius: 0; box-shadow: none; background: none; color: inherit; transform: none; font-size: 19px; }
   .phdock.tabs .ic > i svg { width: 24px; height: 24px; }
-  .phdock .ic[aria-current="page"] > i { background: var(--sel); color: var(--on-sel); }
-  .phdock .ic[aria-current="page"] { font-weight: 600; }
+  .phdock.tabs .ic:active { background: var(--win-rule); }
+  .phdock.tabs .ic[aria-current="page"] { background: var(--sel); color: var(--on-sel); font-weight: 600; }
+  .phdock.tabs .ic:focus-visible { outline: 2px solid var(--ink); outline-offset: -3px; }
+  .phdock.tabs .ic:focus-visible > i { outline: 0; }
   /* A small phone held sideways: a slim dock, each icon beside its name */
   @media (max-height: 440px) {
-    .phdock, .phdock.tabs { left: 6%; right: 6%; bottom: calc(6px + env(safe-area-inset-bottom, 0px)); padding: 5px 8px; border-radius: 20px; }
+    .phdock:not(.tabs) { left: 6%; right: 6%; bottom: calc(6px + env(safe-area-inset-bottom, 0px)); padding: 5px 8px; border-radius: 20px; }
     .phdock .ic, .phdock.tabs .ic { flex-direction: row; justify-content: center; gap: 7px; font-size: 13px; }
-    .phdock .ic > i, .phdock.tabs .ic > i { width: 34px; height: 34px; border-radius: 10px; box-shadow: 1.5px 1.5px 0 var(--shadow); }
+    .phdock:not(.tabs) .ic > i { width: 34px; height: 34px; border-radius: 10px; box-shadow: 1.5px 1.5px 0 var(--shadow); }
+    .phdock.tabs .ic { padding: 6px 0; }
+    .phdock.tabs .ic > i { height: 22px; }
     .phdock .ic > i svg, .phdock.tabs .ic > i svg { width: 20px; height: 20px; }
   }
   @media (max-width: 360px) { .w-proj p { font-size: 13px; } .w-svc a.s { font-size: 13.5px; } }
@@ -662,18 +659,15 @@ body.consummate .hero h1 em { transform: scale(1.35) rotate(-8deg); color: var(-
   body.peek .desk .win.sheet { transform: translateY(105%); transition: transform .3s; }
   body.peek .phdim { opacity: 0; }
   body.peek .phdock, body.peek .phome, body.peek .hero, body.peek .drift { visibility: visible; }
-  .desk #rick.sheet { top: 16%; bottom: auto; left: 18px; right: 18px; border-bottom: 1.5px solid var(--line); border-radius: 16px; box-shadow: 5px 5px 0 var(--shadow); animation: none; }
-  .desk #rick.sheet::before { display: none; }
-  .desk #rick.sheet > .tb { border-top: 0; }
+  .desk #rick.sheet { top: 16%; bottom: auto; left: 18px; right: 18px; border-bottom: 1.5px solid var(--line); box-shadow: 5px 5px 0 var(--shadow); animation: none; }
   /* while a sheet is open, nothing behind it can take taps */
   body.sheetopen .phdock, body.sheetopen .phome, body.sheetopen .hero, body.sheetopen .drift { visibility: hidden; }
   /* Toys open as a bottom sheet, keeping the window's title bar */
   .phdim { display: block; position: fixed; inset: 0; z-index: 60; background: rgba(17, 17, 17, .4); opacity: 0; pointer-events: none; transition: opacity .2s; }
   .phdim.on { opacity: 1; pointer-events: auto; }
   body.sheetopen { overflow: hidden; }
-  body .desk .win.sheet { display: flex; flex-direction: column; position: fixed; left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 86dvh; z-index: 70; border: 1.5px solid var(--line); border-bottom: 0; border-radius: 22px 22px 0 0; box-shadow: none; overflow: hidden; padding-bottom: env(safe-area-inset-bottom, 0px); animation: sheetin .28s cubic-bezier(.2, .8, .2, 1) both; touch-action: pan-y; }
-  .desk .win.sheet::before { content: ""; display: block; flex: none; width: 40px; height: 5px; border-radius: 3px; background: var(--win-mute); opacity: .5; margin: 8px auto 6px; }
-  .desk .win.sheet > .tb { border-top: 1.5px solid var(--line); font-size: 16px; padding: 8px 10px; touch-action: none; }
+  body .desk .win.sheet { display: flex; flex-direction: column; position: fixed; left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 86dvh; z-index: 70; border: 1.5px solid var(--line); border-bottom: 0; border-radius: 0; box-shadow: none; overflow: hidden; padding-bottom: env(safe-area-inset-bottom, 0px); animation: sheetin .28s cubic-bezier(.2, .8, .2, 1) both; touch-action: pan-y; }
+  .desk .win.sheet > .tb { font-size: 16px; padding: 10px 10px; touch-action: none; }
   .desk .win.sheet > .tb .x { width: 28px; height: 28px; font-size: 18px; }
   .desk .win.sheet > :not(.tb) { overflow-y: auto; }
   .desk .win.sheet .sw { gap: 10px; }
