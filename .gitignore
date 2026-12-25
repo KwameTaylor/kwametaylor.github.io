@@ -1,3 +1,5 @@
 # Playwright, when it is installed here to run tests/browser/run.js
 node_modules/
 package-lock.json
+# Pictures from: node tests/browser/run.js --shots
+tests/browser/shots/

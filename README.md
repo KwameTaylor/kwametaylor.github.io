@@ -162,7 +162,9 @@ node tests/browser/run.js
 
 It takes about two minutes. To run part of it, add a word from a check's name: `node tests/browser/run.js phone`. It tests one browser, Chrome's. Safari and real phones still need a look by hand.
 
-GitHub runs all of this, plus the terminal's test questions, on every push (`.github/workflows/check.yml`). A red X next to a commit means something failed; click it to read the list. The checks only read the repo. They never change it.
+To see how every page looks without opening each one, add `--shots`: `node tests/browser/run.js --shots` saves about 100 pictures into `tests/browser/shots/`, one for every page at every size in light and dark, plus the lock screen, the App Library, Maps, and the snow. Git ignores that folder.
+
+GitHub runs all of this, plus the terminal's test questions, on every push (`.github/workflows/check.yml`). A red X next to a commit means something failed; click it to read the list. The checks only read the repo. They never change it. Each run also keeps its set of pictures for 14 days: open the run on the Actions tab and download `pictures-of-every-page` at the bottom.
 
 To run the checks before every commit on your computer, turn on the hook once:
 

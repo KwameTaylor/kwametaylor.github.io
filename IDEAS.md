@@ -227,7 +227,7 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - A Content Security Policy via meta tag, now that the site is mostly self-contained. The rickroll and YouTube embeds need allowances.
 - Track nothing by default. If analytics are wanted, use a privacy-friendly option (Plausible, GoatCounter) and note it in the colophon. GoatCounter has a free tier for personal sites.
 - Unit tests for the pure functions in `site.js` (slug, esc, fuzzy match if added) with a zero-dependency test page or Node's built-in test runner.
-- Visual regression screenshots per commit, posted as an Action artifact.
+- Compare each push's pictures with the last push's and flag pages that changed. (The pictures themselves are saved on every push now, see Built. Comparing them automatically is not built.)
 - A `CONTRIBUTING.md` or expand the README for future collaborators (or future Kwame).
 - Check the `localStorage.removeItem("accent")` and `removeItem("save2")` cleanup lines in the head script: they look like migration code from older versions and could be removed after enough time has passed.
 - Make content.js typed with JSDoc comments so editors give autocompletion when adding projects or services.
@@ -310,6 +310,7 @@ December 24, 2026:
 - `humans.txt` credits Kwame, the typeface, and the things the terminal nods to, and `cat humans.txt` prints it. The list of inspirations is short and is Kwame's to extend.
 - The services page describes itself to search engines (JSON-LD, a ProfessionalService with each service as an offer). It is built from the `services` list in `content.js`, so there is nothing extra to keep up. Not yet run through Google's Rich Results Test.
 - An `.editorconfig`, so every editor saves the files the same way (two spaces, Unix line endings).
+- Pictures of every page on every push. `node tests/browser/run.js --shots` saves about 100: every page on a computer, a phone, a small phone, a tablet, and a phone held sideways, in light and dark, plus the lock screen, the App Library, Maps, and the snow. GitHub keeps each push's set for 14 days as a download on the run's page.
 - Phone: a Maps app, listed in the App Library. A sketch of the Los Angeles coast drawn in the page's own ink with the accent color on the pin, the time in Los Angeles, "Remote-friendly.", and the site's own answer about remote work (the `remote` entry in `facts`, so editing that answer edits this too).
 - Phone: an App Library, opened from "All apps" beside the Extras label. It is a plain list in a square window, like the Site window on a computer: the five pages, the extras, and the hidden terminal commands from `secrets` that the visitor has typed during this visit. The ones not found yet show only as a count. Tapping a found one runs it in the terminal. The record of what was found (kept for the visit, in the browser's session storage under `found`) is there for the Achievements ideas to build on.
 - Phone: swipe a lock screen notification sideways to clear it. A short nudge springs back, the list still scrolls up and down, and every notification returns the next time the phone locks.

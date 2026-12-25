@@ -2,6 +2,8 @@
 # If a check fails, GitHub emails the person who pushed and marks the commit with a red X.
 # To run the same checks on a computer: node tests/check.js && node tests/terminal/run.js
 # The second job opens the site in a real browser. See "Checks" in the README for how to run it yourself.
+# It also saves a picture of every page at every size. To see them: open the run on the Actions tab and
+# download "pictures-of-every-page" at the bottom. GitHub keeps each set for 14 days.
 name: Check the site
 
 on:
@@ -32,4 +34,12 @@ jobs:
           npm install --no-save playwright
           npx playwright install --with-deps chromium
       - name: Use the site on a computer, a phone, and a tablet
-        run: node tests/browser/run.js
+        run: node tests/browser/run.js --shots
+      - name: Keep the pictures of every page
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pictures-of-every-page
+          path: tests/browser/shots/
+          retention-days: 14
+          if-no-files-found: ignore

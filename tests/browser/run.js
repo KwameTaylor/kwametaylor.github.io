@@ -9,6 +9,8 @@
 
      node tests/browser/run.js            run everything
      node tests/browser/run.js contact    run only the checks with "contact" in their name
+     node tests/browser/run.js --shots    also save a picture of every page at every size, light and
+                                          dark, into tests/browser/shots/ (about 100 pictures)
 
    It serves the site itself on a spare port, so nothing else has to be running. Nothing it does leaves
    the computer: requests to other sites are blocked, and the contact form talks to a stand-in, never to
@@ -43,6 +45,11 @@ var SIZES = {
   sideways: { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }
 };
 var browser, checks = [], failures = [];
+/* With --shots, checks save pictures as they go. The folder is emptied first, and git ignores it. */
+var SHOTS = process.argv.indexOf("--shots") > -1 ? path.join(__dirname, "shots") : null;
+var shot = async function (page, name) {
+  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, name.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase() + ".png") });
+};
 var check = function (name, fn) { checks.push({ name: name, fn: fn }); };
 
 /* Open a browser tab of the given size. Options: scheme ("light" or "dark"), date, locked (keep the
@@ -88,6 +95,7 @@ var css = function (page, selector, prop) { return page.evaluate(function (a) { 
         t.ok(m.wide <= m.room + 1, name + " scrolls sideways (" + m.wide + " wide in a " + m.room + " screen)");
         t.ok(m.h1 === 1, name + " has " + m.h1 + " main headings, and should have 1");
         t.ok(m.styled === "sticky", name + " loaded without its stylesheet");
+        await shot(s.page, size + " " + scheme + " " + (PAGES[i] || "not found, deep"));
       }
       await s.close();
     });
@@ -164,6 +172,7 @@ check("phone: lock screen", async function (t) {
   t.ok(await s.page.evaluate(function () { return document.querySelector(".bar").inert && document.querySelector(".desk").inert; }), "the page behind the lock screen should not take the keyboard");
   await s.page.locator(".lockscr .nt").nth(1).tap(); await s.page.waitForTimeout(300);
   t.ok(await s.page.locator(".lockscr .nt.open").count() === 1, "a notification did not open");
+  await shot(s.page, "phone lock screen");
   /* swipe a notification sideways to clear it; a short nudge leaves it alone */
   var notes = function () { return s.page.locator(".lockscr .nt:not([hidden])").count(); }, had = await notes();
   var swipe = async function (far) {
@@ -241,11 +250,13 @@ check("phone: App Library", async function (t) {
   var sheets = function () { return s.page.locator(".desk .win.sheet").count(); }, count = function () { return s.page.textContent("#libn"); };
   await s.page.locator("#allapps").tap(); await s.page.waitForTimeout(500);
   t.ok(await s.page.locator('.win[aria-label="App Library"].sheet').count() === 1, "All apps did not open the App Library");
+  await shot(s.page, "phone app library");
   t.ok(/0 of \d+ hidden found/.test(await count()), "a new visitor should have found no hidden commands, got: " + await count());
   t.ok(await s.page.locator("#lib a").count() === 5 && await s.page.locator("#lib button[data-app]").count() === await s.page.locator(".phome > .ic").count(), "the library should list the five pages and every extra on the home screen");
   await s.page.locator("#lib button", { hasText: "Maps" }).tap(); await s.page.waitForTimeout(500);
   t.ok(await s.page.locator('.win[aria-label="Maps"].sheet .pin').isVisible() && /Remote-friendly\. Kwame is open to remote work/.test(await s.page.textContent(".maps .cap")) && /\d:\d\d [AP]M there now/.test(await s.page.textContent("#maptime")), "Maps should show the pin, the Los Angeles time, and what the site says about remote work");
   t.ok(await css(s.page, '.win[aria-label="Maps"]', "borderTopLeftRadius") === "0px", "Maps is an opened app, so it should be square");
+  await shot(s.page, "phone maps");
   await s.page.goBack(); await s.page.waitForTimeout(500);
   t.ok(await sheets() === 1, "Back from Maps should return to the library");
   await s.page.locator("#lib button[data-app]").first().tap(); await s.page.waitForTimeout(500);
@@ -330,6 +341,7 @@ check("snow: only December 22 through 29, or on request", async function (t) {
   var m = await s.page.evaluate(function () { return { flakes: document.querySelectorAll(".flakes i").length, mounds: document.querySelectorAll(".drift").length, over: document.elementFromPoint(640, 400).closest(".flakes") }; });
   t.ok(m.flakes >= 100 && m.mounds >= 5, "the snow command should bring flakes and mounds (" + m.flakes + " flakes, " + m.mounds + " mounds)");
   t.ok(!m.over, "flakes should never take a click");
+  await shot(s.page, "computer snow");
   await say(s.page, "snow off");
   t.ok(await s.page.locator(".flakes, .drift").count() === 0, "snow off should clear all of it");
   t.ok(!s.errors.length, s.errors.join("; "));
@@ -390,7 +402,8 @@ check("offline: the site opens with no signal", async function (t) {
   await new Promise(function (done) { server.listen(0, "127.0.0.1", done); });
   BASE = "http://localhost:" + server.address().port;
   browser = await pw.chromium.launch();
-  var only = process.argv[2], ran = 0, began = Date.now();
+  var only = process.argv.slice(2).filter(function (a) { return a.indexOf("--") !== 0; })[0], ran = 0, began = Date.now();
+  if (SHOTS) { fs.rmSync(SHOTS, { recursive: true, force: true }); fs.mkdirSync(SHOTS, { recursive: true }); }
   for (var i = 0; i < checks.length; i++) {
     var c = checks[i], mine = [];
     if (only && c.name.toLowerCase().indexOf(only.toLowerCase()) === -1) continue;
@@ -400,6 +413,7 @@ check("offline: the site opens with no signal", async function (t) {
     mine.forEach(function (m) { console.log("      " + m); failures.push(c.name + ": " + m); });
   }
   await browser.close(); server.close();
+  if (SHOTS) console.log("\nPictures saved in tests/browser/shots/ (" + fs.readdirSync(SHOTS).length + ").");
   console.log("\n" + ran + " checks in " + Math.round((Date.now() - began) / 1000) + " seconds. " + (failures.length ? failures.length + " problem" + (failures.length === 1 ? "" : "s") + " to fix." : "Everything passes."));
   process.exit(failures.length ? 1 : 0);
 })();
