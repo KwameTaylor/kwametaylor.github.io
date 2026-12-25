@@ -197,6 +197,23 @@ check("computer: windows drag, minimize, and come back", async function (t) {
   t.ok(await s.page.locator(".termwin").isVisible(), "the taskbar button did not bring the terminal back");
   await s.close();
 });
+check("computer: Show desktop tucks the windows away and brings them back", async function (t) {
+  var s = await open("computer"); await s.go("index.html");
+  var openWins = function () { return s.page.evaluate(function () { return [].filter.call(document.querySelectorAll(".desk .win"), function (w) { return !w.classList.contains("min") && w.offsetParent; }).map(function (w) { return w.getAttribute("aria-label"); }).sort().join(", "); }); };
+  var before = await openWins(), docked = await s.page.locator("#dock button").count();
+  t.ok(before.split(", ").length >= 3, "the desktop should start with several windows open: " + before);
+  await s.page.click("#showdesk");
+  t.ok(await openWins() === "" && await s.page.locator("#dock button").count() === docked + before.split(", ").length, "Show desktop should minimize every open window, and left: " + await openWins());
+  t.ok(await s.page.getAttribute("#showdesk", "aria-pressed") === "true" && await s.page.getAttribute("#showdesk", "aria-label") === "Bring the windows back", "the button should say what it will do next");
+  await shot(s.page, "computer show desktop");
+  await s.page.click("#showdesk");
+  t.ok(await openWins() === before && await s.page.locator("#dock button").count() === docked, "a second click should bring back the same windows and no others: " + await openWins());
+  t.ok(await s.page.getAttribute("#showdesk", "aria-pressed") === "false", "the button should go back to Show desktop");
+  var boxes = await s.page.evaluate(function () { var b = document.querySelector("#showdesk").getBoundingClientRect(), c = document.querySelector("#clock").getBoundingClientRect(); return [b.left >= c.right, b.right <= innerWidth, b.width]; });
+  t.ok(boxes[0] && boxes[1], "the button should sit at the far end of the taskbar, after the clock");
+  t.ok(!s.errors.length, s.errors.join("; "));
+  await s.close();
+});
 check("computer: services, projects, and design pages respond", async function (t) {
   var s = await open("computer");
   await s.go("services.html");

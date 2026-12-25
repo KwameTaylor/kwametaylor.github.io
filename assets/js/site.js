@@ -652,6 +652,23 @@
       x.addEventListener("click", function () { minimize(true); });
       if (w.dataset.start === "min") { minimize(false); w.style.animation = "none"; }
     });
+    /* Show desktop, at the far end of the taskbar: one click tucks every open window into the dock,
+       and the next brings back the ones it tucked away. */
+    var showDesk = $("#showdesk"), tucked = [];
+    if (showDesk) showDesk.addEventListener("click", function () {
+      if (tucked.length) {
+        tucked.forEach(function (name) { var tab = $('#dock button[aria-label="Restore ' + name + '"]'); if (tab) tab.click(); });
+        tucked = [];
+      } else {
+        $$(".desk .win").forEach(function (w) {
+          if (w.classList.contains("min") || !w.offsetParent) return;
+          tucked.push($(".tb span", w).textContent); $(".x", w).click();
+        });
+      }
+      showDesk.setAttribute("aria-pressed", tucked.length > 0);
+      showDesk.setAttribute("aria-label", tucked.length ? "Bring the windows back" : "Show desktop");
+      showDesk.focus();
+    });
     addEventListener("resize", function () {
       if (stacked()) $$(".desk .win").forEach(function (w) { w.style.left = ""; w.style.top = ""; w.removeAttribute("data-moved"); });
       else fitAll();
