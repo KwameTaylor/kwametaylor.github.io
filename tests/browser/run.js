@@ -203,6 +203,23 @@ check("computer: windows drag, minimize, and come back", async function (t) {
   t.ok(await s.page.locator(".termwin").isVisible(), "the taskbar button did not bring the terminal back");
   await s.close();
 });
+check("computer: a window moves with Shift and the arrow keys", async function (t) {
+  var s = await open("computer"); await s.go("index.html"); await s.page.waitForTimeout(900);
+  var where = function () { return s.page.evaluate(function () { var w = document.querySelector('.desk .win[aria-label="Services"]'); return [w.offsetLeft, w.offsetTop]; }); };
+  var before = await where();
+  await s.page.focus('.desk .win[aria-label="Services"] .x');
+  await s.page.keyboard.press("Shift+ArrowLeft"); await s.page.keyboard.press("Shift+ArrowLeft"); await s.page.keyboard.press("Shift+ArrowDown");
+  var after = await where();
+  t.ok(after[0] === before[0] - 48 && after[1] === before[1] + 24, "Shift and the arrows should move the window: from " + before + " to " + after);
+  await s.page.keyboard.press("ArrowLeft");
+  t.ok((await where())[0] === after[0], "an arrow key without Shift should not move it");
+  for (var i = 0; i < 80; i++) await s.page.keyboard.press("Shift+ArrowRight");
+  var edge = await s.page.evaluate(function () { var w = document.querySelector('.desk .win[aria-label="Services"]'); return [w.getBoundingClientRect().left, innerWidth, document.documentElement.scrollWidth]; });
+  t.ok(edge[0] < edge[1] - 40, "a window should not be able to leave the desktop: its left edge is at " + edge[0] + " of " + edge[1]);
+  t.ok(/Shift and the arrow keys/.test(await s.page.getAttribute('.desk .win[aria-label="Services"] .x', "title")), "the minimize button should say how to move the window");
+  t.ok(!s.errors.length, s.errors.join("; "));
+  await s.close();
+});
 check("computer: Show desktop tucks the windows away and brings them back", async function (t) {
   var s = await open("computer"); await s.go("index.html");
   var openWins = function () { return s.page.evaluate(function () { return [].filter.call(document.querySelectorAll(".desk .win"), function (w) { return !w.classList.contains("min") && w.offsetParent; }).map(function (w) { return w.getAttribute("aria-label"); }).sort().join(", "); }); };

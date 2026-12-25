@@ -84,6 +84,8 @@ Only `name` and `text` are required. Without `link` the page says a link is comi
 
 **Moving between pages.** In browsers that support it (Chrome, Edge, and Safari), pages fade into each other instead of flashing. On a computer, the Site window on the home page grows into the main window of the page being opened, and shrinks back on the way home. For that to work, each inner page needs exactly one window without an `aria-label`: its main one. The checks count them.
 
+**Moving windows without a mouse.** On a computer, Tab to a window's × button, then hold Shift and press the arrow keys. The window moves a step each press and cannot leave the desktop. The × button's tooltip says so, and so does `help --all`.
+
 **Show desktop.** On a computer, the small screen button at the far right of the taskbar minimizes every open window at once. Clicking it again brings back the ones it put away.
 
 **More contrast.** When a visitor's device is set to increase contrast, the gray text and thin lines get stronger by themselves. The rules are near the end of `assets/css/site.css` under "More contrast".

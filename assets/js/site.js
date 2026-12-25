@@ -435,7 +435,7 @@
       if (reader !== "cat") { w = ["cat", w[w.length - 1] === w[0] ? "" : w[w.length - 1]]; }
       /* ls projects and cat projects/<name> are answered with the other commands, further down */
       if (/^(ls projects\/?|(cat|less|more|head|tail|bat) projects\/.+)$/i.test(v) && egg(v)) { /* answered */ }
-      else if (/^(help (--all|-a|all)|man|commands)$/i.test(v)) say("<b>Ask</b>\nAnything about Kwame, in plain words\n<b>Pages</b>\nls, open &lt;page&gt;, cd &lt;page&gt;, tree, pwd\n<b>Files</b>\nls -a, cat humans.txt, ls projects,\ncat projects/&lt;name&gt;\n<b>Clock</b>\ndate, cal\n<b>Look</b>\ntheme dark, theme light, color &lt;name&gt;,\ncard, controls\n<b>Shell</b>\nhistory, !!, !3, echo, env, clear, exit\n<b>Keys</b>\nUp and down: earlier commands\nTab: finish a word\n<b>Hidden</b>\nA good many. cat .secrets names a few,\nsecret gives a hint, and achievements\ncounts what you've found.");
+      else if (/^(help (--all|-a|all)|man|commands)$/i.test(v)) say("<b>Ask</b>\nAnything about Kwame, in plain words\n<b>Pages</b>\nls, open &lt;page&gt;, cd &lt;page&gt;, tree, pwd\n<b>Files</b>\nls -a, cat humans.txt, ls projects,\ncat projects/&lt;name&gt;\n<b>Clock</b>\ndate, cal\n<b>Look</b>\ntheme dark, theme light, color &lt;name&gt;,\ncard, controls\n<b>Shell</b>\nhistory, !!, !3, echo, env, clear, exit\n<b>Keys</b>\nUp and down: earlier commands\nTab: finish a word\nShift and arrows on a \u00d7: move a window\n<b>Hidden</b>\nA good many. cat .secrets names a few,\nsecret gives a hint, and achievements\ncounts what you've found.");
       else if (w[0] === "help") say("This is Kwame's " + place() + ". Ask me about them in plain words, for example: what did Kwame do at GiveDirectly? What do they build? Commands: ls, open &lt;page&gt;, clear. For the rest, type help --all.");
       else if (w[0] === "ls" && (w[1] === "-a" || w[1] === "-la" || w[1] === "-al")) say(".  ..  .secrets  " + pages.map(function (p) { return p + ".html"; }).join("  ") + "  humans.txt");
       else if (w[0] === "ls") say(pages.map(function (p) { return p + ".html"; }).join("  ") + "  humans.txt");
@@ -650,6 +650,16 @@
         dock.appendChild(tab); if (focusTab) tab.focus();
       };
       x.addEventListener("click", function () { minimize(true); });
+      /* Moving a window without a mouse: with its × focused, Shift and an arrow key nudge it. It stays on the desktop. */
+      if (!stacked()) x.title = "Minimize. Shift and the arrow keys move this window.";
+      x.addEventListener("keydown", function (e) {
+        if (!e.shiftKey || e.altKey || e.ctrlKey || e.metaKey || stacked() || !/^Arrow(Up|Down|Left|Right)$/.test(e.key)) return;
+        e.preventDefault();
+        var nx = w.offsetLeft + (e.key === "ArrowLeft" ? -24 : e.key === "ArrowRight" ? 24 : 0), ny = w.offsetTop + (e.key === "ArrowUp" ? -24 : e.key === "ArrowDown" ? 24 : 0);
+        w.style.left = Math.max(60 - w.offsetWidth, Math.min(desk.clientWidth - 60, nx)) + "px";
+        w.style.top = Math.max(0, Math.min(desk.clientHeight - 40, ny)) + "px";
+        w.setAttribute("data-moved", "1"); w.style.zIndex = ++z;
+      });
       if (w.dataset.start === "min") { minimize(false); w.style.animation = "none"; }
     });
     /* Show desktop, at the far end of the taskbar: one click tucks every open window into the dock,
