@@ -1,6 +1,66 @@
 /* Everything you are likely to edit lives in this file.
    README.md explains how to add a service, a project, a design piece, or an organization. */
-window.SITE = {
+
+/** The shapes below are notes for code editors such as VS Code. With them, the editor suggests the right
+   names while you type a new entry and underlines one that is misspelled or missing. They change nothing
+   on the site. A name with [square brackets] is optional.
+
+   @typedef {Object} Service
+   @property {string} name       Shown on the Services page. homeServices picks four by this name.
+   @property {string[]} asks     Other words a visitor might use for it in the terminal.
+   @property {string} line       One line under the name.
+   @property {string[]} includes What is included, one item each.
+
+   @typedef {Object} Project
+   @property {string} name
+   @property {string} text         The description. Leave it "" to show nothing yet.
+   @property {string} link         A full address, or "" for none.
+   @property {string} image        A path such as "assets/img/project.png", or "" for the drawn stand-in.
+   @property {string} [status]     A short label such as "In progress".
+   @property {string} [linkLabel]  The words on the link button.
+   @property {string} [stack]      The tools used, separated by commas.
+   @property {string} [year]
+
+   @typedef {Object} DesignPiece
+   @property {string} title
+   @property {string} type                      The filter it appears under.
+   @property {string} shape                     "square", "wide", or "tall".
+   @property {string} [image]                   A path in assets/img. Without it the glyph shows.
+   @property {string} [glyph]
+   @property {string} [tone]                    "k" for black, "y" for the accent color, "" for white.
+
+   @typedef {Object} Fact
+   @property {string} id       A short name no other fact uses.
+   @property {string[]} keys   Words and phrases that lead a question to this answer.
+   @property {string} [a]      The answer.
+   @property {string} [topic]  How the terminal names this when it suggests topics.
+   @property {string} [use]    In place of an answer, where in this file to read one, such as "afrofuturism.intro".
+
+   @typedef {Object} Champion
+   @property {string} name
+   @property {string} url
+
+   @typedef {Object} Site
+   @property {string} portrait
+   @property {string} formEndpoint
+   @property {string[]} phrases
+   @property {string[]} homeServices
+   @property {Service[]} services
+   @property {Project[]} projects
+   @property {DesignPiece[]} design
+   @property {Fact[]} facts
+   @property {string[]} tips
+   @property {string[]} asks
+   @property {string[]} secrets
+   @property {string[]} cards
+   @property {string[][]} figures
+   @property {Object<string, string>} homestar
+   @property {Object<string, string>} afrofuturism
+   @property {Champion[]} champions
+*/
+
+/** @type {Site} */
+var SITE = window.SITE = {
 
   /* Portrait. Put the image in assets/img and write its path here, for example "assets/img/portrait.jpg".
      Leave it empty to show the drawn placeholder. */

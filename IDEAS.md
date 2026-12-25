@@ -228,7 +228,6 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - Compare each push's pictures with the last push's and flag pages that changed. (The pictures themselves are saved on every push now, see Built. Comparing them automatically is not built.)
 - A `CONTRIBUTING.md` or expand the README for future collaborators (or future Kwame).
 - Check the `localStorage.removeItem("accent")` and `removeItem("save2")` cleanup lines in the head script: they look like migration code from older versions and could be removed after enough time has passed.
-- Make content.js typed with JSDoc comments so editors give autocompletion when adding projects or services.
 - A check that makes sure nothing very personal gets accidentally added to publicly viewable files/contents in the repo. (`tests/check.js` catches email addresses, phone numbers, street addresses, keys, tokens, and photo location data. Anything personal that is not one of those still needs a human read.)
 
 ## Writing and copy
@@ -308,6 +307,7 @@ December 24, 2026:
 - `humans.txt` credits Kwame, the typeface, and the things the terminal nods to, and `cat humans.txt` prints it. The list of inspirations is short and is Kwame's to extend.
 - The services page describes itself to search engines (JSON-LD, a ProfessionalService with each service as an offer). It is built from the `services` list in `content.js`, so there is nothing extra to keep up. Not yet run through Google's Rich Results Test.
 - An `.editorconfig`, so every editor saves the files the same way (two spaces, Unix line endings).
+- Editor hints in `content.js`. A note at the top of the file describes the shape of a service, a project, a design piece, a terminal fact, and an organization. Editors such as VS Code read it, suggest the right names while typing a new entry, and underline one that is misspelled. Nothing on the site changes.
 - Lighthouse scores on every push. `node tests/scores.js` scores five pages as a slow phone would see them, and GitHub writes the table on each run's summary page. It only reports. Still open: keeping a history of the scores, since GitHub shows them run by run.
 - New Year's confetti. On December 31 and January 1, Los Angeles time, the home page throws confetti once per visit: paper in the six accent colors plus black, each piece with a thin ink edge like the rest of the page, tumbling down for about eight seconds. `confetti` in the terminal throws it any day. Visitors who ask for reduced motion get none.
 - More contrast when the device asks for it. With "Increase contrast" on (iPhone, Mac) or the matching setting elsewhere, gray text and hairlines go darker in light mode and lighter in dark mode, and focus outlines go thicker. Gray text goes from about 5 to 1 against white to about 11 to 1.
