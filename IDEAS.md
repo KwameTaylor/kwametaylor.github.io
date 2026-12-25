@@ -167,7 +167,7 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 ## Phone
 
 - App Library page that lists every "app" including hidden ones once discovered.
-- Notification grouping on the lock screen, with swipe to dismiss.
+- Notification grouping on the lock screen. (Swipe to dismiss is built. Each of the four notifications comes from a different app, so there is nothing to group until there are more of them.)
 - A Photos app showing the design work as a grid with the same pinch-to-zoom behavior as the native app.
 - A Maps app placeholder that shows Los Angeles and says "Remote-friendly."
 - Home screen wallpaper matching the desktop wallpaper picker.
@@ -312,6 +312,7 @@ December 24, 2026:
 - `humans.txt` credits Kwame, the typeface, and the things the terminal nods to, and `cat humans.txt` prints it. The list of inspirations is short and is Kwame's to extend.
 - The services page describes itself to search engines (JSON-LD, a ProfessionalService with each service as an offer). It is built from the `services` list in `content.js`, so there is nothing extra to keep up. Not yet run through Google's Rich Results Test.
 - An `.editorconfig`, so every editor saves the files the same way (two spaces, Unix line endings).
+- Phone: swipe a lock screen notification sideways to clear it. A short nudge springs back, the list still scrolls up and down, and every notification returns the next time the phone locks.
 - Design gallery: the chosen filter is kept in the address (`design.html?type=logos`), so a filtered view can be linked or bookmarked.
 - A small terminal on the Not found page ("Page not found. Try `ls`.") and on the No signal page. It answers questions with the same matcher as the home page's terminal, lists and opens pages, and sends tricks and games back to the home page. Still open: the full set of commands there.
 - A Lighthouse audit, run by hand on December 24, 2026 against a local copy: accessibility, best practices, and SEO score 100 on every page checked, and performance 96 to 100 on the inner pages and 88 on the phone home page (slow phone, slow connection). Fixed from it: the Menu's theme button had no name for screen readers until the menu opened, the design tiles' spoken names did not match their captions, the gray text was too faint on the snow background, and two images had no stated size. Still open from it: the portrait is 147 KB and loads at full size even where it shows as a small avatar. Tried and dropped: telling the browser to fetch the portrait early made the first paint slower (1.1 s to 1.8 s) without the portrait arriving any sooner, because on a slow connection the two font files (273 KB together) are most of the download. Trimming the fonts to the characters the site uses is the next real speed gain.

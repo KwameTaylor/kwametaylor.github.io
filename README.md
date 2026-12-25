@@ -81,6 +81,8 @@ Only `name` and `text` are required. Without `link` the page says a link is comi
 
 **The phone's Control Center.** On the phone home screen, pulling down from the top right corner opens a small panel: dark mode, snow, lock, the terminal, and the accent colors. Everything in it can also be reached another way (the Menu, the lock button, Swatches, the terminal), so nobody needs to know the gesture. To add or remove a tile, search `assets/js/site.js` for `Control Center`.
 
+**The phone's lock screen.** A first visit on a phone starts locked. Tapping a notification opens it, swiping one sideways clears it, and swiping up from the bottom unlocks. Cleared notifications return the next time the phone locks. The notifications are built from `content.js`: the portrait, the services, and the projects.
+
 **Add a terminal hint.** Edit `tips` (lines like "Try: fig") or `secrets` (what `cat .secrets` lists).
 
 **Add a terminal command.** New commands are code, in `assets/js/site.js`. Search for `if (v === "exit"` and add a line above it:

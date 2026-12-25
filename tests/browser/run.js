@@ -164,10 +164,21 @@ check("phone: lock screen", async function (t) {
   t.ok(await s.page.evaluate(function () { return document.querySelector(".bar").inert && document.querySelector(".desk").inert; }), "the page behind the lock screen should not take the keyboard");
   await s.page.locator(".lockscr .nt").nth(1).tap(); await s.page.waitForTimeout(300);
   t.ok(await s.page.locator(".lockscr .nt.open").count() === 1, "a notification did not open");
+  /* swipe a notification sideways to clear it; a short nudge leaves it alone */
+  var notes = function () { return s.page.locator(".lockscr .nt:not([hidden])").count(); }, had = await notes();
+  var swipe = async function (far) {
+    var r = await s.page.locator(".lockscr .nt:not([hidden])").first().boundingBox(), x = r.x + r.width / 2, y = r.y + 16;
+    await s.page.mouse.move(x, y); await s.page.mouse.down(); await s.page.mouse.move(x - far, y + 3, { steps: 8 }); await s.page.mouse.up(); await s.page.waitForTimeout(450);
+  };
+  await swipe(36);
+  t.ok(await notes() === had && await locked() && /index\.html$/.test(s.page.url()), "a short nudge should leave the notification where it was");
+  await swipe(210);
+  t.ok(await notes() === had - 1 && await locked() && /index\.html$/.test(s.page.url()), "a long swipe should clear one notification and nothing else");
   await s.page.evaluate(function () { document.querySelector("#lkopen").click(); }); await s.page.waitForTimeout(1300);
   t.ok(!(await locked()), "the lock screen did not unlock");
   await s.page.locator(".lockbtn").tap(); await s.page.waitForTimeout(500);
   t.ok(await locked(), "the lock button did not lock the phone again");
+  t.ok(await notes() === had, "locking again should bring the cleared notification back");
   t.ok(!s.errors.length, s.errors.join("; "));
   await s.close();
 });
