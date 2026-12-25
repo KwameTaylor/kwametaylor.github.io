@@ -390,8 +390,16 @@ check("phone: terminal questions and its own keyboard", async function (t) {
   t.ok(/mono/i.test(await css(s.page, "#asks button", "fontFamily")), "the question buttons should be set in the terminal's typeface");
   await s.page.locator("#asks button").first().tap(); await s.page.waitForTimeout(300);
   t.ok(/program manager/i.test(await last()), "tapping a question did not answer it");
+  var tall = function () { return s.page.evaluate(function () { return document.querySelector(".termwin").offsetHeight; }); };
+  t.ok(await css(s.page, ".osk", "display") !== "none", "the terminal's own keyboard should already be open when the terminal opens");
+  t.ok(await s.page.evaluate(function () { return document.activeElement.id !== "ti"; }), "opening the terminal should not focus the input, which would raise the phone's keyboard");
+  var before = await tall();
   await s.page.tap("#tout"); await s.page.waitForTimeout(300);
-  t.ok(await css(s.page, ".osk", "display") !== "none", "the terminal's keyboard did not open");
+  t.ok(await tall() === before, "tapping the terminal should not change its height: " + before + " then " + await tall());
+  await s.page.tap('.osk button[data-k="hide"]'); await s.page.waitForTimeout(600);
+  t.ok(await css(s.page, ".osk", "display") === "none", "the hide key should still put the keyboard away");
+  await s.page.tap("#tout"); await s.page.waitForTimeout(300);
+  t.ok(await css(s.page, ".osk", "display") !== "none", "tapping the terminal should bring the keyboard back");
   var keys = ["l", "s", "return"];
   for (var i = 0; i < keys.length; i++) await s.page.tap('.osk button[data-k="' + keys[i] + '"]');
   await s.page.waitForTimeout(300);

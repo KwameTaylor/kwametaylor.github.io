@@ -703,6 +703,8 @@
       dim.classList.add("on"); document.body.classList.add("sheetopen");
       if (!restoring) { try { history.pushState({ sheet: w.getAttribute("aria-label") }, ""); } catch (e) {} }
       var x = $(".tb .x", w); if (x) x.focus();
+      /* The terminal opens with its own keyboard already up: nothing to tap first, and no jump in height afterward */
+      if (w === termWin && ownKb()) setKb(true);
     };
     var afterVideo = null;
     var closeTop = function () {
