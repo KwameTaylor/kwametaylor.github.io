@@ -1,0 +1,15 @@
+# Tells code editors how this repo's files are laid out, so every editor saves them the same way.
+# Most editors read this file by themselves. See https://editorconfig.org
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 2
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# Two spaces at the end of a line mean a line break in Markdown, so leave them alone
+[*.md]
+trim_trailing_whitespace = false

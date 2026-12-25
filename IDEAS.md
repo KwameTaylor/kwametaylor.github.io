@@ -232,7 +232,6 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - Track nothing by default. If analytics are wanted, use a privacy-friendly option (Plausible, GoatCounter) and note it in the colophon. GoatCounter has a free tier for personal sites.
 - Unit tests for the pure functions in `site.js` (slug, esc, fuzzy match if added) with a zero-dependency test page or Node's built-in test runner.
 - Visual regression screenshots per commit, posted as an Action artifact.
-- An `.editorconfig` for consistent whitespace.
 - A `CONTRIBUTING.md` or expand the README for future collaborators (or future Kwame).
 - Check the `localStorage.removeItem("accent")` and `removeItem("save2")` cleanup lines in the head script: they look like migration code from older versions and could be removed after enough time has passed.
 - Make content.js typed with JSDoc comments so editors give autocompletion when adding projects or services.
@@ -314,6 +313,7 @@ December 24, 2026:
 - `tests/browser/run.js`: 25 checks that open the site in a real browser (Chrome's) and use it. Every page at five screen sizes in light and dark, the terminal, dragging and minimizing windows, the phone's lock screen, apps, keyboard, menu, and Control Center, the contact form against a stand-in, the snow dates, and the site with no signal. One check holds the phone design rule: rounded on the home screen, square once something is opened. GitHub runs it on every push. Not built: screenshots saved per commit for comparing by eye.
 - `humans.txt` credits Kwame, the typeface, and the things the terminal nods to, and `cat humans.txt` prints it. The list of inspirations is short and is Kwame's to extend.
 - The services page describes itself to search engines (JSON-LD, a ProfessionalService with each service as an offer). It is built from the `services` list in `content.js`, so there is nothing extra to keep up. Not yet run through Google's Rich Results Test.
+- An `.editorconfig`, so every editor saves the files the same way (two spaces, Unix line endings).
 - The Newsreader font is served from the site (`assets/fonts`, Latin and extended Latin), with `font-display: swap` and a preload on every page. No page asks Google for anything now.
 
 Not checked yet, and worth a few minutes on real devices: Safari on an iPhone (everything was tested in Chromium only), the share sheet behind "Send myself the link," and how a real link preview looks on LinkedIn and in Messages.
