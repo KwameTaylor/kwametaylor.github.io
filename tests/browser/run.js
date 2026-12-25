@@ -361,6 +361,20 @@ check("tablet: no question buttons, and nothing spills", async function (t) {
   t.ok(!s.errors.length, s.errors.join("; "));
   await s.close();
 });
+check("print: a plain document on white, even from dark mode", async function (t) {
+  var s = await open("computer", { scheme: "dark" });
+  await s.page.emulateMedia({ media: "print", colorScheme: "dark" });
+  await s.go("index.html");
+  t.ok(await css(s.page, "body", "backgroundColor") === "rgb(255, 255, 255)" && await css(s.page, ".hero h1", "color") === "rgb(17, 17, 17)", "the home page should print dark words on white");
+  t.ok(await css(s.page, ".termwin", "display") === "none" && await css(s.page, ".taskbar", "display") === "none" && await css(s.page, ".bar .r", "display") === "none", "the terminal, the taskbar, and the buttons should not print");
+  await s.go("services.html");
+  t.ok(await s.page.locator("#rows .inc").first().isVisible() && await s.page.locator("#rows .inc").last().isVisible(), "every service should print with what it includes");
+  await s.go("about.html");
+  var photo = await s.page.locator(".photo img").boundingBox();
+  t.ok(photo && photo.height < 400, "the portrait should print at a size that fits beside the words");
+  t.ok(/linkedin\.com/.test(await s.page.evaluate(function () { return getComputedStyle(document.querySelector('.foot a[href^="http"]'), "::after").content; })), "links to other sites should print their address");
+  await s.close();
+});
 check("not found: the small terminal answers and opens pages", async function (t) {
   for (var size of ["computer", "phone"]) {
     var s = await open(size); await s.go("not-a-page/deeper/still");

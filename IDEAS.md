@@ -197,7 +197,6 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - A retro theme: Windows 95 / Mac OS 9 inspired chrome in original art (beveled grey windows), unlock via `dial up`. Keep it as a homage, not an exact copy.
 - A terminal-green CRT theme with scanlines and slight curvature, for the terminal window only or the whole site.
 - A high-contrast theme for accessibility, separate from dark mode.
-- A print stylesheet for every page.
 - Variable font play: the Newsreader font is variable in optical size and weight. Use the opsz axis more deliberately (display sizes for the hero, text sizes for body), and maybe animate weight on the hero name on hover.
 - The rotating phrase could use a typewriter or split-flap animation instead of a swap, respecting reduced motion.
 - Window open and close animations that zoom from the dock icon, like classic genie effects but subtle.
@@ -310,6 +309,7 @@ December 24, 2026:
 - `humans.txt` credits Kwame, the typeface, and the things the terminal nods to, and `cat humans.txt` prints it. The list of inspirations is short and is Kwame's to extend.
 - The services page describes itself to search engines (JSON-LD, a ProfessionalService with each service as an offer). It is built from the `services` list in `content.js`, so there is nothing extra to keep up. Not yet run through Google's Rich Results Test.
 - An `.editorconfig`, so every editor saves the files the same way (two spaces, Unix line endings).
+- A print stylesheet. Printing any page, or saving it as a PDF, gives a plain document on white, even from dark mode: no menus, taskbar, toys, or terminal. About prints with the portrait beside the words, Services prints every service with what it includes, and links to other sites print their address. Still open: the Projects page prints only the project that is showing.
 - Fixed, found by looking through those pictures: the Services page was 8px wider than the smallest phones (320px wide), which pushed the tab bar partly off the screen. The browser test missed it because a phone browser zooms out to fit a page that is too wide. The test now measures against the screen itself.
 - Pictures of every page on every push. `node tests/browser/run.js --shots` saves about 100: every page on a computer, a phone, a small phone, a tablet, and a phone held sideways, in light and dark, plus the lock screen, the App Library, Maps, and the snow. GitHub keeps each push's set for 14 days as a download on the run's page.
 - Phone: a Maps app, listed in the App Library. A sketch of the Los Angeles coast drawn in the page's own ink with the accent color on the pin, the time in Los Angeles, "Remote-friendly.", and the site's own answer about remote work (the `remote` entry in `facts`, so editing that answer edits this too).

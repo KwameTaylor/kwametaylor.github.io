@@ -843,3 +843,51 @@ body:not(.locked) .lockscr .flakes { display: none; }
   body .desk .win.sheet, .msheet, .msheet .win, .lockscr, .lk-unlock span { animation: none; transition: none; }
 }
 
+
+/* ===== Print =====
+   Printing a page, or saving it as a PDF, gives a plain document: the words and pictures, always on
+   white, without the menus, the toys, or the terminal. Links to other sites show their address. */
+@media print {
+  @page { margin: 14mm 14mm 16mm; }
+  :root, :root[data-theme="dark"], :root:not([data-theme="light"]) {
+    --bg: #ffffff; --dot: transparent; --ink: #111111; --mute: #555555; --win: #ffffff; --win-ink: #111111; --win-mute: #555555; --win-rule: #cfcfcf;
+    --line: #111111; --chrome: #111111; --shadow: transparent; --rule: #cfcfcf; --photo: #ffffff; --photo-line: #111111; color-scheme: light;
+  }
+  html, body, body.snowing { background: #ffffff !important; --bg: #ffffff; --dot: transparent; }
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  * { animation: none !important; transition: none !important; }
+
+  /* what stays on the screen */
+  .bar nav a:not(.me), .bar .r, .menubtn, .lockbtn, .taskbar, .dock, .phdock, .phome, .lockscr, .flakes, .drift, .cc, .msheet, .phdim, .phnote,
+  .skip, .tb .x, .tb .back, dialog, .wipe, .termwin, .miniterm, .win.phapp, .desk .win[aria-label="Message"], .desk .win[data-start="min"],
+  .svcpage .sidecol, .svcpage .st, .chips, #retry, .st .keys, .hphoto span { display: none !important; }
+
+  /* the page as a document */
+  .bar { position: static; border-bottom: 1.5px solid #111111; padding-left: 0; padding-right: 0; }
+  main, .page, .desk { padding-left: 0 !important; padding-right: 0 !important; }
+  .win, .desk .win { position: static !important; width: auto !important; height: auto !important; max-height: none !important; box-shadow: none !important; transform: none !important; }
+  /* small windows stay in one piece; long ones may run onto the next sheet */
+  .sidecol .win, .desk .win { break-inside: avoid; }
+  .win > *, .body { overflow: visible !important; max-height: none !important; }
+  h1, h2, h3, .tb { break-after: avoid; }
+  li, .rows li, .job, tr { break-inside: avoid; }
+  a { text-decoration: none; }
+  a[href^="http"]::after { content: " (" attr(href) ")"; font: 400 12px/1.3 var(--serif); font-style: normal; color: #555555; word-break: break-all; }
+  .sidecol a[href^="http"]::after { display: block; content: attr(href); }
+
+  /* About: the portrait beside the words, at a size that fits a page */
+  .page .cols { grid-template-columns: minmax(0, 2.3fr) minmax(0, 1fr) !important; gap: 20px; }
+  .page.svcpage .cols { grid-template-columns: minmax(0, 1fr) !important; }
+  .photo img { max-height: 90mm; object-fit: cover; }
+
+  /* Services: every service prints with what it includes */
+  .rows .inc { display: block !important; }
+  .rows li.cur > button, .rows button:hover { background: none; color: inherit; }
+  .rows button i { display: none; }
+
+  /* Home: the name, the portrait, and the lists */
+  .desk { display: block !important; min-height: 0 !important; height: auto !important; }
+  .desk .win { margin: 0 0 14px; }
+  .desk .win.p { width: 60mm !important; }
+  .foot { border-top: 1.5px solid #111111; padding-left: 0; padding-right: 0; }
+}
