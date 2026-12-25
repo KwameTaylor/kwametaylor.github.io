@@ -116,6 +116,34 @@ check("computer: the terminal answers", async function (t) {
   t.ok(!s.errors.length, s.errors.join("; "));
   await s.close();
 });
+check("computer: the terminal works like a shell: history, arrows, and Tab", async function (t) {
+  var s = await open("computer"); await s.go("index.html");
+  var val = function () { return s.page.evaluate(function () { return document.querySelector("#ti").value; }); };
+  var lastLine = function () { return s.page.evaluate(function () { return document.querySelector("#tout").lastElementChild.textContent; }); };
+  var key = async function (k) { await s.page.keyboard.press(k); await s.page.waitForTimeout(60); };
+  await say(s.page, "ls"); await say(s.page, "what does Kwame do");
+  t.ok(/^ 1  ls\n 2  what does Kwame do\n 3  history$/.test(await say(s.page, "history")), "history should list what was typed, numbered: " + JSON.stringify(await lastLine()));
+  t.ok(/services\.html/.test(await say(s.page, "!1")), "!1 should run the first command again");
+  t.ok(/services\.html/.test(await say(s.page, "!!")), "!! should run the last command again");
+  t.ok(/No command number 99/.test(await say(s.page, "!99")), "!99 should say there is no such command");
+  t.ok(await say(s.page, "pwd") === "/" && /already home/.test(await say(s.page, "cd ..")) && /No such page/.test(await say(s.page, "cd nowhere")), "pwd and cd should answer");
+  await s.page.focus("#ti"); await s.page.keyboard.type("half a thou");
+  await key("ArrowUp"); t.ok(await val() === "cd nowhere", "the up arrow should bring back the last command and showed: " + await val());
+  await key("ArrowUp"); await key("ArrowUp"); t.ok(await val() === "pwd", "the up arrow should keep going back and showed: " + await val());
+  await key("ArrowDown"); await key("ArrowDown"); await key("ArrowDown"); t.ok(await val() === "half a thou", "the down arrow should come back to what was being typed and showed: " + await val());
+  await s.page.fill("#ti", "hist"); await key("Tab"); t.ok(await val() === "history", "Tab should finish hist as history and gave: " + await val());
+  await s.page.fill("#ti", "op"); await key("Tab"); t.ok(await val() === "open ", "Tab should finish op as open and a space and gave: " + JSON.stringify(await val()));
+  await s.page.keyboard.type("con"); await key("Tab"); t.ok(await val() === "open contact", "Tab should finish the page name and gave: " + await val());
+  await s.page.fill("#ti", "c"); await key("Tab");
+  t.ok(await val() === "c" && await lastLine() === "cd  cat  clear" && await s.page.evaluate(function () { return document.activeElement.id; }) === "ti", "Tab on c should list cd, cat, and clear and stay in the terminal: " + await lastLine());
+  await key("Tab"); t.ok(await s.page.evaluate(function () { return document.activeElement.id; }) !== "ti", "a second Tab with nothing left to finish should move on to the next control");
+  await s.page.fill("#ti", "trog"); await key("Tab"); t.ok(await val() === "trog", "Tab should not give away a hidden command nobody has found");
+  await say(s.page, "trogdor"); await s.page.waitForTimeout(300); await s.page.fill("#ti", "trog"); await s.page.focus("#ti"); await key("Tab"); t.ok(await val() === "trogdor", "Tab should finish a hidden command once it has been found: " + await val());
+  await s.go("about.html"); await s.go("index.html");
+  t.ok(/^ 1  ls\n/.test(await say(s.page, "history")), "history should survive a visit to another page");
+  t.ok(!s.errors.length, s.errors.join("; "));
+  await s.close();
+});
 check("computer: windows drag, minimize, and come back", async function (t) {
   var s = await open("computer"); await s.go("index.html");
   var bar = s.page.locator(".termwin .tb"), a = await bar.boundingBox();

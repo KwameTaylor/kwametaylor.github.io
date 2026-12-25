@@ -393,9 +393,26 @@
       if ((S.secrets || []).indexOf(k) < 0 || f.indexOf(k) > -1) return;
       f.push(k); try { sessionStorage.setItem("found", JSON.stringify(f)); } catch (e) {}
     };
+    /* What has been typed this visit, oldest first. The up and down arrows walk through it, history
+       prints it, !! runs the last one again, and !3 runs the third. It lasts until the tab closes. */
+    var typed = []; try { typed = JSON.parse(sessionStorage.getItem("typed") || "[]"); } catch (e) {}
+    if (!Array.isArray(typed)) typed = [];
+    var typedAt = typed.length, draft = "";
+    var remember = function (v) {
+      if (typed[typed.length - 1] !== v) typed.push(v.slice(0, 200));
+      typed = typed.slice(-50); typedAt = typed.length; draft = "";
+      try { sessionStorage.setItem("typed", JSON.stringify(typed)); } catch (e) {}
+    };
     var run = function (v) {
       var w = v.toLowerCase().split(/\s+/);
       if (!v) return;
+      var bang = /^!(!|\d+)$/.exec(v);
+      if (bang) {
+        var again = bang[1] === "!" ? typed[typed.length - 1] : typed[+bang[1] - 1];
+        if (!again) { say("<b>kwame $</b> " + esc(v)); say(bang[1] === "!" ? "Nothing to repeat yet." : "No command number " + esc(bang[1]) + ". Type history to see them."); return; }
+        v = again; w = v.toLowerCase().split(/\s+/);
+      }
+      remember(v);
       markFound(v);
       say("<b>kwame $</b> " + esc(v));
       /* less, more, head, tail, and bat read a file the same way cat does */
@@ -415,6 +432,11 @@
       else if (w[0] === "cat") say(reader + ": " + esc(w[1] || "") + ": No such file. Try ls -a.");
       else if (w[0] === "open" && pages.indexOf(w[1]) > -1) { say("Opening " + w[1] + "..."); location.href = w[1] + ".html"; }
       else if (w[0] === "open") say("No page called " + esc(w[1] || "") + ". Try ls.");
+      else if (w[0] === "cd" && pages.indexOf((w[1] || "").replace(/^\.?\//, "").replace(/(\.html|\/)$/, "")) > -1) { var dir = w[1].replace(/^\.?\//, "").replace(/(\.html|\/)$/, ""); say("Opening " + dir + "..."); location.href = dir + ".html"; }
+      else if (w[0] === "cd" && (!w[1] || /^(\.\.?\/?|~\/?|\/|home)$/.test(w[1]))) say("You're already home.");
+      else if (w[0] === "cd") say("cd: " + esc(w[1]) + ": No such page. Try ls.");
+      else if (v.toLowerCase() === "pwd") say("/");
+      else if (v.toLowerCase() === "history") say(typed.map(function (c, i) { return (i < 9 ? " " : "") + (i + 1) + "  " + esc(c); }).join("\n"));
       else if (w[0] === "clear") tout.innerHTML = "";
       else if (!egg(v)) {
         var ans = answer(v), guess = ans.indexOf("I don't have that on file") === 0 ? nearCmd(v) : null;
@@ -427,6 +449,41 @@
       e.preventDefault();
       var v = ti.value.trim(); ti.value = "";
       run(v);
+    });
+    /* Up and down walk through what was typed. Tab finishes a command, a page name, or a file name:
+       one match is filled in, several are listed. Tab only holds the keyboard while it has something
+       to finish, so pressing it again moves on to the next control as usual. Hidden commands are
+       finished only once this visitor has found them. */
+    var tabbed = null;
+    var finish = function (v) {
+      var parts = v.split(/\s+/), first = parts[0].toLowerCase(), last = parts[parts.length - 1].toLowerCase(), pool;
+      if (parts.length === 1) pool = ["help", "ls", "open", "cd", "cat", "clear", "history", "pwd"].concat(foundList());
+      else if (parts.length === 2 && (first === "open" || first === "cd")) pool = pages;
+      else if (parts.length === 2 && /^(cat|less|more|head|tail|bat)$/.test(first)) pool = ["humans.txt"].concat(last.charAt(0) === "." ? [".secrets"] : []);
+      else return null;
+      var hits = pool.filter(function (c) { return last && c.indexOf(last) === 0; });
+      if (!hits.length) return null;
+      var common = hits[0];
+      hits.forEach(function (h) { while (h.indexOf(common) !== 0) common = common.slice(0, -1); });
+      var takesMore = parts.length === 1 && /^(open|cd|cat)$/.test(hits[0]);
+      return { value: parts.slice(0, -1).concat([common]).join(" ") + (hits.length === 1 && takesMore ? " " : ""), hits: hits };
+    };
+    ti.addEventListener("keydown", function (e) {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      if ((e.key === "ArrowUp" || e.key === "ArrowDown") && typed.length) {
+        if (typedAt === typed.length) draft = ti.value;
+        typedAt = Math.max(0, Math.min(typed.length, typedAt + (e.key === "ArrowUp" ? -1 : 1)));
+        ti.value = typedAt === typed.length ? draft : typed[typedAt];
+        e.preventDefault();
+        ti.dispatchEvent(new Event("input"));
+        try { ti.setSelectionRange(ti.value.length, ti.value.length); } catch (err) {}
+      } else if (e.key === "Tab" && !e.shiftKey && ti.value.trim() && ti.selectionStart === ti.value.length) {
+        var done = finish(ti.value.replace(/^\s+/, ""));
+        if (!done || (done.value === ti.value && (done.hits.length === 1 || tabbed === ti.value))) { tabbed = null; return; }
+        e.preventDefault();
+        if (done.value !== ti.value) { ti.value = done.value; ti.dispatchEvent(new Event("input")); }
+        if (done.hits.length > 1) { say(done.hits.map(esc).join("  ")); tabbed = ti.value; }
+      }
     });
     /* Question buttons: tap one to ask it. The keyboard stays down, and a used button leaves the row. */
     var asks = $("#asks");

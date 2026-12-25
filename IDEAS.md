@@ -16,9 +16,6 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - `traceroute kwame` walks through hops named after past roles: FIERCE!, Audre Lorde Project, Codeup, GiveDirectly, NLACRC.
 - `git log` prints the site's real recent commit messages (bake them in at deploy time, or hardcode a few).
 - `git blame` prints "Everything here: Kwame. The typos too."
-- `history` prints the commands the visitor has typed this session. `!!` repeats the last one. `!3` runs the third.
-- Up and down arrow keys cycle through typed history, like a real shell.
-- Tab completion for commands and page names (`open con` + Tab becomes `open contact`).
 - `cowsay` with any text. Bonus: `kwamesay` with a small ASCII Kwame.
 - `fortune` pulls a random line from a list of quotes Kwame likes (Octavia Butler, Sun Ra, Audre Lorde, Assata Shakur, a PMBOK joke).
 - `sl` for people who mistype `ls`: an ASCII train crosses the terminal.
@@ -90,12 +87,10 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - Terminal sounds (keyclicks) behind a `sound on` toggle, off by default.
 - Output that types itself out character by character for the longer eggs, skippable with Enter, and instant when reduced motion is on.
 - `clear` with a sweeping wipe animation.
-- Persist terminal history across pages within a session so `history` survives navigation.
 - Let visitors open a second terminal window (`new window` or Ctrl+N inside the terminal). Two terminals can "talk" via a `wall` command.
 - `write kwame` opens the contact form prefilled with whatever was typed after it.
 - `env` prints fake environment variables: `CITY=Los Angeles`, `CERT=PMP`, `FAVORITE_GENRE=Afrofuturism`, `FAVORITE_LANGUAGE=Python`.
 - `echo $PATH` prints "/services:/projects:/design:/about:/contact".
-- `cd` into pages: `cd projects` navigates there, `cd ..` goes home, `pwd` prints the current page path.
 - `ls projects` lists project names from `content.js`, and `cat projects/queue-tip` prints its description.
 - `ls design` and `cat design/<piece>` the same way, with `open` showing the image.
 - `tree` prints the whole site as a directory tree.
@@ -306,6 +301,7 @@ December 24, 2026:
 - `humans.txt` credits Kwame, the typeface, and the things the terminal nods to, and `cat humans.txt` prints it. The list of inspirations is short and is Kwame's to extend.
 - The services page describes itself to search engines (JSON-LD, a ProfessionalService with each service as an offer). It is built from the `services` list in `content.js`, so there is nothing extra to keep up. Not yet run through Google's Rich Results Test.
 - An `.editorconfig`, so every editor saves the files the same way (two spaces, Unix line endings).
+- The terminal works like a shell. The up and down arrows walk back through what was typed, and Tab finishes a command, a page name, or a file name: `open con` and Tab becomes `open contact`, and when several fit, it lists them. `history` prints what was typed, numbered, `!!` runs the last command again, and `!3` runs the third. The history lasts for the visit and survives going to another page and back. `cd projects` opens a page the way `open` does, `cd ..` says you are already home, and `pwd` prints `/`. Tab never gives away a hidden command the visitor has not found, and a second press moves on to the next control, so keyboard users are never stuck in the terminal. Not built: the arrows and Tab on the phone's drawn keyboard, which has no such keys.
 - The portrait as small WebP copies. It was the largest image on the site at 147 KB, downloaded in full even for a 40 pixel avatar. Now there is a 480 pixel copy (19 KB) and a full-size copy (75 KB), and each screen downloads the one it needs: the small one on the home page and for avatars, the large one where the portrait fills a sharp screen, as on the phone's About page. The original stays as the fallback. The checks fail if the portrait is replaced without remaking the copies. The share image (`assets/img/share.png`) stays a PNG, since link previews do not all read WebP.
 - Editor hints in `content.js`. A note at the top of the file describes the shape of a service, a project, a design piece, a terminal fact, and an organization. Editors such as VS Code read it, suggest the right names while typing a new entry, and underline one that is misspelled. Nothing on the site changes.
 - Lighthouse scores on every push. `node tests/scores.js` scores five pages as a slow phone would see them, and GitHub writes the table on each run's summary page. It only reports. Still open: keeping a history of the scores, since GitHub shows them run by run.
