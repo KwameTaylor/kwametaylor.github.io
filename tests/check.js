@@ -205,6 +205,9 @@ if (S) {
   var image = function (owner, p) { if (p && !/^https?:/.test(p) && !exists(p)) bad(C, 0, owner + ": the image " + p + " is not in the repo."); };
   looked();
   if (S.portrait) image("portrait", S.portrait);
+  /* The home page asks phones for the small portrait early. It has to name the same file content.js does. */
+  var early = (read(path.join(ROOT, "index.html")).match(/<link rel="preload" href="([^"]+)" as="image"/) || [])[1];
+  if (early && early !== ((S.portraitCopies || [])[0] || {}).file) bad("index.html", 0, "The early request for the portrait asks for " + early + ", but the first of portraitCopies in content.js is " + (((S.portraitCopies || [])[0] || {}).file || "not set") + ". Make them match, or take the preload line out of index.html.");
   (S.portraitCopies || []).forEach(function (c) {
     image("portraitCopies", c.file);
     if (!(c.width > 0)) bad(C, 0, "portraitCopies: " + c.file + " needs its width in pixels, such as width: 480.");
