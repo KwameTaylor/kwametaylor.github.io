@@ -30,7 +30,7 @@ var CARDS = [
   { file: "design", nav: "Design", title: "Design work", line: "Logos, visual identity, and print.", strip: "Graphic design since 2011",
     side: '<div class="win side sw"><header><i></i><span>Swatches</span><b></b></header><div class="chips"><u style="background:#111"></u><u style="background:#fff"></u><u style="background:#ffe24a"></u></div><p class="aa">Aa</p></div>' },
   { file: "about", nav: "About", title: "About", line: "Technical program manager and designer in Los Angeles.", strip: "Kwame V. Taylor, PMP", side: portrait },
-  { file: "contact", nav: "Contact", title: "Contact", line: "Have a project in mind? Send a message.", strip: "I read every one",
+  { file: "contact", nav: "Contact", title: "Contact", line: "Have a project in mind? Send a message.", strip: "New message",
     side: '<div class="win side msg"><header><i></i><span>Message</span><b></b></header><p>Say hello &rarr;</p></div>' }
 ];
 
