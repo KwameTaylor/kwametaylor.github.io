@@ -40,7 +40,7 @@ All of these are in `assets/js/content.js`. Each list is a set of `{ ... }` entr
   text: "One or two sentences.", link: "https://github.com/...", image: "assets/img/project.png" },
 ```
 
-Only `name` and `text` are required. Without `link` the page says a link is coming. Without `image` it shows a drawn stand-in.
+Only `name` and `text` are required. Without `link` the page says a link is coming. For work that will never have a public link, add `note: "Internal work, so there is nothing public to link."` and the page shows that instead. Without `image` it shows a drawn stand-in.
 
 **Add a design piece.** Put the image in `assets/img/`, then add an entry to `design`:
 

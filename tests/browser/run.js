@@ -624,7 +624,7 @@ check("print: a plain document on white, even from dark mode", async function (t
   t.ok(await css(snowy.page, ".bar", "backgroundColor") === "rgb(255, 255, 255)" && await css(snowy.page, "body", "backgroundColor") === "rgb(255, 255, 255)", "on a snow day in dark mode the top bar should still print white, and was " + await css(snowy.page, ".bar", "backgroundColor"));
   await snowy.close();
   await s.go("projects.html");
-  t.ok(await s.page.locator(".printall article").count() === 7 && await s.page.locator(".printall article").last().isVisible() && !(await s.page.locator(".panes").isVisible()), "the Projects page should print every project, not only the one showing");
+  t.ok(await s.page.locator(".printall article").count() === await s.page.locator("#plist button").count() && await s.page.locator(".printall article").count() >= 7 && await s.page.locator(".printall article").last().isVisible() && !(await s.page.locator(".panes").isVisible()), "the Projects page should print every project, not only the one showing");
   t.ok(!/will go here/.test(await s.page.locator(".printall").textContent()), "a placeholder description should not print");
   await s.page.emulateMedia({ media: "screen" });
   t.ok(!(await s.page.locator(".printall").isVisible()) && await s.page.locator(".panes").isVisible(), "on a screen the Projects page should look as it always has");

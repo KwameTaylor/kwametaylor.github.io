@@ -19,6 +19,7 @@
    @property {string} [status]     A short label such as "In progress".
    @property {string} [linkLabel]  The words on the link button.
    @property {string} [stack]      The tools used, separated by commas.
+   @property {string} [note]       Shown where the link would go when there will never be one, such as internal work.
    @property {string} [year]
 
    @typedef {Object} DesignPiece
@@ -200,6 +201,19 @@ var SITE = window.SITE = {
     { name: "One million households", status: "GiveDirectly", year: "2021",
       text: "GiveDirectly sent a cash transfer to its one millionth household in 2021. I wrote the rule-based deduplication that isolated unique households across a 15-year, 8M+ record dataset with conflicting names, birthdates, locations, and currencies, and built the data model behind the public visualization.",
       link: "https://www.givedirectly.org/1-million-households", image: "" },
+    /* Work projects, written from Kwame's resume. note is shown where a link would go. */
+    { name: "AI prompt library", status: "NLACRC", stack: "Claude Projects, prompt engineering",
+      text: "A reusable prompt library, built in a Claude Project, that turns workgroup transcripts and notes into change management deliverables: project charters, session plans, recap emails, SOPs, and training materials. I modeled it on past initiatives' deliverables and on house style rules drawn from their revision history, ingested hundreds of initiative files, and produced 12 tested prompts. A blind test of the charter prompt on a live initiative surfaced 3 input gaps and led to 6 prompt fixes. The library cut the time to produce a project's materials by about 85%: a week's work in under a day.",
+      link: "", note: "Internal work, so there is nothing public to link.", image: "" },
+    { name: "Case transfer smart form", status: "NLACRC",
+      text: "Transferring a case between offices took a median of 13 business days. I proposed, designed, coded, tested, and shipped a combined smart form and data validation checklist, working around the document management platform's macro constraints. Median transfer time fell to 8 business days, which improved service continuity for the people whose cases were moving.",
+      link: "", note: "Internal work, so there is nothing public to link.", image: "" },
+    { name: "Payment automation rollout", status: "GiveDirectly", stack: "Python, Apex, Salesforce API, AWS",
+      text: "GiveDirectly's payments went from manual to automated while I was there. I was the technical bridge between the programs in 8 countries and the engineering team as it grew from its first hire. I co-owned the auto-pay roadmap with the engineers, wrote Python and Apex automations (some connected through the Salesforce API) that they integrated into AWS, configured programs to run on the new payment system, and built its QC and QA processes. The change helped programs reach more recipients faster.",
+      link: "", note: "Internal work, so there is nothing public to link.", image: "" },
+    { name: "USAID Morocco compliance recovery", status: "GiveDirectly",
+      text: "Manual records kept in parallel conflicted with Salesforce and put a $12M USAID drought relief program in Morocco out of compliance. I ran a root cause analysis with input from every role on the project and presented solutions to leadership and USAID. Then I led the fixes: reconciling the records, moving spreadsheet-only tracking into Salesforce, building pipeline and QC dashboards that flag data problems on a schedule, and getting the field team trained in French and Arabic. The program met USAID's funding conditions for its next two phases.",
+      link: "", note: "Internal work, so there is nothing public to link.", image: "" },
     { name: "SpotiScry", status: "Data science capstone", year: "2021", stack: "Python, pandas, scikit-learn, Spotify API",
       text: "My data science capstone project: a model that predicts popularity on Spotify. I built a dataset of 6,000+ songs from the Spotify API and led feature engineering for a polynomial regression model that predicts streaming popularity, 6% over baseline. The findings became recommendations for artists and record labels, presented live. I also served as Scrum Master on an agile team.",
       link: "https://github.com/SpotiScryers/SpotiScry", image: "" },

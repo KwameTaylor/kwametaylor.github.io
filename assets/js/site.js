@@ -1627,7 +1627,7 @@
       $("#ppath").textContent = "Projects / " + p.name;
       $("#pgo").innerHTML = p.link
         ? '<a class="cta" href="' + esc(p.link) + '" target="_blank" rel="noopener">' + esc(p.linkLabel || linkName(p.link)) + ' <b>↗︎</b></a>'
-        : '<span class="mute">' + (p.status === "In progress" ? "In progress. No link yet." : "Link to come.") + "</span>";
+        : '<span class="mute">' + (p.note ? esc(p.note) : p.status === "In progress" ? "In progress. No link yet." : "Link to come.") + "</span>";
       var shot = $("#pshot");
       shot.classList.toggle("none", !p.image);
       /* On a phone the list is a row of chips: keep the chosen one in view */
