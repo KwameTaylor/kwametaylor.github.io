@@ -444,6 +444,16 @@ var SITE = window.SITE = {
     "Try: open contact",
     "Real programmers try ls -a",
 
+    /* The shell commands and the newer eggs */
+    "Try: help --all",
+    "Try: cal",
+    "Try: tree",
+    "Try: neofetch",
+    "Try: color sky",
+    "Try: weather",
+    "Try: confetti",
+    "Hint: It's dangerous to go alone",
+
     /* References people will recognize */
     "Hint: Low on Simoleons?",
     "Hint: Rosebud, but not the sled",
@@ -492,7 +502,7 @@ var SITE = window.SITE = {
   ],
 
   /* What "cat .secrets" prints. A few commands, never all of them. */
-  secrets: ["draw", "fig", "save", "kern", "rickroll", "comic sans", "trogdor", "coffee", "snow"],
+  secrets: ["draw", "fig", "save", "kern", "rickroll", "comic sans", "trogdor", "coffee", "snow", "confetti", "neofetch"],
 
   /* Hidden terminal commands. Not listed in help; people find them. */
   cards: [
