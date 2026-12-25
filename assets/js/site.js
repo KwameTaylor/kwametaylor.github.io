@@ -532,11 +532,11 @@
     var osk = document.createElement("div"); osk.className = "osk"; osk.setAttribute("role", "group"); osk.setAttribute("aria-label", "Terminal keyboard");
     termEl.appendChild(osk);
     var layers = {
-      abc: ["qwertyuiop".split(""), "asdfghjkl".split(""), ["123"].concat("zxcvbnm".split(""), ["del"]), ["hide", "?", "space", ".", "return"]],
+      abc: ["qwertyuiop".split(""), "asdfghjkl".split(""), ["123"].concat("zxcvbnm".split(""), ["del"]), ["hide", "up", "tab", "space", ".", "return"]],
       num: ["1234567890".split(""), "-/:;()$&@".split(""), ["abc"].concat([".", ",", "?", "!", "'", "\"", "+"], ["del"]), ["hide", "?", "space", ".", "return"]]
     };
-    var names = { del: "Delete", space: "Space", "return": "Return", hide: "Hide the keyboard", "123": "Numbers and symbols", abc: "Letters" };
-    var faces = { del: "\u232b\ufe0e", space: "space", "return": "return", hide: "\u25be", "123": "123", abc: "abc" };
+    var names = { del: "Delete", space: "Space", "return": "Return", hide: "Hide the keyboard", "123": "Numbers and symbols", abc: "Letters", up: "Earlier command", tab: "Finish the word" };
+    var faces = { del: "\u232b\ufe0e", space: "space", "return": "return", hide: "\u25be", "123": "123", abc: "abc", up: "\u2191\ufe0e", tab: "tab" };
     var drawKeys = function (which) {
       osk.innerHTML = layers[which].map(function (row, r) {
         return '<div class="r r' + r + '">' + row.map(function (k) {
@@ -572,6 +572,11 @@
       else if (k === "del") ti.value = ti.value.slice(0, -1);
       else if (k === "hide") { setKb(false); hidAt = Date.now(); }
       else if (k === "123" || k === "abc") drawKeys(k === "123" ? "num" : "abc");
+      /* History and finishing a word: the same code a real keyboard's Up and Tab keys reach */
+      else if (k === "up" || k === "tab") {
+        try { ti.setSelectionRange(ti.value.length, ti.value.length); } catch (err) {}
+        ti.dispatchEvent(new KeyboardEvent("keydown", { key: k === "up" ? "ArrowUp" : "Tab", bubbles: true, cancelable: true }));
+      }
       else if (ti.value.length < 200) ti.value += k === "space" ? " " : k;
       syncLine();
     };

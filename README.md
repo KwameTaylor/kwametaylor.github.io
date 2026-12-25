@@ -78,7 +78,7 @@ Only `name` and `text` are required. Without `link` the page says a link is comi
 
 **Change the terminal's question buttons.** On phones the terminal shows a row of questions to tap, so nobody has to type on a small keyboard. Tablets and computers do not show it. Edit `asks`. Each one must get a real answer; the test script checks.
 
-**The terminal's keyboard on phones.** On a phone the terminal draws its own keyboard inside its sheet, so the phone's keyboard never slides up over the page. The keyboard button at the end of the prompt line switches to the phone's keyboard for anyone who prefers it. The keys are the `layers` list in `assets/js/site.js`.
+**The terminal's keyboard on phones.** On a phone the terminal draws its own keyboard inside its sheet, so the phone's keyboard never slides up over the page. Its bottom row has an up arrow (the last command, then the one before) and a tab key (finish the word). The question mark is on the numbers layer. The keyboard button at the end of the prompt line switches to the phone's keyboard for anyone who prefers it. The keys are the `layers` list in `assets/js/site.js`.
 
 **The phone's Control Center.** On the phone home screen, pulling down from the top right corner opens a small panel: dark mode, snow, lock, the terminal, and the accent colors. Everything in it can also be reached another way (the Menu, the lock button, Swatches, the terminal), so nobody needs to know the gesture. To add or remove a tile, search `assets/js/site.js` for `Control Center`.
 

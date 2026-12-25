@@ -385,6 +385,16 @@ check("phone: terminal questions and its own keyboard", async function (t) {
   for (var i = 0; i < keys.length; i++) await s.page.tap('.osk button[data-k="' + keys[i] + '"]');
   await s.page.waitForTimeout(300);
   t.ok(/services\.html/.test(await last()), "typing ls on the terminal's keyboard did not list the pages");
+  var line = function () { return s.page.evaluate(function () { return document.querySelector("#ti").value; }); };
+  await s.page.tap('.osk button[data-k="up"]');
+  t.ok(await line() === "ls", "the keyboard's up key should bring back the last command, got: " + await line());
+  await s.page.tap('.osk button[data-k="del"]'); await s.page.tap('.osk button[data-k="del"]');
+  var word = ["h", "i", "s", "tab"];
+  for (i = 0; i < word.length; i++) await s.page.tap('.osk button[data-k="' + word[i] + '"]');
+  t.ok(await line() === "history", "the keyboard's tab key should finish the word, got: " + await line());
+  t.ok(/history/.test(await s.page.locator(".tline, #tline").first().textContent()), "the line on screen should show the finished word");
+  var rowKeys = await s.page.evaluate(function () { return [].map.call(document.querySelectorAll(".osk .r3 button"), function (b) { var r = b.getBoundingClientRect(); return Math.round(r.width); }); });
+  t.ok(Math.min.apply(null, rowKeys) >= 30, "every key in the bottom row should be wide enough to tap: " + rowKeys);
   t.ok(!s.errors.length, s.errors.join("; "));
   await s.close();
 });
