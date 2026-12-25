@@ -228,6 +228,8 @@ input[type="range"] { width: 100%; accent-color: var(--ink); margin: 0; }
 .ba { position: relative; font: 13px/1.9 ui-monospace, "SF Mono", Menlo, Consolas, monospace; border-bottom: 1.5px solid var(--line); overflow: hidden; }
 .ba pre { margin: 0; padding: 10px 14px; white-space: pre; overflow: hidden; }
 .ba .after { position: absolute; inset: 0; background: var(--sel); color: var(--on-sel); clip-path: inset(0 calc(100% - var(--p, 50) * 1%) 0 0); }
+/* A table printed by the terminal's SQL commands: rows never wrap, and a wide one scrolls inside its own box */
+.tbl { display: block; white-space: pre; overflow-x: auto; }
 .batabs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
 .batabs[hidden] { display: none; }
 .batabs button { border: 1px solid currentColor; background: none; color: inherit; padding: 6px 9px 2px; font-size: 14px; line-height: 1.2; cursor: pointer; }

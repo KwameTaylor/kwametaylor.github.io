@@ -10,7 +10,6 @@ The site already has a strong identity: a draggable desktop with windows, a term
 
 The terminal is the most-loved part of the site, so it gets the longest list.
 
-- `git log` prints the site's real recent commit messages (bake them in at deploy time, or hardcode a few).
 - `kwamesay` with a small ASCII Kwame. (`cowsay` is built.)
 - `fortune` pulls a random line from a list of quotes Kwame likes (Octavia Butler, Sun Ra, Audre Lorde, Assata Shakur, a PMBOK joke).
 - `ps aux | grep motivation`
@@ -22,8 +21,6 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - 'mandelbrot' creates an ASCII fractal (see: https://pastebin.com/xmeSS26u)
 - `apex` prints a tiny Salesforce joke.
 - `pmp quiz` asks a random PMP exam question with four choices. (`process groups` prints the five groups. Plain `pmp` still answers with Kwame's certification, since that is what a hiring manager typing it wants.)
-- `data` or `pandas` prints a tiny DataFrame of the visitor's session (pages visited, commands typed, time on site).
-- `sql` opens a fake SQL prompt with one table, `services`. `SELECT * FROM services;` prints the real services list from `content.js`. `DROP TABLE services;` triggers a Little Bobby Tables joke (with a link to the XKCD comic strip) and restores it.
 - `regex` lets visitors test a regex against the rotating phrases list.
 - `ascii` converts whatever follows into big block letters.
 - `font` cycles through the alternate fonts (the comic sans egg already exists; add `font mono`, `font serif`, `font wingdings` with a quick revert).
@@ -51,7 +48,6 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - `clear` with a sweeping wipe animation.
 - Let visitors open a second terminal window (`new window` or Ctrl+N inside the terminal). Two terminals can "talk" via a `wall` command.
 - `ls design` and `cat design/<piece>`, the way `ls projects` and `cat projects/<name>` work now, with `open` showing the image. (Waiting on real design pieces: the ones in `content.js` are placeholders.)
-- `grep` searches the site's text content and prints matching lines with page names. This doubles as site search.
 - `exit vim` prints the famous Stack Overflow view count joke.
 - `brew install` responds with coffee jokes, since `brew` already maps to coffee.
 - `tea` for non-coffee people. `matcha` too.
@@ -247,6 +243,7 @@ December 24, 2026:
 - Twenty-six terminal commands from the list above, worded as they were written there. In the README's built-in list and finished by Tab: `date`, `cal` (today marked), `tree`, `ls projects`, `cat projects/<name>` (read from `content.js`, so a new project appears by itself), `theme dark` and `theme light`, `env`, `echo`, and `card`. Hidden: `neofetch` (the year in "Kwame OS" follows the calendar), `weather`, `git blame`, `ssh kwame@la`, `npm install kwame`, `pip install kwame`, `make`, `rm` plus a page name, `42`, `hello world`, `fibonacci`, `standup`, `raci`, `zelda`, `easter`, `konami`, and `earthseed`. Left out on purpose: the animated progress bar for `npm install` (the bar prints full), and `sudo` anything, which wants a toast the computer layout does not have yet.
 - The terminal works like a shell. The up and down arrows walk back through what was typed, and Tab finishes a command, a page name, or a file name: `open con` and Tab becomes `open contact`, and when several fit, it lists them. `history` prints what was typed, numbered, `!!` runs the last command again, and `!3` runs the third. The history lasts for the visit and survives going to another page and back. `cd projects` opens a page the way `open` does, `cd ..` says you are already home, and `pwd` prints `/`. Tab never gives away a hidden command the visitor has not found, and a second press moves on to the next control, so keyboard users are never stuck in the terminal. The phone's drawn keyboard has an up arrow and a tab key for the same things (see below); it has no down arrow.
 - The About page's bio, jobs, and training rewritten from both resumes (Kwame asked for more than the number fixes, and for engineering to be named). The opening says "complex, cross-functional, socially impactful programs," which keeps both resumes' words, and adds SQL and directing AI coding agents. NLACRC gains the Strategic Plan, the metrics framework, the 1K+ staff rollouts, the OCR check and its PRD, and the prompt library's 85%. GiveDirectly now names engineering first among the teams, the $60M+ portfolio, the platform field officers used offline, the auto-pay roadmap co-owned with the engineers, the AWS integrations, the payment cycles, and the 1 million households work. FIERCE! gains the program names and the "broken windows" repeal. Training gains the PMP result, Codeup's hours and Pride Scholar, Accra, and the two scholarships.
+- Data commands in the terminal. SQL statements work as typed, with no separate prompt to enter or leave: `select * from services` lists the real services from `content.js`, `projects` is the second table, and `where`, `like`, `order by`, `limit`, and `count(*)` work. `drop table` gets a Bobby Tables reply with a link to the comic, and anything that would change a table is refused. `grep` plus a word searches the services, the projects, and the terminal's answers, and links each service or project it finds. `df` or `data` prints a small table of the visit (pages, commands, minutes, badges, class). `git log` prints five real commits kept in `content.js` and links to the rest on GitHub. Typing `sql` or `pandas` alone still answers with Kwame's experience, since that is what a hiring manager typing them wants.
 - The save file's Slot 2 names a class from how the visit has gone: Speedrunner (reached Contact within 30 seconds), Explorer (opened every page), Hacker (ten or more terminal commands), or Visitor. "New game" in Slot 2, or `new game` in the terminal, clears the visit and reloads the page; light or dark mode stays.
 - A list of keyboard shortcuts on the computer's home page, opened from "Keyboard shortcuts" in the Start menu or with the ? key. Nine rows: Tab, the arrow keys in lists, Enter, Shift and the arrow keys to move a window, minimizing and restoring, the two terminal keys, Esc, and ? itself. A ? typed in the terminal stays in the terminal.
 - A `security.txt` in `.well-known/` that points to the contact page and nothing more personal. It expires December 1, 2027, and the checks fail once that date passes, with a line saying to move it ahead.

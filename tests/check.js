@@ -279,6 +279,12 @@ if (S) {
       if (!b || !str(b.name) || !str(b.how)) bad(C, 0, who + ": needs a name and a how.");
     });
   }
+  /* git log in the terminal prints these: a short hash, then a subject that fits a phone */
+  if (S.gitlog !== undefined) list("gitlog").forEach(function (c, i) {
+    looked();
+    if (!Array.isArray(c) || !/^[0-9a-f]{7}$/.test(c[0] || "")) bad(C, 0, "gitlog, item " + (i + 1) + ": needs a seven-character commit hash first.");
+    else if (!str(c[1]) || c[1].length > 60) bad(C, 0, "gitlog, " + c[0] + ": needs a subject of 60 characters or fewer.");
+  });
   ["phrases", "tips", "asks", "secrets", "cards"].forEach(function (name) {
     if (S[name] === undefined) return;
     list(name).forEach(function (v, i) { looked(); if (!str(v)) bad(C, 0, name + ", item " + (i + 1) + ": should be a line of text."); });

@@ -1494,6 +1494,82 @@
       if (v === "critical path") { say("Critical path: Home, Services, Contact. Float: zero.\nType open contact to finish on time."); return true; }
       if (v === "sl") { say("You meant ls. Here's a train anyway.\n ___ ___ ___ _oo_\n|___|___|___|____\\\n o-o o-o o-o o--o"); return true; }
       if (v === "plugh") { say("A hollow voice says \"Fool.\""); return true; }
+      /* ===== Data commands: a little SQL over the real services and projects, grep, a table of this visit, and git log ===== */
+      var sqlq = v.replace(/;+$/, "").replace(/\s+/g, " ").trim();
+      var padL = function (x, n) { x = String(x); while (x.length < n) x = " " + x; return x; };
+      var padR = function (x, n) { x = String(x); while (x.length < n) x += " "; return x; };
+      var tbls = {
+        services: { cols: ["id", "name", "line"], rows: (S.services || []).map(function (x, n) { return { id: n + 1, name: x.name, line: x.line || "" }; }) },
+        projects: { cols: ["id", "name", "label"], rows: (S.projects || []).map(function (x, n) { return { id: n + 1, name: x.name, label: x.status || "" }; }) }
+      };
+      var sqlErr = function (m) { say("ERROR: " + m); return true; };
+      if (/^(show tables|\\dt)$/.test(sqlq)) { say(" services\n projects\n(2 tables)\nTry: select * from services"); return true; }
+      var dsc = /^(?:describe|desc|\\d) (\w+)$/.exec(sqlq);
+      if (dsc && tbls[dsc[1]]) { say("Table " + dsc[1] + ": " + tbls[dsc[1]].cols.join(", ") + ". " + tbls[dsc[1]].rows.length + " rows.\nList them with select * from " + dsc[1]); return true; }
+      if (/^drop (table|database|schema)\b/.test(sqlq)) { say('Nice try, Bobby Tables. Nothing was dropped. <a href="https://xkcd.com/327/" target="_blank" rel="noopener">xkcd.com/327</a>'); return true; }
+      if (/^(delete from|update \w+ set|insert into|truncate|alter table)\b/.test(sqlq)) return sqlErr("permission denied. This database is read-only.");
+      var sel = /^select (.+?) from (\w+)(?: where (\w+) (=|like|ilike) (.+?))?(?: order by (\w+)(?: (asc|desc))?)?(?: limit (\d+))?$/.exec(sqlq);
+      if (sel) {
+        var tb = tbls[sel[2]];
+        if (!tb) return sqlErr('relation "' + esc(sel[2]) + '" does not exist. Try show tables.');
+        var rows = tb.rows.slice(), want = sel[1].replace(/\s/g, "");
+        var noCol = function (c) { return tb.cols.indexOf(c) < 0 ? sqlErr('column "' + esc(c) + '" does not exist. ' + sel[2] + " has " + tb.cols.join(", ") + ".") : false; };
+        if (sel[3]) {
+          if (noCol(sel[3])) return true;
+          var needle = sel[5].replace(/^"|"$/g, ""), likeRe = new RegExp("^" + needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/%/g, ".*").replace(/_/g, ".") + "$", "i");
+          rows = rows.filter(function (r) { var cell = String(r[sel[3]]); return sel[4] === "=" ? cell.toLowerCase() === needle : likeRe.test(cell); });
+        }
+        if (sel[6]) {
+          if (noCol(sel[6])) return true;
+          rows.sort(function (a, b) { var x = a[sel[6]], y = b[sel[6]]; if (typeof x === "string") { x = x.toLowerCase(); y = y.toLowerCase(); } return x > y ? 1 : x < y ? -1 : 0; });
+          if (sel[7] === "desc") rows.reverse();
+        }
+        if (sel[8]) rows = rows.slice(0, +sel[8]);
+        if (want === "count(*)") { say('<span class="tbl">' + " count\n-------\n" + padL(rows.length, 6) + "\n(1 row)</span>"); return true; }
+        var cols = want === "*" ? ["id", "name"] : want.split(",");
+        for (var ci = 0; ci < cols.length; ci++) if (noCol(cols[ci])) return true;
+        var wide = cols.map(function (c) { return rows.reduce(function (m, r) { return Math.max(m, String(r[c]).length); }, c.length); });
+        var line = function (cells) { return cells.map(function (x, n) { return " " + (n === cells.length - 1 ? x : typeof x === "number" ? padL(x, wide[n]) : padR(x, wide[n])) + (n === cells.length - 1 ? "" : " "); }).join("|"); };
+        /* .tbl keeps each row on one line; a table wider than a phone scrolls sideways inside its own box */
+        say('<span class="tbl">' + esc(line(cols) + "\n" + wide.map(function (n) { return new Array(n + 3).join("-"); }).join("+") + (rows.length ? "\n" : "") + rows.map(function (r) { return line(cols.map(function (c) { return r[c]; })); }).join("\n") + "\n(" + rows.length + (rows.length === 1 ? " row)" : " rows)")) + "</span>");
+        return true;
+      }
+      var grepFor = /^grep(?: -\w+)*(?: (.+))?$/.exec(v);
+      if (grepFor) {
+        var pat = (grepFor[1] || "").replace(/^"|"$/g, "").trim();
+        if (!pat) { say("usage: grep &lt;word&gt;\nIt searches the services, the projects, and this terminal's answers. Try: grep python"); return true; }
+        var has = function (t) { return String(t || "").toLowerCase().indexOf(pat) > -1; }, hits = [], more = 0;
+        (S.services || []).forEach(function (x) { if (has(x.name) || has(x.line) || (x.includes || []).some(has)) hits.push('services: <a href="services.html#' + slug(x.name) + '">' + esc(x.name) + "</a>"); });
+        (S.projects || []).forEach(function (x) { if (has(x.name) || has(x.status) || has(x.text)) hits.push('projects: <a href="projects.html#' + slug(x.name) + '">' + esc(x.name) + "</a>"); });
+        (S.facts || []).forEach(function (f) {
+          var at = String(f.a || "").toLowerCase().indexOf(pat);
+          if (at < 0) return;
+          /* a few words either side of the match, cut at spaces */
+          var from = f.a.lastIndexOf(" ", Math.max(0, at - 22)) + 1, to = f.a.indexOf(" ", at + pat.length + 22);
+          if (to < 0) to = f.a.length;
+          hits.push("answers: " + (from ? "..." : "") + esc(f.a.slice(from, at)) + "<b>" + esc(f.a.slice(at, at + pat.length)) + "</b>" + esc(f.a.slice(at + pat.length, to)) + (to < f.a.length ? "..." : ""));
+        });
+        if (hits.length > 8) { more = hits.length - 8; hits = hits.slice(0, 8); }
+        say(hits.length ? hits.join("\n") + "\n(" + (hits.length + more) + (hits.length + more === 1 ? " match" : " matches") + (more ? ", the first 8 shown" : "") + ")" : "grep: nothing matches " + esc(pat) + ". Try a tool or a place, like grep python or grep kenya.");
+        return true;
+      }
+      if (/^(df|data|visit|df\.(head|describe|info)\(\)|visit\.describe\(\))$/.test(v)) {
+        var dSeen = [], dRan = 0, dSince = 0;
+        try { dSeen = JSON.parse(sessionStorage.getItem("seen") || "[]"); dRan = +sessionStorage.getItem("ran") || 0; dSince = +sessionStorage.getItem("since") || 0; } catch (e) {}
+        var dfRows = [["pages", ["home", "services", "projects", "design", "about", "contact"].filter(function (p) { return dSeen.indexOf(p) > -1; }).length + " of 6"],
+          ["commands", String(dRan)],
+          ["minutes", dSince ? ((Date.now() - dSince) / 60000).toFixed(1) : "0.0"],
+          ["badges", badgeList().length + " of " + (S.badges || []).length],
+          ["class", visitorClass()]];
+        var dW = dfRows.reduce(function (m, r) { return Math.max(m, r[1].length); }, 0);
+        say("&gt;&gt;&gt; visit.describe()\n" + dfRows.map(function (r) { return padR(r[0], 10) + padL(r[1], dW); }).join("\n") + "\ndtype: curiosity\nFor Kwame's own data work, ask about data science.");
+        return true;
+      }
+      if (v === "git log" || v === "git log --oneline") {
+        say((S.gitlog || []).map(function (c) { return "<b>" + esc(c[0]) + "</b> " + esc(c[1]); }).join("\n") + '\nA few from the real log. The rest: <a href="https://github.com/KwameTaylor/kwametaylor.github.io/commits/main" target="_blank" rel="noopener">github.com/KwameTaylor</a>');
+        return true;
+      }
+      if (v === "git status") { say("On branch main\nnothing to commit, working tree clean"); return true; }
       var cow = /^cowsay(?: (.+))?$/.exec(raw.trim().replace(/\s+/g, " "));
       if (cow || v === "cowsay") {
         var moo = ((cow && cow[1]) || "Moo. Say hello: open contact").slice(0, 30), rule = new Array(moo.length + 3).join("-");

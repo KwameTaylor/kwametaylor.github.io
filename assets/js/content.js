@@ -480,6 +480,15 @@ var SITE = window.SITE = {
   /* One of these is shown in the terminal's welcome line, a different one each visit.
      Lines are picked at random, so repeat a line to make it show up more often.
      "Try: fig" is repeated on purpose: Fig. 1 opens the rickroll, and site.js weights it to come up 4 times in 10, and nobody sees it coming. */
+  /* What "git log" prints in the terminal: a few real commits from this site's history, newest first.
+     Each is [short hash, subject]. Keep subjects to 60 characters so they fit a phone. Swap in newer ones now and then. */
+  gitlog: [
+    ["686784d", "Add phone version feature: pop-up notification"],
+    ["43548ec", "Terminal Q&A: new answers and a smarter matcher"],
+    ["5173149", "Weight Fig. 1 to 4 in 10 for the rickroll"],
+    ["60fdb3e", "Add Oxford commas across the site"],
+    ["eead587", "Add IDEAS.md with a backlog of features and eggs"]
+  ],
   tips: [
     /* The rickroll, weighted heavily */
     "Try: fig",
@@ -525,6 +534,8 @@ var SITE = window.SITE = {
     "Try: ping kwame",
     "Try: gantt",
     "Try: risk register",
+    "Try: select * from services",
+    "Try: grep python",
     "Try: cal",
     "Try: tree",
     "Try: neofetch",

@@ -239,6 +239,40 @@ check("tablet: scope creep makes the terminal taller, never wider than the scree
   t.ok(!s.errors.length, s.errors.join("; "));
   await s.close();
 });
+check("computer: SQL, grep, a table of the visit, and git log in the terminal", async function (t) {
+  var s = await open("computer"); await s.go("index.html"); await s.page.waitForTimeout(900);
+  var n = await s.page.evaluate(function () { return SITE.services.length; });
+  var out = await say(s.page, "SELECT * FROM services;");
+  t.ok(out.indexOf(" id | name") === 0 && out.indexOf("(" + n + " rows)") > -1 && out.indexOf("Spreadsheet cleanup") > -1, "select * from services should list every service: " + out.slice(0, 80));
+  t.ok(/^ count\n-+\n\s+\d+\n\(1 row\)$/.test(await say(s.page, "select count(*) from projects")), "count(*) should count the projects");
+  out = await say(s.page, "select name from services where name like '%data%' order by name desc limit 1;");
+  t.ok(/\(1 row\)/.test(out) && /data/i.test(out) && out.indexOf("Spreadsheet") < 0, "where, order by, and limit should narrow the list: " + out);
+  t.ok(/relation "kwame" does not exist/.test(await say(s.page, "select * from kwame")) && /column "price" does not exist/.test(await say(s.page, "select price from services")), "an unknown table or column should say so");
+  t.ok(/services\n projects\n\(2 tables\)/.test(await say(s.page, "show tables")) && /Table services: id, name, line/.test(await say(s.page, "describe services")), "show tables and describe should work");
+  out = await say(s.page, "DROP TABLE services;");
+  t.ok(/Bobby Tables/.test(out) && await s.page.locator('#tout a[href="https://xkcd.com/327/"]').count() === 1 && /\(\d+ rows\)/.test(await say(s.page, "select * from services")), "drop table should be refused, with the comic, and drop nothing");
+  t.ok(/permission denied/.test(await say(s.page, "delete from services")), "the tables should be read-only");
+  out = await say(s.page, "grep dedup");
+  t.ok(/services: Record deduplication and matching/.test(out) && /\(\d+ match(es)?/.test(out) && await s.page.locator('#tout a[href="services.html#record-deduplication-and-matching"]').count() >= 1, "grep should find a service and link to it: " + out);
+  t.ok(/nothing matches &lt;img|nothing matches <img/.test(await say(s.page, "grep <img src=x onerror=alert(1)>")) && await s.page.locator("#tout img").count() === 0, "grep should print what was typed as plain text");
+  t.ok(/usage: grep/.test(await say(s.page, "grep")), "grep alone should say how to use it");
+  out = await say(s.page, "df");
+  t.ok(/visit\.describe\(\)/.test(out) && /pages\s+1 of 6/.test(out) && /commands\s+\d+/.test(out) && /class\s+(Visitor|Hacker)/.test(out), "df should describe the visit: " + out);
+  out = await say(s.page, "git log");
+  t.ok(/^[0-9a-f]{7} /.test(out) && out.split("\n").length >= 4 && await s.page.locator('#tout a[href*="/commits/main"]').count() === 1, "git log should print a few commits and a link to the rest");
+  t.ok(/Python/.test(await say(s.page, "sql")) && /8M\+/.test(await say(s.page, "pandas")), "sql and pandas alone should still answer with Kwame's experience");
+  t.ok(!s.errors.length, s.errors.join("; "));
+  await s.close();
+});
+check("phone: a SQL table fits the terminal without scrolling sideways", async function (t) {
+  var s = await open("phone"); await s.go("index.html"); await s.page.waitForTimeout(700);
+  await toy(s.page, "Terminal");
+  await say(s.page, "select * from services"); await s.page.waitForTimeout(200);
+  var fit = await s.page.evaluate(function () { var o = document.querySelector("#tout"); return o.scrollWidth <= o.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth + 1; });
+  t.ok(fit, "the table should not make the terminal or the page scroll sideways");
+  t.ok(!s.errors.length, s.errors.join("; "));
+  await s.close();
+});
 check("computer: the save file names a class, and New game starts the visit over", async function (t) {
   var s = await open("computer"); await s.go("index.html"); await s.page.waitForTimeout(900);
   var slot = function () { return s.page.locator("#slot2").innerText(); };
