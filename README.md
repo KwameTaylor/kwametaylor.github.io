@@ -13,6 +13,8 @@ Plain HTML, CSS, and JavaScript. There is no build step: edit a file, commit, pu
 | `about.html` | About text, work history, and training, written directly in the page. |
 | `services.html`, `projects.html`, `design.html`, `contact.html` | Page frames. Their lists are filled from `content.js`. |
 | `404.html` | Shown for addresses that do not exist. |
+| `offline.html` | "No signal." Shown when a visitor has no connection and asks for a page their device has not saved. |
+| `sw.js` | Saves a copy of the site on each visitor's device so it opens with no signal. See "Offline" below. |
 | `thanks.html` | Shown after the contact form sends. |
 | `assets/css/site.css` | All styles. Colors and the typeface are the variables at the top. |
 | `assets/js/site.js` | Behavior: dragging windows, arrow keys, the theme switch, the form. |
@@ -136,7 +138,7 @@ It looks for:
 - Email addresses, phone numbers, street addresses, keys, and tokens anywhere in the repo.
 - Location or device data inside any image.
 - Mistakes in `content.js`: a project with no name or text, a service on the home page that does not match a service, a fact with no answer, an image that is not in the repo.
-- Pages with out-of-date `?v=` codes, links to files that do not exist, or a theme script that differs from the other pages.
+- Pages with out-of-date `?v=` codes, links to files that do not exist, a theme script that differs from the other pages, or a page missing from `sw.js`.
 
 Each problem is listed with its file and line and what to do about it. The address and phone checks are pattern matches, so they can miss an unusual format: still read what you are adding.
 
@@ -155,6 +157,24 @@ When a page is shared on LinkedIn or in a message, the preview uses that page's 
 ## Snow
 
 From December 22 through 29, Los Angeles time, it snows on the home page. The background turns the pale blue of a winter sky (deep blue in dark mode) so the snow shows up as white, flakes of different sizes fall in front of the page, and a mound of snow builds on top of each window and along the taskbar. On a phone the mounds sit on the widgets, the dock, and the lock screen's notifications. The flakes never block a click or a tap. Visitors who ask for reduced motion get the mounds and flakes that hang still. The other pages stay clear so they are easy to read. To see it on any other day, type `snow` in the terminal, and `snow off` to stop it. The dates are near the end of `assets/js/site.js`: search for `snow(true)`. The colors are in `assets/css/site.css`: search for `body.snowing`.
+
+## Offline
+
+After one visit, the site opens with no signal: every page, the terminal, the fonts, and the portrait. This matters most for people who add the site to their phone's home screen. The work is done by `sw.js`, a small script the browser keeps beside the site.
+
+- With a connection, visitors always get the newest version. The saved copy is only used when the network fails or takes more than five seconds.
+- With no signal, a page that was never saved shows `offline.html`, and it reloads by itself when the connection comes back.
+- The contact form needs a connection. It already says so and keeps the message.
+- It only runs on the live site, never on a preview on your computer.
+
+When you add a page, add it to the `PAGES` list at the top of `sw.js`. The checks remind you if you forget.
+
+To switch it off for everyone, replace the whole of `sw.js` with the two lines below and leave the file in place for a few weeks, so that browsers that already have it pick up the change. Then remove the `serviceWorker` lines near the end of `assets/js/site.js`.
+
+```
+self.addEventListener("install", function () { self.skipWaiting(); });
+self.addEventListener("activate", function (e) { e.waitUntil(caches.keys().then(function (n) { return Promise.all(n.map(function (k) { return caches.delete(k); })); }).then(function () { return self.registration.unregister(); })); });
+```
 
 ## Light and dark
 

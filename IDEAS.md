@@ -175,7 +175,6 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - Home screen wallpaper matching the desktop wallpaper picker.
 - Dark mode lock screen photo/wallpaper vs. light mode lock screen photo/wallpaper.
 - A real landscape version of the phone home screen. A phone held sideways now gets tidy stacked windows instead of a pile, but the widget home screen itself is still portrait only.
-- A small service worker so the home screen app opens offline (see "Technical"). The manifest and icons are built.
 - Give tablets the terminal's own on-screen keyboard too. Phones have it; tablets still get the system keyboard. It needs its own layout: on a tablet the terminal is a window in the page (about 300px wide when the tablet is sideways), not the full-width sheet the phone keyboard was drawn for.
 
 ## Content and pages
@@ -228,7 +227,6 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - Split `site.js` (61 KB) into a few files by concern (desktop, terminal, phone, eggs), loaded with `defer`. Or keep one file but lazy-load the eggs module on first terminal use. Faster first paint on phones.
 - Similarly, the Trogdor flames and other heavy eggs could be loaded only when invoked.
 - Convert the remaining images to AVIF/WebP with `<picture>` fallbacks: the portrait (147 KB JPG) is the one left. The share image (`assets/img/share.png`) should stay a PNG or JPG, since link previews do not all read WebP. The card images are done.
-- Add a small service worker for offline support with a custom offline page styled as a disconnected desktop ("No signal. The terminal still works."). The terminal could genuinely still work offline.
 - A designed share image for each page. Every page now has link preview tags, but they all use one image of the desktop.
 - JSON-LD structured data: a ProfessionalService schema for the services page. The Person schema, with its LinkedIn and GitHub links, is on the home page.
 - A `humans.txt` crediting Kwame, and listing the inspirations. Then the terminal's `cat humans.txt` reads it.
@@ -315,6 +313,7 @@ December 24, 2026:
 - `tests/check.js`: one command that checks the README's rules. Writing (em dashes, emojis, arrows missing `&#xFE0E;`), privacy (email addresses, phone numbers, street addresses, keys, tokens), photos (location and device data), `content.js` (missing names and text, home page services that match nothing, missing images), and pages (out-of-date `?v=` codes, links to missing files, a theme script that differs between pages). GitHub runs it with the terminal's test questions on every push.
 - The `?v=` codes are set by `node tests/check.js --stamp` from the contents of each file, and an optional hook in `.githooks/` runs it before each commit. Not built: an Action that rewrites the codes on `main` by itself. That would mean a bot committing to `main`, which is Kwame's call.
 - The eight business card images have WebP copies beside the PNGs: 194 KB in place of 410 KB, with every pixel the same. Browsers that read WebP get those, and the rest get the PNGs. To change a card image, replace both files of that name.
+- Offline: after one visit the whole site opens with no signal, terminal included, so the home screen app works on a plane. `sw.js` saves a copy of each page and always prefers the network when there is one, so nobody is shown an old version. A page that was never saved gets `offline.html`: "No signal." Not tested in Safari or on a real phone yet. Still open from the original idea: the No signal page is plain, not drawn as a disconnected desktop, and it has no terminal of its own (it sends people to the home page for that).
 - The Newsreader font is served from the site (`assets/fonts`, Latin and extended Latin), with `font-display: swap` and a preload on every page. No page asks Google for anything now.
 
 Not checked yet, and worth a few minutes on real devices: Safari on an iPhone (everything was tested in Chromium only), the share sheet behind "Send myself the link," and how a real link preview looks on LinkedIn and in Messages.

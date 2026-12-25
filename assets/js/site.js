@@ -3,6 +3,8 @@
   "use strict";
   var S = window.SITE || {};
   var page = document.body.dataset.page;
+  /* The 404 and No signal pages can show at any address, so their links start from the site's root */
+  var root = page === "404" || page === "offline" ? "/" : "";
   var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return [].slice.call((r || document).querySelectorAll(s)); }
@@ -162,7 +164,7 @@
     var sh = document.createElement("div");
     sh.className = "msheet"; sh.id = "msheet";
     sh.innerHTML = '<div class="win" role="dialog" aria-label="Menu"><div class="tb">Kwame V. Taylor / Site</div><nav aria-label="Pages">' +
-      links.map(function (l) { var on = l[0] === here || (l[0] === "index" && here === "home"); return '<a href="' + (page === "404" ? "/" : "") + l[0] + '.html"' + (on ? ' aria-current="page"' : "") + "><span>" + l[1] + "</span><small>" + (on ? "You are here" : "") + "</small></a>"; }).join("") +
+      links.map(function (l) { var on = l[0] === here || (l[0] === "index" && here === "home"); return '<a href="' + root + l[0] + '.html"' + (on ? ' aria-current="page"' : "") + "><span>" + l[1] + "</span><small>" + (on ? "You are here" : "") + "</small></a>"; }).join("") +
       '</nav><div class="mfoot"><button type="button" class="mtheme"></button><span><a href="https://www.linkedin.com/in/kwame-v-taylor" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/KwameTaylor" target="_blank" rel="noopener">GitHub</a></span></div></div>';
     document.body.appendChild(sh);
     var mt = $(".mtheme", sh);
@@ -190,7 +192,7 @@
     ["design.html", "", "Aa", "Design"],
     ["contact.html", "i-svg", ico('<rect x="4" y="7.5" width="20" height="14" rx="1"/><path d="M4.5 8l9.5 7.5L23.5 8"/>'), "Contact"]];
   var makeDock = function (parent) {
-    var here = (page === "thanks" ? "contact" : page) + ".html", root = page === "404" ? "/" : "";
+    var here = (page === "thanks" ? "contact" : page) + ".html";
     var list = page === "home" ? dockIcons : [["index.html", "i-svg", ico('<path d="M4.5 13.5L14 5l9.5 8.5"/><path d="M7 11.5V23h14V11.5"/><path d="M11.5 23v-6.5h5V23"/>'), "Home"]].concat(dockIcons);
     var pd = document.createElement("nav"); pd.className = "phdock" + (page === "home" ? "" : " tabs"); pd.setAttribute("aria-label", "Pages");
     pd.innerHTML = list.map(function (d) { return '<a class="ic ' + d[1] + '" href="' + root + d[0] + '"' + (d[0] === here ? ' aria-current="page"' : "") + '><i aria-hidden="true">' + d[2] + "</i><span>" + d[3] + "</span></a>"; }).join("");
@@ -1299,6 +1301,19 @@
     };
     requestAnimationFrame(frame);
     if (reduce) addEventListener("resize", function () { frame(performance.now()); });
+  }
+
+  /* No signal: go back to the page that was asked for as soon as the connection returns */
+  if (page === "offline") {
+    var again = function () { location.reload(); };
+    addEventListener("online", again);
+    if ($("#retry")) $("#retry").addEventListener("click", again);
+  }
+
+  /* Keep a copy of the site on the visitor's device, so it opens with no signal. The work is done by
+     sw.js. It only runs on the live site (https), so a preview on your own computer is never cached. */
+  if ("serviceWorker" in navigator && location.protocol === "https:") {
+    addEventListener("load", function () { navigator.serviceWorker.register("/sw.js").catch(function () {}); });
   }
 
   /* Contact form */

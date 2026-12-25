@@ -10,8 +10,8 @@
      2. Privacy: no email address, phone number, street address, key, or token anywhere in the repo.
      3. Photos: no location or device data inside any image.
      4. content.js: every project, service, and fact has what the site needs, and every image exists.
-     5. Pages: the ?v= codes match the files they point to, every local link and file exists, and the
-        small script at the top of each page is the same on all of them.
+     5. Pages: the ?v= codes match the files they point to, every local link and file exists, the
+        small script at the top of each page is the same on all of them, and sw.js lists every page.
 
    It exits with 0 when everything passes and 1 when anything fails. */
 "use strict";
@@ -272,6 +272,18 @@ var kinds = Object.keys(boots);
 if (kinds.length > 1) {
   kinds.sort(function (a, b) { return boots[b].length - boots[a].length; });
   kinds.slice(1).forEach(function (k) { boots[k].forEach(function (name) { bad(name, 0, "The small theme script in the <head> differs from the one on " + boots[kinds[0]][0] + ". Copy that one over it."); }); });
+}
+/* sw.js keeps a copy of the site for visitors with no signal. It has to know about every page. */
+var swFile = path.join(ROOT, "sw.js");
+if (fs.existsSync(swFile)) {
+  var sw = read(swFile), listOf = function (name) { var hit = new RegExp("var " + name + " = \\[([\\s\\S]*?)\\];").exec(sw); return hit ? (hit[1].match(/"[^"]+"/g) || []).map(function (x) { return x.slice(1, -1); }) : null; };
+  var swPages = listOf("PAGES"), swFiles = listOf("FILES");
+  looked();
+  if (!swPages || !swFiles) bad("sw.js", 0, "The PAGES and FILES lists near the top could not be read.");
+  else {
+    pages.forEach(function (p) { var name = rel(p), want = name === "index.html" ? "/" : "/" + name; if (swPages.indexOf(want) === -1) bad("sw.js", lineOf(sw, sw.indexOf("var PAGES")), name + " is not in PAGES, so it will not open with no signal. Add \"" + want + "\" to the list."); });
+    swPages.concat(swFiles).forEach(function (u) { looked(); if (u !== "/" && !fs.existsSync(path.join(ROOT, u.slice(1)))) bad("sw.js", lineOf(sw, sw.indexOf(u)), "This lists " + u + ", which is not in the repo."); });
+  }
 }
 var sitemap = path.join(ROOT, "sitemap.xml");
 if (fs.existsSync(sitemap)) {
