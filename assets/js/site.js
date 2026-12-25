@@ -46,6 +46,8 @@
     if (page === "404") award("lost");
     try { if (page === "thanks" && sessionStorage.getItem("sent") === "1") award("message"); } catch (e) {}
     try { since = +sessionStorage.getItem("since") || 0; if (!since) { since = Date.now(); sessionStorage.setItem("since", since); } } catch (e) {}
+    /* how many seconds into the visit the Contact page was first opened: the save file's Speedrunner class reads this */
+    try { if (page === "contact" && since && sessionStorage.getItem("toContact") === null) sessionStorage.setItem("toContact", Math.round((Date.now() - since) / 1000)); } catch (e) {}
     if (since) setTimeout(function () { award("five"); }, Math.max(0, since + 300000 - Date.now()));
   })();
 
@@ -1104,13 +1106,26 @@
     var storeSave = function (sv) { try { sessionStorage.setItem("save2", JSON.stringify(sv)); } catch (e) {} };
     var mins = function (sec) { var m = Math.floor(sec / 60), s = Math.round(sec % 60); return (m ? m + "m " : "") + s + "s"; };
     var started = Date.now();
+    /* Slot 2's class comes from how the visitor has used the site so far */
+    var visitorClass = function () {
+      var seen = [], ran = 0, fast = null;
+      try { seen = JSON.parse(sessionStorage.getItem("seen") || "[]"); ran = +sessionStorage.getItem("ran") || 0; fast = sessionStorage.getItem("toContact"); } catch (e) {}
+      if (fast !== null && +fast <= 30) return "Speedrunner";
+      if (["home", "services", "projects", "design", "about", "contact"].every(function (p) { return seen.indexOf(p) > -1; })) return "Explorer";
+      if (ran >= 10) return "Hacker";
+      return "Visitor";
+    };
+    /* New game: forget everything about this visit and start over. Light or dark mode stays, since that is the device's setting. */
+    var newGame = function () { try { sessionStorage.clear(); } catch (e) {} location.reload(); };
     var drawSlot = function () {
       var sv = loadSave(), el = $("#slot2");
       if (!sv || !el) return;
       el.className = "slot you";
-      el.innerHTML = "<b>Slot 2 · You</b><span class=\"k\">Play time</span><span>" + mins(sv.play) + " on this site</span><span class=\"k\">Location</span><span>Kwame's desktop</span>" +
+      el.innerHTML = "<b>Slot 2 · You</b><span class=\"k\">Class</span><span>" + visitorClass() + "</span><span class=\"k\">Play time</span><span>" + mins(sv.play) + " on this site</span><span class=\"k\">Location</span><span>Kwame's " + (phone.matches ? "phone" : "desktop") + "</span>" +
         (sv.lives ? "<span class=\"k\">Lives</span><span>" + sv.lives + "</span>" : "") +
-        ((S.badges || []).length ? "<span class=\"k\">Achievements</span><span>" + badgeList().length + " of " + S.badges.length + " (" + Math.round(badgeList().length / S.badges.length * 100) + "%)</span>" : "");
+        ((S.badges || []).length ? "<span class=\"k\">Achievements</span><span>" + badgeList().length + " of " + S.badges.length + " (" + Math.round(badgeList().length / S.badges.length * 100) + "%)</span>" : "") +
+        '<span class="hint"><button type="button" class="newgame">New game</button> starts this visit over.</span>';
+      $(".newgame", el).addEventListener("click", newGame);
     };
     /* The Achievements window: every badge, with the ones earned this visit in color. Each picture is
        eight rows of eight squares; a letter is a color from INK and a period is empty. */
@@ -1283,7 +1298,8 @@
       }
       if (v === "comic sans") { comicPending = true; say("Are you sure? That doesn't sound like a good idea. (yes / no)"); return true; }
       if (v === "serif") { document.documentElement.classList.remove("comic"); say("Order restored."); return true; }
-      if (v === "save") { saveGame({}); restore("Save file"); say("Game saved to Slot 2."); return true; }
+      if (v === "save") { saveGame({}); restore("Save file"); say("Game saved to Slot 2. Class: " + visitorClass() + "."); return true; }
+      if (v === "new game" || v === "newgame") { say("Starting over..."); setTimeout(newGame, 700); return true; }
       if (v === "draw") { var cs = S.cards || []; say("You drew: " + esc(cs[Math.floor(Math.random() * cs.length)])); return true; }
       if (v === "its time to duel") { say("Kwame draws Duel Magician, a deckbuilding companion for Yu-Gi-Oh! Duel Links. It's still in their hand: in progress. Type draw to play a card."); return true; }
       if (v === "fig" || v === "figure") {

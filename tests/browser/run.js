@@ -239,6 +239,31 @@ check("tablet: scope creep makes the terminal taller, never wider than the scree
   t.ok(!s.errors.length, s.errors.join("; "));
   await s.close();
 });
+check("computer: the save file names a class, and New game starts the visit over", async function (t) {
+  var s = await open("computer"); await s.go("index.html"); await s.page.waitForTimeout(900);
+  var slot = function () { return s.page.locator("#slot2").innerText(); };
+  var set = function (o) { return s.page.evaluate(function (o) { for (var k in o) { if (o[k] === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, o[k]); } }, o); };
+  t.ok(/Class: Visitor\./.test(await say(s.page, "save")) && /Class\s+Visitor/.test(await slot()), "a first save should name the class Visitor, in the terminal and in Slot 2");
+  await set({ ran: "12" }); await say(s.page, "save");
+  t.ok(/Class\s+Hacker/.test(await slot()), "ten or more commands should make a Hacker: " + await slot());
+  await set({ seen: JSON.stringify(["home", "services", "projects", "design", "about", "contact"]) }); await say(s.page, "save");
+  t.ok(/Class\s+Explorer/.test(await slot()), "opening every page should make an Explorer");
+  await s.go("contact.html"); await s.page.waitForTimeout(300);
+  t.ok(+(await s.page.evaluate(function () { return sessionStorage.getItem("toContact"); })) <= 30, "the Contact page should record how soon it was opened");
+  await s.go("index.html"); await s.page.waitForTimeout(900); await say(s.page, "save");
+  t.ok(/Class\s+Speedrunner/.test(await slot()), "reaching Contact within 30 seconds should make a Speedrunner");
+  await s.page.evaluate(function () { document.querySelector('#dock button[aria-label="Restore Save file"]') && document.querySelector('#dock button[aria-label="Restore Save file"]').click(); });
+  await s.page.waitForTimeout(300);
+  await Promise.all([s.page.waitForNavigation(), s.page.locator("#slot2 .newgame").click()]);
+  await s.page.waitForTimeout(900);
+  var after = await s.page.evaluate(function () { return { save: sessionStorage.getItem("save2"), ran: sessionStorage.getItem("ran"), slot: document.querySelector("#slot2").textContent }; });
+  t.ok(after.save === null && after.ran === null && /Empty/.test(after.slot), "New game should clear the visit and leave Slot 2 empty: " + JSON.stringify(after));
+  await say(s.page, "save"); await s.page.evaluate(function () { document.querySelector("#ti").value = "new game"; document.querySelector("#tf").requestSubmit(); });
+  await s.page.waitForNavigation(); await s.page.waitForTimeout(600);
+  t.ok(await s.page.evaluate(function () { return sessionStorage.getItem("save2"); }) === null, "typing new game should do the same");
+  t.ok(!s.errors.length, s.errors.join("; "));
+  await s.close();
+});
 check("computer: the keyboard shortcuts list opens from the Start menu and the ? key", async function (t) {
   var s = await open("computer"); await s.go("index.html"); await s.page.waitForTimeout(900);
   await s.page.click("#startbtn"); await s.page.click("#keysbtn"); await s.page.waitForTimeout(200);
