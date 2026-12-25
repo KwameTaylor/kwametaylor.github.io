@@ -13,9 +13,9 @@
   function num(k) { return (k < 9 ? "0" : "") + (k + 1); }
 
   /* A small notice in the corner that goes away by itself. With stay it waits to be removed or dismissed. */
-  var toastHost = null;
+  /* The box they appear in is on the page from the start, empty, so screen readers announce what is added to it */
+  var toastHost = document.createElement("div"); toastHost.className = "toasts"; toastHost.setAttribute("role", "status"); toastHost.setAttribute("aria-live", "polite"); document.body.appendChild(toastHost);
   var toast = function (text, stay) {
-    if (!toastHost) { toastHost = document.createElement("div"); toastHost.className = "toasts"; toastHost.setAttribute("role", "status"); toastHost.setAttribute("aria-live", "polite"); document.body.appendChild(toastHost); }
     var t = document.createElement("div"); t.className = "toast";
     t.innerHTML = '<span></span><button type="button" aria-label="Dismiss">\u00d7</button>';
     t.firstChild.textContent = text;
