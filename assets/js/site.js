@@ -1125,6 +1125,8 @@
     var flash = function (cls, ms) { document.body.classList.remove(cls); void document.body.offsetWidth; document.body.classList.add(cls); setTimeout(function () { document.body.classList.remove(cls); }, ms); };
     tout.addEventListener("click", function (e) { if (e.target.closest(".again")) burninate(); });
     var hintAt = -1, crept = 0;
+    /* Lines that arrive one at a time, or all at once when motion is turned down */
+    var sayEach = function (lines, gap) { lines.forEach(function (ln, n) { setTimeout(function () { say(ln); }, reduce ? 0 : n * gap); }); };
     var egg = function (raw) {
       var v = raw.toLowerCase().replace(/[\u2019']/g, "").replace(/[!.?]+$/, "").trim();
       if (comicPending) {
@@ -1283,6 +1285,50 @@
         if (hintAt < 0) hintAt = Math.floor(Math.random() * hintPool.length);
         say(esc(hintPool[hintAt++ % hintPool.length] || "No hints today.")); return true;
       }
+      /* ----- Project management, networking, and a cow ----- */
+      if (v === "ping kwame" || v === "ping") {
+        var pings = ["PING kwame: 56 data bytes"];
+        for (var pn = 0; pn < 4; pn++) pings.push("64 bytes from kwame: time=" + (9 + Math.random() * 29).toFixed(1) + " ms");
+        pings.push("4 sent, 4 received, 0% lost\nKwame is reachable. Say hello: open contact");
+        sayEach(pings, 350); return true;
+      }
+      if (v === "traceroute kwame" || v === "traceroute" || v === "tracert kwame") {
+        sayEach(["traceroute to kwame, 5 hops max", " 1  fierce.nyc        2012", " 2  audre-lorde.nyc   2012", " 3  codeup.sat        2020", " 4  givedirectly.org  2021", " 5  nlacrc.la         2025", "Destination reached: Los Angeles."], 300); return true;
+      }
+      if (v === "gantt" || v === "gantt chart") {
+        say("<b>Project: get to know Kwame</b>\nHome      \u2588\u2588\nServices    \u2588\u2588\u2588\nProjects       \u2588\u2588\u2588\u2588\nDesign             \u2588\u2588\nAbout                \u2588\u2588\u2588\nContact                 \u25c6\ufe0e\nOn schedule. Next milestone: open contact"); return true;
+      }
+      if (v === "risk register" || v === "risks" || v === "raid log" || v === "raid") {
+        say("<b>RISK REGISTER</b>\n1. Visitor never says hello.\n   Likelihood: medium. Impact: high.\n   Mitigation: open contact\n2. Visitor types rm -rf /.\n   Likelihood: high. Impact: none.\n   Mitigation: already handled.\n3. Scope creep.\n   Likelihood: certain. Impact: 14px.\n   Mitigation: a change request."); return true;
+      }
+      if (v === "retro" || v === "retrospective") {
+        say("<b>RETRO: THIS WEBSITE</b>\nStart: saying hello (open contact)\nStop: typing rm -rf /\nContinue: finding hidden commands"); return true;
+      }
+      if (v === "process groups" || v === "pmbok") { say("Initiating, Planning, Executing, Monitoring and Controlling, Closing. Kwame earned the PMP in 2024."); return true; }
+      if (v === "critical path") { say("Critical path: Home, Services, Contact. Float: zero.\nType open contact to finish on time."); return true; }
+      if (v === "sl") { say("You meant ls. Here's a train anyway.\n ___ ___ ___ _oo_\n|___|___|___|____\\\n o-o o-o o-o o--o"); return true; }
+      if (v === "plugh") { say("A hollow voice says \"Fool.\""); return true; }
+      var cow = /^cowsay(?: (.+))?$/.exec(raw.trim().replace(/\s+/g, " "));
+      if (cow || v === "cowsay") {
+        var moo = ((cow && cow[1]) || "Moo. Say hello: open contact").slice(0, 30), rule = new Array(moo.length + 3).join("-");
+        say(esc(" " + rule.replace(/-/g, "_") + "\n< " + moo + " >\n " + rule + "\n   \\  ^__^\n    \\ (oo)\\____\n      (__)\\    )\\/\\\n          ||--w |\n          ||   ||")); return true;
+      }
+      if (/^(magic )?8 ?ball( .*)?$/.test(v)) {
+        var fates = ["Ask again after the steering committee meets.", "Signs point to yes, pending sign-off.", "It is on the roadmap.", "Not in this sprint.", "Yes, if the scope stays put.", "The RAID log says no.", "Outlook good. Calendar full.", "Reply hazy. Check the Gantt chart."];
+        say(fates[Math.floor(Math.random() * fates.length)]); return true;
+      }
+      if (v === "hack" || v === "hack the planet" || v === "hack kwame") {
+        sayEach(["Connecting to the mainframe...", "Bypassing the firewall...", "Decrypting passwords: ********", "Downloading roadmap.xlsx...", "Access granted. Just kidding. You didn't find the white rabbit. Be polite and say hello: open contact"], 550); return true;
+      }
+      var memo = /^write kwame(?: (.+))?$/i.exec(raw.trim());
+      if (memo) {
+        if (!memo[1]) { say("write kwame, then your message. For example: write kwame I have a spreadsheet problem"); return true; }
+        say("Opening a new message with that in it.");
+        setTimeout(function () { location.href = "contact.html?msg=" + encodeURIComponent(memo[1].slice(0, 1000)); }, 500); return true;
+      }
+      var polite = /^please (.+)$/.exec(v) || /^(.+?),? please$/.exec(v);
+      if (v === "please") { say("Please what?"); return true; }
+      if (polite && polite[1].split(" ").length <= 4) { say("Since you asked nicely,"); setTimeout(function () { run(polite[1]); }, 0); return true; }
       /* A compact text resume, from content.js. The headings are bold; the full one is a message away. */
       if (/^curl (-[a-z]+ )?(https?:\/\/)?(www\.)?kwame\.dev\/(resume|cv)(\.txt)?\/?$/.test(v) || v === "cat resume.txt" || v === "cat resume") {
         say((S.resume || []).map(function (ln) { return /^[A-Z][A-Z .,]+$/.test(ln) ? "<b>" + esc(ln) + "</b>" : esc(ln); }).join("\n") + "\n\nFor the full one, type open contact."); return true;
@@ -1804,6 +1850,9 @@
     var form = $("#form"), status = $("#fstatus"), send = $("#send");
     var about = new URLSearchParams(location.search).get("about");
     if (about) $("#subject").value = about.slice(0, 120);
+    /* write kwame <words> in the terminal opens this page with those words already in the message */
+    var written = new URLSearchParams(location.search).get("msg");
+    if (written) $("#message").value = written.slice(0, 1000);
     /* Phone: the form reads as a message thread. Kwame's side opens it; the visitor's reply is the form. */
     var svcAsked = about && (S.services || []).filter(function (s) { return s.name === about; })[0];
     $("h1", form).insertAdjacentHTML("afterend", '<div class="thread" aria-hidden="true"><div class="who">' +

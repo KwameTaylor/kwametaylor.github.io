@@ -10,15 +10,11 @@ The site already has a strong identity: a draggable desktop with windows, a term
 
 The terminal is the most-loved part of the site, so it gets the longest list.
 
-- `ping kwame` prints four fake ping lines with realistic jitter, then "Kwame is reachable. Say hello: open contact".
-- `traceroute kwame` walks through hops named after past roles: FIERCE!, Audre Lorde Project, Codeup, GiveDirectly, NLACRC.
 - `git log` prints the site's real recent commit messages (bake them in at deploy time, or hardcode a few).
-- `cowsay` with any text. Bonus: `kwamesay` with a small ASCII Kwame.
+- `kwamesay` with a small ASCII Kwame. (`cowsay` is built.)
 - `fortune` pulls a random line from a list of quotes Kwame likes (Octavia Butler, Sun Ra, Audre Lorde, Assata Shakur, a PMBOK joke).
-- `sl` for people who mistype `ls`: an ASCII train crosses the terminal.
 - `ps aux | grep motivation`
 - `matrix` fills the terminal (or the whole desk) with falling glyphs in the accent color for five seconds.
-- `hack` prints dramatic fake hacking output, ending with "Access granted. Just kidding. You didn't find the white rabbit. Be polite and say hello."
 - `sudo` anything except `sudo hire kwame` prints "kwame is not in the sudoers file. This incident will be reported." Then a fake toast notification appears: "Incident reported to Kwame."
 - `reboot` replays the site's boot sequence (see "Boot screen" below).
 - `python` opens a fake REPL prompt `>>>` that responds to `import this` with a custom Zen of Kwame, and `exit()` goes back.
@@ -26,12 +22,8 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - 'xkcd' opens a random XKCD comic
 - 'mandelbrot' creates an ASCII fractal (see: https://pastebin.com/xmeSS26u)
 - `apex` prints a tiny Salesforce joke.
-- `gantt` prints an ASCII Gantt chart of a pretend project with milestones named after the site's pages.
-- `risk register` prints a short, funny risk log with probability, impact, and mitigation columns. "Risk: visitor never says hello. Mitigation: open contact."
-- `critical path` highlights the path through the site to the contact form.
-- `retro` prints a Start / Stop / Continue retrospective for the website.
 - `sprint` starts a 60-second countdown in the taskbar. When it ends, a toast says "Sprint complete. Velocity: excellent."
-- `pmp` prints the five process groups. `pmp quiz` asks a random PMP exam question with four choices.
+- `pmp quiz` asks a random PMP exam question with four choices. (`process groups` prints the five groups. Plain `pmp` still answers with Kwame's certification, since that is what a hiring manager typing it wants.)
 - `data` or `pandas` prints a tiny DataFrame of the visitor's session (pages visited, commands typed, time on site).
 - `sql` opens a fake SQL prompt with one table, `services`. `SELECT * FROM services;` prints the real services list from `content.js`. `DROP TABLE services;` triggers a Little Bobby Tables joke (with a link to the XKCD comic strip) and restores it.
 - `regex` lets visitors test a regex against the rotating phrases list.
@@ -51,18 +43,15 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - More Homestar Runner: `teen girl squad`, `cheat commandos`, `the system is down` (plays a fake BSOD), `crapfest`, `jorb`, `jibblies`, `limozeen`, `dangeresque`, `peasant's quest`. The current list is already deep, so a `strong bad email` that cycles through fake emails would be the next level up.
 - More Afrofuturism: `janelle monae` or `metropolis` prints "Cindi Mayweather is online.", `parliament` or `mothership` lands a small ASCII mothership on the desktop, `kindred`, `binti`, `wakanda`, `nk jemisin` or `broken earth`, `space is the place` (pairs with `sun ra`).
 - `audre` or `audre lorde` prints a quote and a note about FIERCE! and the Audre Lorde Project.
-- `givedirectly` prints the one-million-households milestone and links the project page.
+- `givedirectly` could link the project page. (Typing `givedirectly` or `nlacrc` already answers with that job.)
 - `cash` animates a tiny counter climbing to 1,000,000 households.
-- `nlacrc` prints a one-line description of the current role.
 - `lgbtq` or `pride` cycles the accent color through a pride palette for the visit.
 - `juneteenth`, `kwanzaa`, `black history month` print short notes, and on those dates the terminal greets visitors differently. the site palette can also change to be the Pan-African flag colors.
-- `please` appended to any unknown command says "Since you asked nicely," and then runs the closest match.
 - A blinking block cursor instead of the native caret.
 - Terminal sounds (keyclicks) behind a `sound on` toggle, off by default.
 - Output that types itself out character by character for the longer eggs, skippable with Enter, and instant when reduced motion is on.
 - `clear` with a sweeping wipe animation.
 - Let visitors open a second terminal window (`new window` or Ctrl+N inside the terminal). Two terminals can "talk" via a `wall` command.
-- `write kwame` opens the contact form prefilled with whatever was typed after it.
 - `ls design` and `cat design/<piece>`, the way `ls projects` and `cat projects/<name>` work now, with `open` showing the image. (Waiting on real design pieces: the ones in `content.js` are placeholders.)
 - `grep` searches the site's text content and prints matching lines with page names. This doubles as site search.
 - `exit vim` prints the famous Stack Overflow view count joke.
@@ -70,12 +59,11 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - `tea` for non-coffee people. `matcha` too.
 - `draw` exists; add `paint` that opens a small canvas window with the swatch colors as the palette, and a "save to slot 2" button.
 - `leetcode` prints a random easy problem and a one-line Python solution.
-- `xyzzy` exists; add `plugh` ("A hollow voice says 'Fool.'") and a tiny text adventure triggered by `adventure` set in Kwame's apartment.
+- A tiny text adventure triggered by `adventure` set in Kwame's apartment. (`xyzzy` and `plugh` exist.)
 - `zork` or `go north` starts the text adventure too.
 - `wordle` opens a five-letter word game with a daily word from a themed list (PMBOK, design, and data words).
 - `snake` plays snake inside the terminal using block characters. Score saves to slot 2.
 - `tetris` is probably too far; `breakout` where the bricks are the desktop windows is a fun alternative (see "Desktop toys").
-- `8ball` answers yes-or-no questions with PM-flavored answers ("Ask again after the steering committee meets").
 - `horoscope` with a sign returns a project management horoscope.
 - `joke` prints a data or PM joke.
 - `pun` prints a design pun.
@@ -271,6 +259,7 @@ December 24, 2026:
 - Twenty-six terminal commands from the list above, worded as they were written there. In the README's built-in list and finished by Tab: `date`, `cal` (today marked), `tree`, `ls projects`, `cat projects/<name>` (read from `content.js`, so a new project appears by itself), `theme dark` and `theme light`, `env`, `echo`, and `card`. Hidden: `neofetch` (the year in "Kwame OS" follows the calendar), `weather`, `git blame`, `ssh kwame@la`, `npm install kwame`, `pip install kwame`, `make`, `rm` plus a page name, `42`, `hello world`, `fibonacci`, `standup`, `raci`, `zelda`, `easter`, `konami`, and `earthseed`. Left out on purpose: the animated progress bar for `npm install` (the bar prints full), and `sudo` anything, which wants a toast the computer layout does not have yet.
 - The terminal works like a shell. The up and down arrows walk back through what was typed, and Tab finishes a command, a page name, or a file name: `open con` and Tab becomes `open contact`, and when several fit, it lists them. `history` prints what was typed, numbered, `!!` runs the last command again, and `!3` runs the third. The history lasts for the visit and survives going to another page and back. `cd projects` opens a page the way `open` does, `cd ..` says you are already home, and `pwd` prints `/`. Tab never gives away a hidden command the visitor has not found, and a second press moves on to the next control, so keyboard users are never stuck in the terminal. The phone's drawn keyboard has an up arrow and a tab key for the same things (see below); it has no down arrow.
 - The About page's bio, jobs, and training rewritten from both resumes (Kwame asked for more than the number fixes, and for engineering to be named). The opening says "complex, cross-functional programs, most of them with a social mission," and adds SQL and directing AI coding agents. NLACRC gains the Strategic Plan, the metrics framework, the 1K+ staff rollouts, the OCR check and its PRD, and the prompt library's 85%. GiveDirectly now names engineering first among the teams, the $60M+ portfolio, the platform field officers used offline, the auto-pay roadmap co-owned with the engineers, the AWS integrations, the payment cycles, and the 1 million households work. FIERCE! gains the program names and the "broken windows" repeal. Training gains the PMP result, Codeup's hours and Pride Scholar, Accra, and the two scholarships.
+- Fourteen more terminal commands from the list: `ping kwame`, `traceroute kwame` (five hops with their years, from the resume), `gantt`, `risk register`, `retro`, `process groups`, `critical path`, `sl` (a small train that stands still), `plugh`, `cowsay`, `8ball` (eight answers), `hack`, `write kwame` plus a message (opens Contact with the message filled in), and `please` before or after a short command. The lines of `ping`, `traceroute`, and `hack` arrive one at a time, or all at once with reduced motion. Three joined the hints. The wording of the risk register, the retro, and the 8ball answers is drafted and needs a read from Kwame.
 - Four work projects on the Projects page, written from the resume: the AI prompt library and the case transfer smart form (NLACRC), and the payment automation rollout and the USAID Morocco compliance recovery (GiveDirectly). They sit after "One million households," and each says "Internal work, so there is nothing public to link" where a link would go (the new `note` field). The list is 11 projects. All four need a read from Kwame for what is shareable.
 - Three more terminal answers from the resume: how Kwame handles a 3 a.m. escalation or being on call, whether Kwame uses AI coding agents and Claude Code, and the "broken windows" repeal in the FIERCE! answer. Seven test questions cover them (696 pass, 27 still unanswered).
 - `curl kwame.dev/resume` prints a short text resume in the terminal: name, title, city, the four jobs with their years, training, and a few skills, then a pointer to the contact form for the full one. Its lines are the `resume` list in `content.js`, taken from Kwame's resume, with no email, phone number, or address.

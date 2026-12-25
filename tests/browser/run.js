@@ -170,6 +170,20 @@ check("computer: the terminal's clock, files, settings, and small eggs", async f
   var eggs = { "git blame": /typos too/, "42": /What was the question/, "hello world": /System\.debug/, "fibonacci": /^0, 1, 1, 2, 3, 5, 8/, "standup": /Blockers: needs coffee/, "raci": /Informed     you/, "easter": /already in an Easter egg/, "konami": /anywhere on this page/, "earthseed": /All that you touch you change/, "make": /No rule to make target/, "rm about": /Permission denied/, "ssh kwame@la": /Connection established/, "npm install kwame": /added 1 program manager/, "pip install kwame": /Successfully installed/ };
   for (var q in eggs) { var got = await say(s.page, q); t.ok(eggs[q].test(got), q + " gave: " + got); }
   t.ok(/coffee\.exe +98%/.test(await say(s.page, "top")), "top should list the processes");
+  t.ok(/Home +\u2588/.test(await say(s.page, "gantt")) && /Mitigation: open contact/.test(await say(s.page, "risk register")) && /Continue: finding hidden commands/.test(await say(s.page, "retro")), "gantt, risk register, and retro should print their charts");
+  t.ok(/Monitoring and Controlling/.test(await say(s.page, "process groups")) && /Float: zero/.test(await say(s.page, "critical path")) && /Fool/.test(await say(s.page, "plugh")) && /You meant ls/.test(await say(s.page, "sl")), "process groups, critical path, plugh, and sl should answer");
+  var moo = await say(s.page, "cowsay Hello there");
+  t.ok(/< Hello there >/.test(moo) && /\(oo\)/.test(moo), "cowsay should draw the cow saying the words, capitals kept: " + moo);
+  t.ok((await say(s.page, "8ball will this ship on time")).length > 10 && /Please what/.test(await say(s.page, "please")), "8ball and please should answer");
+  await say(s.page, "please pwd"); await s.page.waitForTimeout(300);
+  t.ok(/Since you asked nicely,[\s\S]*kwame \$ pwd\s*\/\s*$/.test(await s.page.locator("#tout").innerText()), "please pwd should run pwd: " + (await s.page.locator("#tout").innerText()).slice(-80));
+  await say(s.page, "ping kwame"); await s.page.waitForTimeout(2200);
+  var out = await s.page.locator("#tout").innerText();
+  t.ok((out.match(/64 bytes from kwame: time=\d+\.\d ms/g) || []).length === 4 && /Kwame is reachable/.test(out), "ping kwame should print four replies and the last line");
+  await say(s.page, "traceroute kwame"); await s.page.waitForTimeout(2400);
+  t.ok(/5  nlacrc\.la +2025\s+Destination reached: Los Angeles\./.test(await s.page.locator("#tout").innerText()), "traceroute kwame should end at NLACRC in Los Angeles");
+  await say(s.page, "hack"); await s.page.waitForTimeout(2800);
+  t.ok(/You didn.t find the white rabbit/.test(await s.page.locator("#tout").innerText()), "hack should end with the white rabbit line");
   var cv = await say(s.page, "curl kwame.dev/resume");
   t.ok(/KWAME V\. TAYLOR, PMP/.test(cv) && /GiveDirectly, 2021 to 2023/.test(cv) && /open contact/.test(cv) && !/@|\d{3}[-. ]\d{4}/.test(cv), "curl kwame.dev/resume should print the short resume, with no email or phone number: " + cv.slice(0, 80));
   var d20 = /^d20: (\d+)$/.exec(await say(s.page, "roll")), d3 = /^3d6\+2: (\d) \+ (\d) \+ (\d) \+ 2 = (\d+)$/.exec(await say(s.page, "roll 3d6+2"));
@@ -222,6 +236,17 @@ check("tablet: scope creep makes the terminal taller, never wider than the scree
   var now = await size();
   t.ok(now[0] === was[0] && now[1] === was[1] + 60, "the stacked terminal should grow taller only: from " + was + " to " + now);
   t.ok(now[2] <= now[3], "the page should not scroll sideways after scope creep: " + now[2] + " in " + now[3]);
+  t.ok(!s.errors.length, s.errors.join("; "));
+  await s.close();
+});
+check("computer: write kwame opens a new message with the words in it", async function (t) {
+  var s = await open("computer"); await s.go("index.html"); await s.page.waitForTimeout(900);
+  t.ok(/then your message/.test(await say(s.page, "write kwame")), "write kwame alone should say how to use it");
+  await say(s.page, "write kwame I have a Spreadsheet problem & 2 questions");
+  await s.page.waitForURL(/contact\.html\?msg=/, { timeout: 5000 });
+  await s.page.waitForTimeout(500);
+  t.ok(await s.page.inputValue("#message") === "I have a Spreadsheet problem & 2 questions", "the message should be filled in as typed, and was: " + await s.page.inputValue("#message"));
+  t.ok(await s.page.inputValue("#name") === "", "nothing else should be filled in");
   t.ok(!s.errors.length, s.errors.join("; "));
   await s.close();
 });

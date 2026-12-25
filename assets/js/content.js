@@ -467,6 +467,9 @@ var SITE = window.SITE = {
 
     /* The shell commands and the newer eggs */
     "Try: help --all",
+    "Try: ping kwame",
+    "Try: gantt",
+    "Try: risk register",
     "Try: cal",
     "Try: tree",
     "Try: neofetch",
