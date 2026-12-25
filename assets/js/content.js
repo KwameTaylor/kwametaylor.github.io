@@ -303,7 +303,7 @@ var SITE = window.SITE = {
      use instead of a reuses text from elsewhere in this file, such as "afrofuturism.intro". */
   facts: [
     { id: "intro", keys: ["summary", "background", "introduce", "bio", "~yourself", "years experience", "how many years", "whats your deal", "~experience", "how much experience", "how long been doing", "~name", "story", "yrs", "yrs exp", "years exp"],
-      a: "Kwame is a PMP-certified technical program manager in Los Angeles with a data science background and 8+ years leading social impact programs." },
+      a: "Kwame is a PMP-certified technical program manager in Los Angeles with a data science background and 8+ years leading complex, cross-functional, socially impactful programs." },
     { id: "current", topic: "NLACRC", keys: ["~current", "~now", "nlacrc", "regional center", "job", "~role", "position", "~working on", "where work", "employer", "company", "who work for", "day job", "these days", "work now", "you up to", "been up to", "title", "job title"],
       a: "Since May 2025, Kwame has been the Change Management Project Manager and Business Transformation Lead at NLACRC, a regional center in Los Angeles serving 44,000+ people with developmental disabilities. Kwame leads organization-wide process redesign and data-informed change." },
     { id: "transfer", keys: ["nlacrc accomplish", "nlacrc achieve", "nlacrc impact", "case transfer", "cycle time", "smart form", "~shipped"],
@@ -321,7 +321,7 @@ var SITE = window.SITE = {
     { id: "industries", keys: ["industries", "industry", "sector", "sectors", "mission areas", "mission", "cause", "causes", "healthcare experience", "nonprofit experience"],
       a: "Kwame's top areas are tech, fintech, startups, and social impact, especially work on ending global poverty and supporting marginalized communities. Kwame is also interested in design, music, and video games." },
     { id: "scale", keys: ["team size", "size teams", "how big", "~budget", "~budgets", "biggest budget", "largest", "scale", "how many people", "managed", "biggest project", "largest project", "ever led", "how big teams", "teams managed", "teams led", "biggest program", "largest program"],
-      a: "At GiveDirectly Kwame led technical delivery for a $60M+ cash transfer portfolio in 8 countries, ran $300K to $500K mobile-money payment cycles, and built systems used by hundreds of field officers. At NLACRC Kwame rolls out new processes to all 1,000+ staff across 3 offices." },
+      a: "At GiveDirectly Kwame led technical delivery for a $60M+ cash transfer portfolio in 8 countries, ran $300K to $500K mobile-money payment cycles, and built systems used by hundreds of field officers. At NLACRC Kwame rolls out new processes to 1K+ staff across 3 offices." },
     { id: "hands-on", keys: ["hands-on", "hands on", "high-level", "high level", "strategy", "strategic", "big picture", "in the weeds", "individual contributor", "write code", "still code"],
       a: "Kwame works both hands-on and at the strategic level. Kwame co-leads NLACRC's 2027 to 2031 Strategic Plan, and at GiveDirectly designed programs and built their technical systems end to end, including the Salesforce, Python, Apex, and payment systems, then ran the $300K to $500K mobile-money payment cycles." },
     { id: "pushback", keys: ["pushback", "push back", "resistant", "resistance", "difficult stakeholder", "stakeholders", "buy-in", "buy in", "disagree", "conflict", "convince"],
@@ -339,13 +339,13 @@ var SITE = window.SITE = {
     { id: "vendors", keys: ["vendor", "vendors", "third-party", "third party", "segovia", "integrations", "partner with it", "suppliers"],
       a: "At GiveDirectly Kwame worked with the engineering team at Segovia, a payments and sanctions-screening vendor, on feature requests, bug fixes, and unusually large payment runs. At NLACRC Kwame partners closely with the IT Director across initiatives and products. As a designer, Kwame manages print vendors through setup, paper stock, and quality control." },
     { id: "funding", topic: "the $50M donation", keys: ["funding", "funder", "donation", "donor", "mackenzie", "mackenzie scott", "$50m", "50 million", "fundraising givedirectly", "grant", "secure donation", "secure funding", "secured", "impact recipients", "outcomes"],
-      a: "At GiveDirectly Kwame built the data behind a donor visualization that helped secure a $50M donation. Kwame also fixed the records problem that had put the $12M USAID Morocco program out of compliance, and USAID, which approved each phase based on the one before, went on to fund its next two phases." },
+      a: "At GiveDirectly Kwame built the data behind a donor visualization that helped secure a $50M donation. Kwame also fixed the records problem that had put the $12M USAID Morocco program out of compliance. USAID approved each phase based on the one before, and the program met its funding conditions for the next two phases." },
     { id: "accomplishment", keys: ["accomplishment", "proudest", "proud", "biggest win", "greatest", "achievement", "best work", "best thing"],
       a: "One accomplishment Kwame is proud of: delivering GiveDirectly's 1 million households milestone after multiple outside contractors had failed, using deterministic deduplication across a 15-year, 8M+ record dataset with conflicting names, birthdates, locations, and currencies." },
     { id: "hire", keys: ["why hire", "why should", "hire you", "hire kwame", "stand out", "unique", "what makes you", "strengths", "strength", "pitch", "good at", "best at", "superpower", "bring", "bring to the table", "good fit", "right fit", "why you would be a fit", "would be a fit"],
       a: "Kwame works on both sides of change: technical systems and the people who adopt them. At GiveDirectly Kwame built the data and payment systems behind a $60M+ portfolio, and at NLACRC Kwame leads process changes with executives, with a designer's eye for the materials that explain them." },
     { id: "transition", keys: ["transition", "switch", "career change", "pivot", "fintech to", "to organizational change", "why change", "move from", "moved from", "why leave", "leave last job", "why leaving", "why looking", "leave job", "left job"],
-      a: "At GiveDirectly Kwame built data and payment systems alongside directors and the COO. At NLACRC Kwame works directly with executives on strategy and on changes that reach all 1,000+ staff. Kwame is now heading back toward technical program work, bringing that organization-wide view to systems that only succeed if people adopt them." },
+      a: "At GiveDirectly Kwame built data and payment systems alongside directors and the COO. At NLACRC Kwame works directly with executives on strategy and on changes that reach 1K+ staff across 3 offices. Kwame is now heading back toward technical program work, bringing that organization-wide view to systems that only succeed if people adopt them." },
     { id: "management", topic: "management style", keys: ["management style", "leadership style", "manage people", "how do you lead", "lead a team", "servant", "style", "manage teams", "manage team", "manage a team", "good manager", "~leadership", "~leader"],
       a: "Kwame's management style is part servant leader, part visionary. Kwame builds a well-made plan, keeps the team focused on a few real priorities instead of everything at once, and follows that plan while staying agile as things change, with risk management built in. Personally, Kwame is a big fan of 10-year plans." },
     { id: "tpm", keys: ["what is a tpm", "what is tpm", "tpm mean", "what does a tpm", "technical program manager mean", "what tpms do", "what is a technical program manager", "technical program manager do", "what does a technical program manager"],
@@ -357,7 +357,7 @@ var SITE = window.SITE = {
     { id: "metrics", topic: "the strategic plan", keys: ["metrics", "kpi", "kpis", "strategic plan", "strategic planning", "strategy", "governance", "measure", "roi", "prove", "baseline", "track metrics", "metrics track"],
       a: "Kwame co-leads NLACRC's 2027 to 2031 Strategic Plan, which Kwame co-developed with the Executive Director and external consultants. Kwame coaches objective owners on choosing priorities, metrics, timelines, and workgroups, and built the agency's first metrics framework and KPIs, starting from data it already collects to suit an early stage of data maturity." },
     { id: "perf-eval", keys: ["performance", "evaluation", "review", "moscow", "benchmark"],
-      a: "Kwame led the agency's directors and executive team through a redesign of its performance evaluation system: benchmarked 10 peer organizations, taught MoSCoW prioritization, and designed a model built on self-assessment and growth plans, now rolled out agency-wide." },
+      a: "Kwame led the agency's directors and executive team through a redesign of its performance evaluation system: benchmarked 10 peer organizations, taught MoSCoW prioritization, and delivered to HR the requirements for a model built on self-assessment, employee-crafted goals, and Individual Growth Plans, now rolled out agency-wide." },
     { id: "ocr", keys: ["product owner", "product-owned", "product ownership", "product manager", "prd", "ocr", "computer vision", "unsigned", "document workflow"],
       a: "Kwame proposed and product-owned an automated OCR and computer-vision pre-check that flags unsigned forms before they reach records staff, wrote the PRD, and planned a phased build with IT." },
     { id: "lanterman", keys: ["lanterman", "lanterman act", "developmental disabilities law"],
@@ -380,13 +380,13 @@ var SITE = window.SITE = {
     { id: "autopay", keys: ["payment pipeline", "pipeline", "apex", "salesforce api", "aws", "production", "auto-pay", "autopay", "automate payments", "engineers"],
       a: "Kwame wrote Python and Apex automations across GiveDirectly's programs, some connected through the Salesforce API. When GiveDirectly automated its payment pipeline, Kwame worked with the growing engineering team to bring programs onto the new system, sending automations for them to integrate into AWS, and built its QC and QA processes." },
     { id: "salesforce", keys: ["salesforce", "architecture", "~systems", "field officers", "offline", "taroworks", "infrastructure", "survey", "surveys", "low-connectivity", "connectivity"],
-      a: "Kwame built program architecture on Salesforce, Python, Apex, and TaroWorks so hundreds of field officers could register recipients and track payments offline in low-connectivity regions." },
+      a: "Kwame built program architecture on Salesforce, Python, Apex, TaroWorks, Databricks, and Process Builder so hundreds of field officers could register recipients and track payments offline in low-connectivity regions." },
     { id: "households", topic: "the 1 million households milestone", keys: ["million", "households", "deduplication", "dedupe", "deduplicate", "duplicates", "milestone", "data clean", "visualization", "deduplicate records", "entity resolution", "fuzzy matching", "record linkage", "deduping", "matching at scale"],
       a: "Kwame wrote the rule-based deduplication that isolated unique households across a 15-year, 8M+ record dataset, delivering GiveDirectly's 1 million households milestone and the data model behind its public visualization." },
     { id: "legacy-data", keys: ["data engineering", "legacy", "pandas", "schema", "dataset", "datasets", "reconcile", "messy data", "massive"],
       a: "Kwame re-engineered an 8M+ record legacy dataset in Python and pandas: reconciling name variants, ages, birthdates, multi-format locations, and currencies into one clean model." },
     { id: "morocco", keys: ["morocco", "usaid", "liberia", "international", "internationally", "which countries", "how many countries", "countries worked", "other countries"],
-      a: "Their GiveDirectly work included a $12M USAID drought relief program in Morocco and a county-wide pilot in Maryland County, Liberia, built to lay groundwork for national rollout." },
+      a: "Kwame's GiveDirectly portfolio spanned 8 countries. It included a $12M USAID drought relief program in Morocco and a county-wide pilot in Maryland County, Liberia, built to lay groundwork for national rollout." },
     { id: "buildher", keys: ["buildher", "nairobi", "kenya", "cash plus", "women", "workforce", "skills training", "skills-training", "job training", "construction"],
       a: "In Nairobi Kwame ran a cash-plus program pairing cash transfers with BuildHer's construction training for women entering the trade, from program design through payments." },
     { id: "inclusive", keys: ["inclusive", "accessibility", "disabled", "disability", "marginalized", "equity", "without ids", "no id", "government id", "without phones", "unbanked", "protect", "kyc", "identity verification", "inclusion"],
@@ -424,8 +424,8 @@ var SITE = window.SITE = {
       a: "Pricing depends on the project. Type open contact for a quote." },
     { id: "spoken", topic: "languages Kwame speaks", keys: ["speak", "speak languages", "spoken", "japanese", "spanish", "swahili", "bilingual"],
       a: "Besides English, Kwame speaks everyday Japanese after two years of classes, and is still learning it. Kwame also gets by in Spanish and knows a little Swahili." },
-    { id: "skills", topic: "technical skills", keys: ["skills", "stack", "~languages", "programming languages", "python", "sql", "code", "coding", "programming", "technical", "git", "numpy", "html", "css", "nlp", "etl", "data model", "dashboard", "machine learning", "data scientist", "data science", "javascript", "postgres", "languages program", "tech stack", "languages know", "front end", "frontend", "front-end", "full stack", "web development", "scikit-learn", "scikit", "sklearn", "java", "nltk", "spacy", "geopandas", "geospatial", "gis", "pandas", "statistics", "statistical", "jupyter", "streamlit", "selenium"],
-      a: "Python (pandas, GeoPandas, NumPy, scikit-learn, SciPy, NLTK, spaCy), SQL and Postgres, Apex, JavaScript, HTML, CSS, Java, Git. Plus machine learning, NLP, statistical and geospatial analysis, ETL, data modeling, and dashboards." },
+    { id: "skills", topic: "technical skills", keys: ["databricks", "skills", "stack", "~languages", "programming languages", "python", "sql", "code", "coding", "programming", "technical", "git", "numpy", "html", "css", "nlp", "etl", "data model", "dashboard", "machine learning", "data scientist", "data science", "javascript", "postgres", "languages program", "tech stack", "languages know", "front end", "frontend", "front-end", "full stack", "web development", "scikit-learn", "scikit", "sklearn", "java", "nltk", "spacy", "geopandas", "geospatial", "gis", "pandas", "statistics", "statistical", "jupyter", "streamlit", "selenium"],
+      a: "Python (pandas, GeoPandas, NumPy, scikit-learn, SciPy, NLTK, spaCy), SQL and Postgres, Apex, JavaScript, HTML, CSS, Java, Git, Databricks. Plus machine learning, NLP, statistical and geospatial analysis, ETL, data modeling, and dashboards." },
     { id: "methods", keys: ["methods", "methodology", "agile", "scrum", "scrum master", "kanban", "waterfall", "change management", "adkar", "kotter", "frameworks", "manage risk", "risk management", "raid", "run projects", "run a project", "manage projects", "manage a project"],
       a: "Agile, Scrum, Kanban, and waterfall delivery; Prosci ADKAR and Kotter for change management; RAID logs, Gantt charts, RACI, root cause analysis, and pilot design." },
     { id: "tools", keys: ["tools", "looker", "data tools", "project management tools", "jira", "tableau", "platforms", "software", "sharepoint", "confluence", "asana", "notion", "figma", "illustrator", "photoshop", "indesign", "adobe", "design tool", "design tools", "design with"],
@@ -463,7 +463,7 @@ var SITE = window.SITE = {
       a: "LinkedIn: linkedin.com/in/kwame-v-taylor. GitHub: github.com/KwameTaylor." },
     /* Where Kwame has worked, as the About page lists it */
     { id: "history", topic: "work history", keys: ["work history", "where have you worked", "where has kwame worked", "where has he worked", "where did you work", "where did kwame work", "who have you worked for", "which nonprofits", "what nonprofits", "nonprofits worked", "organizations worked", "employers", "past jobs", "previous jobs", "career", "professional experience", "work experience", "job history", "places worked"],
-      a: "Kwame has worked at NLACRC (2025 to now, Change Management Project Manager and Business Transformation Lead), GiveDirectly (2021 to 2023, Technical Program Manager), and FIERCE! and the Audre Lorde Project (2012 to 2016, Program Manager). Ask about any of them." },
+      a: "Kwame has worked at NLACRC (2025 to now, Change Management Project Manager and Business Transformation Lead), GiveDirectly (2021 to 2023, Technical Program Manager), and FIERCE! and the Audre Lorde Project (2012 to 2016, Program Manager), and has been a graphic designer for various clients since 2011. Ask about any of them." },
     { id: "fonts", keys: ["font", "fonts", "newsreader"],
       a: "This site is set in Newsreader, with a monospace face here in the terminal. Kwame designed and built it." },
     { id: "praise", keys: ["nice site", "cool site", "great site", "love site", "love this", "i love it", "awesome", "work cool", "nice work", "great work", "good job", "impressive", "beautiful"],
@@ -481,13 +481,13 @@ var SITE = window.SITE = {
      Lines are picked at random, so repeat a line to make it show up more often.
      "Try: fig" is repeated on purpose: Fig. 1 opens the rickroll, and site.js weights it to come up 4 times in 10, and nobody sees it coming. */
   /* What "git log" prints in the terminal: a few real commits from this site's history, newest first.
-     Each is [short hash, subject]. Keep subjects to 60 characters so they fit a phone. Swap in newer ones now and then. */
+     Each is [short hash, subject], with the subject exactly as it was committed. Pick ones of 60 characters or fewer so they fit a phone, and swap in newer ones now and then. */
   gitlog: [
     ["686784d", "Add phone version feature: pop-up notification"],
-    ["43548ec", "Terminal Q&A: new answers and a smarter matcher"],
-    ["5173149", "Weight Fig. 1 to 4 in 10 for the rickroll"],
-    ["60fdb3e", "Add Oxford commas across the site"],
-    ["eead587", "Add IDEAS.md with a backlog of features and eggs"]
+    ["ea2a840", "remove consummate v hint"],
+    ["648a3f1", "Terminal Q&A: fixes from a blind test"],
+    ["445e1e2", "Add four more Try: fig hints"],
+    ["4a1db62", "IDEAS.md: add a short audit of the current site"]
   ],
   tips: [
     /* The rickroll, weighted heavily */
@@ -649,7 +649,7 @@ var SITE = window.SITE = {
     octavia: "All that you touch / You Change. / All that you Change / Changes you. · Octavia E. Butler, Parable of the Sower"
   },
 
-  /* A short text resume, printed by curl kwame.dev/resume in the terminal. One line each; the terminal is
+  /* A short text resume, printed by curl kwametaylor.github.io/resume in the terminal. One line each; the terminal is
      narrow, so keep lines under about 38 characters. No email, phone number, or address (README). */
   resume: [
     "KWAME V. TAYLOR, PMP",

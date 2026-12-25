@@ -184,8 +184,8 @@ check("computer: the terminal's clock, files, settings, and small eggs", async f
   t.ok(/5  nlacrc\.la +2025\s+Destination reached: Los Angeles\./.test(await s.page.locator("#tout").innerText()), "traceroute kwame should end at NLACRC in Los Angeles");
   await say(s.page, "hack"); await s.page.waitForTimeout(2800);
   t.ok(/You didn.t find the white rabbit/.test(await s.page.locator("#tout").innerText()), "hack should end with the white rabbit line");
-  var cv = await say(s.page, "curl kwame.dev/resume");
-  t.ok(/KWAME V\. TAYLOR, PMP/.test(cv) && /GiveDirectly, 2021 to 2023/.test(cv) && /open contact/.test(cv) && !/@|\d{3}[-. ]\d{4}/.test(cv), "curl kwame.dev/resume should print the short resume, with no email or phone number: " + cv.slice(0, 80));
+  var cv = await say(s.page, "curl kwametaylor.github.io/resume");
+  t.ok(/KWAME V\. TAYLOR, PMP/.test(cv) && /GiveDirectly, 2021 to 2023/.test(cv) && /open contact/.test(cv) && !/@|\d{3}[-. ]\d{4}/.test(cv), "curl kwametaylor.github.io/resume should print the short resume, with no email or phone number: " + cv.slice(0, 80));
   var d20 = /^d20: (\d+)$/.exec(await say(s.page, "roll")), d3 = /^3d6\+2: (\d) \+ (\d) \+ (\d) \+ 2 = (\d+)$/.exec(await say(s.page, "roll 3d6+2"));
   t.ok(d20 && +d20[1] >= 1 && +d20[1] <= 20, "roll should roll a d20");
   t.ok(d3 && +d3[1] + +d3[2] + +d3[3] + 2 === +d3[4] && +d3[1] <= 6, "roll 3d6+2 should show the dice and add them up: " + await say(s.page, "roll 3d6+2"));

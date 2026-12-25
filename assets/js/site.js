@@ -1604,7 +1604,7 @@
       if (polite && /^!(!|\d+)$/.test(polite[1])) { say("Please what? Type the command itself, then please."); return true; }
       if (polite && polite[1].split(" ").length <= 4) { say("Since you asked nicely,"); setTimeout(function () { run(polite[1]); }, 0); return true; }
       /* A compact text resume, from content.js. The headings are bold; the full one is a message away. */
-      if (/^curl (-[a-z]+ )?(https?:\/\/)?(www\.)?kwame\.dev\/(resume|cv)(\.txt)?\/?$/.test(v) || v === "cat resume.txt" || v === "cat resume") {
+      if (/^curl (-[a-z]+ )?(https?:\/\/)?(www\.)?(kwametaylor\.github\.io|kwame\.dev)\/(resume|cv)(\.txt)?\/?$/.test(v) || v === "cat resume.txt" || v === "cat resume") {
         say((S.resume || []).map(function (ln) { return /^[A-Z][A-Z .,]+$/.test(ln) ? "<b>" + esc(ln) + "</b>" : esc(ln); }).join("\n") + "\n\nFor the full one, type open contact."); return true;
       }
       /* ----- Small eggs ----- */
