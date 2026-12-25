@@ -442,17 +442,20 @@ check("phone: rounded on the home screen, square once something is opened", asyn
   /* The one exception, which Kwame asked for: the message thread is shaped like a phone's Messages app */
   t.ok(!round(await css(s.page, ".page .win.compose", "borderTopLeftRadius")) && !round(await css(s.page, "#send", "borderTopLeftRadius")), "the contact page's window and Send button should be square");
   t.ok(round(await css(s.page, ".thread .bub", "borderTopLeftRadius")) && round(await css(s.page, "#message", "borderTopLeftRadius")), "both message bubbles should be rounded");
+  var weights = await s.page.evaluate(function () { return [].map.call(document.querySelectorAll(".skin rect, .skin .ts"), function (x) { return getComputedStyle(x).strokeWidth + " " + getComputedStyle(x).stroke; }).filter(function (v, i, a) { return a.indexOf(v) === i; }); });
+  t.ok(weights.length === 1 && /^1\.5px/.test(weights[0]), "every bubble's outline and tail should be drawn in one line weight and color: " + weights);
+  t.ok(await css(s.page, "#message", "borderTopWidth") === "0px" && await css(s.page, ".thread .bub", "borderTopWidth") === "0px", "the bubbles should have no outline of their own under the drawn one");
   var tails = await s.page.evaluate(function () {
     var b = document.querySelector(".thread .bub:last-child"), m = document.querySelector(".mine"), br = b.getBoundingClientRect(), mr = m.getBoundingClientRect();
-    var tb = getComputedStyle(b, "::after"), tm = getComputedStyle(m, "::after");
-    return { theirs: parseFloat(tb.left) < 0 && tb.content !== "none", mine: parseFloat(tm.right) < 0 && tm.content !== "none", theirsLeft: br.left < innerWidth / 3, mineRight: mr.right > innerWidth * 2 / 3,
-      gapLeft: br.left, gapRight: innerWidth - mr.right, wide: document.documentElement.scrollWidth, screen: innerWidth, bubbles: document.querySelectorAll(".thread .bub").length, tailed: [].filter.call(document.querySelectorAll(".thread .bub"), function (x) { return getComputedStyle(x, "::after").content !== "none"; }).length };
+    var tb = b.querySelector(".skin svg"), tm = m.querySelector(".skin svg"), tbr = tb ? tb.getBoundingClientRect() : null, tmr = tm ? tm.getBoundingClientRect() : null;
+    return { theirs: !!tbr && tbr.left < br.left && Math.abs(tbr.bottom - br.bottom) < 1, mine: !!tmr && tmr.right > mr.right && Math.abs(tmr.bottom - mr.bottom) < 1, theirsLeft: br.left < innerWidth / 3, mineRight: mr.right > innerWidth * 2 / 3,
+      gapLeft: br.left, gapRight: innerWidth - mr.right, wide: document.documentElement.scrollWidth, screen: innerWidth, bubbles: document.querySelectorAll(".thread .bub").length, tailed: document.querySelectorAll(".thread .bub .skin svg").length };
   });
   t.ok(tails.theirs && tails.theirsLeft, "Kwame's bubble should sit on the left with its tail on the left");
   t.ok(tails.mine && tails.mineRight, "the visitor's bubble should sit on the right with its tail on the right");
   t.ok(tails.tailed === 1 && tails.wide <= tails.screen, "only the last bubble on a side should have a tail, and the page should not scroll sideways");
   await s.go("contact.html?about=Spreadsheet%20cleanup");
-  var two = await s.page.evaluate(function () { var all = document.querySelectorAll(".thread .bub"); return [all.length, [].filter.call(all, function (x) { return getComputedStyle(x, "::after").content !== "none"; }).length, getComputedStyle(all[0], "::after").content]; });
+  var two = await s.page.evaluate(function () { var all = document.querySelectorAll(".thread .bub"); return [all.length, document.querySelectorAll(".thread .bub .skin svg").length, all[0].querySelector(".skin svg") ? "first" : "none"]; });
   t.ok(two[0] === 2 && two[1] === 1 && two[2] === "none", "with two bubbles from Kwame, only the second should have a tail: " + two);
   await s.close();
 });

@@ -548,7 +548,7 @@ body:not(.locked) .lockscr .flakes { display: none; }
 
 /* ===================== Phones ===================== */
 /* Parts that only exist on phones. Hidden everywhere else. */
-.menubtn, .msheet, .phome, .phdock, .phdim, .lockscr, .lockbtn, .tb .back, .hphoto, .asks, .phnote, .osk, .tline, .kbsw, .thread { display: none; }
+.menubtn, .msheet, .phome, .phdock, .phdim, .lockscr, .lockbtn, .tb .back, .hphoto, .asks, .phnote, .osk, .tline, .kbsw, .thread, .skin { display: none; }
 
 @media (max-width: 700px) {
   /* Menu bar: your name and a Menu button */
@@ -603,24 +603,27 @@ body:not(.locked) .lockscr .flakes { display: none; }
   .thread .who small { color: var(--mute); font-size: 13px; }
   /* The message thread is the one rounded thing on an opened page. Its two sides are shaped like the bubbles in
      a phone's Messages app: Kwame's on the left with a tail at the lower left, the visitor's on the right with a
-     tail at the lower right. Only the last bubble on a side has a tail. Each tail is two pieces: a flat foot in
-     the bubble's color, and a quarter circle in the window's color that carves the curve into it. */
-  .thread .bub { position: relative; width: fit-content; max-width: 82%; margin: 0 0 8px 9px; padding: 9px 14px; border: 1.5px solid var(--line); border-radius: 19px; background: var(--win); font-size: 16px; line-height: 1.3; }
-  .thread .bub:last-child::before, .thread .bub:last-child::after, .mine::before, .mine::after { content: ""; position: absolute; height: 12px; pointer-events: none; }
-  .thread .bub:last-child::before { left: -8.5px; bottom: -1.5px; width: 25px; background: var(--win); border-bottom: 1.5px solid var(--line); }
-  .thread .bub:last-child::after { left: -10.5px; bottom: -1.5px; width: 10.5px; height: 17px; background: var(--win); border: solid var(--line); border-width: 0 1.5px 1.5px 0; border-bottom-right-radius: 100%; }
-  .mine { position: relative; margin: 14px 23px 4px 15%; }
-  .mine::before { right: -7px; bottom: 0; width: 25px; background: var(--sel); border-bottom: 1.5px solid var(--line); }
-  .mine::after { right: -9px; bottom: 0; width: 10.5px; height: 17px; background: var(--win); border: solid var(--line); border-width: 0 0 1.5px 1.5px; border-bottom-left-radius: 100%; }
+     tail at the lower right. Only the last bubble on a side has a tail. Each bubble's outline and tail are one
+     drawing (the .skin svg, behind the words), so the line has one weight all the way around: a rounded outline,
+     a patch in the bubble's color over the lower corner, and one line that leaves the bubble's side, curves out
+     to the tip, and comes back along the bottom. */
+  .thread .bub, .mine { position: relative; z-index: 0; border-radius: 19px; }
+  .thread .bub { width: fit-content; max-width: 82%; margin: 0 0 8px 9px; padding: 10.5px 15.5px; font-size: 16px; line-height: 1.3; }
+  .mine { margin: 14px 24px 4px 15%; }
+  .skin { display: block; position: absolute; left: .75px; top: .75px; width: calc(100% - 1.5px); height: calc(100% - 1.5px); z-index: -1; overflow: visible; pointer-events: none; }
+  .skin svg { overflow: visible; }
+  .skin rect, .skin .tf { fill: var(--win); }
+  .mine .skin rect, .mine .skin .tf { fill: var(--sel); }
+  .skin rect, .skin .ts { stroke: var(--line); stroke-width: 1.5px; stroke-linejoin: round; }
+  .skin .ts { fill: none; }
   .compose .f:has(#to) { display: none; }
   .compose .f { margin: 0 14px; grid-template-columns: 4.6em minmax(0, 1fr); }
   .compose .f:has(#name) { margin-top: 10px; border-top: 1px solid var(--rule); }
   .compose .f label { padding-left: 2px; }
-  .compose textarea { min-height: 112px; width: 100%; margin: 0; padding: 10px 14px; border: 1.5px solid var(--line); border-radius: 19px; background: var(--sel); color: var(--on-sel); resize: none; }
+  .compose textarea { min-height: 112px; width: 100%; margin: 0; padding: 11.5px 15.5px; border: 0; border-radius: 19px; background: none; color: var(--on-sel); resize: none; }
   .compose textarea::placeholder { color: var(--on-sel); opacity: .6; }
-  .compose textarea:focus-visible { outline: 0; box-shadow: inset 0 0 0 1.5px var(--win-ink); } /* the outline doubles in weight; a ring outside would cut across the tail */
-  .mine:focus-within::before { border-bottom-width: 3px; }
-  .mine:focus-within::after { border-width: 0 0 3px 3px; }
+  .compose textarea:focus-visible { outline: 0; box-shadow: none; }
+  .mine:focus-within .skin rect, .mine:focus-within .skin .ts { stroke-width: 3px; } /* the outline doubles in weight; a ring outside would cut across the tail */
   .page .compose .st { border-top: 0; align-items: center; padding: 6px 14px 14px; flex-wrap: nowrap; }
   .compose .st span { font-size: 13px; line-height: 1.25; }
   .compose .btn { padding: 8px 18px; flex: none; }
