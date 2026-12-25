@@ -267,6 +267,19 @@ if (S) {
 }
 
 /* ---------- 5. Pages ---------- */
+/* Width and height of a PNG or JPEG, read from the file's own header */
+var pictureSize = function (buf) {
+  if (buf.length > 24 && buf.readUInt32BE(0) === 0x89504e47) return [buf.readUInt32BE(16), buf.readUInt32BE(20)];
+  if (buf.length > 4 && buf[0] === 0xff && buf[1] === 0xd8) {
+    for (var at = 2; at + 9 < buf.length && buf[at] === 0xff;) {
+      var mark = buf[at + 1];
+      if (mark >= 0xc0 && mark <= 0xcf && mark !== 0xc4 && mark !== 0xc8 && mark !== 0xcc) return [buf.readUInt16BE(at + 7), buf.readUInt16BE(at + 5)];
+      at += 2 + buf.readUInt16BE(at + 2);
+    }
+  }
+  return null;
+};
+
 start("Pages");
 var boots = {};
 pages.forEach(function (p) {
@@ -295,6 +308,16 @@ pages.forEach(function (p) {
       var full = path.join(ROOT, file.charAt(0) === "/" ? file.slice(1) : file);
       if (!fs.existsSync(full)) bad(name, lineOf(text, m.index), "This points to " + url + ", which is not in the repo.");
     });
+  }
+  /* the link preview picture: in the repo, and the size the tags say it is */
+  var og = /<meta property="og:image" content="https:\/\/kwametaylor\.github\.io\/([^"]+)"/.exec(text);
+  if (og) {
+    var pic = path.join(ROOT, og[1]);
+    if (!fs.existsSync(pic)) bad(name, lineOf(text, og.index), "The link preview picture " + og[1] + " is not in the repo. Run: node tests/share.js");
+    else {
+      var size = pictureSize(fs.readFileSync(pic));
+      if (!size || size[0] !== 1200 || size[1] !== 630) bad(name, lineOf(text, og.index), "The link preview picture " + og[1] + " should be 1200 by 630" + (size ? ", and is " + size[0] + " by " + size[1] : "") + ".");
+    }
   }
   var boot = /<script>(try\{var t=localStorage[\s\S]*?)<\/script>/.exec(text);
   if (!boot) bad(name, 0, "The small script in the <head> that sets the theme before the page draws is missing.");

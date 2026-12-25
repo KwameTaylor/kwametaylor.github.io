@@ -24,6 +24,7 @@ Plain HTML, CSS, and JavaScript. There is no build step: edit a file, commit, pu
 | `tests/terminal/` | Visitor questions for the terminal and the script that checks its answers. |
 | `tests/check.js` | Checks the site against the rules in this file, and sets the `?v=` codes. See "Checks" below. |
 | `tests/browser/run.js` | Opens the site in a real browser and uses it like a visitor would. See "Checks" below. |
+| `tests/share.js` | Draws the six link preview pictures. See "Link previews" below. |
 | `tests/scores.js` | Scores five pages with Lighthouse. It only reports. See "Checks" below. |
 | `.github/workflows/check.yml` | Tells GitHub to run the checks on every push. |
 | `.githooks/` | An optional step that runs the checks before each commit on your computer. |
@@ -187,7 +188,7 @@ git config core.hooksPath .githooks
 
 ## Link previews
 
-When a page is shared on LinkedIn or in a message, the preview uses that page's title and description and the picture `assets/img/share.png`, a 1200 by 630 screenshot of the home page on a computer. If the home page changes enough that the picture looks out of date, take a new screenshot at the same size and replace the file. `sitemap.xml` lists the pages for search engines: add a line there when a page is added.
+When a page is shared on LinkedIn or in a message, the preview uses that page's title and description and its own picture from `assets/img/share/`: `home.jpg`, `services.jpg`, `projects.jpg`, `design.jpg`, `about.jpg`, and `contact.jpg`, each 1200 by 630. The pictures are drawn by a script, `node tests/share.js`, from `content.js` (the first few services and projects, and the portrait). Run it again after changing those, then commit the new pictures. The words on each card are in the `CARDS` list at the top of that script. Sites that show previews keep their own copy for days, so a new picture takes a while to appear; LinkedIn's Post Inspector fetches a fresh one on request. `sitemap.xml` lists the pages for search engines: add a line there when a page is added.
 
 ## Search engines
 

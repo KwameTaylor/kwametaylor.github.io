@@ -1605,7 +1605,7 @@
     ld.textContent = JSON.stringify({
       "@context": "https://schema.org", "@type": "ProfessionalService", name: "Kwame V. Taylor, PMP",
       description: ($('meta[name="description"]') || {}).content || "", url: "https://kwametaylor.github.io/services.html",
-      image: "https://kwametaylor.github.io/assets/img/share.png",
+      image: "https://kwametaylor.github.io/assets/img/share/home.jpg",
       founder: { "@type": "Person", name: "Kwame V. Taylor", url: "https://kwametaylor.github.io/" },
       address: { "@type": "PostalAddress", addressLocality: "Los Angeles", addressRegion: "CA", addressCountry: "US" },
       hasOfferCatalog: { "@type": "OfferCatalog", name: "Services", itemListElement: S.services.filter(function (s) { return s.name; }).map(function (s) {
