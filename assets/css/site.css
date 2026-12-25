@@ -371,11 +371,11 @@ dialog .big img { position: absolute; inset: 0; width: 100%; height: 100%; objec
   .desk .win.p { width: auto; grid-row: span 2; }
   .termwin { height: 240px; }
 }
-/* Terminal question buttons, wherever typing means an on-screen keyboard */
-@media (max-width: 900px), (pointer: coarse) {
+/* Terminal question buttons: phones only, upright or sideways. They are set in the terminal's own face. */
+@media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
   .term .asks { display: flex; gap: 8px; overflow-x: auto; flex: none; padding: 10px 14px 2px; margin: 6px -14px 0; scrollbar-width: none; border-top: 1px solid #2e2e2e; }
   .term .asks::-webkit-scrollbar { display: none; }
-  .term .asks button { flex: none; border: 1px solid #efede7; border-radius: 99px; background: none; color: #efede7; font: 14px/1 var(--serif); padding: 8px 12px; white-space: nowrap; cursor: pointer; }
+  .term .asks button { flex: none; border: 1px solid #6b6962; border-radius: 99px; background: none; color: #d8d5cc; font: 12px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; padding: 8px 11px; white-space: nowrap; cursor: pointer; }
   .term .asks button:active { background: var(--sel); border-color: var(--sel); color: #111111; }
   .term .asks button:focus-visible { outline: 2px solid var(--sel); outline-offset: 2px; }
 }

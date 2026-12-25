@@ -67,7 +67,7 @@ Only `name` and `text` are required. Without `link` the page says a link is comi
 
 **Test the terminal's answers.** `tests/terminal/questions.txt` lists visitor questions and the `id` of the fact that should answer each one. Run `node tests/terminal/run.js` to see which ones miss or get the wrong answer, or `node tests/terminal/run.js "your question"` to try one.
 
-**Change the terminal's question buttons.** On phones and tablets the terminal shows a row of questions to tap, so nobody has to type on a small keyboard. Edit `asks`. Each one must get a real answer; the test script checks.
+**Change the terminal's question buttons.** On phones the terminal shows a row of questions to tap, so nobody has to type on a small keyboard. Tablets and computers do not show it. Edit `asks`. Each one must get a real answer; the test script checks.
 
 **The terminal's keyboard on phones.** On a phone the terminal draws its own keyboard inside its sheet, so the phone's keyboard never slides up over the page. The keyboard button at the end of the prompt line switches to the phone's keyboard for anyone who prefers it. The keys are the `layers` list in `assets/js/site.js`.
 
