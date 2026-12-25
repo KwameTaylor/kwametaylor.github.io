@@ -58,6 +58,7 @@
    @property {Object<string, string>} homestar
    @property {Object<string, string>} afrofuturism
    @property {Champion[]} champions
+   @property {string[]} [resume]
 */
 
 /** @type {Site} */
@@ -541,6 +542,37 @@ var SITE = window.SITE = {
     sunra: "Space is the place. · Sun Ra",
     octavia: "All that you touch / You Change. / All that you Change / Changes you. · Octavia E. Butler, Parable of the Sower"
   },
+
+  /* A short text resume, printed by curl kwame.dev/resume in the terminal. One line each; the terminal is
+     narrow, so keep lines under about 38 characters. No email, phone number, or address (README). */
+  resume: [
+    "KWAME V. TAYLOR, PMP",
+    "Technical Program Manager",
+    "Los Angeles, CA",
+    "",
+    "EXPERIENCE",
+    "NLACRC, 2025 to now",
+    "  Change Management Project Manager,",
+    "  Business Transformation Lead",
+    "GiveDirectly, 2021 to 2023",
+    "  Technical Program Manager",
+    "FIERCE! and the Audre Lorde Project,",
+    "2012 to 2016",
+    "  Program Manager",
+    "Graphic Designer, 2011 to now",
+    "  Various clients",
+    "",
+    "TRAINING",
+    "PMP, 2024",
+    "Data Science Certification, Codeup",
+    "NYU Gallatin, Digital Media",
+    "for Social Justice",
+    "",
+    "SKILLS",
+    "Python, SQL, Apex, JavaScript",
+    "Salesforce, Jira, Tableau",
+    "Agile, Scrum, ADKAR, Kotter"
+  ],
 
   champions: [
     { name: "Algorithmic Justice League", url: "https://www.ajl.org/" },

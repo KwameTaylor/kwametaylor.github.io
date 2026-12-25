@@ -1283,6 +1283,10 @@
         if (hintAt < 0) hintAt = Math.floor(Math.random() * hintPool.length);
         say(esc(hintPool[hintAt++ % hintPool.length] || "No hints today.")); return true;
       }
+      /* A compact text resume, from content.js. The headings are bold; the full one is a message away. */
+      if (/^curl (-[a-z]+ )?(https?:\/\/)?(www\.)?kwame\.dev\/(resume|cv)(\.txt)?\/?$/.test(v) || v === "cat resume.txt" || v === "cat resume") {
+        say((S.resume || []).map(function (ln) { return /^[A-Z][A-Z .,]+$/.test(ln) ? "<b>" + esc(ln) + "</b>" : esc(ln); }).join("\n") + "\n\nFor the full one, type open contact."); return true;
+      }
       /* ----- Small eggs ----- */
       /* shutdown: a black screen, then the old orange line. Any key or a click starts the site again. */
       if (v === "shutdown" || v === "shut down" || v === "poweroff" || v === "halt") {

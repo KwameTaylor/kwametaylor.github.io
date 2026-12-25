@@ -21,7 +21,6 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - `hack` prints dramatic fake hacking output, ending with "Access granted. Just kidding. You didn't find the white rabbit. Be polite and say hello."
 - `sudo` anything except `sudo hire kwame` prints "kwame is not in the sudoers file. This incident will be reported." Then a fake toast notification appears: "Incident reported to Kwame."
 - `reboot` replays the site's boot sequence (see "Boot screen" below).
-- `curl kwame.dev/resume` prints a compact text resume.
 - `python` opens a fake REPL prompt `>>>` that responds to `import this` with a custom Zen of Kwame, and `exit()` goes back.
 - `import antigravity` does the XKCD thing: every window gently floats upward for a few seconds.
 - 'xkcd' opens a random XKCD comic
@@ -137,7 +136,7 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 
 ## Content and pages
 
-- Write the GitHub Language Classifier description, the last placeholder. Until then the page shows nothing where it would go. The "One million households" and SpotiScry descriptions were drafted from facts already on the site and need a read from Kwame.
+- The "One million households" description was drafted from facts already on the site and needs a read from Kwame. (The other project descriptions now come from the resume, see Built.)
 - Add screenshots to projects. Queue Tip especially would benefit from a screenshot or a short looping video.
 - A case study page per major project with problem, approach, outcome, and numbers. GiveDirectly and NLACRC work would make strong case studies, within what's shareable.
 - A "Now" page (nownownow.com style): what Kwame is working on, reading, listening to, and playing this month.
@@ -193,10 +192,8 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 ## Writing and copy
 
 - Tighten the GiveDirectly project text once the note is written.
-- On the About page, the NLACRC entry could add one concrete outcome with a number.
 - On services, each `line` could add a "Typical turnaround" note.
 - The home page tagline rotates through 17 phrases. Consider ordering them so the first three seen are the most hireable ones.
-- One placeholder is left: a grep for "will go here" finds the GitHub Language Classifier project in `content.js`.
 
 ## Bigger swings
 
@@ -273,6 +270,8 @@ December 24, 2026:
 - The accent color in more places. Selected text is highlighted in the accent, and the tab's icon takes the accent on every page for the visit. `color` in the terminal sets it by swatch name (`color sky`) or by any light color (`color #ff00ff`), turns down colors too dark to read on, and `color reset` brings back yellow.
 - Twenty-six terminal commands from the list above, worded as they were written there. In the README's built-in list and finished by Tab: `date`, `cal` (today marked), `tree`, `ls projects`, `cat projects/<name>` (read from `content.js`, so a new project appears by itself), `theme dark` and `theme light`, `env`, `echo`, and `card`. Hidden: `neofetch` (the year in "Kwame OS" follows the calendar), `weather`, `git blame`, `ssh kwame@la`, `npm install kwame`, `pip install kwame`, `make`, `rm` plus a page name, `42`, `hello world`, `fibonacci`, `standup`, `raci`, `zelda`, `easter`, `konami`, and `earthseed`. Left out on purpose: the animated progress bar for `npm install` (the bar prints full), and `sudo` anything, which wants a toast the computer layout does not have yet.
 - The terminal works like a shell. The up and down arrows walk back through what was typed, and Tab finishes a command, a page name, or a file name: `open con` and Tab becomes `open contact`, and when several fit, it lists them. `history` prints what was typed, numbered, `!!` runs the last command again, and `!3` runs the third. The history lasts for the visit and survives going to another page and back. `cd projects` opens a page the way `open` does, `cd ..` says you are already home, and `pwd` prints `/`. Tab never gives away a hidden command the visitor has not found, and a second press moves on to the next control, so keyboard users are never stuck in the terminal. The phone's drawn keyboard has an up arrow and a tab key for the same things (see below); it has no down arrow.
+- `curl kwame.dev/resume` prints a short text resume in the terminal: name, title, city, the four jobs with their years, training, and a few skills, then a pointer to the contact form for the full one. Its lines are the `resume` list in `content.js`, taken from Kwame's resume, with no email, phone number, or address.
+- The About page's NLACRC entry has a concrete outcome with a number, from the resume: the smart form and checklist that cut case transfers from 13 to 8 business days.
 - Facts checked against Kwame's resume (December 24), which Kwame named as the source of truth. The About page said NLACRC serves 40K+ people; the resume and the terminal say 44K+, so the page now says 44K+. Training lines gained their years. Five projects gained fuller descriptions and their tools from the resume: Duel Magician, SpotiScry, Bachelorette Predictor, GitHub Language Classifier (which had a placeholder), and Zillow Zestimate Error Analysis. The terminal's prompt library answer said "about 95 source files"; it now follows the resume (hundreds of initiative files, 3 input gaps, 6 prompt fixes, about 85% less time). "Tell me about a time a project went off the rails" now gets the USAID Morocco recovery answer, which leaves 27 unanswered questions. Not changed, and waiting on Kwame: whether the site's wording should shift from "socially impactful programs" toward the newer resume's "complex, cross-functional programs", and whether the Resume Tailoring Pipeline belongs on the Projects page.
 - The phone terminal opens with its own keyboard already up (Kwame asked for this on December 24). Before, the keyboard appeared on the first tap and the sheet grew taller to fit it. Opening the terminal never focuses the text field, so the phone's keyboard stays down. The hide key still puts the keyboard away, and a tap brings it back.
 - Contact page on a phone: the message thread is shaped like a phone's Messages app (Kwame asked for this on December 24). Kwame's greeting is a rounded bubble on the left with a tail at its lower left, and the box the visitor types in is a rounded yellow bubble on the right with a tail at its lower right. When Kwame's side has two bubbles, only the second has a tail. This is the one exception to "square once something is opened": the window, the fields, and the Send button stay square. The focus mark on the message box is a heavier outline, since a ring outside it would cut across the tail. Each bubble's outline and tail are one drawing with one line weight; a first version built the tail from two overlaid pieces, and the join showed.

@@ -170,6 +170,8 @@ check("computer: the terminal's clock, files, settings, and small eggs", async f
   var eggs = { "git blame": /typos too/, "42": /What was the question/, "hello world": /System\.debug/, "fibonacci": /^0, 1, 1, 2, 3, 5, 8/, "standup": /Blockers: needs coffee/, "raci": /Informed     you/, "easter": /already in an Easter egg/, "konami": /anywhere on this page/, "earthseed": /All that you touch you change/, "make": /No rule to make target/, "rm about": /Permission denied/, "ssh kwame@la": /Connection established/, "npm install kwame": /added 1 program manager/, "pip install kwame": /Successfully installed/ };
   for (var q in eggs) { var got = await say(s.page, q); t.ok(eggs[q].test(got), q + " gave: " + got); }
   t.ok(/coffee\.exe +98%/.test(await say(s.page, "top")), "top should list the processes");
+  var cv = await say(s.page, "curl kwame.dev/resume");
+  t.ok(/KWAME V\. TAYLOR, PMP/.test(cv) && /GiveDirectly, 2021 to 2023/.test(cv) && /open contact/.test(cv) && !/@|\d{3}[-. ]\d{4}/.test(cv), "curl kwame.dev/resume should print the short resume, with no email or phone number: " + cv.slice(0, 80));
   var d20 = /^d20: (\d+)$/.exec(await say(s.page, "roll")), d3 = /^3d6\+2: (\d) \+ (\d) \+ (\d) \+ 2 = (\d+)$/.exec(await say(s.page, "roll 3d6+2"));
   t.ok(d20 && +d20[1] >= 1 && +d20[1] <= 20, "roll should roll a d20");
   t.ok(d3 && +d3[1] + +d3[2] + +d3[3] + 2 === +d3[4] && +d3[1] <= 6, "roll 3d6+2 should show the dice and add them up: " + await say(s.page, "roll 3d6+2"));
