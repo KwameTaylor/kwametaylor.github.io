@@ -458,6 +458,8 @@ body:not(.locked) .lockscr .flakes { display: none; }
 
 /* rm -rf / : a fake wipe */
 .cc { display: none; }
+/* windows that only exist as phone apps */
+@media (min-width: 701px) { .win.phapp { display: none !important; } }
 .nt header i img { object-fit: cover; }
 /* For screen readers only: text that is read aloud but not shown */
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -650,7 +652,18 @@ body:not(.locked) .lockscr .flakes { display: none; }
   .w-proj p { margin: 0; font-size: 14.5px; line-height: 1.3; display: flex; gap: 6px; overflow: hidden; }
   .w-proj p span { border: 1px solid var(--win-ink); border-radius: 99px; padding: 2px 9px; white-space: nowrap; }
   .w-proj p em { white-space: nowrap; padding: 3px 0 0 2px; color: var(--win-mute); }
-  .plabel { grid-column: span 4; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--mute); margin: 4px 0 -8px; }
+  .plabel { grid-column: span 4; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--mute); margin: 4px 0 -8px; display: flex; justify-content: space-between; align-items: baseline; }
+  .plabel button { border: 0; background: none; color: var(--ink); font: italic 400 13px/1 var(--serif); letter-spacing: 0; text-transform: none; padding: 8px 0 8px 14px; margin: -8px 0; cursor: pointer; }
+  /* App Library: a plain list in a window, the same rows as the Site window on a computer */
+  .lib h3 { margin: 0; padding: 12px 12px 5px; font: 600 11px/1 var(--serif); letter-spacing: .14em; text-transform: uppercase; color: var(--mute); border-top: 1px solid var(--rule); }
+  .lib h3:first-child { border-top: 0; }
+  .lib a, .lib button, .lib .q { display: grid; grid-template-columns: 1.4em minmax(0, 1fr) auto; gap: 8px; align-items: baseline; width: 100%; margin: 0; padding: 9px 12px; border: 0; background: none; color: inherit; font: 19px/1.2 var(--serif); text-align: left; cursor: pointer; }
+  .lib a::before, .lib button::before, .lib .q::before { content: ""; width: .62em; height: .74em; border: 1.5px solid currentColor; align-self: center; background: linear-gradient(225deg, currentColor 0 22%, transparent 22%); }
+  .lib small { font-size: 14px; color: var(--mute); }
+  .lib a:active, .lib button:active { background: var(--sel); color: var(--on-sel); }
+  .lib a:active small, .lib button:active small { color: var(--on-sel); }
+  .lib .q { color: var(--mute); cursor: default; }
+  .lib .q::before { border-style: dashed; background: none; }
   .ic { border: 0; background: none; padding: 0; cursor: pointer; color: var(--ink); display: flex; flex-direction: column; align-items: center; gap: 6px; font: 13px/1.15 var(--serif); text-align: center; }
   .ic > i { width: 56px; height: 56px; border: 1.5px solid var(--line); border-radius: 16px; box-shadow: 3px 3px 0 var(--shadow); background: var(--win); color: var(--win-ink); display: grid; place-items: center; font: italic 26px/1 var(--serif); overflow: hidden; transition: transform .12s; }
   .ic:active > i { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--shadow); }

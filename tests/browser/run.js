@@ -236,6 +236,30 @@ check("phone: rounded on the home screen, square once something is opened", asyn
   t.ok(!round(await css(s.page, ".thread .bub", "borderTopLeftRadius")), "the contact page's message should be square");
   await s.close();
 });
+check("phone: App Library", async function (t) {
+  var s = await open("phone"); await s.go("index.html");
+  var sheets = function () { return s.page.locator(".desk .win.sheet").count(); }, count = function () { return s.page.textContent("#libn"); };
+  await s.page.locator("#allapps").tap(); await s.page.waitForTimeout(500);
+  t.ok(await s.page.locator('.win[aria-label="App Library"].sheet').count() === 1, "All apps did not open the App Library");
+  t.ok(/0 of \d+ hidden found/.test(await count()), "a new visitor should have found no hidden commands, got: " + await count());
+  t.ok(await s.page.locator("#lib a").count() === 5 && await s.page.locator("#lib button[data-app]").count() === await s.page.locator(".phome > .ic").count(), "the library should list the five pages and every extra on the home screen");
+  await s.page.locator("#lib button[data-app]").first().tap(); await s.page.waitForTimeout(500);
+  t.ok(await sheets() === 2 && await s.page.locator(".termwin.sheet").count() === 1, "picking Terminal in the library should open it on top");
+  t.ok(/TROGDOR/.test(await say(s.page, "trogdor")), "trogdor did not run");
+  await s.page.goBack(); await s.page.waitForTimeout(500); await s.page.goBack(); await s.page.waitForTimeout(500);
+  t.ok(await sheets() === 0, "Back twice should return to the home screen");
+  await s.page.locator("#allapps").tap(); await s.page.waitForTimeout(500);
+  t.ok(/1 of \d+ hidden found/.test(await count()) && await s.page.locator('#lib button[data-run="trogdor"]').count() === 1, "a hidden command that was typed should show as found, got: " + await count());
+  await s.page.locator('#lib button[data-run="trogdor"]').tap(); await s.page.waitForTimeout(500);
+  t.ok(await s.page.locator(".termwin.sheet").count() === 1 && /TROGDOR/.test(await s.page.evaluate(function () { return document.querySelector("#tout").lastElementChild.textContent; })), "tapping a found command should run it in the terminal");
+  t.ok(!s.errors.length, s.errors.join("; "));
+  await s.close();
+  for (var size of ["computer", "tablet"]) {
+    var b = await open(size); await b.go("index.html");
+    t.ok(await css(b.page, '.win[aria-label="App Library"]', "display") === "none" && !(await b.page.locator("#allapps").isVisible()), size + ": the App Library is for phones only");
+    await b.close();
+  }
+});
 check("phone: Control Center", async function (t) {
   var s = await open("phone"); await s.go("index.html");
   var cdp = await s.ctx.newCDPSession(s.page);

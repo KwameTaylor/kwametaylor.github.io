@@ -379,9 +379,17 @@
     };
     /* "Type open contact" in an answer becomes a link, so nobody has to type it. */
     var linked = function (t) { return esc(t).replace(/\bopen (services|projects|design|about|contact)\b/g, '<a href="$1.html">open $1</a>'); };
+    /* Hidden commands this visitor has found, for this visit. The phone's App Library lists them. */
+    var foundList = function () { try { return JSON.parse(sessionStorage.getItem("found") || "[]"); } catch (e) { return []; } };
+    var markFound = function (v) {
+      var k = v.toLowerCase().replace(/[!.?]+$/, "").trim(), f = foundList();
+      if ((S.secrets || []).indexOf(k) < 0 || f.indexOf(k) > -1) return;
+      f.push(k); try { sessionStorage.setItem("found", JSON.stringify(f)); } catch (e) {}
+    };
     var run = function (v) {
       var w = v.toLowerCase().split(/\s+/);
       if (!v) return;
+      markFound(v);
       say("<b>kwame $</b> " + esc(v));
       /* less, more, head, tail, and bat read a file the same way cat does */
       var reader = /^(less|more|head|tail|bat)$/.test(w[0]) ? w[0] : "cat";
@@ -644,6 +652,27 @@
       var end = function (e) { if (sy === null) return; var dy = e.clientY - sy; sy = null; w.classList.remove("dragging"); if (dy > 90) sheetBack(); else w.style.transform = ""; };
       tb.addEventListener("pointerup", end); tb.addEventListener("pointercancel", end);
     };
+    /* App Library, phones only: every page, every extra, and the hidden commands found so far.
+       It is a plain list in a window, like the Site window on a computer. */
+    var lib = document.createElement("section");
+    lib.className = "win phapp"; lib.setAttribute("aria-label", "App Library");
+    lib.innerHTML = '<div class="tb"><span>App Library</span><button class="x" type="button" aria-label="Close App Library">×</button></div><div class="lib" id="lib"></div><div class="st"><span id="libn"></span></div>';
+    desk.appendChild(lib);
+    var libPages = [["services.html", "Services"], ["projects.html", "Projects"], ["design.html", "Design work"], ["about.html", "About"], ["contact.html", "Contact"]];
+    var libFill = function () {
+      var f = foundList(), secrets = S.secrets || [], apps = $$(".phome > .ic").length, got = secrets.filter(function (c) { return f.indexOf(c) > -1; });
+      $("#lib").innerHTML =
+        "<h3>Pages</h3>" + libPages.map(function (a) { return '<a href="' + a[0] + '"><span>' + a[1] + "</span><small>Page</small></a>"; }).join("") +
+        "<h3>Extras</h3>" + $$(".phome > .ic").map(function (b, i) { return '<button type="button" data-app="' + i + '"><span>' + esc($("span", b).textContent) + "</span><small>App</small></button>"; }).join("") +
+        "<h3>Hidden</h3>" + got.map(function (c) { return '<button type="button" data-run="' + esc(c) + '"><span>' + esc(c) + "</span><small>Found</small></button>"; }).join("") +
+        (got.length < secrets.length ? '<p class="q"><span>' + (secrets.length - got.length) + (got.length ? " more" : " hidden") + "</span><small>Find them in the terminal</small></p>" : "");
+      $("#libn").textContent = (libPages.length + apps) + " apps, " + got.length + " of " + secrets.length + " hidden found";
+    };
+    lib.addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-app], button[data-run]"); if (!b) return;
+      if (b.dataset.app) { $$(".phome > .ic")[+b.dataset.app].click(); return; }
+      openSheet($('.desk .win[aria-label="Terminal"]')); run(b.dataset.run);
+    });
     $$(".desk .win").forEach(wireApp);
 
     /* Home screen */
@@ -658,7 +687,7 @@
     home.innerHTML =
       '<div class="wdg w-svc"><h3><span>Services</span><a href="services.html">All ' + SV.length + " →︎</a></h3>" + homeSvc.map(function (s) { return '<a class="s" href="services.html#' + slug(s.name) + '">' + esc(s.name) + "</a>"; }).join("") + "</div>" +
       '<a class="wdg w-proj" href="projects.html"><h3><span>Projects</span><span>All ' + P.length + " →︎</span></h3><p>" + P.slice(0, 2).map(function (p) { return "<span>" + esc(p.name) + "</span>"; }).join("") + (P.length > 2 ? "<em>+ " + (P.length - 2) + " more</em>" : "") + "</p></a>" +
-      '<span class="plabel">Extras</span>';
+      '<span class="plabel"><span>Extras</span><button type="button" id="allapps">All apps →︎</button></span>';
     var TOYS = [["Terminal", "i-term", "&gt;_"], ["Business card", "i-card", '<picture><source srcset="assets/img/card/front.webp" type="image/webp"><img src="assets/img/card/front.png" width="852" height="480" alt=""></picture>'], ["Swatches", "i-sw", ""], ["Save file", "i-svg", '<svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h15l3 3v15H5z"/><path d="M9 5v6h9V5"/><rect x="8.5" y="15" width="11" height="8"/></svg>']];
     TOYS.forEach(function (t) {
       var w = $('.desk .win[aria-label="' + t[0] + '"]'); if (!w) return;
@@ -669,6 +698,7 @@
       home.appendChild(bt);
     });
     hero.insertAdjacentElement("afterend", home);
+    $("#allapps").addEventListener("click", function () { libFill(); openSheet(lib); });
     makeDock(desk);
 
     if (window.visualViewport) {

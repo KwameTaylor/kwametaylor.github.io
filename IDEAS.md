@@ -166,9 +166,8 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 
 ## Phone
 
-- App Library page that lists every "app" including hidden ones once discovered. (Measured December 24, 2026: the home screen fits one screen exactly on common small phones, 375 by 667 and 390 by 664, with the four Extras icons it has. A fifth icon adds a row and makes the home screen scroll there. So the Photos and Maps apps below need this page first, or some other place to live. "Once discovered" also needs a record of which hidden things a visitor has found, which the Achievements section would build.)
 - Notification grouping on the lock screen. (Swipe to dismiss is built. Each of the four notifications comes from a different app, so there is nothing to group until there are more of them.)
-- A Photos app showing the design work as a grid with the same pinch-to-zoom behavior as the native app.
+- A Photos app showing the design work as a grid with the same pinch-to-zoom behavior as the native app. (Where new apps go: the home screen fits one screen exactly on common small phones, 375 by 667 and 390 by 664, with the four Extras icons it has. A fifth icon adds a row and makes it scroll. New apps such as this one and Maps can be listed in the App Library without an icon on the home screen.)
 - A Maps app placeholder that shows Los Angeles and says "Remote-friendly."
 - Home screen wallpaper matching the desktop wallpaper picker.
 - Dark mode lock screen photo/wallpaper vs. light mode lock screen photo/wallpaper.
@@ -312,6 +311,7 @@ December 24, 2026:
 - `humans.txt` credits Kwame, the typeface, and the things the terminal nods to, and `cat humans.txt` prints it. The list of inspirations is short and is Kwame's to extend.
 - The services page describes itself to search engines (JSON-LD, a ProfessionalService with each service as an offer). It is built from the `services` list in `content.js`, so there is nothing extra to keep up. Not yet run through Google's Rich Results Test.
 - An `.editorconfig`, so every editor saves the files the same way (two spaces, Unix line endings).
+- Phone: an App Library, opened from "All apps" beside the Extras label. It is a plain list in a square window, like the Site window on a computer: the five pages, the extras, and the hidden terminal commands from `secrets` that the visitor has typed during this visit. The ones not found yet show only as a count. Tapping a found one runs it in the terminal. The record of what was found (kept for the visit, in the browser's session storage under `found`) is there for the Achievements ideas to build on.
 - Phone: swipe a lock screen notification sideways to clear it. A short nudge springs back, the list still scrolls up and down, and every notification returns the next time the phone locks.
 - Design gallery: the chosen filter is kept in the address (`design.html?type=logos`), so a filtered view can be linked or bookmarked.
 - A small terminal on the Not found page ("Page not found. Try `ls`.") and on the No signal page. It answers questions with the same matcher as the home page's terminal, lists and opens pages, and sends tricks and games back to the home page. Still open: the full set of commands there.
