@@ -3,12 +3,14 @@
 
      node tests/check.js            check everything, and say what is wrong and where
      node tests/check.js --stamp    first set the ?v= codes on every page, then check
+     node tests/check.js --copies   say "I remade the small image copies", then check (see below)
 
    What it checks:
      1. Writing: no em dashes and no emojis in the site's words, and every arrow is followed by the
         text-style mark (&#xFE0E;) so phones do not draw it as an emoji.
      2. Privacy: no email address, phone number, street address, key, or token anywhere in the repo.
-     3. Photos: no location or device data inside any image.
+     3. Photos: no location or device data inside any image. And when an image has a smaller copy in
+        another format (front.png and front.webp), the copy was made from the image as it is now.
      4. content.js: every project, service, and fact has what the site needs, and every image exists.
      5. Pages: the ?v= codes match the files they point to, every local link and file exists, the
         small script at the top of each page is the same on all of them, and sw.js lists every page.
@@ -161,6 +163,27 @@ files.filter(isImage).forEach(function (f) {
   if (/<(?:tiff:Make|tiff:Model|aux:SerialNumber)>|tiff:Model="/.test(raw)) finds.push("the camera or phone it was taken with (in XMP)");
   finds.filter(function (x, k) { return finds.indexOf(x) === k; }).forEach(function (x) { bad(name, 0, "This image still says " + x + ". Export it again without location and device data."); });
 });
+
+/* Some images have a smaller copy in a newer format, which most browsers are sent in place of the
+   original. If the original is replaced and the copy is not, those browsers keep showing the old
+   picture. tests/copies.json remembers the fingerprint of the original each copy was made from. */
+var copiesFile = path.join(ROOT, "tests", "copies.json");
+if (fs.existsSync(copiesFile)) {
+  var copies = null;
+  try { copies = JSON.parse(read(copiesFile)); } catch (e) { bad("tests/copies.json", 0, "This file could not be read: " + e.message); }
+  if (copies && process.argv.indexOf("--copies") !== -1) {
+    Object.keys(copies.copies).forEach(function (c) { var from = path.join(ROOT, copies.copies[c].from); if (fs.existsSync(from)) copies.copies[c].fingerprint = crypto.createHash("sha1").update(fs.readFileSync(from)).digest("hex"); });
+    fs.writeFileSync(copiesFile, JSON.stringify(copies, null, 2) + "\n");
+    console.log("Recorded the small image copies as up to date.");
+  }
+  if (copies) Object.keys(copies.copies).forEach(function (c) {
+    var entry = copies.copies[c], from = path.join(ROOT, entry.from);
+    looked();
+    if (!fs.existsSync(path.join(ROOT, c))) { bad(c, 0, "This small copy is missing. The pages still ask for it, so make it again from " + entry.from + ", then run: node tests/check.js --copies"); return; }
+    if (!fs.existsSync(from)) { bad(entry.from, 0, "This image is missing, and " + c + " is a copy of it."); return; }
+    if (crypto.createHash("sha1").update(fs.readFileSync(from)).digest("hex") !== entry.fingerprint) bad(entry.from, 0, "This image has changed, but its small copy " + c + " was made from the old one, so most visitors still see the old picture. Make a new " + path.extname(c).slice(1).toUpperCase() + " from it (any converter works, such as squoosh.app), save it over " + c + ", then run: node tests/check.js --copies");
+  });
+}
 
 /* ---------- 4. content.js ---------- */
 start("content.js");

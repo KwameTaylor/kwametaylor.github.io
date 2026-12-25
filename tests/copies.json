@@ -1,0 +1,37 @@
+{
+  "about": "Each small copy below was made from the original named beside it. If you replace an original, remake its copy, then run: node tests/check.js --copies",
+  "copies": {
+    "assets/img/card/fig-1.webp": {
+      "from": "assets/img/card/fig-1.png",
+      "fingerprint": "79619f7dc307205f988e078c29409da986adff0d"
+    },
+    "assets/img/card/fig-2.webp": {
+      "from": "assets/img/card/fig-2.png",
+      "fingerprint": "766977fbd0463038d7741264497f3d5e894498ac"
+    },
+    "assets/img/card/fig-3.webp": {
+      "from": "assets/img/card/fig-3.png",
+      "fingerprint": "fd1333ec7e03884f9d79025c320a835e686a30cc"
+    },
+    "assets/img/card/fig-4.webp": {
+      "from": "assets/img/card/fig-4.png",
+      "fingerprint": "dca9ed59e80a65821ea47053dec56f02e7b7af0d"
+    },
+    "assets/img/card/fig-5.webp": {
+      "from": "assets/img/card/fig-5.png",
+      "fingerprint": "4a366117b7019ae789b6f44bc565c36e90adb89b"
+    },
+    "assets/img/card/fig-6.webp": {
+      "from": "assets/img/card/fig-6.png",
+      "fingerprint": "5d94c263154842b2c02c936160dcd80d8a2d3226"
+    },
+    "assets/img/card/fig-7.webp": {
+      "from": "assets/img/card/fig-7.png",
+      "fingerprint": "19c4051492e89c888039d749eb8b420b5665d691"
+    },
+    "assets/img/card/front.webp": {
+      "from": "assets/img/card/front.png",
+      "fingerprint": "7234cdba16e76b9a8ab9c7e7abfce361b27e9bf1"
+    }
+  }
+}

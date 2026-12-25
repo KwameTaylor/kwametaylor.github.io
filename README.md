@@ -19,7 +19,7 @@ Plain HTML, CSS, and JavaScript. There is no build step: edit a file, commit, pu
 | `thanks.html` | Shown after the contact form sends. |
 | `assets/css/site.css` | All styles. Colors and the typeface are the variables at the top. |
 | `assets/js/site.js` | Behavior: dragging windows, arrow keys, the theme switch, the form. |
-| `assets/img/` | Images. `card/` holds the business card: the front and seven backs, each as a `.png` and a smaller `.webp` copy. To change one, replace both files of that name. |
+| `assets/img/` | Images. `card/` holds the business card: the front and seven backs, each as a `.png` and a smaller `.webp` copy. To change one, replace the `.png`, make a new `.webp` from it (any converter works, such as squoosh.app), and run `node tests/check.js --copies`. The checks fail until the copy matches. |
 | `assets/fonts/` | The Newsreader typeface and its license. The site loads it from here, not from Google. |
 | `tests/terminal/` | Visitor questions for the terminal and the script that checks its answers. |
 | `tests/check.js` | Checks the site against the rules in this file, and sets the `?v=` codes. See "Checks" below. |
@@ -140,7 +140,7 @@ It looks for:
 
 - Em dashes, emojis, and arrows missing `&#xFE0E;` in the pages, `content.js`, and `site.js`.
 - Email addresses, phone numbers, street addresses, keys, and tokens anywhere in the repo.
-- Location or device data inside any image.
+- Location or device data inside any image, and a business card image whose small `.webp` copy was made from an older version of it.
 - Mistakes in `content.js`: a project with no name or text, a service on the home page that does not match a service, a fact with no answer, an image that is not in the repo.
 - Pages with out-of-date `?v=` codes, links to files that do not exist, a theme script that differs from the other pages, or a page missing from `sw.js`.
 
