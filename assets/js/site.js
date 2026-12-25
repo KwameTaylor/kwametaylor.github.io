@@ -1315,7 +1315,7 @@
       if (v === "scope creep") {
         if (phone.matches) say("The scope is already the whole screen.");
         else if (crept >= 6) say("Scope frozen. The steering committee noticed.");
-        else { crept++; termWin.style.width = termWin.offsetWidth + 14 + "px"; termWin.style.height = termWin.offsetHeight + 10 + "px"; say("Scope increased. Nobody approved this."); }
+        else { crept++; if (!stacked()) termWin.style.width = termWin.offsetWidth + 14 + "px"; termWin.style.height = termWin.offsetHeight + 10 + "px"; say("Scope increased. Nobody approved this."); }
         return true;
       }
       if (v === "42" || v === "the answer") { say("What was the question?"); return true; }

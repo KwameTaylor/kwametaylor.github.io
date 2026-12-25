@@ -212,6 +212,17 @@ check("computer: windows drag, minimize, and come back", async function (t) {
   t.ok(await s.page.locator(".termwin").isVisible(), "the taskbar button did not bring the terminal back");
   await s.close();
 });
+check("tablet: scope creep makes the terminal taller, never wider than the screen", async function (t) {
+  var s = await open("tablet"); await s.go("index.html"); await s.page.waitForTimeout(900);
+  var size = function () { return s.page.evaluate(function () { var w = document.querySelector(".termwin"); return [w.offsetWidth, w.offsetHeight, document.documentElement.scrollWidth, innerWidth]; }); };
+  var was = await size();
+  for (var i = 0; i < 6; i++) await say(s.page, "scope creep");
+  var now = await size();
+  t.ok(now[0] === was[0] && now[1] === was[1] + 60, "the stacked terminal should grow taller only: from " + was + " to " + now);
+  t.ok(now[2] <= now[3], "the page should not scroll sideways after scope creep: " + now[2] + " in " + now[3]);
+  t.ok(!s.errors.length, s.errors.join("; "));
+  await s.close();
+});
 check("computer: shutdown shows the old orange line, and any key starts the site again", async function (t) {
   var s = await open("computer"); await s.go("index.html"); await s.page.waitForTimeout(900);
   t.ok(/Shutting down/.test(await say(s.page, "shutdown")), "shutdown should say it is shutting down");
