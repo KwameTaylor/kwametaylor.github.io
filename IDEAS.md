@@ -307,7 +307,7 @@ December 17, 2026:
 - Contact form: the subject field suggests each service, and arriving from a service's link fills it in.
 - Contact form: a missing name, email, or message is named in plain words with the cursor put there, and a failed send says the message is still on the page (and says so differently when the visitor is offline).
 - Link previews: every page has Open Graph and Twitter tags, a canonical URL, and a 1200 by 630 share image. There is a `robots.txt` and a `sitemap.xml`, and a Person schema on the home page.
-- Snow on the windows from December 22nd through 29th, or any day with the terminal command `snow`.
+- Snow on the home page from December 22nd through 29th, or any day with the terminal command `snow`. Redrawn December 24th so it reads as snow at a glance: a winter-sky background, flakes of three sizes falling in front of the page, and mounds building on the windows and the taskbar.
 - Accessibility: terminal output is announced, the page behind the lock screen cannot take keyboard focus, and closing a sheet returns focus to what opened it.
 - Landmarks checked: every page has one `main`, a header, a footer, labeled navs, and a single `h1`. Nothing needed changing.
 - The business card's alt text matches the card as it is now. It leaves out the contact lines printed on the card, which fits the README's rule about addresses.

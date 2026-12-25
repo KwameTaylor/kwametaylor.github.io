@@ -125,7 +125,7 @@ When a page is shared on LinkedIn or in a message, the preview uses that page's 
 
 ## Snow
 
-From December 22 through 29, Los Angeles time, the home page gets snow: a drift on top of each window and flakes falling behind them. Visitors who ask for reduced motion get the drifts and no falling flakes. To see it on any other day, type `snow` in the terminal. The dates are near the end of `assets/js/site.js`: search for `snow(true)`.
+From December 22 through 29, Los Angeles time, it snows on the home page. The background turns the pale blue of a winter sky (deep blue in dark mode) so the snow shows up as white, flakes of different sizes fall in front of the page, and a mound of snow builds on top of each window and along the taskbar. On a phone the mounds sit on the widgets, the dock, and the lock screen's notifications. The flakes never block a click or a tap. Visitors who ask for reduced motion get the mounds and flakes that hang still. The other pages stay clear so they are easy to read. To see it on any other day, type `snow` in the terminal, and `snow off` to stop it. The dates are near the end of `assets/js/site.js`: search for `snow(true)`. The colors are in `assets/css/site.css`: search for `body.snowing`.
 
 ## Light and dark
 

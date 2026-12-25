@@ -1001,59 +1001,102 @@
       return false;
     };
 
-    /* Snow: December 22 through 29 in Los Angeles, or any day with the snow command. A drift settles on
-       top of every open window and follows it when it moves; flakes fall behind the windows. With
-       reduced motion the drifts stay and nothing falls. */
-    var snowOn = false, drifts = [], flakes = null, watch = null;
-    var driftPath = function (W) {
-      var H = 16, n = Math.max(3, Math.round(W / 34)), pts = [], i;
-      for (i = 0; i <= n; i++) pts.push([i / n * W, i === 0 || i === n ? H - 3 : 3 + Math.random() * 7]);
-      var d = "M1 " + H + " Q 0 " + (H - 5) + " " + pts[0][0] + " " + pts[0][1];
-      for (i = 1; i < pts.length; i++) { var mx = (pts[i - 1][0] + pts[i][0]) / 2, my = (pts[i - 1][1] + pts[i][1]) / 2; d += " Q " + pts[i - 1][0].toFixed(1) + " " + pts[i - 1][1].toFixed(1) + " " + mx.toFixed(1) + " " + my.toFixed(1); }
-      return d + " Q " + W + " " + (H - 5) + " " + (W - 1) + " " + H + " Z";
+    /* Snow: December 22 through 29 in Los Angeles, or any day with the snow command. The page takes on a
+       winter-sky tint so white reads as white, flakes of three sizes fall in front of the page, and a mound
+       of snow builds on top of every window, the taskbar, and the phone's widgets and dock. With reduced
+       motion the flakes hang still and the mounds are there from the start. */
+    var snowOn = false, drifts = [], caps = [], flakeLayers = [], watch = null, SVGNS = "http://www.w3.org/2000/svg";
+    /* A lumpy mound W wide and H tall. ends is its height at both edges, from 0 (it tapers away at a
+       window's corners) to 1. */
+    var mound = function (W, H, ends) {
+      var n = Math.max(4, Math.round(W / 36)), h = [], i;
+      for (i = 0; i <= n; i++) h.push(i === 0 || i === n ? ends : .45 + Math.random() * .55);
+      var X = function (k) { return k / n * W; };
+      /* the same outline at full height (the snow) and at part height (the shaded foot of the mound) */
+      var line = function (part) {
+        var Y = function (k) { return H - h[k] * part * (H - 1.5); }, d = "M0 " + Y(0).toFixed(1);
+        for (var k = 1; k <= n; k++) d += " Q " + X(k - 1).toFixed(1) + " " + Y(k - 1).toFixed(1) + " " + ((X(k - 1) + X(k)) / 2).toFixed(1) + " " + ((Y(k - 1) + Y(k)) / 2).toFixed(1);
+        return d + " L " + W + " " + Y(n).toFixed(1);
+      };
+      var top = line(1), close = " L " + W + " " + H + " L0 " + H + " Z";
+      return { top: top, fill: top + close, foot: line(.4) + close };
     };
+    var newMound = function () {
+      var el = document.createElementNS(SVGNS, "svg"); el.setAttribute("class", "drift"); el.setAttribute("aria-hidden", "true");
+      for (var k = 0; k < 3; k++) el.appendChild(document.createElementNS(SVGNS, "path"));
+      return el;
+    };
+    var drawMound = function (el, W, H, ends) {
+      var m = mound(W, H, ends);
+      el.setAttribute("viewBox", "0 0 " + W + " " + H); el.setAttribute("width", W); el.setAttribute("height", H);
+      el.childNodes[0].setAttribute("d", m.fill); el.childNodes[1].setAttribute("d", m.foot); el.childNodes[2].setAttribute("d", m.top);
+    };
+    var moundH = function (W) { return Math.max(12, Math.min(24, Math.round(W / 12))); };
+    /* A rounded corner has no flat ledge, so the mound starts where the corner ends */
+    var insetOf = function (w) { var rad = parseFloat(getComputedStyle(w).borderTopLeftRadius) || 0; return rad > 8 ? Math.round(rad * .55) : 0; };
+    /* Windows on the desk can move, hide, and change order, so their mounds sit beside them and follow */
     var placeDrift = function (o) {
       var w = o.w, hidden = !w.offsetParent || w.classList.contains("sheet") || w.offsetWidth < 40;
       o.el.style.display = hidden ? "none" : "";
       if (hidden) return;
-      if (o.ow !== w.offsetWidth) { o.ow = w.offsetWidth; var rad = parseFloat(getComputedStyle(w).borderTopLeftRadius) || 0; o.inset = rad > 8 ? rad - 4 : -3; }
+      if (o.ow !== w.offsetWidth) { o.ow = w.offsetWidth; o.inset = insetOf(w); }
       var W = w.offsetWidth - o.inset * 2;
-      if (o.W !== W) { o.W = W; o.el.setAttribute("viewBox", "0 0 " + W + " 16"); o.el.setAttribute("width", W); o.el.firstChild.setAttribute("d", driftPath(W)); }
-      o.el.style.left = (w.offsetLeft + o.inset) + "px"; o.el.style.top = (w.offsetTop - 13) + "px";
+      if (o.W !== W) { o.W = W; o.H = moundH(W); drawMound(o.el, W, o.H, 0); }
+      o.el.style.left = (w.offsetLeft + o.inset) + "px"; o.el.style.top = (w.offsetTop - o.H + .5) + "px";
       o.el.style.zIndex = w.style.zIndex || "";
       if (o.el.previousSibling !== w && w.parentNode === desk) desk.insertBefore(o.el, w.nextSibling);
     };
-    var placeDrifts = function () { drifts.forEach(placeDrift); };
+    var placeDrifts = function () { drifts.forEach(placeDrift); caps.forEach(function (o) { o.draw(); }); };
+    /* Things that stay put (the taskbar, the phone dock, lock screen notifications) carry their mound inside them */
+    var cap = function (host, ends) {
+      if (!host) return;
+      var el = newMound(); el.classList.add("cap"); host.appendChild(el);
+      var o = { el: el, W: 0 };
+      o.draw = function () {
+        var cs = getComputedStyle(host), inset = insetOf(host), W = host.offsetWidth - inset * 2;
+        if (W < 40 || W === o.W) return;
+        o.W = W; var H = ends ? 22 : moundH(W); drawMound(el, W, H, ends);
+        el.style.left = (inset - (parseFloat(cs.borderLeftWidth) || 0)) + "px"; el.style.top = (.5 - H - (parseFloat(cs.borderTopWidth) || 0)) + "px";
+      };
+      caps.push(o); o.draw();
+    };
+    /* Flakes at three depths: far ones are small, faint, and slow; near ones are big and quick. About one
+       in five of the nearer flakes is a six-armed snowflake that turns as it falls. */
+    var flakeLayer = function (host, count) {
+      if (!host) return;
+      var el = document.createElement("div"); el.className = "flakes" + (reduce ? " still" : ""); el.setAttribute("aria-hidden", "true");
+      var html = "", i;
+      for (i = 0; i < count; i++) {
+        var r = Math.random(), depth = r < .45 ? 0 : r < .82 ? 1 : 2, glyph = depth > 0 && Math.random() < .22;
+        var size = glyph ? 15 + Math.round(Math.random() * 11) : [3, 5, 8][depth] + Math.round(Math.random() * [1, 2, 4][depth]);
+        var dur = [20, 14, 9][depth] + Math.random() * [10, 6, 4][depth];
+        html += '<i class="d' + depth + (glyph ? " g" : "") + '" style="left:' + (Math.random() * 100).toFixed(1) + "%;--y:" + (Math.random() * 96).toFixed(1) + "%;--z:" + size + "px;--t:" + dur.toFixed(1) + "s;--o:-" + (Math.random() * dur).toFixed(1) + "s;--s:" + (2.5 + Math.random() * 3.5).toFixed(1) + "s;--w:" + (8 + Math.round(Math.random() * 22)) + 'px"><b></b></i>';
+      }
+      el.innerHTML = html; host.appendChild(el); flakeLayers.push(el);
+    };
     var snow = function (on) {
       if (on === snowOn) return; snowOn = on;
       document.body.classList.toggle("snowing", on);
       if (!on) {
         drifts.forEach(function (o) { o.el.remove(); }); drifts = [];
-        if (flakes) { flakes.remove(); flakes = null; }
+        caps.forEach(function (o) { o.el.remove(); }); caps = [];
+        flakeLayers.forEach(function (el) { el.remove(); }); flakeLayers = [];
         if (watch) { watch.m.disconnect(); if (watch.r) watch.r.disconnect(); removeEventListener("resize", placeDrifts); watch = null; }
         return;
       }
       var m = new MutationObserver(placeDrifts), r = window.ResizeObserver ? new ResizeObserver(placeDrifts) : null;
       $$(".desk .win, .desk .hero, .desk .wdg").forEach(function (w) {
         if (w.classList.contains("hero") && !phone.matches) return;
-        var el = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-        el.setAttribute("class", "drift"); el.setAttribute("height", 16); el.setAttribute("aria-hidden", "true");
-        el.appendChild(document.createElementNS("http://www.w3.org/2000/svg", "path"));
-        desk.appendChild(el);
-        var o = { w: w, el: el, W: 0 }; drifts.push(o);
+        var el = newMound(); desk.appendChild(el);
+        drifts.push({ w: w, el: el, W: 0 });
         m.observe(w, { attributes: true, attributeFilter: ["style", "class", "data-start"] }); if (r) r.observe(w);
       });
+      cap($(".taskbar"), .55); cap($(".phdock"), 0);
+      if (phone.matches) $$(".lockscr .nt").forEach(function (n) { cap(n, 0); });
       watch = { m: m, r: r }; addEventListener("resize", placeDrifts);
       placeDrifts(); setTimeout(placeDrifts, 1300);
-      if (!reduce) {
-        flakes = document.createElement("div"); flakes.className = "flakes"; flakes.setAttribute("aria-hidden", "true");
-        var html = "", count = phone.matches ? 16 : 34;
-        for (var i = 0; i < count; i++) {
-          var size = 4 + Math.round(Math.random() * 5), dur = (11 + Math.random() * 13).toFixed(1);
-          html += '<i style="left:' + (Math.random() * 100).toFixed(1) + "%;width:" + size + "px;height:" + size + "px;animation-duration:" + dur + "s," + (3 + Math.random() * 4).toFixed(1) + "s;animation-delay:-" + (Math.random() * 24).toFixed(1) + 's,0s"></i>';
-        }
-        flakes.innerHTML = html; desk.insertBefore(flakes, desk.firstChild);
-      }
+      flakeLayer(document.body, phone.matches ? 70 : 150);
+      if (phone.matches) flakeLayer($(".lockscr"), 50);
     };
     var md = new Date().toLocaleDateString("en-US", { timeZone: "America/Los_Angeles", month: "numeric", day: "numeric" }).split("/");
     if (+md[0] === 12 && +md[1] >= 22 && +md[1] <= 29) snow(true);
