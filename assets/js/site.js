@@ -1296,11 +1296,19 @@
         (d.image ? '<img src="' + esc(d.image) + '" alt="" loading="lazy">' : '<span aria-hidden="true">' + esc(d.glyph || "") + "</span>") +
         '<span class="cap">' + esc(d.type) + "</span></button>";
     }).join("");
-    chips.addEventListener("click", function (e) {
-      var b = e.target.closest("button"); if (!b) return;
+    /* The chosen filter is kept in the address (design.html?type=logos), so a filtered view can be linked. */
+    var typeSlug = function (t) { return t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); };
+    var showType = function (b) {
       $$("button", chips).forEach(function (x) { x.setAttribute("aria-pressed", x === b); });
       $$(".tile", gal).forEach(function (t) { t.hidden = b.textContent !== "All" && t.dataset.type !== b.textContent; });
+    };
+    chips.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      showType(b);
+      try { history.replaceState(null, "", b.textContent === "All" ? location.pathname : "?type=" + typeSlug(b.textContent)); } catch (err) {}
     });
+    var wanted = (/[?&]type=([^&#]*)/.exec(location.search) || [])[1];
+    if (wanted) $$("button", chips).forEach(function (x) { try { if (typeSlug(x.textContent) === typeSlug(decodeURIComponent(wanted))) showType(x); } catch (err) {} });
     var dlg = $("#viewer");
     gal.addEventListener("click", function (e) {
       var t = e.target.closest(".tile"); if (!t || !dlg.showModal) return;

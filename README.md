@@ -47,7 +47,7 @@ Only `name` and `text` are required. Without `link` the page says a link is comi
 { title: "Client or piece name", type: "Logos", shape: "square", image: "assets/img/piece.jpg" },
 ```
 
-`type` is the filter the piece appears under; a new type creates a new filter button. `shape` is `square`, `wide`, or `tall`. Entries without `image` show a glyph as a stand-in.
+`type` is the filter the piece appears under; a new type creates a new filter button. Each filter has its own address to share: `design.html?type=logos` opens the page with Logos already picked. `shape` is `square`, `wide`, or `tall`. Entries without `image` show a glyph as a stand-in.
 
 **Add an organization.** Add an entry to `champions`:
 

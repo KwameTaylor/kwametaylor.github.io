@@ -134,6 +134,16 @@ check("computer: services, projects, and design pages respond", async function (
   t.ok(await s.page.locator("#viewer").isVisible(), "a design piece did not open");
   await s.page.keyboard.press("Escape"); await s.page.waitForTimeout(300);
   t.ok(!(await s.page.locator("#viewer").isVisible()), "Escape did not close the design piece");
+  var kind = (await s.page.locator("#chips button").nth(1).textContent()).trim(), shown = function () { return s.page.locator("#gal .tile:not([hidden])").count(); }, all = await shown();
+  await s.page.locator("#chips button").nth(1).click(); await s.page.waitForTimeout(200);
+  var some = await shown(), address = s.page.url();
+  t.ok(some > 0 && some < all && /\?type=/.test(address), "picking " + kind + " should narrow the gallery and put the choice in the address");
+  await s.page.goto(address); await s.page.waitForTimeout(500);
+  t.ok(await shown() === some && await s.page.locator("#chips button[aria-pressed='true']").textContent() === kind, "opening a filtered address should show the same filtered gallery");
+  await s.page.locator("#chips button").first().click(); await s.page.waitForTimeout(200);
+  t.ok(await shown() === all && !/\?/.test(s.page.url()), "All should show everything and clear the address");
+  await s.page.goto(BASE + "/design.html?type=%E0%A4%A"); await s.page.waitForTimeout(400);
+  t.ok(await shown() === all, "a broken filter in the address should just show everything");
   t.ok(!s.errors.length, s.errors.join("; "));
   await s.close();
 });
