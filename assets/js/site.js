@@ -1277,6 +1277,26 @@
         say(esc(hintPool[hintAt++ % hintPool.length] || "No hints today.")); return true;
       }
       /* ----- Small eggs ----- */
+      /* shutdown: a black screen, then the old orange line. Any key or a click starts the site again. */
+      if (v === "shutdown" || v === "shut down" || v === "poweroff" || v === "halt") {
+        say("Shutting down...");
+        var pwrOff = document.createElement("button"); pwrOff.type = "button"; pwrOff.className = "wipe off";
+        pwrOff.setAttribute("aria-label", "It's now safe to turn off your computer. Press any key to start again.");
+        pwrOff.innerHTML = "<span>Kwame OS is shutting down...</span>";
+        var pwrSafe = function () { if (pwrOff.parentNode) pwrOff.innerHTML = "<b>It's now safe to turn off<br>your computer.</b><small>" + (phone.matches ? "Tap to start again." : "Click or press any key to start again.") + "</small>"; };
+        var pwrBack = function () {
+          if (!pwrOff.parentNode) return;
+          pwrOff.remove(); document.removeEventListener("keydown", pwrKey, true);
+          say("Welcome back."); if (!phone.matches) $("#ti").focus();
+        };
+        var pwrKey = function (e) { e.preventDefault(); e.stopPropagation(); pwrBack(); };
+        setTimeout(function () {
+          document.body.appendChild(pwrOff); pwrOff.focus();
+          document.addEventListener("keydown", pwrKey, true); pwrOff.addEventListener("click", pwrBack);
+          if (reduce) pwrSafe(); else setTimeout(pwrSafe, 1400);
+        }, 500);
+        return true;
+      }
       if (v === "top" || v === "htop") { say("PID  COMMAND                    CPU\n  1  coffee.exe                 98%\n  2  afrofuturism-reading-list  40%\n  3  roadmap                    12%"); return true; }
       var dice = /^roll(?: (\d*)d(\d+)([+-]\d+)?)?$/.exec(v);
       if (dice || /^roll /.test(v)) {

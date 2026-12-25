@@ -212,6 +212,23 @@ check("computer: windows drag, minimize, and come back", async function (t) {
   t.ok(await s.page.locator(".termwin").isVisible(), "the taskbar button did not bring the terminal back");
   await s.close();
 });
+check("computer: shutdown shows the old orange line, and any key starts the site again", async function (t) {
+  var s = await open("computer"); await s.go("index.html"); await s.page.waitForTimeout(900);
+  t.ok(/Shutting down/.test(await say(s.page, "shutdown")), "shutdown should say it is shutting down");
+  await s.page.waitForTimeout(800);
+  t.ok(await s.page.locator(".wipe.off").isVisible() && await s.page.evaluate(function () { return document.activeElement.className; }) === "wipe off", "shutdown should cover the screen and take the keyboard");
+  await s.page.waitForTimeout(1600);
+  t.ok(/safe to turn off/.test(await s.page.locator(".wipe.off").textContent()) && await css(s.page, ".wipe.off b", "color") === "rgb(255, 154, 46)", "the orange line should show after a moment");
+  var cover = await s.page.locator(".wipe.off").boundingBox();
+  t.ok(cover.width === 1280 && cover.height >= 700, "the screen should be covered edge to edge, and was " + cover.width + " by " + cover.height);
+  await s.page.keyboard.press("Space"); await s.page.waitForTimeout(200);
+  t.ok(await s.page.locator(".wipe").count() === 0 && await s.page.evaluate(function () { return document.activeElement.id; }) === "ti", "a key should start the site again and return to the terminal");
+  t.ok(/Welcome back/.test(await s.page.locator("#tout").textContent()), "the terminal should say welcome back");
+  await say(s.page, "shutdown"); await s.page.waitForTimeout(800); await s.page.mouse.click(400, 300); await s.page.waitForTimeout(200);
+  t.ok(await s.page.locator(".wipe").count() === 0, "a click should start the site again too");
+  t.ok(!s.errors.length, s.errors.join("; "));
+  await s.close();
+});
 check("computer: a window moves with Shift and the arrow keys", async function (t) {
   var s = await open("computer"); await s.go("index.html"); await s.page.waitForTimeout(900);
   var where = function () { return s.page.evaluate(function () { var w = document.querySelector('.desk .win[aria-label="Services"]'); return [w.offsetLeft, w.offsetTop]; }); };
