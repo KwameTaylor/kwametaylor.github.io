@@ -702,6 +702,8 @@
     /* While locked, nothing behind the lock screen takes the keyboard or a screen reader */
     var behind = function (on) { [].forEach.call(document.body.children, function (c) { if (c !== lk && c.tagName !== "SCRIPT") c.inert = on; }); };
     var unlock = function () {
+      /* a short buzz where the phone can make one (Android; iPhones stay silent) */
+      if (navigator.vibrate && document.body.classList.contains("locked")) try { navigator.vibrate(12); } catch (e) {}
       try { sessionStorage.setItem("unlocked", "1"); } catch (e) {}
       lk.style.transform = ""; document.body.classList.remove("locked"); tint();
       lk.setAttribute("aria-hidden", "true"); lk.inert = true; behind(false);
@@ -991,6 +993,11 @@
       if (/^(dysentery|oregon trail|ford the river|caulk the wagon)$/.test(v)) { say(v === "ford the river" ? "You attempt to ford the river. Kwame's résumé floats. Your oxen do not." : v === "caulk the wagon" ? "You caulk the wagon and float across. Kwame approves of this process improvement." : "You have died of dysentery.\n\nHere lies a visitor. Should have typed open contact."); return true; }
       if (v === "fizzbuzz" || v === "fizz buzz") { var fb = []; for (var i = 1; i <= 15; i++) fb.push(i % 15 ? i % 5 ? i % 3 ? i : "Fizz" : "Buzz" : "FizzBuzz"); say(fb.join("\n") + "\n\nHired? Type open contact."); return true; }
       if (v === "motherlode" || v === "rosebud" || v === "kaching") { say(v === "motherlode" ? "Cheat activated. §50,000 Simoleons added to your household funds.\nKwame's rates are unchanged." : "Cheat activated. §1,000 Simoleons added. Try motherlode."); return true; }
+      if (v === "controls" || v === "control center" || v === "control centre" || v === "settings") {
+        if (phone.matches) { say("Opening the controls. Next time, pull down from the top right corner."); setTimeout(function () { ccSet(true); }, 250); }
+        else say("The Control Center lives on the phone. Open this site on one and pull down from the top right corner. Here, the Dark button and the Swatches window do the same job.");
+        return true;
+      }
       if (v === "snow" || v === "let it snow" || v === "snow on") { snow(true); say("It never snows in Los Angeles. Except here, December 22 to 29. Type snow off to melt it."); return true; }
       if (v === "snow off" || v === "melt" || v === "no snow") { snow(false); say("Melted. Back to 72 and sunny."); return true; }
       if (v === "exit" || v === "quit" || /^(ok |okay |thanks |thank you )?(bye|goodbye|good bye|bye bye|see ya|see you|see you later|cya|later)( kwame| now| for now)?[.!]*$/.test(v)) {
@@ -1102,6 +1109,57 @@
       flakeLayer(document.body, phone.matches ? 70 : 150);
       if (phone.matches) flakeLayer($(".lockscr"), 50);
     };
+    /* Control Center, on the phone's home screen: pull down from the top right corner. Every control in it
+       also lives somewhere else (the Menu, the lock button, Swatches, the terminal), so it is a shortcut. */
+    var cc = document.createElement("div"); cc.className = "cc"; cc.id = "cc";
+    var ccIcon = function (d) { return '<i aria-hidden="true"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + d + "</svg></i>"; };
+    cc.innerHTML = '<div class="win ccp" role="dialog" aria-label="Controls">' +
+      '<button type="button" class="cct" id="ccdark" aria-pressed="false">' + ccIcon('<circle cx="10" cy="10" r="7"/><path d="M10 3a7 7 0 0 0 0 14z" fill="currentColor"/>') + "<span>Dark</span></button>" +
+      '<button type="button" class="cct" id="ccsnow" aria-pressed="false">' + ccIcon('<path d="M10 2.5v15M3.5 6.2l13 7.6M3.5 13.8l13-7.6M10 5.5L8 3.8M10 5.5l2-1.7M10 14.5l-2 1.7M10 14.5l2 1.7"/>') + "<span>Snow</span></button>" +
+      '<button type="button" class="cct" id="cclock">' + ccIcon('<rect x="4" y="9" width="12" height="9" rx="1.5"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/>') + "<span>Lock</span></button>" +
+      '<button type="button" class="cct" id="ccterm"><i aria-hidden="true" class="mono">&gt;_</i><span>Terminal</span></button>' +
+      '<div class="ccsw" role="group" aria-label="Accent color">' + colors.map(function (c) { return '<button type="button" style="--c:' + c[0] + '" data-c="' + c[0] + '" aria-label="' + c[1] + '"></button>'; }).join("") + "</div></div>";
+    document.body.appendChild(cc);
+    var ccBack = null;
+    var ccSync = function () {
+      $("#ccdark").setAttribute("aria-pressed", isDark()); $("#ccsnow").setAttribute("aria-pressed", snowOn);
+      $$(".ccsw button", cc).forEach(function (b) { var twin = $('#sw button[data-c="' + b.dataset.c + '"]'); b.setAttribute("aria-pressed", !!twin && twin.getAttribute("aria-pressed") === "true"); });
+    };
+    var ccSet = function (on) {
+      if (on === cc.classList.contains("on")) return;
+      if (on && (!phone.matches || document.body.classList.contains("locked"))) return;
+      cc.classList.toggle("on", on);
+      if (on) { ccBack = document.activeElement; ccSync(); $("#ccdark").focus(); }
+      else if (ccBack && ccBack.focus) ccBack.focus();
+    };
+    cc.addEventListener("click", function (e) {
+      if (e.target === cc) { ccSet(false); return; }
+      var b = e.target.closest("button"); if (!b) return;
+      if (b.id === "ccdark") { if (themeBtn) themeBtn.click(); lk.classList.toggle("dk", isDark()); }
+      else if (b.id === "ccsnow") snow(!snowOn);
+      else if (b.id === "cclock") { ccBack = null; ccSet(false); lockAgain(); return; }
+      else if (b.id === "ccterm") { ccBack = null; ccSet(false); openSheet($('.desk .win[aria-label="Terminal"]')); return; }
+      else if (b.dataset.c) { var twin = $('#sw button[data-c="' + b.dataset.c + '"]'); if (twin) twin.click(); }
+      ccSync();
+    });
+    addEventListener("keydown", function (e) { if (e.key === "Escape" && cc.classList.contains("on")) { e.stopImmediatePropagation(); ccSet(false); } }, true);
+    if (phone.addEventListener) phone.addEventListener("change", function () { ccSet(false); });
+    /* the pull: start on the right half of the top bar and drag down */
+    if (bar) {
+      var cy = null, ccPulled = false;
+      bar.addEventListener("pointerdown", function (e) { cy = phone.matches && e.clientX > innerWidth / 2 ? e.clientY : null; ccPulled = false; });
+      bar.addEventListener("pointermove", function (e) { if (cy !== null && e.clientY - cy > 26) { cy = null; ccPulled = true; ccSet(true); } });
+      var pullEnd = function () { cy = null; setTimeout(function () { ccPulled = false; }, 350); };
+      bar.addEventListener("pointerup", pullEnd); bar.addEventListener("pointercancel", pullEnd);
+      /* a pull that began on the Menu or lock button should not also press it */
+      bar.addEventListener("click", function (e) { if (ccPulled && e.isTrusted) { ccPulled = false; e.preventDefault(); e.stopPropagation(); } }, true);
+    }
+    /* and a push back up closes it */
+    var py = null, panel = $(".ccp", cc);
+    panel.addEventListener("pointerdown", function (e) { py = e.clientY; });
+    panel.addEventListener("pointermove", function (e) { if (py !== null && py - e.clientY > 30) { py = null; ccSet(false); } });
+    panel.addEventListener("pointerup", function () { py = null; }); panel.addEventListener("pointercancel", function () { py = null; });
+
     var md = new Date().toLocaleDateString("en-US", { timeZone: "America/Los_Angeles", month: "numeric", day: "numeric" }).split("/");
     if (+md[0] === 12 && +md[1] >= 22 && +md[1] <= 29) snow(true);
 

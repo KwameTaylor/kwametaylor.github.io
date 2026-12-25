@@ -445,6 +445,7 @@ body.snowing .lockscr .nt { position: relative; }
 @keyframes turn { to { rotate: 360deg; } }
 
 /* rm -rf / : a fake wipe */
+.cc { display: none; }
 .wipe { position: fixed; inset: 0; z-index: 200; background: #000; color: #efede7; display: grid; place-items: center; font: 15px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
 
 .slot .hint { grid-column: 1 / 3; font-size: 14px; color: var(--mute); }
@@ -524,6 +525,21 @@ body.snowing .lockscr .nt { position: relative; }
   .menubtn { display: flex; align-items: center; gap: 7px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); font: italic 16px/1 var(--serif); padding: 6px 10px; cursor: pointer; }
   .menubtn i { width: 14px; height: 10px; background: linear-gradient(currentColor, currentColor) 0 0 / 100% 1.5px no-repeat, linear-gradient(currentColor, currentColor) 0 50% / 100% 1.5px no-repeat, linear-gradient(currentColor, currentColor) 0 100% / 100% 1.5px no-repeat; }
   .menubtn[aria-expanded="true"] { background: var(--sel); color: var(--on-sel); border-color: var(--on-sel); }
+  /* Control Center: a rounded panel that drops from the top right corner of the home screen */
+  body[data-page="home"] .bar { touch-action: none; }
+  .cc { display: block; position: fixed; inset: 0; z-index: 85; background: rgba(17, 17, 17, .3); opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .cc.on { opacity: 1; pointer-events: auto; }
+  .ccp { position: absolute; top: calc(8px + env(safe-area-inset-top, 0px)); right: 10px; width: min(304px, calc(100% - 20px)); display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px; border-radius: 22px; box-shadow: 4px 4px 0 var(--shadow); transform: translateY(-18px) scale(.96); transform-origin: 100% 0; transition: transform .25s cubic-bezier(.2, .8, .2, 1); touch-action: none; }
+  .cc.on .ccp { transform: none; }
+  .cct { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 16px; background: none; color: inherit; font: 16px/1.1 var(--serif); text-align: left; cursor: pointer; }
+  .cct i { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border: 1.5px solid var(--line); border-radius: 50%; font-style: normal; background: var(--win); color: var(--win-ink); }
+  .cct i.mono { font: 600 13px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  .cct[aria-pressed="true"] { background: var(--sel); color: var(--on-sel); }
+  .cct:active { transform: translate(1px, 1px); }
+  .ccsw { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; padding: 11px 12px; border: 1.5px solid var(--line); border-radius: 16px; }
+  .ccsw button { width: 32px; height: 32px; padding: 0; border: 1.5px solid var(--line); border-radius: 50%; background: var(--c); cursor: pointer; }
+  .ccsw button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--win), 0 0 0 4px var(--line); }
+  .cct:focus-visible, .ccsw button:focus-visible { outline: 2px solid var(--line); outline-offset: 2px; }
   .msheet { display: block; position: fixed; inset: 0; z-index: 80; background: rgba(17, 17, 17, .35); opacity: 0; pointer-events: none; transition: opacity .2s; }
   .msheet.on { opacity: 1; pointer-events: auto; }
   .msheet .win { position: absolute; left: 12px; right: 12px; top: calc(56px + env(safe-area-inset-top, 0px)); transform: translateY(-12px); transition: transform .25s cubic-bezier(.2, .8, .2, 1); }

@@ -166,8 +166,6 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 
 ## Phone
 
-- Control Center pulled down from the top right with theme, accent, and sound toggles.
-- Haptics via `navigator.vibrate` on the lock screen unlock (Android only; no-op on iOS).
 - App Library page that lists every "app" including hidden ones once discovered.
 - Notification grouping on the lock screen, with swipe to dismiss.
 - A Photos app showing the design work as a grid with the same pinch-to-zoom behavior as the native app.
@@ -314,6 +312,8 @@ December 24, 2026:
 - The `?v=` codes are set by `node tests/check.js --stamp` from the contents of each file, and an optional hook in `.githooks/` runs it before each commit. Not built: an Action that rewrites the codes on `main` by itself. That would mean a bot committing to `main`, which is Kwame's call.
 - The eight business card images have WebP copies beside the PNGs: 194 KB in place of 410 KB, with every pixel the same. Browsers that read WebP get those, and the rest get the PNGs. To change a card image, replace both files of that name.
 - Offline: after one visit the whole site opens with no signal, terminal included, so the home screen app works on a plane. `sw.js` saves a copy of each page and always prefers the network when there is one, so nobody is shown an old version. A page that was never saved gets `offline.html`: "No signal." Not tested in Safari or on a real phone yet. Still open from the original idea: the No signal page is plain, not drawn as a disconnected desktop, and it has no terminal of its own (it sends people to the home page for that).
+- Phone Control Center: pull down from the top right corner of the home screen for dark mode, snow, lock, the terminal, and the accent colors. Pushing it up, tapping outside it, or Escape closes it, and the terminal command `controls` opens it. No sound toggle, because the site has no sound yet.
+- A short buzz on unlocking the phone lock screen, on phones that can make one (Android; iPhones stay silent).
 - The Newsreader font is served from the site (`assets/fonts`, Latin and extended Latin), with `font-display: swap` and a preload on every page. No page asks Google for anything now.
 
 Not checked yet, and worth a few minutes on real devices: Safari on an iPhone (everything was tested in Chromium only), the share sheet behind "Send myself the link," and how a real link preview looks on LinkedIn and in Messages.

@@ -77,6 +77,8 @@ Only `name` and `text` are required. Without `link` the page says a link is comi
 
 **The terminal's keyboard on phones.** On a phone the terminal draws its own keyboard inside its sheet, so the phone's keyboard never slides up over the page. The keyboard button at the end of the prompt line switches to the phone's keyboard for anyone who prefers it. The keys are the `layers` list in `assets/js/site.js`.
 
+**The phone's Control Center.** On the phone home screen, pulling down from the top right corner opens a small panel: dark mode, snow, lock, the terminal, and the accent colors. Everything in it can also be reached another way (the Menu, the lock button, Swatches, the terminal), so nobody needs to know the gesture. To add or remove a tile, search `assets/js/site.js` for `Control Center`.
+
 **Add a terminal hint.** Edit `tips` (lines like "Try: fig") or `secrets` (what `cat .secrets` lists).
 
 **Add a terminal command.** New commands are code, in `assets/js/site.js`. Search for `if (v === "exit"` and add a line above it:
@@ -89,7 +91,7 @@ if (v === "hello") { say("Hi there."); return true; }
 
 ### Every terminal command
 
-Built in: `help`, `ls`, `ls -a`, `clear`, `cat .secrets` (also `less`, `more`, `head`, `tail`, `bat`), `open` plus a page name (`open contact`), `nano`, `vim`, `exit`, `quit` (also `bye`, `goodbye`, and `see you later`). Any question that matches a `facts` key also works. Each service can also be asked about by name ("what's included in spreadsheet cleanup"); those answers are built from the `services` list, so editing a service updates its answer.
+Built in: `help`, `ls`, `ls -a`, `clear`, `cat .secrets` (also `less`, `more`, `head`, `tail`, `bat`), `open` plus a page name (`open contact`), `nano`, `vim`, `exit`, `quit` (also `bye`, `goodbye`, and `see you later`), `controls` (also `control center` and `settings`: on a phone it opens the Control Center). Any question that matches a `facts` key also works. Each service can also be asked about by name ("what's included in spreadsheet cleanup"); those answers are built from the `services` list, so editing a service updates its answer.
 
 Hidden: `fig` (or `figure`), `rickroll`, `draw`, `save`, `kern`, `comic sans` (then `y` or `n`; `serif` undoes it), `coffee` (also `brew`, `make coffee`), `check email`, `rm -rf /`, `sudo hire kwame`, `xyzzy`, `fizzbuzz`, `motherlode`, `rosebud`, `kaching`, `dysentery`, `oregon trail`, `ford the river`, `caulk the wagon`, `its time to duel`, `trogdor` (or `burninate`), `homestar`, `homsar`, `strong bad`, `sbemail`, `the cheat`, `fhqwhgads`, `everybody everybody`, `consummate v`, `afrofuturism`, `sun ra`, `octavia`, `parable`, `snow` (and `snow off`).
 
