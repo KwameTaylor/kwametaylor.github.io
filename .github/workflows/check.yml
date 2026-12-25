@@ -4,6 +4,7 @@
 # The second job opens the site in a real browser. See "Checks" in the README for how to run it yourself.
 # It also saves a picture of every page at every size. To see them: open the run on the Actions tab and
 # download "pictures-of-every-page" at the bottom. GitHub keeps each set for 14 days.
+# The third job scores the site with Lighthouse and writes the scores on the same page.
 name: Check the site
 
 on:
@@ -43,3 +44,14 @@ jobs:
           path: tests/browser/shots/
           retention-days: 14
           if-no-files-found: ignore
+
+  # Lighthouse scores for a slow phone: performance, accessibility, best practices, and search.
+  # They are written on the run's summary page. This job only reports. It can never mark a commit as failed.
+  scores:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v5
+      - name: Score five pages
+        run: node tests/scores.js

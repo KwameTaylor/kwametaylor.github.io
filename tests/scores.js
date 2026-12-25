@@ -1,0 +1,77 @@
+#!/usr/bin/env node
+/* Scores the site with Lighthouse, Google's page audit, the way a slow phone on a slow connection would
+   see it: performance, accessibility, best practices, and search (SEO), each out of 100.
+
+     node tests/scores.js              score the home page and four inner pages
+     node tests/scores.js about        score only about.html
+
+   It serves the site itself on a spare port and fetches Lighthouse with npx the first time, so it needs
+   an internet connection and Chrome. If Playwright is installed (see tests/browser/run.js), its Chrome
+   is used. This script only reports. It never fails a build, because the performance number moves a
+   few points from run to run. Accessibility, best practices, and search should stay at 100.
+
+   From December 22 through 29 the home page is scored with the snow falling, which costs a point or two. */
+"use strict";
+var fs = require("fs"), path = require("path"), http = require("http"), os = require("os"), cp = require("child_process");
+var ROOT = path.join(__dirname, "..");
+var TYPES = { html: "text/html; charset=utf-8", css: "text/css", js: "text/javascript", json: "application/json", webmanifest: "application/manifest+json", svg: "image/svg+xml", png: "image/png", jpg: "image/jpeg", webp: "image/webp", woff2: "font/woff2", txt: "text/plain; charset=utf-8", xml: "application/xml" };
+var server = http.createServer(function (req, res) {
+  var file = decodeURIComponent(req.url.split(/[?#]/)[0]);
+  if (file.slice(-1) === "/") file += "index.html";
+  var full = path.join(ROOT, file), status = 200;
+  if (full.indexOf(ROOT) !== 0 || !fs.existsSync(full) || fs.statSync(full).isDirectory()) { full = path.join(ROOT, "404.html"); status = 404; }
+  res.writeHead(status, { "Content-Type": TYPES[path.extname(full).slice(1)] || "application/octet-stream" });
+  fs.createReadStream(full).pipe(res);
+});
+
+var pages = ["index", "services", "projects", "about", "contact"];
+var only = process.argv[2];
+if (only) pages = pages.filter(function (p) { return p.indexOf(only.replace(/\.html$/, "")) > -1; });
+if (!pages.length) { console.error("No page matches \"" + only + "\". Try: index, services, projects, about, or contact."); process.exit(2); }
+
+var env = Object.assign({}, process.env);
+if (!env.CHROME_PATH) { try { env.CHROME_PATH = require("playwright").chromium.executablePath(); } catch (e) {} }
+var KINDS = [["performance", "Performance"], ["accessibility", "Accessibility"], ["best-practices", "Best practices"], ["seo", "Search"]];
+
+/* One page at a time. Lighthouse runs beside this script, not inside it, so the server above stays free to answer it. */
+var score = function (base, tmp, p) {
+  return new Promise(function (done) {
+    var out = path.join(tmp, p + ".json"), err = "";
+    var run = cp.spawn("npx", ["-y", "lighthouse", base + "/" + p + ".html", "--quiet", "--chrome-flags=--headless=new --no-sandbox", "--output=json", "--output-path=" + out], { env: env });
+    var timer = setTimeout(function () { err = "it took longer than four minutes"; run.kill(); }, 240000);
+    run.stderr.on("data", function (d) { err += d; });
+    run.on("error", function (e) { err += e.message; });
+    run.on("close", function () {
+      clearTimeout(timer);
+      var report = null;
+      try { report = JSON.parse(fs.readFileSync(out, "utf8")); } catch (e) {}
+      done({ page: p, report: report && report.categories ? report : null, why: err.trim().split("\n").slice(-1)[0] || "no report was written" });
+    });
+  });
+};
+server.listen(0, "127.0.0.1", async function () {
+  var base = "http://localhost:" + server.address().port, rows = [], notes = [];
+  var tmp = fs.mkdtempSync(path.join(os.tmpdir(), "scores-"));
+  for (var i = 0; i < pages.length; i++) {
+    var got = await score(base, tmp, pages[i]), p = got.page, report = got.report;
+    if (!report) { notes.push(p + ".html could not be scored: " + got.why); continue; }
+    rows.push([p + ".html"].concat(KINDS.map(function (k) { var c = report.categories[k[0]]; return c && c.score !== null ? String(Math.round(c.score * 100)) : "?"; })));
+    KINDS.slice(1).forEach(function (k) {
+      var c = report.categories[k[0]]; if (!c || c.score === 1 || c.score === null) return;
+      c.auditRefs.forEach(function (ref) { var a = report.audits[ref.id]; if (a && a.score !== null && a.score < 1 && ref.weight > 0) notes.push(p + ".html, " + k[1].toLowerCase() + ": " + a.title); });
+    });
+  }
+  server.close();
+  var head = ["Page"].concat(KINDS.map(function (k) { return k[1]; }));
+  var wide = head.map(function (h, i) { return Math.max(h.length, Math.max.apply(null, rows.map(function (r) { return r[i].length; }).concat([0]))); });
+  var line = function (r) { return r.map(function (c, i) { return i ? " ".repeat(wide[i] - c.length) + c : c + " ".repeat(wide[i] - c.length); }).join("   "); };
+  console.log(line(head)); rows.forEach(function (r) { console.log(line(r)); });
+  if (notes.length) { console.log("\nWorth a look:"); notes.forEach(function (n) { console.log("  " + n); }); }
+  /* On GitHub, the same table goes on the run's summary page */
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    var md = "### Lighthouse scores, phone on a slow connection\n\n| " + head.join(" | ") + " |\n|" + head.map(function (h, i) { return i ? " ---: |" : " --- |"; }).join("") + "\n" +
+      rows.map(function (r) { return "| " + r.join(" | ") + " |"; }).join("\n") + "\n" + (notes.length ? "\nWorth a look:\n\n" + notes.map(function (n) { return "- " + n; }).join("\n") + "\n" : "");
+    try { fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md); } catch (e) {}
+  }
+  process.exit(0);
+});

@@ -24,6 +24,7 @@ Plain HTML, CSS, and JavaScript. There is no build step: edit a file, commit, pu
 | `tests/terminal/` | Visitor questions for the terminal and the script that checks its answers. |
 | `tests/check.js` | Checks the site against the rules in this file, and sets the `?v=` codes. See "Checks" below. |
 | `tests/browser/run.js` | Opens the site in a real browser and uses it like a visitor would. See "Checks" below. |
+| `tests/scores.js` | Scores five pages with Lighthouse. It only reports. See "Checks" below. |
 | `.github/workflows/check.yml` | Tells GitHub to run the checks on every push. |
 | `.githooks/` | An optional step that runs the checks before each commit on your computer. |
 | `IDEAS.md` | Ideas not built yet, and a list of what has been. |
@@ -169,6 +170,8 @@ It takes about two minutes. To run part of it, add a word from a check's name: `
 To see how every page looks without opening each one, add `--shots`: `node tests/browser/run.js --shots` saves about 100 pictures into `tests/browser/shots/`, one for every page at every size in light and dark, plus the lock screen, the App Library, Maps, and the snow. Git ignores that folder.
 
 GitHub runs all of this, plus the terminal's test questions, on every push (`.github/workflows/check.yml`). A red X next to a commit means something failed; click it to read the list. The checks only read the repo. They never change it. Each run also keeps its set of pictures for 14 days: open the run on the Actions tab and download `pictures-of-every-page` at the bottom.
+
+A third script, `node tests/scores.js`, scores five pages with Lighthouse, Google's page audit, as a slow phone on a slow connection would see them: performance, accessibility, best practices, and search, each out of 100. GitHub runs it on every push and writes the table on the run's summary page (Actions tab, then the run). It only reports and never fails a push, because the performance number moves a few points between runs. The other three should stay at 100; if one drops, the script lists what to look at.
 
 To run the checks before every commit on your computer, turn on the hook once:
 
