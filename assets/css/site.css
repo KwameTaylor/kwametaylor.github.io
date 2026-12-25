@@ -886,6 +886,8 @@ body:not(.locked) .lockscr .flakes { display: none; }
   :root[data-theme="dark"], :root[data-theme="dark"] body.snowing { --mute: #d2cfc6; --rule: #8a877f; --dot: #55534e; --win-mute: #3d3d3d; --win-rule: #6a6a6a; }
 }
 
+.printall { display: none; }
+
 /* ===== Print =====
    Printing a page, or saving it as a PDF, gives a plain document: the words and pictures, always on
    white, without the menus, the toys, or the terminal. Links to other sites show their address. */
@@ -896,6 +898,8 @@ body:not(.locked) .lockscr .flakes { display: none; }
     --line: #111111; --chrome: #111111; --shadow: transparent; --rule: #cfcfcf; --photo: #ffffff; --photo-line: #111111; color-scheme: light;
   }
   html, body, body.snowing { background: #ffffff !important; --bg: #ffffff; --dot: transparent; }
+  /* the snow's night sky, which would otherwise print the top bar as a dark band */
+  :root body.snowing, :root:not([data-theme="light"]) body.snowing, :root[data-theme="dark"] body.snowing { --bg: #ffffff; --dot: transparent; --mute: #555555; }
   body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   * { animation: none !important; transition: none !important; }
 
@@ -928,6 +932,14 @@ body:not(.locked) .lockscr .flakes { display: none; }
   .rows button i { display: none; }
 
   /* Home: the name, the portrait, and the lists */
+  /* Projects: the whole list in place of the one project that was showing */
+  .panes:has(+ .printall) { display: none !important; }
+  .printall { display: block; padding: 4px 22px 10px; }
+  .printall article { padding: 14px 0; border-top: 1px solid #cfcfcf; break-inside: avoid; }
+  .printall article:first-child { border-top: 0; }
+  .printall .h { font-size: 24px; margin: 2px 0 6px; }
+  .printall .t { margin: 0; max-width: 62ch; }
+  .printall .lk { margin: 6px 0 0; }
   .desk { display: block !important; min-height: 0 !important; height: auto !important; }
   .desk .win { margin: 0 0 14px; }
   .desk .win.p { width: 60mm !important; }

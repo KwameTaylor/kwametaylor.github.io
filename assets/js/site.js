@@ -1569,6 +1569,12 @@
       }
       try { history.replaceState(null, "", "#" + slug(p.name)); } catch (e) {}
     };
+    /* For printing: every project in one list, since paper cannot click through them. Hidden on screens. */
+    $(".panes").insertAdjacentHTML("afterend", '<div class="printall">' + P.map(function (p) {
+      var words = (p.text || "").replace(/[^.!?]*will go here[.!?]?/gi, "").trim(), facts = [p.status, p.year, p.stack].filter(Boolean).join(" \u00b7 ");
+      return "<article>" + (facts ? '<p class="meta">' + esc(facts) + "</p>" : "") + '<h2 class="h">' + esc(p.name) + "</h2>" + (words ? '<p class="t">' + esc(words) + "</p>" : "") +
+        (p.link ? '<p class="lk"><a href="' + esc(p.link) + '">' + esc(p.linkLabel || linkName(p.link)) + "</a></p>" : "") + "</article>";
+    }).join("") + "</div>");
     var pl = arrowList(P.length, function (c, byKey) { show(c); if (byKey) btns[c].focus(); });
     btns.forEach(function (b, j) { b.addEventListener("click", function () { pl.go(j); }); });
     var pat = P.findIndex(function (p) { return "#" + slug(p.name) === location.hash; });

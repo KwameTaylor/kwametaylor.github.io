@@ -522,6 +522,16 @@ check("print: a plain document on white, even from dark mode", async function (t
   t.ok(await css(s.page, ".termwin", "display") === "none" && await css(s.page, ".taskbar", "display") === "none" && await css(s.page, ".bar .r", "display") === "none", "the terminal, the taskbar, and the buttons should not print");
   await s.go("services.html");
   t.ok(await s.page.locator("#rows .inc").first().isVisible() && await s.page.locator("#rows .inc").last().isVisible(), "every service should print with what it includes");
+  var snowy = await open("computer", { scheme: "dark", date: "2026-12-24T12:00:00-08:00" });
+  await snowy.page.emulateMedia({ media: "print", colorScheme: "dark" }); await snowy.go("index.html");
+  t.ok(await css(snowy.page, ".bar", "backgroundColor") === "rgb(255, 255, 255)" && await css(snowy.page, "body", "backgroundColor") === "rgb(255, 255, 255)", "on a snow day in dark mode the top bar should still print white, and was " + await css(snowy.page, ".bar", "backgroundColor"));
+  await snowy.close();
+  await s.go("projects.html");
+  t.ok(await s.page.locator(".printall article").count() === 7 && await s.page.locator(".printall article").last().isVisible() && !(await s.page.locator(".panes").isVisible()), "the Projects page should print every project, not only the one showing");
+  t.ok(!/will go here/.test(await s.page.locator(".printall").textContent()), "a placeholder description should not print");
+  await s.page.emulateMedia({ media: "screen" });
+  t.ok(!(await s.page.locator(".printall").isVisible()) && await s.page.locator(".panes").isVisible(), "on a screen the Projects page should look as it always has");
+  await s.page.emulateMedia({ media: "print", colorScheme: "dark" });
   await s.go("about.html");
   var photo = await s.page.locator(".photo img").boundingBox();
   t.ok(photo && photo.height < 400, "the portrait should print at a size that fits beside the words");
