@@ -19,7 +19,7 @@ Plain HTML, CSS, and JavaScript. There is no build step: edit a file, commit, pu
 | `thanks.html` | Shown after the contact form sends. |
 | `assets/css/site.css` | All styles. Colors and the typeface are the variables at the top. |
 | `assets/js/site.js` | Behavior: dragging windows, arrow keys, the theme switch, the form. |
-| `assets/img/` | Images. `card/` holds the business card: the front and seven backs, each as a `.png` and a smaller `.webp` copy. The portrait has two `.webp` copies as well (see "Change the portrait"). To change a card image, replace the `.png`, make a new `.webp` from it (any converter works, such as squoosh.app), and run `node tests/check.js --copies`. The checks fail until the copy matches. |
+| `assets/img/` | Images. `card/` holds the business card: the front and seven backs, each as a `.png` and a smaller `.webp` copy. The front also has `front-icon.webp`, 240 pixels wide, for the Card icon on the phone's home screen. The portrait has two `.webp` copies as well (see "Change the portrait"). To change a card image, replace the `.png`, make a new `.webp` from it (any converter works, such as squoosh.app), and run `node tests/check.js --copies`. The checks fail until the copy matches. |
 | `assets/fonts/` | The Newsreader typeface and its license. The site loads it from here, not from Google. |
 | `tests/terminal/` | Visitor questions for the terminal and the script that checks its answers. |
 | `tests/check.js` | Checks the site against the rules in this file, and sets the `?v=` codes. See "Checks" below. |

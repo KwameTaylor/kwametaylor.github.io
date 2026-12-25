@@ -14,7 +14,7 @@ var CACHE = "kwame-site-1";
 var PAGES = ["/", "/services.html", "/projects.html", "/design.html", "/about.html", "/contact.html", "/thanks.html", "/404.html", "/offline.html"];
 var FILES = [
   "/favicon.svg", "/apple-touch-icon.png", "/site.webmanifest", "/humans.txt",
-  "/assets/img/icon-192.png", "/assets/img/icon-512.png", "/assets/img/portrait-480.webp", "/assets/img/portrait.webp", "/assets/img/card/front.webp",
+  "/assets/img/icon-192.png", "/assets/img/icon-512.png", "/assets/img/portrait-480.webp", "/assets/img/portrait.webp", "/assets/img/card/front.webp", "/assets/img/card/front-icon.webp",
   "/assets/fonts/newsreader-latin.woff2", "/assets/fonts/newsreader-italic-latin.woff2"
 ];
 var WAIT = 5000;

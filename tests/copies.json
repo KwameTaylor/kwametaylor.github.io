@@ -40,6 +40,10 @@
     "assets/img/portrait.webp": {
       "from": "assets/img/portrait.jpg",
       "fingerprint": "6bc0fc590cc8ae1a4b4d80a07fc135c8e1176c4f"
+    },
+    "assets/img/card/front-icon.webp": {
+      "from": "assets/img/card/front.png",
+      "fingerprint": "7234cdba16e76b9a8ab9c7e7abfce361b27e9bf1"
     }
   }
 }
