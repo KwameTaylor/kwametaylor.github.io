@@ -435,7 +435,8 @@
       if (reader !== "cat") { w = ["cat", w[w.length - 1] === w[0] ? "" : w[w.length - 1]]; }
       /* ls projects and cat projects/<name> are answered with the other commands, further down */
       if (/^(ls projects\/?|(cat|less|more|head|tail|bat) projects\/.+)$/i.test(v) && egg(v)) { /* answered */ }
-      else if (w[0] === "help") say("This is Kwame's " + place() + ". Ask me about them in plain words, for example: what did Kwame do at GiveDirectly? What do they build? Commands: ls, open &lt;page&gt;, clear.");
+      else if (/^(help (--all|-a|all)|man|commands)$/i.test(v)) say("<b>Ask</b>\nAnything about Kwame, in plain words\n<b>Pages</b>\nls, open &lt;page&gt;, cd &lt;page&gt;, tree, pwd\n<b>Files</b>\nls -a, cat humans.txt, ls projects,\ncat projects/&lt;name&gt;\n<b>Clock</b>\ndate, cal\n<b>Look</b>\ntheme dark, theme light, color &lt;name&gt;,\ncard, controls\n<b>Shell</b>\nhistory, !!, !3, echo, env, clear, exit\n<b>Keys</b>\nUp and down: earlier commands\nTab: finish a word\n<b>Hidden</b>\nA good many. cat .secrets names a few.");
+      else if (w[0] === "help") say("This is Kwame's " + place() + ". Ask me about them in plain words, for example: what did Kwame do at GiveDirectly? What do they build? Commands: ls, open &lt;page&gt;, clear. For the rest, type help --all.");
       else if (w[0] === "ls" && (w[1] === "-a" || w[1] === "-la" || w[1] === "-al")) say(".  ..  .secrets  " + pages.map(function (p) { return p + ".html"; }).join("  ") + "  humans.txt");
       else if (w[0] === "ls") say(pages.map(function (p) { return p + ".html"; }).join("  ") + "  humans.txt");
       else if (/^(nano|vim|vi|emacs|edit)$/.test(w[0])) say(esc(w[0]) + ": " + esc(w[1] || "file") + " is read-only. You can look, but you can't touch.");

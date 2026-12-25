@@ -108,6 +108,8 @@ var css = function (page, selector, prop) { return page.evaluate(function (a) { 
 check("computer: the terminal answers", async function (t) {
   var s = await open("computer"); await s.go("index.html");
   t.ok(/Commands: ls/.test(await say(s.page, "help")), "help did not list the commands");
+  var all = await say(s.page, "help --all");
+  t.ok(/cat projects\/<name>/.test(all) && /theme dark/.test(all) && /Tab: finish a word/.test(all) && !/trogdor|neofetch|rickroll/.test(all), "help --all should list every built-in command and no hidden one: " + all);
   t.ok(/services\.html/.test(await say(s.page, "ls")), "ls did not list the pages");
   await say(s.page, "cat humans.txt"); await s.page.waitForTimeout(400);
   t.ok(/Design and code: Kwame V\. Taylor/.test(await s.page.evaluate(function () { return document.querySelector("#tout").lastElementChild.textContent; })), "cat humans.txt did not print the file");
