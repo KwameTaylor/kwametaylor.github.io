@@ -99,6 +99,8 @@ check("computer: the terminal answers", async function (t) {
   var s = await open("computer"); await s.go("index.html");
   t.ok(/Commands: ls/.test(await say(s.page, "help")), "help did not list the commands");
   t.ok(/services\.html/.test(await say(s.page, "ls")), "ls did not list the pages");
+  await say(s.page, "cat humans.txt"); await s.page.waitForTimeout(400);
+  t.ok(/Design and code: Kwame V\. Taylor/.test(await s.page.evaluate(function () { return document.querySelector("#tout").lastElementChild.textContent; })), "cat humans.txt did not print the file");
   t.ok(/program manager/i.test(await say(s.page, "what does Kwame do")), "a plain question did not get the introduction");
   t.ok(await css(s.page, "#asks", "display") === "none", "the question buttons should only show on phones");
   t.ok(!s.errors.length, s.errors.join("; "));

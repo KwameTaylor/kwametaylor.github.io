@@ -14,6 +14,7 @@ Plain HTML, CSS, and JavaScript. There is no build step: edit a file, commit, pu
 | `services.html`, `projects.html`, `design.html`, `contact.html` | Page frames. Their lists are filled from `content.js`. |
 | `404.html` | Shown for addresses that do not exist. |
 | `offline.html` | "No signal." Shown when a visitor has no connection and asks for a page their device has not saved. |
+| `humans.txt` | Credits: who made the site and with what. The terminal prints it with `cat humans.txt`. Edit it like any text file. |
 | `sw.js` | Saves a copy of the site on each visitor's device so it opens with no signal. See "Offline" below. |
 | `thanks.html` | Shown after the contact form sends. |
 | `assets/css/site.css` | All styles. Colors and the typeface are the variables at the top. |
@@ -92,7 +93,7 @@ if (v === "hello") { say("Hi there."); return true; }
 
 ### Every terminal command
 
-Built in: `help`, `ls`, `ls -a`, `clear`, `cat .secrets` (also `less`, `more`, `head`, `tail`, `bat`), `open` plus a page name (`open contact`), `nano`, `vim`, `exit`, `quit` (also `bye`, `goodbye`, and `see you later`), `controls` (also `control center` and `settings`: on a phone it opens the Control Center). Any question that matches a `facts` key also works. Each service can also be asked about by name ("what's included in spreadsheet cleanup"); those answers are built from the `services` list, so editing a service updates its answer.
+Built in: `help`, `ls`, `ls -a`, `clear`, `cat .secrets` and `cat humans.txt` (also `less`, `more`, `head`, `tail`, `bat`), `open` plus a page name (`open contact`), `nano`, `vim`, `exit`, `quit` (also `bye`, `goodbye`, and `see you later`), `controls` (also `control center` and `settings`: on a phone it opens the Control Center). Any question that matches a `facts` key also works. Each service can also be asked about by name ("what's included in spreadsheet cleanup"); those answers are built from the `services` list, so editing a service updates its answer.
 
 Hidden: `fig` (or `figure`), `rickroll`, `draw`, `save`, `kern`, `comic sans` (then `y` or `n`; `serif` undoes it), `coffee` (also `brew`, `make coffee`), `check email`, `rm -rf /`, `sudo hire kwame`, `xyzzy`, `fizzbuzz`, `motherlode`, `rosebud`, `kaching`, `dysentery`, `oregon trail`, `ford the river`, `caulk the wagon`, `its time to duel`, `trogdor` (or `burninate`), `homestar`, `homsar`, `strong bad`, `sbemail`, `the cheat`, `fhqwhgads`, `everybody everybody`, `consummate v`, `afrofuturism`, `sun ra`, `octavia`, `parable`, `snow` (and `snow off`).
 

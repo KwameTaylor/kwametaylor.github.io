@@ -1,0 +1,17 @@
+/* TEAM */
+Design and code: Kwame V. Taylor, PMP
+Role: Technical program manager and designer
+Location: Los Angeles, CA
+Contact: https://kwametaylor.github.io/contact.html
+LinkedIn: https://www.linkedin.com/in/kwame-v-taylor
+GitHub: https://github.com/KwameTaylor
+
+/* SITE */
+Built with: HTML, CSS, and JavaScript. No frameworks and no build step.
+Typeface: Newsreader, by Production Type (SIL Open Font License)
+Hosted on: GitHub Pages
+Tracking: none
+
+/* THANKS */
+Homestar Runner, The Oregon Trail, The Sims, and Afrofuturism.
+Ask the terminal about any of them.

@@ -227,7 +227,6 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - Convert the remaining images to AVIF/WebP with `<picture>` fallbacks: the portrait (147 KB JPG) is the one left. The share image (`assets/img/share.png`) should stay a PNG or JPG, since link previews do not all read WebP. The card images are done.
 - A designed share image for each page. Every page now has link preview tags, but they all use one image of the desktop.
 - JSON-LD structured data: a ProfessionalService schema for the services page. The Person schema, with its LinkedIn and GitHub links, is on the home page.
-- A `humans.txt` crediting Kwame, and listing the inspirations. Then the terminal's `cat humans.txt` reads it.
 - A `security.txt` (minor, but fun for a technical person's site; only include a contact method Kwame is comfortable publishing, which per the README probably means the contact page URL rather than an email).
 - Put the terminal on the 404 page ("Page not found. Try `ls`."). The page itself was checked at a deep address on December 17, 2026: its styles, scripts, and every link use paths from the site root, so it works at any depth.
 - A Content Security Policy via meta tag, now that the site is mostly self-contained. The rickroll and YouTube embeds need allowances.
@@ -314,6 +313,7 @@ December 24, 2026:
 - Phone Control Center: pull down from the top right corner of the home screen for dark mode, snow, lock, the terminal, and the accent colors. Pushing it up, tapping outside it, or Escape closes it, and the terminal command `controls` opens it. No sound toggle, because the site has no sound yet.
 - A short buzz on unlocking the phone lock screen, on phones that can make one (Android; iPhones stay silent).
 - `tests/browser/run.js`: 25 checks that open the site in a real browser (Chrome's) and use it. Every page at five screen sizes in light and dark, the terminal, dragging and minimizing windows, the phone's lock screen, apps, keyboard, menu, and Control Center, the contact form against a stand-in, the snow dates, and the site with no signal. One check holds the phone design rule: rounded on the home screen, square once something is opened. GitHub runs it on every push. Not built: screenshots saved per commit for comparing by eye.
+- `humans.txt` credits Kwame, the typeface, and the things the terminal nods to, and `cat humans.txt` prints it. The list of inspirations is short and is Kwame's to extend.
 - The Newsreader font is served from the site (`assets/fonts`, Latin and extended Latin), with `font-display: swap` and a preload on every page. No page asks Google for anything now.
 
 Not checked yet, and worth a few minutes on real devices: Safari on an iPhone (everything was tested in Chromium only), the share sheet behind "Send myself the link," and how a real link preview looks on LinkedIn and in Messages.
