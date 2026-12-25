@@ -594,7 +594,7 @@
       noteWaiting = false;
       try { sessionStorage.setItem("deskNote", "1"); } catch (e) {}
       var n = document.createElement("section"); n.className = "phnote nt"; n.setAttribute("role", "status"); n.setAttribute("aria-label", "A note about this site");
-      n.innerHTML = "<header><i>" + (S.portrait ? '<img src="' + esc(S.portrait) + '" alt="">' : "K") + "</i>Kwame V. Taylor<em>now</em></header><b>Best on a computer</b>" +
+      n.innerHTML = "<header><i>" + (S.portrait ? '<img src="' + esc(S.portrait) + '" width="40" height="40" alt="">' : "K") + "</i>Kwame V. Taylor<em>now</em></header><b>Best on a computer</b>" +
         "<p>You're on the phone version. On a computer this site is a full desktop, with windows to drag, a bigger terminal, and more hidden in it.</p>" +
         '<div class="acts"><button type="button" data-n="send">Send myself the link</button><button type="button" data-n="ok">Got it</button></div>';
       document.body.appendChild(n);
@@ -652,7 +652,7 @@
       '<div class="wdg w-svc"><h3><span>Services</span><a href="services.html">All ' + SV.length + " →︎</a></h3>" + homeSvc.map(function (s) { return '<a class="s" href="services.html#' + slug(s.name) + '">' + esc(s.name) + "</a>"; }).join("") + "</div>" +
       '<a class="wdg w-proj" href="projects.html"><h3><span>Projects</span><span>All ' + P.length + " →︎</span></h3><p>" + P.slice(0, 2).map(function (p) { return "<span>" + esc(p.name) + "</span>"; }).join("") + (P.length > 2 ? "<em>+ " + (P.length - 2) + " more</em>" : "") + "</p></a>" +
       '<span class="plabel">Extras</span>';
-    var TOYS = [["Terminal", "i-term", "&gt;_"], ["Business card", "i-card", '<picture><source srcset="assets/img/card/front.webp" type="image/webp"><img src="assets/img/card/front.png" alt=""></picture>'], ["Swatches", "i-sw", ""], ["Save file", "i-svg", '<svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h15l3 3v15H5z"/><path d="M9 5v6h9V5"/><rect x="8.5" y="15" width="11" height="8"/></svg>']];
+    var TOYS = [["Terminal", "i-term", "&gt;_"], ["Business card", "i-card", '<picture><source srcset="assets/img/card/front.webp" type="image/webp"><img src="assets/img/card/front.png" width="852" height="480" alt=""></picture>'], ["Swatches", "i-sw", ""], ["Save file", "i-svg", '<svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h15l3 3v15H5z"/><path d="M9 5v6h9V5"/><rect x="8.5" y="15" width="11" height="8"/></svg>']];
     TOYS.forEach(function (t) {
       var w = $('.desk .win[aria-label="' + t[0] + '"]'); if (!w) return;
       var bt = document.createElement("button"); bt.type = "button"; bt.className = "ic " + t[1];
@@ -690,7 +690,7 @@
     var first = (S.phrases && S.phrases[0]) || "data models.";
     lk.innerHTML =
       '<div class="lk-time"><small id="lkdate"></small><b id="lktime"></b></div><div class="lk-notes">' +
-      '<button type="button" class="nt"><header><i>' + (S.portrait ? '<img src="' + esc(S.portrait) + '" alt="">' : "K") + "</i>Kwame V. Taylor<em>now</em></header><b>Hi, I'm Kwame.</b><p>Technical program manager and designer." + '</p><div class="more"><div class="tb">About</div><div class="bio">' + (S.portrait ? '<img src="' + esc(S.portrait) + '" alt="">' : "") + "<span>Technical program manager, PMP, in Los Angeles. I build programs, data systems, and tools, and I design logos and identities.</span></div><a class=\"go\" href=\"about.html\">About Kwame →︎</a></div></button>" +
+      '<button type="button" class="nt"><header><i>' + (S.portrait ? '<img src="' + esc(S.portrait) + '" width="40" height="40" alt="">' : "K") + "</i>Kwame V. Taylor<em>now</em></header><b>Hi, I'm Kwame.</b><p>Technical program manager and designer." + '</p><div class="more"><div class="tb">About</div><div class="bio">' + (S.portrait ? '<img src="' + esc(S.portrait) + '" alt="">' : "") + "<span>Technical program manager, PMP, in Los Angeles. I build programs, data systems, and tools, and I design logos and identities.</span></div><a class=\"go\" href=\"about.html\">About Kwame →︎</a></div></button>" +
       '<button type="button" class="nt"><header><i class="svg">' + dockIcons[0][2] + '</i>Services<em>' + SV.length + "</em></header><b>Freelance data and design work</b><p>" + homeSvc.slice(0, 3).map(function (s, i) { return esc(i ? s.name.charAt(0).toLowerCase() + s.name.slice(1) : s.name); }).join(", ") + (SV.length > 3 ? ", and " + (SV.length - 3) + " more" : "") + '.</p><div class="more"><div class="tb">Services</div>' + SV.map(function (s) { return '<a class="row" href="services.html#' + slug(s.name) + '"><span>' + esc(s.name) + "</span><span>→︎</span></a>"; }).join("") + '<a class="go" href="services.html">Open Services →︎</a></div></button>' +
       '<button type="button" class="nt"><header><i class="svg">' + dockIcons[1][2] + '</i>Projects<em>' + P.length + "</em></header><b>" + esc((P[0] || {}).name || "Projects") + "</b><p>Plus " + Math.max(0, P.length - 1) + ' more.</p><div class="more"><div class="tb">Projects</div>' + P.slice(0, 4).map(function (p) { return '<a class="row" href="projects.html#' + slug(p.name) + '"><span>' + esc(p.name) + "</span><span>→︎</span></a>"; }).join("") + '<a class="go" href="projects.html">Open Projects →︎</a></div></button>' +
       '<a class="nt" href="contact.html"><header><i class="svg">' + dockIcons[3][2] + '</i>Message</header><b>Say hello</b><p>Tap to write to Kwame.</p></a>' +
@@ -1087,7 +1087,7 @@
         var r = Math.random(), depth = r < .45 ? 0 : r < .82 ? 1 : 2, glyph = depth > 0 && Math.random() < .22;
         var size = glyph ? 15 + Math.round(Math.random() * 11) : [3, 5, 8][depth] + Math.round(Math.random() * [1, 2, 4][depth]);
         var dur = [20, 14, 9][depth] + Math.random() * [10, 6, 4][depth];
-        html += '<i class="d' + depth + (glyph ? " g" : "") + '" style="left:' + (Math.random() * 100).toFixed(1) + "%;--y:" + (Math.random() * 96).toFixed(1) + "%;--z:" + size + "px;--t:" + dur.toFixed(1) + "s;--o:-" + (Math.random() * dur).toFixed(1) + "s;--s:" + (2.5 + Math.random() * 3.5).toFixed(1) + "s;--w:" + (8 + Math.round(Math.random() * 22)) + 'px"><b></b></i>';
+        html += '<i class="d' + depth + (glyph ? " g" : "") + '" style="left:' + (Math.random() * 100).toFixed(1) + "%;--y:" + (Math.random() * 96).toFixed(1) + "%;--z:" + size + "px;--t:" + dur.toFixed(1) + "s;--o:-" + (Math.random() * dur).toFixed(1) + "s;--s:" + (2.5 + Math.random() * 3.5).toFixed(1) + "s;--w:" + (8 + Math.round(Math.random() * 22)) + 'px"></i>';
       }
       el.innerHTML = html; host.appendChild(el); flakeLayers.push(el);
     };
