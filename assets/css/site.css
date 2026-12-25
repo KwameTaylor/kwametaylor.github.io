@@ -844,6 +844,20 @@ body:not(.locked) .lockscr .flakes { display: none; }
 }
 
 
+/* ===== Confetti =====
+   One element a piece. Falling, drifting, and tumbling animate translate, transform, and rotate, so
+   they run together. Each piece is paper: a flat color with a thin ink edge, like the rest of the page. */
+.confetti { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 96; }
+.confetti i { position: absolute; top: -28px; width: var(--w); height: var(--h); background: var(--c); border: 1px solid #111111; opacity: 0;
+  animation: cfall var(--t) cubic-bezier(.25, .4, .6, 1) var(--d) both, cdrift calc(var(--t) / 2) ease-in-out var(--d) infinite alternate, ctumble var(--f) linear infinite; }
+.confetti i.o { border-radius: 50%; height: var(--w); }
+.confetti i.s { width: calc(var(--w) * .45); height: calc(var(--h) * 1.5); }
+@keyframes cfall { 0% { translate: 0 0; opacity: 1; } 88% { opacity: 1; } 100% { translate: 0 calc(100vh + 60px); opacity: 0; } }
+@keyframes cdrift { from { transform: translateX(calc(var(--x) * -1)); } to { transform: translateX(var(--x)); } }
+@keyframes ctumble { from { rotate: 1 .4 .2 var(--a); } to { rotate: 1 .4 .2 calc(var(--a) + 360deg); } }
+@media (prefers-reduced-motion: reduce) { .confetti { display: none; } }
+@media print { .confetti { display: none; } }
+
 /* ===== More contrast =====
    For visitors whose device is set to increase contrast: gray text and hairlines go darker (lighter in
    dark mode), and focus outlines go thicker. Nothing else about the design changes. */

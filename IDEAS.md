@@ -192,7 +192,7 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 
 ## Themes and visual
 
-- More seasonal themes that switch automatically by date (snow from December 22nd through 29th is built): New Year's Eve confetti or something similar (should be aestheically pleasing though), fall leaves in from October 20th through November 6th, a pride palette in June, a Juneteenth note, Halloween terminal eggs (`trick or treat`).
+- More seasonal themes that switch automatically by date (snow from December 22nd through 29th and New Year's confetti on December 31st and January 1st are built): fall leaves in from October 20th through November 6th, a pride palette in June, a Juneteenth note, Halloween terminal eggs (`trick or treat`).
 - An Afrofuturism theme: deep purple and gold, starfield wallpaper, a cosmic version of the window chrome. Unlock via `sun ra` or `space is the place`.
 - A retro theme: Windows 95 / Mac OS 9 inspired chrome in original art (beveled grey windows), unlock via `dial up`. Keep it as a homage, not an exact copy.
 - A terminal-green CRT theme with scanlines and slight curvature, for the terminal window only or the whole site.
@@ -309,6 +309,7 @@ December 24, 2026:
 - `humans.txt` credits Kwame, the typeface, and the things the terminal nods to, and `cat humans.txt` prints it. The list of inspirations is short and is Kwame's to extend.
 - The services page describes itself to search engines (JSON-LD, a ProfessionalService with each service as an offer). It is built from the `services` list in `content.js`, so there is nothing extra to keep up. Not yet run through Google's Rich Results Test.
 - An `.editorconfig`, so every editor saves the files the same way (two spaces, Unix line endings).
+- New Year's confetti. On December 31 and January 1, Los Angeles time, the home page throws confetti once per visit: paper in the six accent colors plus black, each piece with a thin ink edge like the rest of the page, tumbling down for about eight seconds. `confetti` in the terminal throws it any day. Visitors who ask for reduced motion get none.
 - More contrast when the device asks for it. With "Increase contrast" on (iPhone, Mac) or the matching setting elsewhere, gray text and hairlines go darker in light mode and lighter in dark mode, and focus outlines go thicker. Gray text goes from about 5 to 1 against white to about 11 to 1.
 - A print stylesheet. Printing any page, or saving it as a PDF, gives a plain document on white, even from dark mode: no menus, taskbar, toys, or terminal. About prints with the portrait beside the words, Services prints every service with what it includes, and links to other sites print their address. Still open: the Projects page prints only the project that is showing.
 - Fixed, found by looking through those pictures: the Services page was 8px wider than the smallest phones (320px wide), which pushed the tab bar partly off the screen. The browser test missed it because a phone browser zooms out to fit a page that is too wide. The test now measures against the screen itself.

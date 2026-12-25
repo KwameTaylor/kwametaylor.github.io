@@ -105,7 +105,7 @@ if (v === "hello") { say("Hi there."); return true; }
 
 Built in: `help`, `ls`, `ls -a`, `clear`, `cat .secrets` and `cat humans.txt` (also `less`, `more`, `head`, `tail`, `bat`), `open` plus a page name (`open contact`), `nano`, `vim`, `exit`, `quit` (also `bye`, `goodbye`, and `see you later`), `controls` (also `control center` and `settings`: on a phone it opens the Control Center). Any question that matches a `facts` key also works. Each service can also be asked about by name ("what's included in spreadsheet cleanup"); those answers are built from the `services` list, so editing a service updates its answer.
 
-Hidden: `fig` (or `figure`), `rickroll`, `draw`, `save`, `kern`, `comic sans` (then `y` or `n`; `serif` undoes it), `coffee` (also `brew`, `make coffee`), `check email`, `rm -rf /`, `sudo hire kwame`, `xyzzy`, `fizzbuzz`, `motherlode`, `rosebud`, `kaching`, `dysentery`, `oregon trail`, `ford the river`, `caulk the wagon`, `its time to duel`, `trogdor` (or `burninate`), `homestar`, `homsar`, `strong bad`, `sbemail`, `the cheat`, `fhqwhgads`, `everybody everybody`, `consummate v`, `afrofuturism`, `sun ra`, `octavia`, `parable`, `snow` (and `snow off`).
+Hidden: `confetti` (also `party`, `new year`, `happy new year`), `fig` (or `figure`), `rickroll`, `draw`, `save`, `kern`, `comic sans` (then `y` or `n`; `serif` undoes it), `coffee` (also `brew`, `make coffee`), `check email`, `rm -rf /`, `sudo hire kwame`, `xyzzy`, `fizzbuzz`, `motherlode`, `rosebud`, `kaching`, `dysentery`, `oregon trail`, `ford the river`, `caulk the wagon`, `its time to duel`, `trogdor` (or `burninate`), `homestar`, `homsar`, `strong bad`, `sbemail`, `the cheat`, `fhqwhgads`, `everybody everybody`, `consummate v`, `afrofuturism`, `sun ra`, `octavia`, `parable`, `snow` (and `snow off`).
 
 Not typed: the Konami code (up up down down left right left right B A) anywhere on the page.
 
@@ -187,6 +187,10 @@ The home page carries a short description of Kwame for search engines (name, tit
 ## Snow
 
 From December 22 through 29, Los Angeles time, it snows on the home page. The background turns the pale blue of a winter sky (deep blue in dark mode) so the snow shows up as white, flakes of different sizes fall in front of the page, and a mound of snow builds on top of each window and along the taskbar. On a phone the mounds sit on the widgets, the dock, and the lock screen's notifications. The flakes never block a click or a tap. Visitors who ask for reduced motion get the mounds and flakes that hang still. The other pages stay clear so they are easy to read. To see it on any other day, type `snow` in the terminal, and `snow off` to stop it. The dates are near the end of `assets/js/site.js`: search for `snow(true)`. The colors are in `assets/css/site.css`: search for `body.snowing`.
+
+## Confetti
+
+On December 31 and January 1, Los Angeles time, the home page throws confetti once per visit: paper in the six accent colors plus black, falling from the top for about eight seconds, then gone. It never blocks a click or a tap. Visitors who ask for reduced motion get none. To see it on any other day, type `confetti` in the terminal. The dates are near the end of `assets/js/site.js`: search for `newYear`.
 
 ## Offline
 

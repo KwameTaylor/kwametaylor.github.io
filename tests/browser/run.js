@@ -354,6 +354,30 @@ check("snow: only December 22 through 29, or on request", async function (t) {
 });
 
 /* ---------- Tablet ---------- */
+check("confetti: December 31 and January 1, or on request", async function (t) {
+  var days = [["2026-12-30T23:30:00-08:00", false], ["2026-12-31T00:30:00-08:00", true], ["2027-01-01T23:30:00-08:00", true], ["2027-01-02T00:30:00-08:00", false]];
+  for (var i = 0; i < days.length; i++) {
+    var d = await open("computer", { date: days[i][0] }); await d.go("index.html"); await d.ctx.clock.runFor(900); await d.page.waitForTimeout(200);
+    t.ok((await d.page.locator(".confetti i").count() > 100) === days[i][1], "on " + days[i][0].slice(0, 10) + " the confetti should be " + (days[i][1] ? "thrown" : "left alone"));
+    if (i === 1) {
+      await shot(d.page, "computer confetti");
+      t.ok(await d.page.evaluate(function () { return !document.elementFromPoint(640, 300).closest(".confetti"); }), "confetti should never take a click");
+      await d.go("index.html"); await d.ctx.clock.runFor(900);
+      t.ok(await d.page.locator(".confetti").count() === 0, "confetti should be thrown once per visit, not on every load");
+    }
+    await d.close();
+  }
+  var s = await open("phone"); await s.go("index.html");
+  await toy(s.page, "Terminal");
+  t.ok(/No occasion needed/.test(await say(s.page, "confetti")) && await s.page.locator(".confetti i").count() > 60, "the confetti command should throw confetti on any day");
+  await s.ctx.clock.runFor(9000); await s.page.waitForTimeout(200);
+  t.ok(await s.page.locator(".confetti").count() === 0, "the confetti should clear itself away");
+  t.ok(!s.errors.length, s.errors.join("; "));
+  await s.close();
+  var still = await open("computer", { date: days[1][0], still: true }); await still.go("index.html"); await still.ctx.clock.runFor(900);
+  t.ok(await still.page.locator(".confetti").count() === 0 && /picture the confetti/.test(await say(still.page, "confetti")), "reduced motion: no confetti, and the terminal says why");
+  await still.close();
+});
 check("tablet: no question buttons, and nothing spills", async function (t) {
   var s = await open("tablet"); await s.go("index.html");
   t.ok(await css(s.page, "#asks", "display") === "none", "the question buttons should only show on phones");

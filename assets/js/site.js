@@ -1087,6 +1087,11 @@
       }
       if (v === "snow" || v === "let it snow" || v === "snow on") { snow(true); say("It never snows in Los Angeles. Except here, December 22 to 29. Type snow off to melt it."); return true; }
       if (v === "snow off" || v === "melt" || v === "no snow") { snow(false); say("Melted. Back to 72 and sunny."); return true; }
+      if (v === "confetti" || v === "happy new year" || v === "new year" || v === "party") {
+        var thrown = confetti();
+        say((newYear ? "Happy New Year." : "No occasion needed.") + (thrown ? "" : " (Your device asks for less motion, so picture the confetti.)"));
+        return true;
+      }
       if (v === "exit" || v === "quit" || /^(ok |okay |thanks |thank you )?(bye|goodbye|good bye|bye bye|see ya|see you|see you later|cya|later)( kwame| now| for now)?[.!]*$/.test(v)) {
         say("Bye.");
         setTimeout(function () {
@@ -1249,6 +1254,28 @@
 
     var md = new Date().toLocaleDateString("en-US", { timeZone: "America/Los_Angeles", month: "numeric", day: "numeric" }).split("/");
     if (+md[0] === 12 && +md[1] >= 22 && +md[1] <= 29) snow(true);
+
+    /* Confetti: paper in the six accent colors, plus ink, thrown from the top of the screen. It falls
+       once and is gone in about eight seconds. On December 31 and January 1, Los Angeles time, the home
+       page throws it once a visit; the terminal throws it any day. Reduced motion: none is thrown. */
+    var newYear = (+md[0] === 12 && +md[1] === 31) || (+md[0] === 1 && +md[1] === 1);
+    var confetti = function () {
+      if (reduce) return false;
+      var old = $(".confetti"); if (old) old.remove();
+      var layer = document.createElement("div"), paper = ["#ffe24a", "#c9b3ec", "#a9c8ee", "#f1c3e8", "#d99a6c", "#cfd3d8", "#111111"], html = "";
+      var n = phone.matches ? 120 : 240, r = Math.random;
+      layer.className = "confetti"; layer.setAttribute("aria-hidden", "true");
+      for (var ci = 0; ci < n; ci++) {
+        var kind = r() < .16 ? " o" : r() < .3 ? " s" : "";
+        html += '<i class="' + kind.trim() + '" style="left:' + (r() * 104 - 2).toFixed(1) + "%;--c:" + paper[ci % paper.length] + ";--w:" + (10 + r() * 9).toFixed(1) + "px;--h:" + (15 + r() * 12).toFixed(1) +
+          "px;--t:" + (3.4 + r() * 2.6).toFixed(2) + "s;--d:" + (r() * r() * 2.6).toFixed(2) + "s;--x:" + (r() * 120 - 60).toFixed(0) + "px;--a:" + (r() * 360).toFixed(0) + "deg;--f:" + (.5 + r() * .7).toFixed(2) + 's"></i>';
+      }
+      layer.innerHTML = html; document.body.appendChild(layer);
+      setTimeout(function () { layer.remove(); }, 8600);
+      return true;
+    };
+    var partied = false; try { partied = sessionStorage.getItem("confetti") === "1"; } catch (e) {}
+    if (newYear && !partied) { setTimeout(confetti, 700); try { sessionStorage.setItem("confetti", "1"); } catch (e) {} }
 
     /* Konami code, anywhere on the page */
     var seq = ["arrowup", "arrowup", "arrowdown", "arrowdown", "arrowleft", "arrowright", "arrowleft", "arrowright", "b", "a"], pos = 0;
