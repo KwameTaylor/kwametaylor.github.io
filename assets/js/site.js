@@ -658,19 +658,33 @@
     lib.className = "win phapp"; lib.setAttribute("aria-label", "App Library");
     lib.innerHTML = '<div class="tb"><span>App Library</span><button class="x" type="button" aria-label="Close App Library">×</button></div><div class="lib" id="lib"></div><div class="st"><span id="libn"></span></div>';
     desk.appendChild(lib);
+    /* Maps, phones only: a sketch of the coast with a pin on Los Angeles, and what the site says about remote work.
+       It lives in the App Library; the home screen has no room for a fifth icon. */
+    var maps = document.createElement("section");
+    maps.className = "win phapp"; maps.setAttribute("aria-label", "Maps");
+    var remote = (S.facts || []).filter(function (f) { return f.id === "remote"; })[0];
+    maps.innerHTML = '<div class="tb"><span>Maps</span><button class="x" type="button" aria-label="Close Maps">×</button></div><div class="maps">' +
+      '<svg viewBox="0 0 360 230" role="img" aria-label="A sketch map of the Los Angeles coast with a pin on the city"><defs><pattern id="mapsea" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="currentColor" opacity=".3"/></pattern><pattern id="mapgrid" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(-12)"><path d="M0 0H22M0 0V22" fill="none" stroke="currentColor" stroke-width="1" opacity=".16"/></pattern></defs><rect width="360" height="230" fill="url(#mapgrid)"/><path class="sea" d="M0 62C38 54 82 60 112 76C138 92 142 124 152 148C154 172 136 184 152 203C172 214 192 199 218 204L360 219V230H0Z"/><path d="M0 62C38 54 82 60 112 76C138 92 142 124 152 148C154 172 136 184 152 203C172 214 192 199 218 204L360 219V230H0Z" fill="url(#mapsea)"/><path d="M0 62C38 54 82 60 112 76C138 92 142 124 152 148C154 172 136 184 152 203C172 214 192 199 218 204L360 219" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M138 34l13-11 10 8 14-15 13 13 15-12 15 11 13-9 13 11 15-12 14 11 15-9 14 10 14-8 16 10" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" opacity=".55"/><path d="M96 0C120 44 168 88 214 104C262 120 316 118 360 106M214 0C210 40 212 76 214 104C216 140 208 176 200 203M112 76C150 92 186 100 214 104C254 110 300 150 360 168" fill="none" stroke="currentColor" stroke-width="2.2" opacity=".5"/><text x="22" y="150" class="mt">Pacific</text><text x="22" y="168" class="mt">Ocean</text><g class="pin"><path d="M214 104c-9-12-14-20-14-27a14 14 0 0 1 28 0c0 7-5 15-14 27z"/><circle cx="214" cy="77" r="5"/></g><text x="236" y="82" class="ml">Los Angeles</text></svg>' +
+      '<div class="cap"><h3>Los Angeles, CA</h3><p class="k" id="maptime"></p><p><b>Remote-friendly.</b>' + (remote ? " " + esc(text(remote)) : "") + '</p><a class="go" href="contact.html">Say hello →︎</a></div></div>';
+    desk.appendChild(maps);
+    var mapTime = function () { $("#maptime").textContent = new Date().toLocaleTimeString("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", minute: "2-digit" }) + " there now"; };
+    mapTime(); setInterval(mapTime, 20000);
+    var libMore = [["Maps", maps]];
     var libPages = [["services.html", "Services"], ["projects.html", "Projects"], ["design.html", "Design work"], ["about.html", "About"], ["contact.html", "Contact"]];
     var libFill = function () {
       var f = foundList(), secrets = S.secrets || [], apps = $$(".phome > .ic").length, got = secrets.filter(function (c) { return f.indexOf(c) > -1; });
       $("#lib").innerHTML =
         "<h3>Pages</h3>" + libPages.map(function (a) { return '<a href="' + a[0] + '"><span>' + a[1] + "</span><small>Page</small></a>"; }).join("") +
         "<h3>Extras</h3>" + $$(".phome > .ic").map(function (b, i) { return '<button type="button" data-app="' + i + '"><span>' + esc($("span", b).textContent) + "</span><small>App</small></button>"; }).join("") +
+        libMore.map(function (m, i) { return '<button type="button" data-more="' + i + '"><span>' + m[0] + "</span><small>App</small></button>"; }).join("") +
         "<h3>Hidden</h3>" + got.map(function (c) { return '<button type="button" data-run="' + esc(c) + '"><span>' + esc(c) + "</span><small>Found</small></button>"; }).join("") +
         (got.length < secrets.length ? '<p class="q"><span>' + (secrets.length - got.length) + (got.length ? " more" : " hidden") + "</span><small>Find them in the terminal</small></p>" : "");
-      $("#libn").textContent = (libPages.length + apps) + " apps, " + got.length + " of " + secrets.length + " hidden found";
+      $("#libn").textContent = (libPages.length + apps + libMore.length) + " apps, " + got.length + " of " + secrets.length + " hidden found";
     };
     lib.addEventListener("click", function (e) {
-      var b = e.target.closest("button[data-app], button[data-run]"); if (!b) return;
+      var b = e.target.closest("button[data-app], button[data-more], button[data-run]"); if (!b) return;
       if (b.dataset.app) { $$(".phome > .ic")[+b.dataset.app].click(); return; }
+      if (b.dataset.more) { mapTime(); openSheet(libMore[+b.dataset.more][1]); return; }
       openSheet($('.desk .win[aria-label="Terminal"]')); run(b.dataset.run);
     });
     $$(".desk .win").forEach(wireApp);

@@ -243,6 +243,11 @@ check("phone: App Library", async function (t) {
   t.ok(await s.page.locator('.win[aria-label="App Library"].sheet').count() === 1, "All apps did not open the App Library");
   t.ok(/0 of \d+ hidden found/.test(await count()), "a new visitor should have found no hidden commands, got: " + await count());
   t.ok(await s.page.locator("#lib a").count() === 5 && await s.page.locator("#lib button[data-app]").count() === await s.page.locator(".phome > .ic").count(), "the library should list the five pages and every extra on the home screen");
+  await s.page.locator("#lib button", { hasText: "Maps" }).tap(); await s.page.waitForTimeout(500);
+  t.ok(await s.page.locator('.win[aria-label="Maps"].sheet .pin').isVisible() && /Remote-friendly\. Kwame is open to remote work/.test(await s.page.textContent(".maps .cap")) && /\d:\d\d [AP]M there now/.test(await s.page.textContent("#maptime")), "Maps should show the pin, the Los Angeles time, and what the site says about remote work");
+  t.ok(await css(s.page, '.win[aria-label="Maps"]', "borderTopLeftRadius") === "0px", "Maps is an opened app, so it should be square");
+  await s.page.goBack(); await s.page.waitForTimeout(500);
+  t.ok(await sheets() === 1, "Back from Maps should return to the library");
   await s.page.locator("#lib button[data-app]").first().tap(); await s.page.waitForTimeout(500);
   t.ok(await sheets() === 2 && await s.page.locator(".termwin.sheet").count() === 1, "picking Terminal in the library should open it on top");
   t.ok(/TROGDOR/.test(await say(s.page, "trogdor")), "trogdor did not run");

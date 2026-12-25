@@ -663,6 +663,19 @@ body:not(.locked) .lockscr .flakes { display: none; }
   .lib a:active, .lib button:active { background: var(--sel); color: var(--on-sel); }
   .lib a:active small, .lib button:active small { color: var(--on-sel); }
   .lib .q { color: var(--mute); cursor: default; }
+  /* Maps: a sketch, drawn in the page's own ink, with the accent color on the pin */
+  .maps svg { display: block; width: 100%; height: auto; border-bottom: 1.5px solid var(--line); }
+  .maps .sea { fill: var(--win); }
+  .maps .pin path { fill: var(--sel); stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+  .maps .pin circle { fill: currentColor; }
+  .maps .mt { font: italic 13px var(--serif); fill: currentColor; opacity: .7; letter-spacing: .04em; }
+  .maps .ml { font: 600 15px var(--serif); fill: currentColor; paint-order: stroke; stroke: var(--win); stroke-width: 4px; stroke-linejoin: round; }
+  .maps .cap { padding: 14px 14px 18px; }
+  .maps .cap h3 { margin: 0; font: 400 28px/1.05 var(--serif); letter-spacing: -.02em; }
+  .maps .cap .k { margin: 4px 0 12px; color: var(--mute); font-size: 14px; }
+  .maps .cap p { margin: 0 0 14px; font-size: 16px; line-height: 1.35; }
+  .maps .cap p b { background: var(--sel); color: var(--on-sel); font-weight: 400; font-style: italic; padding: 0 .25em; }
+  .maps .cap .go { display: inline-block; font: italic 400 20px/1 var(--serif); padding: .35em .6em; border: 1.5px solid var(--line); background: var(--sel); color: var(--on-sel); }
   .lib .q::before { border-style: dashed; background: none; }
   .ic { border: 0; background: none; padding: 0; cursor: pointer; color: var(--ink); display: flex; flex-direction: column; align-items: center; gap: 6px; font: 13px/1.15 var(--serif); text-align: center; }
   .ic > i { width: 56px; height: 56px; border: 1.5px solid var(--line); border-radius: 16px; box-shadow: 3px 3px 0 var(--shadow); background: var(--win); color: var(--win-ink); display: grid; place-items: center; font: italic 26px/1 var(--serif); overflow: hidden; transition: transform .12s; }
