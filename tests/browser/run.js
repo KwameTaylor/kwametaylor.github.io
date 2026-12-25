@@ -239,6 +239,46 @@ check("tablet: scope creep makes the terminal taller, never wider than the scree
   t.ok(!s.errors.length, s.errors.join("; "));
   await s.close();
 });
+check("computer: notices for a found command, sudo, and the end of a sprint", async function (t) {
+  var s = await open("computer"); await s.go("index.html"); await s.page.waitForTimeout(900);
+  var total = await s.page.evaluate(function () { return SITE.secrets.length; });
+  await say(s.page, "neofetch");
+  var note = s.page.locator(".toasts .toast");
+  t.ok(await note.count() === 1 && (await note.first().innerText()).indexOf("Hidden command found: neofetch. 1 of " + total + ".") === 0, "finding a hidden command should show a notice with the count");
+  var where = await s.page.evaluate(function () { var r = document.querySelector(".toast").getBoundingClientRect(), i = document.querySelector("#ti").getBoundingClientRect(); return { right: r.right, top: r.top, w: innerWidth, overInput: !(r.bottom < i.top || r.top > i.bottom || r.right < i.left || r.left > i.right) }; });
+  t.ok(where.right <= where.w && where.top > 40 && !where.overInput, "the notice should sit in the top corner, clear of the terminal's input: " + JSON.stringify(where));
+  await say(s.page, "neofetch");
+  t.ok(await note.count() === 1, "typing the same hidden command again should not show a second notice");
+  await note.first().locator("button").click();
+  t.ok(await note.count() === 0, "the notice's button should dismiss it");
+  t.ok(/not in the sudoers file\. This incident will be reported\./.test(await say(s.page, "sudo make me a sandwich")), "sudo should refuse");
+  await s.page.waitForTimeout(1100);
+  t.ok(await note.count() === 1 && /Incident reported to Kwame\./.test(await note.first().innerText()), "sudo should then show its notice");
+  await s.page.waitForTimeout(4600);
+  t.ok(await note.count() === 0, "a notice should leave by itself");
+  await s.page.clock.install();
+  t.ok(/Sprint started/.test(await say(s.page, "sprint")), "sprint should start");
+  t.ok(/^Sprint (1:00|0:5\d)$/.test(await s.page.locator(".taskbar .sprint").innerText()), "the countdown should be in the taskbar: " + await s.page.locator(".taskbar .sprint").innerText());
+  t.ok(/already running/.test(await say(s.page, "sprint")), "a second sprint should not start");
+  await s.page.clock.fastForward(61000); await s.page.waitForTimeout(400);
+  t.ok(await s.page.locator(".sprint").count() === 0 && /Sprint complete\. Velocity: excellent\./.test(await note.first().innerText()), "the sprint should end with its notice and leave the taskbar");
+  t.ok(!s.errors.length, s.errors.join("; "));
+  await s.close();
+});
+check("phone: a sprint counts down in a notice that fits the screen", async function (t) {
+  var s = await open("phone"); await s.go("index.html"); await s.page.waitForTimeout(900);
+  await toy(s.page, "Terminal");
+  await s.page.clock.install();
+  await say(s.page, "sprint");
+  var note = s.page.locator(".toasts .toast");
+  t.ok(await note.count() === 1 && /^Sprint (1:00|0:5\d)/.test(await note.first().innerText()), "the countdown should be in a notice: " + (await note.count() ? await note.first().innerText() : "none"));
+  var box = await s.page.evaluate(function () { var r = document.querySelector(".toast").getBoundingClientRect(); return [r.left, r.right, r.top, innerWidth, document.documentElement.scrollWidth]; });
+  t.ok(box[0] >= 0 && box[1] <= box[3] && box[2] >= 0 && box[4] <= box[3], "the notice should fit the screen: " + box.join(", "));
+  await s.page.clock.fastForward(61000); await s.page.waitForTimeout(400);
+  t.ok(await note.count() === 1 && /Sprint complete/.test(await note.first().innerText()), "the sprint should end with its notice");
+  t.ok(!s.errors.length, s.errors.join("; "));
+  await s.close();
+});
 check("computer: write kwame opens a new message with the words in it", async function (t) {
   var s = await open("computer"); await s.go("index.html"); await s.page.waitForTimeout(900);
   t.ok(/then your message/.test(await say(s.page, "write kwame")), "write kwame alone should say how to use it");

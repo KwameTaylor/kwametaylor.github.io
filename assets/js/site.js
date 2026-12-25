@@ -401,12 +401,26 @@
     };
     /* "Type open contact" in an answer becomes a link, so nobody has to type it. */
     var linked = function (t) { return esc(t).replace(/\bopen (services|projects|design|about|contact)\b/g, '<a href="$1.html">open $1</a>'); };
+    /* A small notice in the corner that goes away by itself. With stay it waits to be removed or dismissed. */
+    var toastHost = null;
+    var toast = function (text, stay) {
+      if (!toastHost) { toastHost = document.createElement("div"); toastHost.className = "toasts"; toastHost.setAttribute("role", "status"); toastHost.setAttribute("aria-live", "polite"); document.body.appendChild(toastHost); }
+      var t = document.createElement("div"); t.className = "toast";
+      t.innerHTML = '<span></span><button type="button" aria-label="Dismiss">\u00d7</button>';
+      t.firstChild.textContent = text;
+      t.lastChild.addEventListener("click", function () { t.remove(); });
+      toastHost.appendChild(t);
+      if (!stay) setTimeout(function () { t.remove(); }, 5000);
+      return t;
+    };
     /* Hidden commands this visitor has found, for this visit. The phone's App Library lists them. */
     var foundList = function () { try { return JSON.parse(sessionStorage.getItem("found") || "[]"); } catch (e) { return []; } };
     var markFound = function (v) {
       var k = v.toLowerCase().replace(/[!.?]+$/, "").trim(), f = foundList();
       if ((S.secrets || []).indexOf(k) < 0 || f.indexOf(k) > -1) return;
       f.push(k); try { sessionStorage.setItem("found", JSON.stringify(f)); } catch (e) {}
+      var all = S.secrets.length;
+      toast(f.length >= all ? "All " + all + " hidden commands found. Type achievements." : "Hidden command found: " + k + ". " + f.length + " of " + all + ".");
     };
     /* What has been typed this visit, oldest first. The up and down arrows walk through it, history
        prints it, !! runs the last one again, and !3 runs the third. It lasts until the tab closes. */
@@ -1124,7 +1138,7 @@
     };
     var flash = function (cls, ms) { document.body.classList.remove(cls); void document.body.offsetWidth; document.body.classList.add(cls); setTimeout(function () { document.body.classList.remove(cls); }, ms); };
     tout.addEventListener("click", function (e) { if (e.target.closest(".again")) burninate(); });
-    var hintAt = -1, crept = 0;
+    var hintAt = -1, crept = 0, sprintEnd = 0;
     /* Lines that arrive one at a time, or all at once when motion is turned down */
     var sayEach = function (lines, gap) { lines.forEach(function (ln, n) { setTimeout(function () { say(ln); }, reduce ? 0 : n * gap); }); };
     var egg = function (raw) {
@@ -1284,6 +1298,25 @@
         var hintPool = (S.tips || []).filter(function (h, hi, all) { return all.indexOf(h) === hi; });
         if (hintAt < 0) hintAt = Math.floor(Math.random() * hintPool.length);
         say(esc(hintPool[hintAt++ % hintPool.length] || "No hints today.")); return true;
+      }
+      if (/^sudo( |$)/.test(v) && !/^sudo (hire kwame|rm -rf)/.test(v)) {
+        say("kwame is not in the sudoers file. This incident will be reported.");
+        setTimeout(function () { toast("Incident reported to Kwame."); }, 900); return true;
+      }
+      if (v === "sprint" || v === "start sprint") {
+        if (sprintEnd) { say("A sprint is already running. " + Math.max(1, Math.ceil((sprintEnd - Date.now()) / 1000)) + " seconds left."); return true; }
+        /* The countdown sits in the taskbar where there is one, and in a notice that stays where there is not */
+        var tbar = $(".taskbar"), chip, holder;
+        if (tbar && tbar.getClientRects().length && $("#clock")) { chip = holder = document.createElement("span"); chip.className = "sprint"; chip.setAttribute("role", "timer"); tbar.insertBefore(chip, $("#clock")); }
+        else { holder = toast("", true); holder.setAttribute("aria-live", "off"); chip = holder.firstChild; }
+        sprintEnd = Date.now() + 60000;
+        var sprintTick = function () {
+          var left = Math.ceil((sprintEnd - Date.now()) / 1000);
+          if (left > 0) { chip.textContent = "Sprint " + (left >= 60 ? "1:00" : "0:" + (left < 10 ? "0" : "") + left); return; }
+          clearInterval(sprintTimer); sprintEnd = 0; holder.remove(); toast("Sprint complete. Velocity: excellent.");
+        };
+        var sprintTimer = setInterval(sprintTick, 250); sprintTick();
+        say("Sprint started. 60 seconds on the clock."); return true;
       }
       /* ----- Project management, networking, and a cow ----- */
       if (v === "ping kwame" || v === "ping") {

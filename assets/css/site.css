@@ -891,6 +891,20 @@ body:not(.locked) .lockscr .flakes { display: none; }
 @media (prefers-reduced-motion: reduce) { .confetti { display: none; } }
 @media print { .confetti { display: none; } }
 
+/* ===== Notices =====
+   Small boxes in the top corner: a hidden command found, the end of a sprint. They leave by themselves. */
+.toasts { position: fixed; z-index: 150; top: 54px; right: var(--gut); display: grid; gap: 8px; justify-items: end; width: min(400px, calc(100vw - 20px)); pointer-events: none; }
+.toast { pointer-events: auto; display: flex; align-items: baseline; gap: 10px; padding: 9px 4px 6px 12px; background: var(--win); color: var(--win-ink); border: 1.5px solid var(--line); box-shadow: 4px 4px 0 var(--shadow); font-size: 15px; line-height: 1.25; }
+.toast::before { content: ""; flex: none; align-self: center; width: 9px; height: 9px; margin-top: -3px; background: var(--sel); border: 1.5px solid var(--line); }
+.toast span { flex: 1; min-width: 0; font-variant-numeric: tabular-nums; }
+.toast button { flex: none; align-self: center; width: 28px; height: 28px; margin: -6px 0 -3px; border: 0; background: none; color: inherit; font-size: 20px; line-height: 1; cursor: pointer; }
+.toast button:hover { background: var(--sel); color: var(--on-sel); }
+@media (prefers-reduced-motion: no-preference) { .toast { animation: toastin .18s ease-out; } }
+@keyframes toastin { from { transform: translateY(-8px); opacity: 0; } }
+@media (max-width: 700px) { .toasts { top: 8px; left: 10px; right: 10px; width: auto; justify-items: stretch; } }
+@media print { .toasts { display: none; } }
+.sprint { padding: 4px 8px 1px; background: var(--sel); color: var(--on-sel); font-size: 14px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
 /* ===== More contrast =====
    For visitors whose device is set to increase contrast: gray text and hairlines go darker (lighter in
    dark mode), and focus outlines go thicker. Nothing else about the design changes. */
