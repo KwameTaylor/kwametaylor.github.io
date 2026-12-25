@@ -844,6 +844,22 @@ body:not(.locked) .lockscr .flakes { display: none; }
 }
 
 
+/* ===== More contrast =====
+   For visitors whose device is set to increase contrast: gray text and hairlines go darker (lighter in
+   dark mode), and focus outlines go thicker. Nothing else about the design changes. */
+@media (prefers-contrast: more) {
+  :root { --mute: #3d3d3d; --win-mute: #3d3d3d; --rule: #6a6a6a; --win-rule: #6a6a6a; --dot: #9a9a9a; }
+  body.snowing { --mute: #333a44; }
+  :focus-visible { outline-width: 3px; }
+  ::placeholder { color: #3d3d3d; opacity: 1; }
+}
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]), :root:not([data-theme="light"]) body.snowing { --mute: #d2cfc6; --rule: #8a877f; --dot: #55534e; --win-mute: #3d3d3d; --win-rule: #6a6a6a; }
+}
+@media (prefers-contrast: more) {
+  :root[data-theme="dark"], :root[data-theme="dark"] body.snowing { --mute: #d2cfc6; --rule: #8a877f; --dot: #55534e; --win-mute: #3d3d3d; --win-rule: #6a6a6a; }
+}
+
 /* ===== Print =====
    Printing a page, or saving it as a PDF, gives a plain document: the words and pictures, always on
    white, without the menus, the toys, or the terminal. Links to other sites show their address. */

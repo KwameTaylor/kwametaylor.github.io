@@ -361,6 +361,18 @@ check("tablet: no question buttons, and nothing spills", async function (t) {
   t.ok(!s.errors.length, s.errors.join("; "));
   await s.close();
 });
+check("more contrast: gray text goes darker when the device asks", async function (t) {
+  var want = { light: "rgb(61, 61, 61)", dark: "rgb(210, 207, 198)" };
+  for (var scheme of ["light", "dark"]) {
+    var s = await open("computer", { scheme: scheme });
+    await s.go("about.html");
+    var plain = await css(s.page, ".foot", "color");
+    await s.page.emulateMedia({ contrast: "more", colorScheme: scheme }); await s.page.waitForTimeout(100);
+    var more = await css(s.page, ".foot", "color");
+    t.ok(more === want[scheme] && more !== plain, scheme + ": the footer text should change to " + want[scheme] + " and was " + more);
+    await s.close();
+  }
+});
 check("print: a plain document on white, even from dark mode", async function (t) {
   var s = await open("computer", { scheme: "dark" });
   await s.page.emulateMedia({ media: "print", colorScheme: "dark" });

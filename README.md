@@ -81,6 +81,8 @@ Only `name` and `text` are required. Without `link` the page says a link is comi
 
 **The phone's Control Center.** On the phone home screen, pulling down from the top right corner opens a small panel: dark mode, snow, lock, the terminal, and the accent colors. Everything in it can also be reached another way (the Menu, the lock button, Swatches, the terminal), so nobody needs to know the gesture. To add or remove a tile, search `assets/js/site.js` for `Control Center`.
 
+**More contrast.** When a visitor's device is set to increase contrast, the gray text and thin lines get stronger by themselves. The rules are near the end of `assets/css/site.css` under "More contrast".
+
 **Printing.** Any page can be printed or saved as a PDF and comes out as a plain document on white: the words and pictures without the menus, the toys, or the terminal. The rules are at the end of `assets/css/site.css` under "Print".
 
 **The phone's App Library.** On the phone home screen, "All apps" beside the Extras label opens a list of everything: the pages, the extras, and the hidden terminal commands a visitor has found during this visit. The hidden ones come from `secrets` in `content.js`, so adding a command there adds it here. Ones not found yet show only as a count.
