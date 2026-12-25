@@ -299,7 +299,7 @@ dialog .big img { position: absolute; inset: 0; width: 100%; height: 100%; objec
 
 /* About */
 .cols { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 32px; align-items: start; }
-.sidecol { display: grid; gap: 30px; }
+.sidecol { display: grid; grid-template-columns: minmax(0, 1fr); gap: 30px; }
 .doc p { font-size: 20px; line-height: 1.4; max-width: 34em; margin-top: .8em; }
 .doc h2 { font-weight: 400; font-style: italic; font-size: clamp(22px, 2vw, 30px); margin: 1.8em 0 .5em; }
 .xp li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; padding: 12px 0; border-top: 1px solid var(--rule); align-items: baseline; }
@@ -375,8 +375,9 @@ dialog .big img { position: absolute; inset: 0; width: 100%; height: 100%; objec
   .bar .r #clock { display: none; }
   .tclock { display: none; }
   .folder a i { font-size: 28px; }
-  .split, .panes, .view, .cols { grid-template-columns: 1fr; }
-  .page.svcpage .cols, .page.svcpage .split { grid-template-columns: 1fr; }
+  /* minmax(0, 1fr), not 1fr: a plain 1fr column refuses to be narrower than its widest word, which pushed the Services page 8px off a 320px screen */
+  .split, .panes, .view, .cols { grid-template-columns: minmax(0, 1fr); }
+  .page.svcpage .cols, .page.svcpage .split { grid-template-columns: minmax(0, 1fr); }
   .side { border-right: 0; border-bottom: 1.5px solid var(--line); }
   .view .go { grid-column: 1; }
   .gal { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 36vw; }

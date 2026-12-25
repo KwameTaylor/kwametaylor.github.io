@@ -92,7 +92,9 @@ var css = function (page, selector, prop) { return page.evaluate(function (a) { 
         await s.go(name);
         var m = await s.page.evaluate(function () { return { wide: document.documentElement.scrollWidth, room: innerWidth, h1: document.querySelectorAll("h1").length, styled: getComputedStyle(document.querySelector(".bar")).position }; });
         t.ok(!s.errors.length, name + ": " + s.errors.join("; "));
-        t.ok(m.wide <= m.room + 1, name + " scrolls sideways (" + m.wide + " wide in a " + m.room + " screen)");
+        /* measured against the screen itself: a phone browser quietly zooms out to fit a page that is too wide, so innerWidth grows with it */
+        var screenW = SIZES[size].viewport.width;
+        t.ok(m.wide <= screenW + 1, name + " is too wide: " + m.wide + " on a " + screenW + " screen");
         t.ok(m.h1 === 1, name + " has " + m.h1 + " main headings, and should have 1");
         t.ok(m.styled === "sticky", name + " loaded without its stylesheet");
         await shot(s.page, size + " " + scheme + " " + (PAGES[i] || "not found, deep"));
