@@ -227,7 +227,7 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - Add Lighthouse CI in an Action to track performance, accessibility, best practices, and SEO scores over time.
 - Split `site.js` (61 KB) into a few files by concern (desktop, terminal, phone, eggs), loaded with `defer`. Or keep one file but lazy-load the eggs module on first terminal use. Faster first paint on phones.
 - Similarly, the Trogdor flames and other heavy eggs could be loaded only when invoked.
-- Compress and convert images to AVIF/WebP with `<picture>` fallbacks. The card figures are PNGs and could shrink a lot. The share image (`assets/img/share.png`) should stay a PNG or JPG, since link previews do not all read WebP.
+- Convert the remaining images to AVIF/WebP with `<picture>` fallbacks: the portrait (147 KB JPG) is the one left. The share image (`assets/img/share.png`) should stay a PNG or JPG, since link previews do not all read WebP. The card images are done.
 - Add a small service worker for offline support with a custom offline page styled as a disconnected desktop ("No signal. The terminal still works."). The terminal could genuinely still work offline.
 - A designed share image for each page. Every page now has link preview tags, but they all use one image of the desktop.
 - JSON-LD structured data: a ProfessionalService schema for the services page. The Person schema, with its LinkedIn and GitHub links, is on the home page.
@@ -314,6 +314,7 @@ December 24, 2026:
 - The terminal's question buttons show on phones only, and are set in the terminal's own typeface.
 - `tests/check.js`: one command that checks the README's rules. Writing (em dashes, emojis, arrows missing `&#xFE0E;`), privacy (email addresses, phone numbers, street addresses, keys, tokens), photos (location and device data), `content.js` (missing names and text, home page services that match nothing, missing images), and pages (out-of-date `?v=` codes, links to missing files, a theme script that differs between pages). GitHub runs it with the terminal's test questions on every push.
 - The `?v=` codes are set by `node tests/check.js --stamp` from the contents of each file, and an optional hook in `.githooks/` runs it before each commit. Not built: an Action that rewrites the codes on `main` by itself. That would mean a bot committing to `main`, which is Kwame's call.
+- The eight business card images have WebP copies beside the PNGs: 194 KB in place of 410 KB, with every pixel the same. Browsers that read WebP get those, and the rest get the PNGs. To change a card image, replace both files of that name.
 - The Newsreader font is served from the site (`assets/fonts`, Latin and extended Latin), with `font-display: swap` and a preload on every page. No page asks Google for anything now.
 
 Not checked yet, and worth a few minutes on real devices: Safari on an iPhone (everything was tested in Chromium only), the share sheet behind "Send myself the link," and how a real link preview looks on LinkedIn and in Messages.

@@ -16,7 +16,7 @@ Plain HTML, CSS, and JavaScript. There is no build step: edit a file, commit, pu
 | `thanks.html` | Shown after the contact form sends. |
 | `assets/css/site.css` | All styles. Colors and the typeface are the variables at the top. |
 | `assets/js/site.js` | Behavior: dragging windows, arrow keys, the theme switch, the form. |
-| `assets/img/` | Images. |
+| `assets/img/` | Images. `card/` holds the business card: the front and seven backs, each as a `.png` and a smaller `.webp` copy. To change one, replace both files of that name. |
 | `assets/fonts/` | The Newsreader typeface and its license. The site loads it from here, not from Google. |
 | `tests/terminal/` | Visitor questions for the terminal and the script that checks its answers. |
 | `tests/check.js` | Checks the site against the rules in this file, and sets the `?v=` codes. See "Checks" below. |

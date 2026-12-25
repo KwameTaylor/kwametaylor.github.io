@@ -473,6 +473,7 @@ body.snowing .lockscr .nt { position: relative; }
 .card { aspect-ratio: 852 / 480; }
 .body.cardwrap { padding: 12px; }
 .face.f, .face.b { padding: 0; display: block; overflow: hidden; background: #fff; }
+.face picture { display: block; width: 100%; height: 100%; }
 .face img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
 /* Design page: Kern it and Sketchpad */
@@ -623,6 +624,7 @@ body.snowing .lockscr .nt { position: relative; }
   .ic > i { width: 56px; height: 56px; border: 1.5px solid var(--line); border-radius: 16px; box-shadow: 3px 3px 0 var(--shadow); background: var(--win); color: var(--win-ink); display: grid; place-items: center; font: italic 26px/1 var(--serif); overflow: hidden; transition: transform .12s; }
   .ic:active > i { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--shadow); }
   .ic:focus-visible { outline: 0; } .ic:focus-visible > i { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .ic > i picture { display: contents; }
   .ic > i img { width: 100%; height: 100%; object-fit: contain; padding: 3px; background: #fff; }
   .ic.i-term > i { background: #111111; color: var(--sel); font: 16px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
   .ic.i-sw > i { background: linear-gradient(90deg, #ffe24a 0 25%, #c9b3ec 25% 50%, #a9c8ee 50% 75%, #d99a6c 75%); }

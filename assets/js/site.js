@@ -99,8 +99,10 @@
   /* Small widgets, on whichever page they appear */
   /* Business card: the front, then a different figure from the back on each flip */
   var cards = $$(".flip").map(function (btn) {
-    var img = $(".face.b img", btn), win = btn.closest(".win"), label = win && $(".figno", win), fi = 0, F = S.figures || [];
+    var img = $(".face.b img", btn), webp = $(".face.b source", btn), win = btn.closest(".win"), label = win && $(".figno", win), fi = 0, F = S.figures || [];
     var draw = function () {
+      /* the small WebP file for browsers that read it, and the PNG for the rest */
+      if (webp) webp.srcset = "assets/img/card/fig-" + (fi + 1) + ".webp";
       img.src = "assets/img/card/fig-" + (fi + 1) + ".png";
       img.alt = "Fig. " + (fi + 1) + " of 7 from the back of the card" + (F[fi] ? ": " + F[fi][0] + ". Source: " + F[fi][1] + "." : ".");
     };
@@ -642,7 +644,7 @@
       '<div class="wdg w-svc"><h3><span>Services</span><a href="services.html">All ' + SV.length + " →︎</a></h3>" + homeSvc.map(function (s) { return '<a class="s" href="services.html#' + slug(s.name) + '">' + esc(s.name) + "</a>"; }).join("") + "</div>" +
       '<a class="wdg w-proj" href="projects.html"><h3><span>Projects</span><span>All ' + P.length + " →︎</span></h3><p>" + P.slice(0, 2).map(function (p) { return "<span>" + esc(p.name) + "</span>"; }).join("") + (P.length > 2 ? "<em>+ " + (P.length - 2) + " more</em>" : "") + "</p></a>" +
       '<span class="plabel">Extras</span>';
-    var TOYS = [["Terminal", "i-term", "&gt;_"], ["Business card", "i-card", '<img src="assets/img/card/front.png" alt="">'], ["Swatches", "i-sw", ""], ["Save file", "i-svg", '<svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h15l3 3v15H5z"/><path d="M9 5v6h9V5"/><rect x="8.5" y="15" width="11" height="8"/></svg>']];
+    var TOYS = [["Terminal", "i-term", "&gt;_"], ["Business card", "i-card", '<picture><source srcset="assets/img/card/front.webp" type="image/webp"><img src="assets/img/card/front.png" alt=""></picture>'], ["Swatches", "i-sw", ""], ["Save file", "i-svg", '<svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h15l3 3v15H5z"/><path d="M9 5v6h9V5"/><rect x="8.5" y="15" width="11" height="8"/></svg>']];
     TOYS.forEach(function (t) {
       var w = $('.desk .win[aria-label="' + t[0] + '"]'); if (!w) return;
       var bt = document.createElement("button"); bt.type = "button"; bt.className = "ic " + t[1];
