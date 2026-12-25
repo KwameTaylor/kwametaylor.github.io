@@ -304,7 +304,7 @@ var SITE = window.SITE = {
 
     /* NLACRC */
     { id: "sops", keys: ["sop", "process", "standard", "training", "rollout", "train staff", "teach staff", "staff training", "staff adoption", "process map", "redesigning processes", "process redesign"],
-      a: "Kwame leads process redesigns end to end: staff interviews, participatory design workgroups, process mapping, pilots, the agency's first SOPs, and a train-the-trainer rollout to 800+ case management staff across 3 offices." },
+      a: "Kwame leads process redesigns end to end: staff interviews, participatory design workgroups, process mapping, pilots, the agency's first SOPs, and a train-the-trainer rollout to 1K+ staff across 3 offices." },
     { id: "metrics", topic: "the strategic plan", keys: ["metrics", "kpi", "kpis", "strategic plan", "governance", "measure", "roi", "prove", "baseline", "track metrics", "metrics track"],
       a: "Kwame co-leads NLACRC's 2027 to 2031 Strategic Plan, which Kwame co-developed with the Executive Director and external consultants. Kwame coaches objective owners on choosing priorities, metrics, timelines, and workgroups, and built the agency's first metrics framework and KPIs, starting from data it already collects to suit an early stage of data maturity." },
     { id: "perf-eval", keys: ["performance", "evaluation", "review", "moscow", "benchmark"],
