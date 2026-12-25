@@ -16,12 +16,11 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - `cowsay` with any text. Bonus: `kwamesay` with a small ASCII Kwame.
 - `fortune` pulls a random line from a list of quotes Kwame likes (Octavia Butler, Sun Ra, Audre Lorde, Assata Shakur, a PMBOK joke).
 - `sl` for people who mistype `ls`: an ASCII train crosses the terminal.
-- `top` shows a fake process list: `coffee.exe 98% CPU`, `roadmap 12%`, `afrofuturism-reading-list 40%`.
 - `ps aux | grep motivation`
 - `matrix` fills the terminal (or the whole desk) with falling glyphs in the accent color for five seconds.
 - `hack` prints dramatic fake hacking output, ending with "Access granted. Just kidding. You didn't find the white rabbit. Be polite and say hello."
 - `sudo` anything except `sudo hire kwame` prints "kwame is not in the sudoers file. This incident will be reported." Then a fake toast notification appears: "Incident reported to Kwame."
-- `exit` already exists; add `logout` and `shutdown` (which plays a fake shutdown screen and then "It's now safe to turn off your computer" in the classic orange-on-black, click to reboot).
+- `exit` and `logout` exist; add `shutdown` (which plays a fake shutdown screen and then "It's now safe to turn off your computer" in the classic orange-on-black, click to reboot).
 - `reboot` replays the site's boot sequence (see "Boot screen" below).
 - `curl kwame.dev/resume` prints a compact text resume.
 - `python` opens a fake REPL prompt `>>>` that responds to `import this` with a custom Zen of Kwame, and `exit()` goes back.
@@ -32,7 +31,6 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - `gantt` prints an ASCII Gantt chart of a pretend project with milestones named after the site's pages.
 - `risk register` prints a short, funny risk log with probability, impact, and mitigation columns. "Risk: visitor never says hello. Mitigation: open contact."
 - `critical path` highlights the path through the site to the contact form.
-- `scope creep` makes the terminal window grow slightly every time it's typed.
 - `retro` prints a Start / Stop / Continue retrospective for the website.
 - `sprint` starts a 60-second countdown in the taskbar. When it ends, a toast says "Sprint complete. Velocity: excellent."
 - `pmp` prints the five process groups. `pmp quiz` asks a random PMP exam question with four choices.
@@ -80,7 +78,6 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - `snake` plays snake inside the terminal using block characters. Score saves to slot 2.
 - `tetris` is probably too far; `breakout` where the bricks are the desktop windows is a fun alternative (see "Desktop toys").
 - `8ball` answers yes-or-no questions with PM-flavored answers ("Ask again after the steering committee meets").
-- `roll d20` dice roller. `roll 3d6+2` with parsing.
 - `horoscope` with a sign returns a project management horoscope.
 - `joke` prints a data or PM joke.
 - `pun` prints a design pun.
@@ -277,6 +274,7 @@ December 24, 2026:
 - The accent color in more places. Selected text is highlighted in the accent, and the tab's icon takes the accent on every page for the visit. `color` in the terminal sets it by swatch name (`color sky`) or by any light color (`color #ff00ff`), turns down colors too dark to read on, and `color reset` brings back yellow.
 - Twenty-six terminal commands from the list above, worded as they were written there. In the README's built-in list and finished by Tab: `date`, `cal` (today marked), `tree`, `ls projects`, `cat projects/<name>` (read from `content.js`, so a new project appears by itself), `theme dark` and `theme light`, `env`, `echo`, and `card`. Hidden: `neofetch` (the year in "Kwame OS" follows the calendar), `weather`, `git blame`, `ssh kwame@la`, `npm install kwame`, `pip install kwame`, `make`, `rm` plus a page name, `42`, `hello world`, `fibonacci`, `standup`, `raci`, `zelda`, `easter`, `konami`, and `earthseed`. Left out on purpose: the animated progress bar for `npm install` (the bar prints full), and `sudo` anything, which wants a toast the computer layout does not have yet.
 - The terminal works like a shell. The up and down arrows walk back through what was typed, and Tab finishes a command, a page name, or a file name: `open con` and Tab becomes `open contact`, and when several fit, it lists them. `history` prints what was typed, numbered, `!!` runs the last command again, and `!3` runs the third. The history lasts for the visit and survives going to another page and back. `cd projects` opens a page the way `open` does, `cd ..` says you are already home, and `pwd` prints `/`. Tab never gives away a hidden command the visitor has not found, and a second press moves on to the next control, so keyboard users are never stuck in the terminal. Not built: the arrows and Tab on the phone's drawn keyboard, which has no such keys.
+- `top`, `roll`, `scope creep`, and `logout`. `top` prints the process list as written above. `roll` rolls a d20, and `roll 3d6+2` shows each die and the total. `scope creep` grows the terminal window a little, six times, then the scope is frozen; on a phone, where the terminal already fills the screen, it says so.
 - Windows move from the keyboard. Until now a window could only be dragged with a mouse. With a window's × button focused, Shift and an arrow key move it a step, and it cannot leave the desktop. The × button's tooltip and `help --all` say so. Every window's contents were already reachable with Tab.
 - `achievements` and `secret` in the terminal. `achievements` counts the hidden commands found this visit out of the `secrets` list and names them. `secret` (or `hint`) gives one line from `tips`, a different one each time. The Achievements window, badges, and toasts further down are not built.
 - Hints for the new commands. Eight lines joined `tips` (`help --all`, `cal`, `tree`, `neofetch`, `color sky`, `weather`, `confetti`, and "It's dangerous to go alone"), and `confetti` and `neofetch` joined `secrets`, so `cat .secrets` names them and the phone's App Library counts them. The rickroll hints are still the most common, at 13 of 69 where they were 13 of 61.

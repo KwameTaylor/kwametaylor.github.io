@@ -169,6 +169,15 @@ check("computer: the terminal's clock, files, settings, and small eggs", async f
   t.ok(/FAVORITE_LANGUAGE=Python/.test(await say(s.page, "env")) && await say(s.page, "echo $PATH") === "/services:/projects:/design:/about:/contact" && await say(s.page, "echo Hi <b>there</b>") === "Hi <b>there</b>", "env and echo should answer, and echo should print tags as text");
   var eggs = { "git blame": /typos too/, "42": /What was the question/, "hello world": /System\.debug/, "fibonacci": /^0, 1, 1, 2, 3, 5, 8/, "standup": /Blockers: needs coffee/, "raci": /Informed     you/, "easter": /already in an Easter egg/, "konami": /anywhere on this page/, "earthseed": /All that you touch you change/, "make": /No rule to make target/, "rm about": /Permission denied/, "ssh kwame@la": /Connection established/, "npm install kwame": /added 1 program manager/, "pip install kwame": /Successfully installed/ };
   for (var q in eggs) { var got = await say(s.page, q); t.ok(eggs[q].test(got), q + " gave: " + got); }
+  t.ok(/coffee\.exe +98%/.test(await say(s.page, "top")), "top should list the processes");
+  var d20 = /^d20: (\d+)$/.exec(await say(s.page, "roll")), d3 = /^3d6\+2: (\d) \+ (\d) \+ (\d) \+ 2 = (\d+)$/.exec(await say(s.page, "roll 3d6+2"));
+  t.ok(d20 && +d20[1] >= 1 && +d20[1] <= 20, "roll should roll a d20");
+  t.ok(d3 && +d3[1] + +d3[2] + +d3[3] + 2 === +d3[4] && +d3[1] <= 6, "roll 3d6+2 should show the dice and add them up: " + await say(s.page, "roll 3d6+2"));
+  t.ok(/try roll d20/.test(await say(s.page, "roll 99d6")) && /try roll d20/.test(await say(s.page, "roll the dice")), "a roll it cannot make should say how");
+  var wide = await s.page.evaluate(function () { return document.querySelector(".termwin").offsetWidth; });
+  t.ok(/Scope increased/.test(await say(s.page, "scope creep")) && await s.page.evaluate(function () { return document.querySelector(".termwin").offsetWidth; }) === wide + 14, "scope creep should make the terminal a little bigger");
+  for (var sc = 0; sc < 6; sc++) await say(s.page, "scope creep");
+  t.ok(/Scope frozen/.test(await say(s.page, "scope creep")) && await s.page.evaluate(function () { return document.querySelector(".termwin").offsetWidth; }) === wide + 84, "scope creep should stop after six");
   t.ok(/dangerous to go alone/.test(await say(s.page, "zelda")) && /contact\.html/.test(await html()), "zelda should hand over the contact link");
   t.ok(/Error 418/.test(await say(s.page, "make coffee")) && /contact form/.test(await say(s.page, "hello")), "make coffee and hello should still answer as before");
   t.ok(/found this visit: 1 of 11\nneofetch\n/.test(await say(s.page, "achievements")), "achievements should count neofetch, typed above: " + await say(s.page, "achievements"));

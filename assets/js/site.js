@@ -1117,7 +1117,7 @@
     };
     var flash = function (cls, ms) { document.body.classList.remove(cls); void document.body.offsetWidth; document.body.classList.add(cls); setTimeout(function () { document.body.classList.remove(cls); }, ms); };
     tout.addEventListener("click", function (e) { if (e.target.closest(".again")) burninate(); });
-    var hintAt = -1;
+    var hintAt = -1, crept = 0;
     var egg = function (raw) {
       var v = raw.toLowerCase().replace(/[\u2019']/g, "").replace(/[!.?]+$/, "").trim();
       if (comicPending) {
@@ -1277,6 +1277,22 @@
         say(esc(hintPool[hintAt++ % hintPool.length] || "No hints today.")); return true;
       }
       /* ----- Small eggs ----- */
+      if (v === "top" || v === "htop") { say("PID  COMMAND                    CPU\n  1  coffee.exe                 98%\n  2  afrofuturism-reading-list  40%\n  3  roadmap                    12%"); return true; }
+      var dice = /^roll(?: (\d*)d(\d+)([+-]\d+)?)?$/.exec(v);
+      if (dice || /^roll /.test(v)) {
+        var howMany = dice ? +(dice[1] || 1) : 0, sides = dice ? +(dice[2] || 20) : 0, plus = dice && dice[3] ? +dice[3] : 0;
+        if (!dice || howMany < 1 || howMany > 20 || sides < 2 || sides > 1000) { say("roll: try roll d20, or roll 3d6+2."); return true; }
+        var rolls = []; for (var di = 0; di < howMany; di++) rolls.push(1 + Math.floor(Math.random() * sides));
+        var sum = rolls.reduce(function (a, r) { return a + r; }, 0) + plus;
+        say((howMany > 1 ? howMany : "") + "d" + sides + (plus ? (plus > 0 ? "+" : "") + plus : "") + ": " + (howMany > 1 || plus ? rolls.join(" + ") + (plus ? (plus > 0 ? " + " : " - ") + Math.abs(plus) : "") + " = " : "") + sum);
+        return true;
+      }
+      if (v === "scope creep") {
+        if (phone.matches) say("The scope is already the whole screen.");
+        else if (crept >= 6) say("Scope frozen. The steering committee noticed.");
+        else { crept++; termWin.style.width = termWin.offsetWidth + 14 + "px"; termWin.style.height = termWin.offsetHeight + 10 + "px"; say("Scope increased. Nobody approved this."); }
+        return true;
+      }
       if (v === "42" || v === "the answer") { say("What was the question?"); return true; }
       if (v === "hello world") {
         say("<b>Python</b>\nprint(\"Hello, world\")\n<b>Apex</b>\nSystem.debug('Hello, world');\n<b>Java</b>\nSystem.out.println(\"Hello, world\");\n<b>JavaScript</b>\nconsole.log(\"Hello, world\");\n<b>HTML</b>\n&lt;p&gt;Hello, world&lt;/p&gt;");
@@ -1305,7 +1321,7 @@
         say((newYear ? "Happy New Year." : "No occasion needed.") + (thrown ? "" : " (Your device asks for less motion, so picture the confetti.)"));
         return true;
       }
-      if (v === "exit" || v === "quit" || /^(ok |okay |thanks |thank you )?(bye|goodbye|good bye|bye bye|see ya|see you|see you later|cya|later)( kwame| now| for now)?[.!]*$/.test(v)) {
+      if (v === "exit" || v === "quit" || v === "logout" || /^(ok |okay |thanks |thank you )?(bye|goodbye|good bye|bye bye|see ya|see you|see you later|cya|later)( kwame| now| for now)?[.!]*$/.test(v)) {
         say("Bye.");
         setTimeout(function () {
           var tw = $('section[aria-label="Terminal"]');
