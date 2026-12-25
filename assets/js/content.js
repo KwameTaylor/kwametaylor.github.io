@@ -17,6 +17,11 @@
    @property {string[]} before   Up to four lines, each 36 characters or fewer, in a fixed-width face.
    @property {string[]} after    The same, for the finished side.
 
+   @typedef {Object} Badge
+   @property {string} id    One of: pages, theme, accent, card, windows, five, typed25, trogdor, konami, dysentery, lost, phone, message.
+   @property {string} name  Its title in the Achievements window.
+   @property {string} how   One short line on how to earn it.
+
    @typedef {Object} Project
    @property {string} name
    @property {string} text         The description. Leave it "" to show nothing yet.
@@ -65,6 +70,7 @@
    @property {Object<string, string>} homestar
    @property {Object<string, string>} afrofuturism
    @property {Champion[]} champions
+   @property {Badge[]} [badges]    The Achievements list.
    @property {string[]} [resume]
 */
 
@@ -569,6 +575,23 @@ var SITE = window.SITE = {
   ],
 
   /* What "cat .secrets" prints. A few commands, never all of them. */
+  /* Achievements. The id says what earns it and has to stay as it is; name and how are yours to reword. */
+  badges: [
+    { id: "pages", name: "Grand tour", how: "Open every page." },
+    { id: "theme", name: "Night shift", how: "Switch between light and dark." },
+    { id: "accent", name: "Repainted", how: "Change the accent color." },
+    { id: "card", name: "All seven figures", how: "Flip through every figure on the business card." },
+    { id: "windows", name: "Everything open", how: "Restore every minimized window." },
+    { id: "five", name: "Settled in", how: "Stay five minutes." },
+    { id: "typed25", name: "Power user", how: "Type 25 commands in the terminal." },
+    { id: "trogdor", name: "Burninator", how: "Type trogdor." },
+    { id: "konami", name: "Thirty lives", how: "Enter the Konami code." },
+    { id: "dysentery", name: "Trail survivor", how: "Survive dysentery." },
+    { id: "lost", name: "Off the map", how: "Visit the 404 page." },
+    { id: "phone", name: "Unlocked", how: "Unlock the lock screen on a phone." },
+    { id: "message", name: "First contact", how: "Send a message." }
+  ],
+
   secrets: ["draw", "fig", "save", "kern", "rickroll", "comic sans", "trogdor", "coffee", "snow", "confetti", "neofetch"],
 
   /* Hidden terminal commands. Not listed in help; people find them. */

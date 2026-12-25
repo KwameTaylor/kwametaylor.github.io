@@ -896,6 +896,18 @@ body:not(.locked) .lockscr .flakes { display: none; }
 @media (prefers-reduced-motion: reduce) { .confetti { display: none; } }
 @media print { .confetti { display: none; } }
 
+/* ===== Achievements =====
+   A list of badges in two columns. One earned this visit is in color and bold; the rest are gray. */
+.badges { list-style: none; margin: 0; padding: 4px 14px 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+.badges li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 1px 11px; align-content: center; padding: 8px 0 6px; border-top: 1px solid var(--win-rule); }
+.badges li:nth-child(-n+2) { border-top: 0; }
+.badges svg { grid-row: 1 / 3; align-self: center; }
+.badges b { font-weight: 400; font-size: 16px; line-height: 1.15; color: var(--mute); }
+.badges li.on b { font-weight: 600; color: inherit; }
+.badges span { grid-column: 2; font-size: 13px; line-height: 1.2; color: var(--mute); }
+.badges span.vh { grid-column: auto; }
+@media (max-width: 900px), (max-height: 500px) and (pointer: coarse) { .badges { grid-template-columns: 1fr; } .badges li:nth-child(2) { border-top: 1px solid var(--win-rule); } }
+
 /* ===== Notices =====
    Small boxes in the top corner: a hidden command found, the end of a sprint. They leave by themselves. */
 .toasts { position: fixed; z-index: 150; top: 54px; right: var(--gut); display: grid; gap: 8px; justify-items: end; width: min(400px, calc(100vw - 20px)); pointer-events: none; }
@@ -906,7 +918,7 @@ body:not(.locked) .lockscr .flakes { display: none; }
 .toast button:hover { background: var(--sel); color: var(--on-sel); }
 @media (prefers-reduced-motion: no-preference) { .toast { animation: toastin .18s ease-out; } }
 @keyframes toastin { from { transform: translateY(-8px); opacity: 0; } }
-@media (max-width: 700px) { .toasts { top: 8px; left: 10px; right: 10px; width: auto; justify-items: stretch; } }
+@media (max-width: 700px) { .toasts { top: 50px; left: 10px; right: 10px; width: auto; justify-items: stretch; } }
 @media print { .toasts { display: none; } }
 .sprint { padding: 4px 8px 1px; background: var(--sel); color: var(--on-sel); font-size: 14px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 

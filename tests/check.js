@@ -267,6 +267,18 @@ if (S) {
     var at = String(f.use).split(".").reduce(function (o, k) { return o && o[k]; }, S);
     if (!str(at)) bad(C, 0, "facts (" + f.id + "): use points to \"" + f.use + "\", and there is no text there.");
   });
+  if (S.badges !== undefined) {
+    var badgeIds = ["pages", "theme", "accent", "card", "windows", "five", "typed25", "trogdor", "konami", "dysentery", "lost", "phone", "message"], badgeSeen = {};
+    if (!Array.isArray(S.badges)) bad(C, 0, "badges should be a list.");
+    else S.badges.forEach(function (b, i) {
+      looked();
+      var who = "Badge " + (i + 1) + (b && b.name ? ' ("' + b.name + '")' : "");
+      if (!b || badgeIds.indexOf(b.id) < 0) bad(C, 0, who + ": its id should be one of " + badgeIds.join(", ") + ".");
+      else if (badgeSeen[b.id]) bad(C, 0, who + ": two badges share the id " + b.id + ".");
+      else badgeSeen[b.id] = true;
+      if (!b || !str(b.name) || !str(b.how)) bad(C, 0, who + ": needs a name and a how.");
+    });
+  }
   ["phrases", "tips", "asks", "secrets", "cards"].forEach(function (name) {
     if (S[name] === undefined) return;
     list(name).forEach(function (v, i) { looked(); if (!str(v)) bad(C, 0, name + ", item " + (i + 1) + ": should be a line of text."); });

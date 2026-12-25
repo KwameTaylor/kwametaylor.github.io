@@ -239,6 +239,76 @@ check("tablet: scope creep makes the terminal taller, never wider than the scree
   t.ok(!s.errors.length, s.errors.join("; "));
   await s.close();
 });
+check("computer: achievements are earned, listed, and counted in the save file", async function (t) {
+  var s = await open("computer"); await s.go("index.html"); await s.page.waitForTimeout(900);
+  var total = await s.page.evaluate(function () { return SITE.badges.length; });
+  var got = function () { return s.page.evaluate(function () { return JSON.parse(sessionStorage.getItem("badges") || "[]"); }); };
+  var has = async function (id) { return (await got()).indexOf(id) > -1; };
+  t.ok(total === 13 && (await got()).length === 0 && await s.page.locator("#badges li").count() === 13 && await s.page.locator("#badges li.on").count() === 0, "a new visit should start with 13 badges and none earned");
+  t.ok(await s.page.locator("#badges svg rect").count() > 300, "each badge should have its small picture");
+  await s.page.click("#theme"); await s.page.waitForTimeout(200);
+  t.ok(await has("theme") && /Achievement: Night shift\. 1 of 13\./.test(await s.page.locator(".toasts").innerText()), "switching the theme should earn a badge and show a notice");
+  await s.page.click("#theme");
+  await say(s.page, "color reset"); t.ok(await has("accent"), "changing the accent should earn a badge");
+  await say(s.page, "dysentery"); t.ok(await has("dysentery"), "dysentery should earn a badge");
+  await say(s.page, "trogdor"); t.ok(await has("trogdor"), "trogdor should earn a badge");
+  for (var k of ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"]) await s.page.keyboard.press(k);
+  await s.page.waitForTimeout(200); t.ok(await has("konami"), "the Konami code should earn a badge");
+  t.ok(!(await has("windows")), "the windows badge should wait until every window is restored");
+  var before = Date.now();
+  await s.page.locator('#dock button[aria-label="Restore Achievements"]').click(); await s.page.waitForTimeout(450);
+  var open1 = await s.page.evaluate(function () { var w = document.querySelector('.win[aria-label="Achievements"]'); return { min: w.classList.contains("min"), opacity: getComputedStyle(w).opacity }; });
+  t.ok(!open1.min && open1.opacity === "1", "a restored window should be fully drawn within half a second: " + JSON.stringify(open1));
+  while (await s.page.locator("#dock button").count()) { await s.page.locator("#dock button").first().click(); await s.page.waitForTimeout(120); }
+  t.ok(await has("windows"), "restoring every minimized window should earn a badge");
+  for (var n = 0; n < 13; n++) { await s.page.locator(".cardwin .flip").click(); await s.page.waitForTimeout(420); }
+  t.ok(await has("card"), "seeing all seven figures on the card should earn a badge");
+  for (n = 0; n < 22; n++) await s.page.evaluate(function () { document.querySelector("#ti").value = "pwd"; document.querySelector("#tf").requestSubmit(); });
+  t.ok(await has("typed25"), "25 commands should earn a badge");
+  t.ok(!(await has("five")), "the five-minute badge should not come early");
+  await s.page.clock.fastForward(301000); await s.page.waitForTimeout(300);
+  t.ok(await has("five"), "five minutes should earn a badge");
+  await s.go("not-a-page"); await s.page.waitForTimeout(400);
+  t.ok(await has("lost") && /Achievement: Off the map/.test(await s.page.locator(".toasts").innerText()), "the 404 page should earn a badge and show its notice there");
+  for (var p of ["services", "projects", "design", "about"]) { await s.go(p + ".html"); await s.page.waitForTimeout(250); }
+  t.ok(!(await has("pages")), "the tour badge should wait for the last page");
+  await s.go("contact.html"); await s.page.waitForTimeout(300);
+  t.ok(await has("pages"), "opening every page should earn a badge");
+  await s.go("thanks.html"); await s.page.waitForTimeout(300);
+  t.ok(!(await has("message")), "the thanks page alone should not earn the message badge");
+  await s.page.evaluate(function () { sessionStorage.setItem("sent", "1"); }); await s.go("thanks.html"); await s.page.waitForTimeout(300);
+  t.ok(await has("message"), "a sent message should earn a badge");
+  await s.go("index.html"); await s.page.waitForTimeout(900);
+  t.ok(await s.page.locator("#badges li.on").count() === 12 && /^12 of 13 earned$/.test(await s.page.locator("#badgen").innerText()), "the window should show 12 of 13 after a reload");
+  await say(s.page, "save");
+  t.ok(/Achievements\s*12 of 13 \(92%\)/.test(await s.page.locator("#slot2").innerText()), "the save file should count them: " + await s.page.locator("#slot2").innerText());
+  await say(s.page, "achievements"); await s.page.waitForTimeout(300);
+  t.ok(/Achievements this visit: 12 of 13\. The Achievements window lists them\./.test(await s.page.locator("#tout").innerText()) && await s.page.locator('.win[aria-label="Achievements"]:not(.min)').count() === 1, "achievements in the terminal should count them and open the window");
+  t.ok(await s.page.evaluate(function () { return document.documentElement.scrollWidth <= innerWidth; }), "nothing should stick out sideways");
+  t.ok(!s.errors.length, s.errors.join("; "));
+  await shot(s.page, "computer achievements");
+  await s.close();
+});
+check("phone: unlocking earns a badge, and Achievements opens from All apps", async function (t) {
+  var s = await open("phone", { locked: true }); await s.go("index.html"); await s.page.waitForTimeout(600);
+  await s.page.evaluate(function () { document.querySelector("#lkopen").click(); }); await s.page.waitForTimeout(1300);
+  var note = await s.page.locator(".toasts").innerText();
+  t.ok(/Achievement: Unlocked\. 1 of 13\./.test(note), "unlocking should earn a badge and show a notice: " + note);
+  var clear = await s.page.evaluate(function () { var r = document.querySelector(".toast").getBoundingClientRect(), m = document.querySelector("#menubtn, .bar button").getBoundingClientRect(); return r.top >= m.bottom - 1 && r.left >= 0 && r.right <= innerWidth; });
+  t.ok(clear, "the notice should sit under the top bar, clear of the Menu button");
+  await s.page.locator(".toast button").tap();
+  await s.page.locator("#allapps").tap(); await s.page.waitForTimeout(600);
+  await s.page.locator("#lib button", { hasText: "Achievements" }).tap(); await s.page.waitForTimeout(700);
+  var st = await s.page.evaluate(function () {
+    var w = document.querySelector('.win[aria-label="Achievements"]'), ul = w.querySelector(".badges"), li = ul.querySelectorAll("li");
+    return { sheet: w.classList.contains("sheet"), n: li.length, on: ul.querySelectorAll("li.on").length, oneColumn: li[0].getBoundingClientRect().left === li[1].getBoundingClientRect().left,
+      scrolls: ul.scrollHeight > ul.clientHeight ? getComputedStyle(ul).overflowY : "fits", wide: document.documentElement.scrollWidth - innerWidth, radius: getComputedStyle(w).borderTopLeftRadius };
+  });
+  t.ok(st.sheet && st.n === 13 && st.on === 1 && st.oneColumn && st.wide <= 0 && st.radius === "0px" && (st.scrolls === "fits" || st.scrolls === "auto"), "Achievements should open as a square sheet with one column that scrolls: " + JSON.stringify(st));
+  t.ok(!s.errors.length, s.errors.join("; "));
+  await shot(s.page, "phone achievements");
+  await s.close();
+});
 check("services: the Before / After window switches between four examples", async function (t) {
   for (var kind of ["computer", "phone"]) {
     var s = await open(kind); await s.go("services.html"); await s.page.waitForTimeout(700);

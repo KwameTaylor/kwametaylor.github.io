@@ -12,6 +12,43 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function num(k) { return (k < 9 ? "0" : "") + (k + 1); }
 
+  /* A small notice in the corner that goes away by itself. With stay it waits to be removed or dismissed. */
+  var toastHost = null;
+  var toast = function (text, stay) {
+    if (!toastHost) { toastHost = document.createElement("div"); toastHost.className = "toasts"; toastHost.setAttribute("role", "status"); toastHost.setAttribute("aria-live", "polite"); document.body.appendChild(toastHost); }
+    var t = document.createElement("div"); t.className = "toast";
+    t.innerHTML = '<span></span><button type="button" aria-label="Dismiss">\u00d7</button>';
+    t.firstChild.textContent = text;
+    t.lastChild.addEventListener("click", function () { t.remove(); });
+    toastHost.appendChild(t);
+    if (!stay) setTimeout(function () { t.remove(); }, 5000);
+    return t;
+  };
+  /* ===== Achievements =====
+     Things a visitor has done during this visit, kept until the tab closes. The list and its wording are in
+     content.js (badges). Each id is awarded somewhere below; the window that shows them is on the home page. */
+  var badgeList = function () { try { return JSON.parse(sessionStorage.getItem("badges") || "[]"); } catch (e) { return []; } };
+  var badgeDraw = function () {};
+  var award = function (id) {
+    var b = (S.badges || []).filter(function (x) { return x.id === id; })[0], got = badgeList();
+    if (!b || got.indexOf(id) > -1) return;
+    got.push(id);
+    try { sessionStorage.setItem("badges", JSON.stringify(got)); } catch (e) { return; }
+    toast("Achievement: " + b.name + ". " + got.length + " of " + S.badges.length + ".");
+    badgeDraw();
+  };
+  (function () {
+    /* the tour of every page, the 404, a sent message, and five minutes on the site */
+    var seen = [], here = page === "thanks" ? "contact" : page, since = 0;
+    try { seen = JSON.parse(sessionStorage.getItem("seen") || "[]"); } catch (e) {}
+    if (seen.indexOf(here) < 0) { seen.push(here); try { sessionStorage.setItem("seen", JSON.stringify(seen)); } catch (e) {} }
+    if (["home", "services", "projects", "design", "about", "contact"].every(function (p) { return seen.indexOf(p) > -1; })) award("pages");
+    if (page === "404") award("lost");
+    try { if (page === "thanks" && sessionStorage.getItem("sent") === "1") award("message"); } catch (e) {}
+    try { since = +sessionStorage.getItem("since") || 0; if (!since) { since = Date.now(); sessionStorage.setItem("since", since); } } catch (e) {}
+    if (since) setTimeout(function () { award("five"); }, Math.max(0, since + 300000 - Date.now()));
+  })();
+
   /* Light and dark. Follows the device setting until the visitor picks one. */
   var themeBtn = $("#theme");
   function isDark() {
@@ -43,6 +80,7 @@
   var setAccent = function (c) {
     document.documentElement.style.setProperty("--sel", c);
     try { sessionStorage.setItem("accent", c); } catch (err) {}
+    award("accent");
     $$("#sw button").forEach(function (x) { x.setAttribute("aria-pressed", x.dataset.c === c); });
     tabIcon();
   };
@@ -54,6 +92,7 @@
       document.documentElement.dataset.theme = next;
       try { localStorage.setItem("theme", next); } catch (e) {}
       labelTheme(); tint();
+      award("theme");
     });
   }
 
@@ -124,6 +163,8 @@
 
   /* Small widgets, on whichever page they appear */
   /* Business card: the front, then a different figure from the back on each flip */
+  var figs = {};
+  var sawFig = function (n) { figs[n] = 1; if (Object.keys(figs).length >= 7) award("card"); };
   var cards = $$(".flip").map(function (btn) {
     var img = $(".face.b img", btn), webp = $(".face.b source", btn), win = btn.closest(".win"), label = win && $(".figno", win), fi = 0, F = S.figures || [];
     var draw = function () {
@@ -140,9 +181,10 @@
       var back = showing();
       btn.setAttribute("aria-pressed", !back);
       if (back) setTimeout(function () { fi = (fi + 1) % 7; draw(); }, 350);
+      else sawFig(fi);
       sync();
     });
-    return { show: function (n) { fi = n; draw(); btn.setAttribute("aria-pressed", "true"); sync(); } };
+    return { show: function (n) { fi = n; draw(); btn.setAttribute("aria-pressed", "true"); sync(); sawFig(fi); } };
   });
   if ($("#wr")) {
     $("#wr").addEventListener("input", function (e) { $("#aa").style.setProperty("--w", e.target.value); $("#wv").textContent = "Weight " + e.target.value; });
@@ -430,18 +472,6 @@
     };
     /* "Type open contact" in an answer becomes a link, so nobody has to type it. */
     var linked = function (t) { return esc(t).replace(/\bopen (services|projects|design|about|contact)\b/g, '<a href="$1.html">open $1</a>'); };
-    /* A small notice in the corner that goes away by itself. With stay it waits to be removed or dismissed. */
-    var toastHost = null;
-    var toast = function (text, stay) {
-      if (!toastHost) { toastHost = document.createElement("div"); toastHost.className = "toasts"; toastHost.setAttribute("role", "status"); toastHost.setAttribute("aria-live", "polite"); document.body.appendChild(toastHost); }
-      var t = document.createElement("div"); t.className = "toast";
-      t.innerHTML = '<span></span><button type="button" aria-label="Dismiss">\u00d7</button>';
-      t.firstChild.textContent = text;
-      t.lastChild.addEventListener("click", function () { t.remove(); });
-      toastHost.appendChild(t);
-      if (!stay) setTimeout(function () { t.remove(); }, 5000);
-      return t;
-    };
     /* Hidden commands this visitor has found, for this visit. The phone's App Library lists them. */
     var foundList = function () { try { return JSON.parse(sessionStorage.getItem("found") || "[]"); } catch (e) { return []; } };
     var markFound = function (v) {
@@ -472,6 +502,8 @@
       }
       remember(v);
       markFound(v);
+      var ran = 0; try { ran = (+sessionStorage.getItem("ran") || 0) + 1; sessionStorage.setItem("ran", ran); } catch (e) {}
+      if (ran >= 25) award("typed25");
       say("<b>kwame $</b> " + esc(v));
       /* less, more, head, tail, and bat read a file the same way cat does */
       var reader = /^(less|more|head|tail|bat)$/.test(w[0]) ? w[0] : "cat";
@@ -691,9 +723,11 @@
         var tab = document.createElement("button");
         tab.type = "button"; tab.innerHTML = "<i aria-hidden=\"true\">" + esc(title.charAt(0)) + "</i><span>" + esc(title.replace("Kwame V. Taylor / ", "")) + "</span>"; tab.setAttribute("aria-label", "Restore " + title);
         tab.addEventListener("click", function () {
-          w.classList.remove("min"); w.removeAttribute("data-start"); fit(w); w.style.zIndex = ++z; w.style.animation = "none"; void w.offsetWidth; w.style.animation = "";
+          /* a restored window opens at once: the staggered wait is only for the first draw of the page */
+          w.classList.remove("min"); w.removeAttribute("data-start"); fit(w); w.style.zIndex = ++z; w.style.animation = "none"; void w.offsetWidth; w.style.animation = ""; w.style.animationDelay = "0s";
           tab.remove();
           $(".x", w).focus();
+          if (!$("button", dock)) award("windows");
         });
         dock.appendChild(tab); if (focusTab) tab.focus();
       };
@@ -832,6 +866,7 @@
     var mapTime = function () { $("#maptime").textContent = new Date().toLocaleTimeString("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", minute: "2-digit" }) + " there now"; };
     mapTime(); setInterval(mapTime, 20000);
     var libMore = [["Maps", maps]];
+    if ($('.desk .win[aria-label="Achievements"]')) libMore.push(["Achievements", $('.desk .win[aria-label="Achievements"]')]);
     var libPages = [["services.html", "Services"], ["projects.html", "Projects"], ["design.html", "Design work"], ["about.html", "About"], ["contact.html", "Contact"]];
     var libFill = function () {
       var f = foundList(), secrets = S.secrets || [], apps = $$(".phome > .ic").length, got = secrets.filter(function (c) { return f.indexOf(c) > -1; });
@@ -925,6 +960,7 @@
       /* a short buzz where the phone can make one (Android; iPhones stay silent) */
       if (navigator.vibrate && document.body.classList.contains("locked")) try { navigator.vibrate(12); } catch (e) {}
       try { sessionStorage.setItem("unlocked", "1"); } catch (e) {}
+      if (document.body.classList.contains("locked")) award("phone");
       lk.style.transform = ""; document.body.classList.remove("locked"); tint();
       lk.setAttribute("aria-hidden", "true"); lk.inert = true; behind(false);
       setTimeout(deskNote, reduce ? 300 : 1100);
@@ -1044,8 +1080,46 @@
       if (!sv || !el) return;
       el.className = "slot you";
       el.innerHTML = "<b>Slot 2 · You</b><span class=\"k\">Play time</span><span>" + mins(sv.play) + " on this site</span><span class=\"k\">Location</span><span>Kwame's desktop</span>" +
-        (sv.lives ? "<span class=\"k\">Lives</span><span>" + sv.lives + "</span>" : "");
+        (sv.lives ? "<span class=\"k\">Lives</span><span>" + sv.lives + "</span>" : "") +
+        ((S.badges || []).length ? "<span class=\"k\">Achievements</span><span>" + badgeList().length + " of " + S.badges.length + " (" + Math.round(badgeList().length / S.badges.length * 100) + "%)</span>" : "");
     };
+    /* The Achievements window: every badge, with the ones earned this visit in color. Each picture is
+       eight rows of eight squares; a letter is a color from INK and a period is empty. */
+    var INK = { k: "#111111", y: "#ffe24a", r: "#e5484d", o: "#f08a24", b: "#3d7be0", p: "#9a6bd6", w: "#ffffff" };
+    var PIX = {
+      konami: ["...kk...", "..kyyk..", ".kyyyyk.", "kkkyykkk", "..kyyk..", "..kyyk..", "..kyyk..", "..kkkk.."],
+      trogdor: ["....r...", "...rr...", "..rror..", ".rroor.r", ".rooyorr", "rroyyorr", ".royyor.", "..rooor."],
+      card: ["kkkkkkkk", "kwwwwwwk", "kwwwwywk", "kwwkwywk", "kwkkwywk", "kwkkwywk", "kwwwwwwk", "kkkkkkkk"],
+      accent: ["kkkkkkkk", "kyybbppk", "kyybbppk", "kyybbppk", "kyybbppk", "kyybbppk", "kyybbppk", "kkkkkkkk"],
+      theme: ["..kkkk..", ".kyykkk.", "kyyykkkk", "kyyykkkk", "kyyykkkk", "kyyykkkk", ".kyykkk.", "..kkkk.."],
+      pages: ["..kkkkkk", "..kwwwwk", "kkkkkkwk", "kyyyykwk", "kyyyykwk", "kyyyykkk", "kyyyyk..", "kkkkkk.."],
+      message: ["........", "kkkkkkkk", "kykwwkyk", "kwykkywk", "kwwyywwk", "kwwwwwwk", "kkkkkkkk", "........"],
+      dysentery: [".wwwwww.", "wwwwwwww", "wwwwwwww", "oooooooo", "oooooooo", ".kk..kk.", "k..kk..k", ".kk..kk."],
+      typed25: ["kkkkkkkk", "kkkkkkkk", "kykkkkkk", "kkykkkkk", "kykkkkkk", "kkkkyyyk", "kkkkkkkk", "kkkkkkkk"],
+      five: ["..kkkk..", ".kwwwwk.", "kwwrwwwk", "kwwrwwwk", "kwwrrrwk", "kwwwwwwk", ".kwwwwk.", "..kkkk.."],
+      lost: ["..bbbb..", ".bb..bb.", ".....bb.", "....bb..", "...bb...", "........", "...bb...", "...bb..."],
+      phone: [".kkkkkk.", ".kwwwwk.", ".kwyywk.", ".kywwyk.", ".kyyyyk.", ".kyyyyk.", ".kwwwwk.", ".kkkkkk."],
+      windows: ["kkkkkkkk", "kyyyyyyk", "kkkkkkkk", "kwwwwwwk", "kwwwwwwk", "kwwwwwwk", "kwwwwwwk", "kkkkkkkk"]
+    };
+    var pixel = function (rows, on) {
+      var out = "";
+      (rows || []).forEach(function (row, y) {
+        for (var x = 0; x < row.length; x++) { var c = row.charAt(x); if (c !== ".") out += '<rect x="' + x + '" y="' + y + '" width="1.03" height="1.03" fill="' + (on ? INK[c] : c === "k" ? "#aba79c" : "#dedad0") + '"/>'; }
+      });
+      return '<svg viewBox="0 0 8 8" width="32" height="32" shape-rendering="crispEdges" aria-hidden="true">' + out + "</svg>";
+    };
+    badgeDraw = function () {
+      var got = badgeList(), all = S.badges || [];
+      if ($("#badges")) {
+        $("#badges").innerHTML = all.map(function (b) {
+          var on = got.indexOf(b.id) > -1;
+          return "<li" + (on ? ' class="on"' : "") + ">" + pixel(PIX[b.id], on) + "<b>" + esc(b.name) + '</b><span>' + esc(b.how) + '</span><span class="vh">' + (on ? "Earned." : "Not earned yet.") + "</span></li>";
+        }).join("");
+        $("#badgen").textContent = got.length + " of " + all.length + " earned";
+      }
+      drawSlot();
+    };
+    badgeDraw();
     drawSlot();
     var saveGame = function (extra) {
       var sv = loadSave() || { play: 0 };
@@ -1157,6 +1231,7 @@
     };
     var burninate = function () {
       if (burning) return;
+      award("trogdor");
       flash("burninate", 3100);
       if (reduce) return;
       burning = true; setTimeout(function () { burning = false; }, 3600);
@@ -1319,6 +1394,10 @@
       /* What this visitor has found so far, and a hint toward the rest: a different one each time */
       if (v === "achievements" || v === "achievement" || v === "found") {
         var mine = foundList(), outOf = (S.secrets || []).length;
+        if ((S.badges || []).length) {
+          say("Achievements this visit: " + badgeList().length + " of " + S.badges.length + ". " + (phone.matches ? "All apps, then Achievements, lists them." : "The Achievements window lists them."));
+          if (!phone.matches) restore("Achievements");
+        }
         say(mine.length ? "Hidden commands found this visit: " + mine.length + " of " + outOf + "\n" + esc(mine.join(", ")) + (mine.length < outOf ? "\nType secret for a hint toward the rest." : "\nThat's all of the listed ones. There are more.")
           : "None of the " + outOf + " listed hidden commands found yet. Type secret for a hint.");
         return true;
@@ -1445,7 +1524,7 @@
       if (v === "konami" || v === "konami code") { say("The Konami code works anywhere on this page, no terminal needed. You know the one."); return true; }
       if (v === "earthseed") { say("\"All that you touch you change. All that you change changes you.\" Octavia E. Butler, Parable of the Sower."); return true; }
       if (v === "coffee" || v === "make coffee" || v === "brew coffee" || v === "brew") { say("Error 418: I'm a teapot."); return true; }
-      if (/^(dysentery|oregon trail|ford the river|caulk the wagon)$/.test(v)) { say(v === "ford the river" ? "You attempt to ford the river. Kwame's résumé floats. Your oxen do not." : v === "caulk the wagon" ? "You caulk the wagon and float across. Kwame approves of this process improvement." : "You have died of dysentery.\n\nHere lies a visitor. Should have typed open contact."); return true; }
+      if (/^(dysentery|oregon trail|ford the river|caulk the wagon)$/.test(v)) { award("dysentery"); say(v === "ford the river" ? "You attempt to ford the river. Kwame's résumé floats. Your oxen do not." : v === "caulk the wagon" ? "You caulk the wagon and float across. Kwame approves of this process improvement." : "You have died of dysentery.\n\nHere lies a visitor. Should have typed open contact."); return true; }
       if (v === "fizzbuzz" || v === "fizz buzz") { var fb = []; for (var i = 1; i <= 15; i++) fb.push(i % 15 ? i % 5 ? i % 3 ? i : "Fizz" : "Buzz" : "FizzBuzz"); say(fb.join("\n") + "\n\nHired? Type open contact."); return true; }
       if (v === "motherlode" || v === "rosebud" || v === "kaching") { say(v === "motherlode" ? "Cheat activated. §50,000 Simoleons added to your household funds.\nKwame's rates are unchanged." : "Cheat activated. §1,000 Simoleons added. Try motherlode."); return true; }
       if (v === "controls" || v === "control center" || v === "control centre" || v === "settings") {
@@ -1653,6 +1732,7 @@
       if (pos < seq.length) return;
       pos = 0;
       document.body.classList.remove("konami"); void document.body.offsetWidth; document.body.classList.add("konami");
+      award("konami");
       saveGame({ lives: 30 });
       restore("Terminal");
       say("↑︎ ↑︎ ↓︎ ↓︎ ←︎ →︎ ←︎ →︎ B A · 30 lives granted and saved to Slot 2. You still have to use the contact form.");
@@ -1948,7 +2028,7 @@
         .then(function (r) {
           if (!r.ok) throw new Error();
           var first = ($("#name").value || "").trim().split(/\s+/)[0].slice(0, 40);
-          try { sessionStorage.setItem("sentName", first); } catch (e) {}
+          try { sessionStorage.setItem("sentName", first); sessionStorage.setItem("sent", "1"); } catch (e) {}
           form.reset(); status.textContent = "Sent. Thank you.";
           location.href = "thanks.html";
         })
