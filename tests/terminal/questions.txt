@@ -729,7 +729,7 @@ skills | experience with geospatial data
 campaign | what languages were the materials translated into
 ocr | has he been a product owner
 metrics | experience with strategic planning
-morocco | experience with root cause analysis
+rescue | experience with root cause analysis
 escalation | how does he handle a production incident at 3 am
 escalation | has he been on call
 escalation | how do you work under pressure

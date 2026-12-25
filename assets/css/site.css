@@ -918,6 +918,8 @@ body:not(.locked) .lockscr .flakes { display: none; }
 .badges li.on b { font-weight: 600; color: inherit; }
 .badges span { grid-column: 2; font-size: 13px; line-height: 1.2; color: var(--mute); }
 .badges span.vh { grid-column: auto; }
+/* On a short computer screen the list scrolls inside the window instead of running under the taskbar */
+@media (min-width: 901px) { .achwin .badges { max-height: max(200px, calc(100vh - 190px)); overflow-y: auto; } }
 @media (max-width: 900px), (max-height: 500px) and (pointer: coarse) { .badges { grid-template-columns: 1fr; } .badges li:nth-child(2) { border-top: 1px solid var(--win-rule); } }
 
 /* ===== Notices =====
@@ -930,7 +932,8 @@ body:not(.locked) .lockscr .flakes { display: none; }
 .toast button:hover { background: var(--sel); color: var(--on-sel); }
 @media (prefers-reduced-motion: no-preference) { .toast { animation: toastin .18s ease-out; } }
 @keyframes toastin { from { transform: translateY(-8px); opacity: 0; } }
-@media (max-width: 700px) { .toasts { top: 50px; left: 10px; right: 10px; width: auto; justify-items: stretch; } }
+/* On a phone a notice stops short of the right edge, so it never sits on a sheet's close button */
+@media (max-width: 700px) { .toasts { top: 50px; left: 10px; right: 64px; width: auto; justify-items: stretch; } }
 @media print { .toasts { display: none; } }
 .sprint { padding: 4px 8px 1px; background: var(--sel); color: var(--on-sel); font-size: 14px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 

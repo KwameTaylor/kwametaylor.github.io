@@ -29,12 +29,16 @@
      content.js (badges). Each id is awarded somewhere below; the window that shows them is on the home page. */
   var badgeList = function () { try { return JSON.parse(sessionStorage.getItem("badges") || "[]"); } catch (e) { return []; } };
   var badgeDraw = function () {};
+  /* Notices that have to wait: while the phone is locked, and while its note about computers has the top of the screen */
+  var heldToasts = [];
+  var releaseToasts = function () { heldToasts.splice(0).forEach(function (t) { toast(t); }); };
   var award = function (id) {
     var b = (S.badges || []).filter(function (x) { return x.id === id; })[0], got = badgeList();
     if (!b || got.indexOf(id) > -1) return;
     got.push(id);
     try { sessionStorage.setItem("badges", JSON.stringify(got)); } catch (e) { return; }
-    toast("Achievement: " + b.name + ". " + got.length + " of " + S.badges.length + ".");
+    var won = "Achievement: " + b.name + ". " + got.length + " of " + S.badges.length + ".";
+    if (document.body.classList.contains("locked")) heldToasts.push(won); else toast(won);
     badgeDraw();
   };
   (function () {
@@ -306,7 +310,7 @@
     document.addEventListener("click", function (e) { if (!e.target.closest(".start")) setMenu(false); });
     addEventListener("keydown", function (e) { if (e.key === "Escape" && !sm.hidden) { setMenu(false); sb.focus(); } });
     /* Keyboard shortcuts: a list in a dialog, from the Start menu or the ? key. Add a row here when a shortcut is added. */
-    var keysDlg = null;
+    var keysDlg = null, keysBack = null;
     var showKeys = function () {
       if (!keysDlg) {
         var K = [["Tab", "Move to the next link, button, or window. Shift and Tab goes back."],
@@ -324,8 +328,11 @@
           '</dl><div class="st"><span>The terminal lists its own commands: type help</span></div>';
         document.body.appendChild(keysDlg);
         $("button", keysDlg).addEventListener("click", function () { keysDlg.close(); });
+        keysDlg.addEventListener("close", function () { if (keysBack && keysBack.focus) keysBack.focus(); });
         keysDlg.addEventListener("click", function (e) { if (e.target === keysDlg) keysDlg.close(); });
       }
+      /* opened from the Start menu, the menu closes, so the keyboard goes back to the Start button afterward */
+      keysBack = sm.contains(document.activeElement) ? sb : document.activeElement;
       setMenu(false);
       if (keysDlg.showModal && !keysDlg.open) keysDlg.showModal();
     };
@@ -508,7 +515,7 @@
     var markFound = function (v) {
       var k = v.toLowerCase().replace(/[!.?]+$/, "").trim(), f = foundList();
       if ((S.secrets || []).indexOf(k) < 0 || f.indexOf(k) > -1) return;
-      f.push(k); try { sessionStorage.setItem("found", JSON.stringify(f)); } catch (e) {}
+      f.push(k); try { sessionStorage.setItem("found", JSON.stringify(f)); } catch (e) { return; }
       var all = S.secrets.length;
       toast(f.length >= all ? "All " + all + " hidden commands found. Type achievements." : "Hidden command found: " + k + ". " + f.length + " of " + all + ".");
     };
@@ -840,7 +847,7 @@
         "<p>You're on the phone version. On a computer this site is a full desktop, with windows to drag, a bigger terminal, and more hidden in it.</p>" +
         '<div class="acts"><button type="button" data-n="send">Send myself the link</button><button type="button" data-n="ok">Got it</button></div>';
       document.body.appendChild(n);
-      var timer, gone = function () { clearTimeout(timer); n.classList.add("out"); setTimeout(function () { n.remove(); }, reduce ? 0 : 300); };
+      var timer, gone = function () { clearTimeout(timer); n.classList.add("out"); setTimeout(function () { n.remove(); releaseToasts(); }, reduce ? 0 : 300); };
       var hold = function (ms) { clearTimeout(timer); timer = setTimeout(gone, ms); };
       hold(12000);
       n.addEventListener("click", function (e) {
@@ -994,6 +1001,9 @@
       if (document.body.classList.contains("locked")) award("phone");
       lk.style.transform = ""; document.body.classList.remove("locked"); tint();
       lk.setAttribute("aria-hidden", "true"); lk.inert = true; behind(false);
+      /* the first unlock is followed by the note about computers; a notice earned while locked comes after it */
+      var noteDue = false; try { noteDue = phone.matches && sessionStorage.getItem("deskNote") !== "1"; } catch (e) {}
+      if (!noteDue) releaseToasts();
       setTimeout(deskNote, reduce ? 300 : 1100);
     };
     if (phone.matches && !unlocked) { document.body.classList.add("locked"); tint(); behind(true); }
@@ -1484,7 +1494,7 @@
       if (v === "gantt" || v === "gantt chart") {
         say("<b>Project: get to know Kwame</b>\nHome      \u2588\u2588\nServices    \u2588\u2588\u2588\nProjects       \u2588\u2588\u2588\u2588\nDesign             \u2588\u2588\nAbout                \u2588\u2588\u2588\nContact                 \u25c6\ufe0e\nOn schedule. Next milestone: open contact"); return true;
       }
-      if (v === "risk register" || v === "risks" || v === "raid log" || v === "raid") {
+      if (v === "risk register") {
         say("<b>RISK REGISTER</b>\n1. Visitor never says hello.\n   Likelihood: medium. Impact: high.\n   Mitigation: open contact\n2. Visitor types rm -rf /.\n   Likelihood: high. Impact: none.\n   Mitigation: already handled.\n3. Scope creep.\n   Likelihood: certain. Impact: 14px.\n   Mitigation: a change request."); return true;
       }
       if (v === "retro" || v === "retrospective") {
@@ -1570,7 +1580,7 @@
         return true;
       }
       if (v === "git status") { say("On branch main\nnothing to commit, working tree clean"); return true; }
-      var cow = /^cowsay(?: (.+))?$/.exec(raw.trim().replace(/\s+/g, " "));
+      var cow = /^cowsay(?: (.+))?$/i.exec(raw.trim().replace(/\s+/g, " "));
       if (cow || v === "cowsay") {
         var moo = ((cow && cow[1]) || "Moo. Say hello: open contact").slice(0, 30), rule = new Array(moo.length + 3).join("-");
         say(esc(" " + rule.replace(/-/g, "_") + "\n< " + moo + " >\n " + rule + "\n   \\  ^__^\n    \\ (oo)\\____\n      (__)\\    )\\/\\\n          ||--w |\n          ||   ||")); return true;
@@ -1582,14 +1592,16 @@
       if (v === "hack" || v === "hack the planet" || v === "hack kwame") {
         sayEach(["Connecting to the mainframe...", "Bypassing the firewall...", "Decrypting passwords: ********", "Downloading roadmap.xlsx...", "Access granted. Just kidding. You didn't find the white rabbit. Be polite and say hello: open contact"], 550); return true;
       }
-      var memo = /^write kwame(?: (.+))?$/i.exec(raw.trim());
+      var memo = /^write\s+kwame(?:\s+(.+))?$/i.exec(raw.trim());
       if (memo) {
         if (!memo[1]) { say("write kwame, then your message. For example: write kwame I have a spreadsheet problem"); return true; }
         say("Opening a new message with that in it.");
-        setTimeout(function () { location.href = "contact.html?msg=" + encodeURIComponent(memo[1].slice(0, 1000)); }, 500); return true;
+        setTimeout(function () { location.href = "contact.html?msg=" + encodeURIComponent(memo[1].slice(0, 1000).replace(/[\uD800-\uDBFF]$/, "")); }, 500); return true;
       }
       var polite = /^please (.+)$/.exec(v) || /^(.+?),? please$/.exec(v);
       if (v === "please") { say("Please what?"); return true; }
+      /* not !! or !3: the last thing typed is this very line, so it would run itself forever */
+      if (polite && /^!(!|\d+)$/.test(polite[1])) { say("Please what? Type the command itself, then please."); return true; }
       if (polite && polite[1].split(" ").length <= 4) { say("Since you asked nicely,"); setTimeout(function () { run(polite[1]); }, 0); return true; }
       /* A compact text resume, from content.js. The headings are bold; the full one is a message away. */
       if (/^curl (-[a-z]+ )?(https?:\/\/)?(www\.)?kwame\.dev\/(resume|cv)(\.txt)?\/?$/.test(v) || v === "cat resume.txt" || v === "cat resume") {

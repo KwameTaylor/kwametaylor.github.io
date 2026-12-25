@@ -239,6 +239,20 @@ check("tablet: scope creep makes the terminal taller, never wider than the scree
   t.ok(!s.errors.length, s.errors.join("; "));
   await s.close();
 });
+check("computer: please never repeats itself, and capitals do not hide a command", async function (t) {
+  var s = await open("computer"); await s.go("index.html"); await s.page.waitForTimeout(900);
+  await say(s.page, "pwd");
+  var out = await say(s.page, "!! please"); await s.page.waitForTimeout(700);
+  var lines = await s.page.locator("#tout p").count(); await s.page.waitForTimeout(500);
+  t.ok(/Please what/.test(out) && await s.page.locator("#tout p").count() === lines && +(await s.page.evaluate(function () { return sessionStorage.getItem("ran"); })) < 5, "!! please should be refused, not run forever");
+  await say(s.page, "please pwd"); await s.page.waitForTimeout(300);
+  t.ok(/kwame/.test(await s.page.locator("#tout").innerText()), "please before a command should still run it");
+  out = await say(s.page, "COWSAY Hello There");
+  t.ok(/< Hello There >/.test(out), "cowsay should work in capitals and keep the words as typed: " + out.slice(0, 60));
+  t.ok(!/Mitigation: open contact/.test(await say(s.page, "raid")) && !/Mitigation: open contact/.test(await say(s.page, "risks")), "the plain words raid and risks should get their real answers, not the joke");
+  t.ok(!s.errors.length, s.errors.join("; "));
+  await s.close();
+});
 check("computer: SQL, grep, a table of the visit, and git log in the terminal", async function (t) {
   var s = await open("computer"); await s.go("index.html"); await s.page.waitForTimeout(900);
   var n = await s.page.evaluate(function () { return SITE.services.length; });
@@ -308,6 +322,7 @@ check("computer: the keyboard shortcuts list opens from the Start menu and the ?
   t.ok(fits, "the list should fit the screen");
   await s.page.keyboard.press("Escape"); await s.page.waitForTimeout(150);
   t.ok(!(await dlg.evaluate(function (d) { return d.open; })), "Escape should close the list");
+  t.ok(await s.page.evaluate(function () { return document.activeElement.id; }) === "startbtn", "the keyboard should go back to the Start button when the list closes");
   await s.page.locator("body").click({ position: { x: 5, y: 300 } });
   await s.page.keyboard.press("Shift+?"); await s.page.waitForTimeout(150);
   t.ok(await dlg.evaluate(function (d) { return d.open; }), "the ? key should open the list");
@@ -367,14 +382,28 @@ check("computer: achievements are earned, listed, and counted in the save file",
   await shot(s.page, "computer achievements");
   await s.close();
 });
+check("computer: the Achievements window fits a short screen", async function (t) {
+  var s = await open("computer"); await s.page.setViewportSize({ width: 1000, height: 600 }); await s.go("index.html"); await s.page.waitForTimeout(900);
+  await s.page.evaluate(function () { document.querySelector('#dock button[aria-label="Restore Achievements"]').click(); }); await s.page.waitForTimeout(600);
+  var fit = await s.page.evaluate(function () { var w = document.querySelector(".achwin").getBoundingClientRect(), bar = document.querySelector(".taskbar").getBoundingClientRect(), ul = document.querySelector("#badges"); return { top: w.top, bottom: w.bottom, bar: bar.top, scrolls: ul.scrollHeight > ul.clientHeight }; });
+  t.ok(fit.top >= 0 && fit.bottom <= fit.bar + 1, "the whole window should be above the taskbar: " + JSON.stringify(fit));
+  t.ok(fit.scrolls, "and its list should scroll inside it");
+  t.ok(!s.errors.length, s.errors.join("; "));
+  await s.close();
+});
 check("phone: unlocking earns a badge, and Achievements opens from All apps", async function (t) {
   var s = await open("phone", { locked: true }); await s.go("index.html"); await s.page.waitForTimeout(600);
-  await s.page.evaluate(function () { document.querySelector("#lkopen").click(); }); await s.page.waitForTimeout(1300);
+  await s.page.evaluate(function () { document.querySelector("#lkdark").click(); }); await s.page.waitForTimeout(300);
+  t.ok(await s.page.locator(".toast").count() === 0, "a badge earned on the lock screen should not cover the clock with a notice");
+  await s.page.evaluate(function () { document.querySelector("#lkopen").click(); }); await s.page.waitForTimeout(1500);
+  t.ok(await s.page.locator(".phnote").count() === 1 && await s.page.locator(".toast").count() === 0, "after the first unlock the note about computers should have the top of the screen to itself");
+  await s.page.locator('.phnote button[data-n="ok"]').tap(); await s.page.waitForTimeout(600);
   var note = await s.page.locator(".toasts").innerText();
-  t.ok(/Achievement: Unlocked\. 1 of 13\./.test(note), "unlocking should earn a badge and show a notice: " + note);
-  var clear = await s.page.evaluate(function () { var r = document.querySelector(".toast").getBoundingClientRect(), m = document.querySelector("#menubtn, .bar button").getBoundingClientRect(); return r.top >= m.bottom - 1 && r.left >= 0 && r.right <= innerWidth; });
-  t.ok(clear, "the notice should sit under the top bar, clear of the Menu button");
-  await s.page.locator(".toast button").tap();
+  t.ok(/Achievement: Night shift\. 1 of 13\./.test(note) && /Achievement: Unlocked\. 2 of 13\./.test(note), "the held notices should appear once the note is gone: " + note);
+  var clear = await s.page.evaluate(function () { var r = document.querySelector(".toast").getBoundingClientRect(), m = document.querySelector("#menubtn, .bar button").getBoundingClientRect(); return r.top >= m.bottom - 1 && r.left >= 0 && r.right <= innerWidth - 60; });
+  t.ok(clear, "a notice should sit under the top bar and stop short of where a sheet's close button is");
+  await s.page.locator(".toast button").first().tap();
+  await s.page.locator(".toast button").first().tap();
   await s.page.locator("#allapps").tap(); await s.page.waitForTimeout(600);
   await s.page.locator("#lib button", { hasText: "Achievements" }).tap(); await s.page.waitForTimeout(700);
   var st = await s.page.evaluate(function () {
@@ -382,7 +411,7 @@ check("phone: unlocking earns a badge, and Achievements opens from All apps", as
     return { sheet: w.classList.contains("sheet"), n: li.length, on: ul.querySelectorAll("li.on").length, oneColumn: li[0].getBoundingClientRect().left === li[1].getBoundingClientRect().left,
       scrolls: ul.scrollHeight > ul.clientHeight ? getComputedStyle(ul).overflowY : "fits", wide: document.documentElement.scrollWidth - innerWidth, radius: getComputedStyle(w).borderTopLeftRadius };
   });
-  t.ok(st.sheet && st.n === 13 && st.on === 1 && st.oneColumn && st.wide <= 0 && st.radius === "0px" && (st.scrolls === "fits" || st.scrolls === "auto"), "Achievements should open as a square sheet with one column that scrolls: " + JSON.stringify(st));
+  t.ok(st.sheet && st.n === 13 && st.on === 2 && st.oneColumn && st.wide <= 0 && st.radius === "0px" && (st.scrolls === "fits" || st.scrolls === "auto"), "Achievements should open as a square sheet with one column that scrolls: " + JSON.stringify(st));
   t.ok(!s.errors.length, s.errors.join("; "));
   await shot(s.page, "phone achievements");
   await s.close();
