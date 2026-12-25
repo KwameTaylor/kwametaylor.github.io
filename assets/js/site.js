@@ -435,7 +435,7 @@
       if (reader !== "cat") { w = ["cat", w[w.length - 1] === w[0] ? "" : w[w.length - 1]]; }
       /* ls projects and cat projects/<name> are answered with the other commands, further down */
       if (/^(ls projects\/?|(cat|less|more|head|tail|bat) projects\/.+)$/i.test(v) && egg(v)) { /* answered */ }
-      else if (/^(help (--all|-a|all)|man|commands)$/i.test(v)) say("<b>Ask</b>\nAnything about Kwame, in plain words\n<b>Pages</b>\nls, open &lt;page&gt;, cd &lt;page&gt;, tree, pwd\n<b>Files</b>\nls -a, cat humans.txt, ls projects,\ncat projects/&lt;name&gt;\n<b>Clock</b>\ndate, cal\n<b>Look</b>\ntheme dark, theme light, color &lt;name&gt;,\ncard, controls\n<b>Shell</b>\nhistory, !!, !3, echo, env, clear, exit\n<b>Keys</b>\nUp and down: earlier commands\nTab: finish a word\n<b>Hidden</b>\nA good many. cat .secrets names a few.");
+      else if (/^(help (--all|-a|all)|man|commands)$/i.test(v)) say("<b>Ask</b>\nAnything about Kwame, in plain words\n<b>Pages</b>\nls, open &lt;page&gt;, cd &lt;page&gt;, tree, pwd\n<b>Files</b>\nls -a, cat humans.txt, ls projects,\ncat projects/&lt;name&gt;\n<b>Clock</b>\ndate, cal\n<b>Look</b>\ntheme dark, theme light, color &lt;name&gt;,\ncard, controls\n<b>Shell</b>\nhistory, !!, !3, echo, env, clear, exit\n<b>Keys</b>\nUp and down: earlier commands\nTab: finish a word\n<b>Hidden</b>\nA good many. cat .secrets names a few,\nsecret gives a hint, and achievements\ncounts what you've found.");
       else if (w[0] === "help") say("This is Kwame's " + place() + ". Ask me about them in plain words, for example: what did Kwame do at GiveDirectly? What do they build? Commands: ls, open &lt;page&gt;, clear. For the rest, type help --all.");
       else if (w[0] === "ls" && (w[1] === "-a" || w[1] === "-la" || w[1] === "-al")) say(".  ..  .secrets  " + pages.map(function (p) { return p + ".html"; }).join("  ") + "  humans.txt");
       else if (w[0] === "ls") say(pages.map(function (p) { return p + ".html"; }).join("  ") + "  humans.txt");
@@ -475,7 +475,7 @@
     var tabbed = null;
     var finish = function (v) {
       var parts = v.split(/\s+/), first = parts[0].toLowerCase(), last = parts[parts.length - 1].toLowerCase(), pool;
-      if (parts.length === 1) pool = ["help", "ls", "open", "cd", "cat", "clear", "history", "pwd", "date", "cal", "tree", "theme", "env", "color"].concat(foundList());
+      if (parts.length === 1) pool = ["help", "ls", "open", "cd", "cat", "clear", "history", "pwd", "date", "cal", "tree", "theme", "env", "color", "achievements", "secret"].concat(foundList());
       else if (parts.length === 2 && (first === "open" || first === "cd")) pool = pages;
       else if (parts.length === 2 && first === "theme") pool = ["dark", "light"];
       else if (parts.length === 2 && first === "color") pool = ["yellow", "lavender", "sky", "orchid", "clay", "silver", "reset"];
@@ -1107,6 +1107,7 @@
     };
     var flash = function (cls, ms) { document.body.classList.remove(cls); void document.body.offsetWidth; document.body.classList.add(cls); setTimeout(function () { document.body.classList.remove(cls); }, ms); };
     tout.addEventListener("click", function (e) { if (e.target.closest(".again")) burninate(); });
+    var hintAt = -1;
     var egg = function (raw) {
       var v = raw.toLowerCase().replace(/[\u2019']/g, "").replace(/[!.?]+$/, "").trim();
       if (comicPending) {
@@ -1253,6 +1254,18 @@
       if (v === "make") { say("make: *** No rule to make target 'coffee'. Stop."); return true; }
       if (/^rm (-[a-z]+ )?(\.\/)?(services|projects|design|about|contact)(\.html)?$/.test(v)) { say("Permission denied. Kwame worked hard on that."); return true; }
       if (v === "git blame") { say("Everything here: Kwame. The typos too."); return true; }
+      /* What this visitor has found so far, and a hint toward the rest: a different one each time */
+      if (v === "achievements" || v === "achievement" || v === "found") {
+        var mine = foundList(), outOf = (S.secrets || []).length;
+        say(mine.length ? "Hidden commands found this visit: " + mine.length + " of " + outOf + "\n" + esc(mine.join(", ")) + (mine.length < outOf ? "\nType secret for a hint toward the rest." : "\nThat's all of the listed ones. There are more.")
+          : "None of the " + outOf + " listed hidden commands found yet. Type secret for a hint.");
+        return true;
+      }
+      if (v === "secret" || v === "hint" || v === "hints") {
+        var hintPool = (S.tips || []).filter(function (h, hi, all) { return all.indexOf(h) === hi; });
+        if (hintAt < 0) hintAt = Math.floor(Math.random() * hintPool.length);
+        say(esc(hintPool[hintAt++ % hintPool.length] || "No hints today.")); return true;
+      }
       /* ----- Small eggs ----- */
       if (v === "42" || v === "the answer") { say("What was the question?"); return true; }
       if (v === "hello world") {

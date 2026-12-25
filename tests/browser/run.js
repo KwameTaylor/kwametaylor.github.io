@@ -108,6 +108,7 @@ var css = function (page, selector, prop) { return page.evaluate(function (a) { 
 check("computer: the terminal answers", async function (t) {
   var s = await open("computer"); await s.go("index.html");
   t.ok(/Commands: ls/.test(await say(s.page, "help")), "help did not list the commands");
+  t.ok(/None of the 11 listed hidden commands found yet/.test(await say(s.page, "achievements")), "achievements should start at none");
   var all = await say(s.page, "help --all");
   t.ok(/cat projects\/<name>/.test(all) && /theme dark/.test(all) && /Tab: finish a word/.test(all) && !/trogdor|neofetch|rickroll/.test(all), "help --all should list every built-in command and no hidden one: " + all);
   t.ok(/services\.html/.test(await say(s.page, "ls")), "ls did not list the pages");
@@ -170,6 +171,11 @@ check("computer: the terminal's clock, files, settings, and small eggs", async f
   for (var q in eggs) { var got = await say(s.page, q); t.ok(eggs[q].test(got), q + " gave: " + got); }
   t.ok(/dangerous to go alone/.test(await say(s.page, "zelda")) && /contact\.html/.test(await html()), "zelda should hand over the contact link");
   t.ok(/Error 418/.test(await say(s.page, "make coffee")) && /contact form/.test(await say(s.page, "hello")), "make coffee and hello should still answer as before");
+  t.ok(/found this visit: 1 of 11\nneofetch\n/.test(await say(s.page, "achievements")), "achievements should count neofetch, typed above: " + await say(s.page, "achievements"));
+  var hint1 = await say(s.page, "secret"), hint2 = await say(s.page, "secret");
+  t.ok(/^(Try|Hint|Ask|Real|Some)/.test(hint1) && hint1 !== hint2, "secret should give a different hint each time: " + hint1 + " / " + hint2);
+  await say(s.page, "coffee");
+  t.ok(/found this visit: 2 of 11\nneofetch, coffee\n/.test(await say(s.page, "achievements")), "achievements should count a hidden command once it is typed");
   var icon = function () { return s.page.evaluate(function () { return decodeURIComponent(document.querySelector('link[rel="icon"]').getAttribute("href")); }); };
   var accent = function () { return s.page.evaluate(function () { return getComputedStyle(document.documentElement).getPropertyValue("--sel").trim(); }); };
   t.ok(/The accent is yellow/.test(await say(s.page, "color")) && await icon() === "favicon.svg", "color alone should name the accent, and the tab icon should start as the file");
