@@ -715,7 +715,7 @@ gap | do you want to stay in program management or move into product
 gap | do you need visa sponsorship
 gap | are you authorized to work in the us
 gap | how do you handle scope creep
-gap | tell me about a time a project went off the rails and how you fixed it
+rescue | tell me about a time a project went off the rails and how you fixed it
 gap | how long does a typical project take
 gap | how do i say your name
 gap | is kwame your real name

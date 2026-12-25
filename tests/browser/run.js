@@ -161,7 +161,7 @@ check("computer: the terminal's clock, files, settings, and small eggs", async f
   var list = await say(s.page, "ls projects");
   t.ok(/^queue-tip  duel-magician/.test(list) && /cat projects\/queue-tip$/.test(list), "ls projects should list the projects: " + list);
   t.ok(/^Queue Tip\n[\s\S]*podcast[\s\S]*open projects/.test(await say(s.page, "cat projects/queue-tip")) && /projects\.html/.test(await html()), "cat projects/queue-tip should print the project with a link");
-  t.ok(/Nothing is written about this one yet/.test(await say(s.page, "less projects/github-language-classifier")), "a project with no description should say so, not print the placeholder");
+  t.ok(/KNN text classifier/.test(await say(s.page, "less projects/github-language-classifier")), "less should print a project's description, like cat");
   t.ok(/No such project/.test(await say(s.page, "cat projects/nope")), "an unknown project should say so");
   t.ok(/services\.html[\s\S]*queue-tip[\s\S]*humans\.txt$/.test(await say(s.page, "tree")), "tree should draw the site");
   var fetched = await say(s.page, "neofetch");
