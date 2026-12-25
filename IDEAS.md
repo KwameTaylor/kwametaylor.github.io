@@ -223,8 +223,7 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 
 ## Technical work
 
-- Automate the `?v=` cache-busting codes. Right now every page's `?v=` is updated by hand after editing assets. Options: a tiny GitHub Action that rewrites `?v=` to the commit SHA on push to main, or a pre-commit hook script. Keeps the no-build-step promise for editing while removing a manual chore.
-- Add a GitHub Action that runs an HTML validator and a link checker on every push and opens an issue on failure.
+- Add a GitHub Action that runs an HTML validator and a link checker on every push and opens an issue on failure. (Links to files inside the site are checked now by `tests/check.js`. Links to other sites and HTML validation are not.)
 - Add Lighthouse CI in an Action to track performance, accessibility, best practices, and SEO scores over time.
 - Split `site.js` (61 KB) into a few files by concern (desktop, terminal, phone, eggs), loaded with `defer`. Or keep one file but lazy-load the eggs module on first terminal use. Faster first paint on phones.
 - Similarly, the Trogdor flames and other heavy eggs could be loaded only when invoked.
@@ -242,14 +241,9 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - Visual regression screenshots per commit, posted as an Action artifact.
 - An `.editorconfig` for consistent whitespace.
 - A `CONTRIBUTING.md` or expand the README for future collaborators (or future Kwame).
-- Move the inline theme-boot script into a tiny shared file, or keep it inline but identical across pages with a check in CI that all pages match.
 - Check the `localStorage.removeItem("accent")` and `removeItem("save2")` cleanup lines in the head script: they look like migration code from older versions and could be removed after enough time has passed.
 - Make content.js typed with JSDoc comments so editors give autocompletion when adding projects or services.
-- Validate content.js in CI: every project has `name` and `text`, every `homeServices` entry matches a service name, every image path exists.
-- An internal style lint in CI that flags em dashes and emojis in HTML and content.js, enforcing the README's writing style rules automatically. Also flag missing `&#xFE0E;` after arrows. This one is cheap and directly useful.
-- A check that no email address, phone number, or street address appears in the repo (regex scan in CI), enforcing the "Before committing" rules.
-- A check that makes sure nothing very personal gets accidentally added to publicly viewable files/contents in the repo.
-- An EXIF check in CI that fails if any image under `assets/img/` contains GPS metadata.
+- A check that makes sure nothing very personal gets accidentally added to publicly viewable files/contents in the repo. (`tests/check.js` catches email addresses, phone numbers, street addresses, keys, tokens, and photo location data. Anything personal that is not one of those still needs a human read.)
 
 ## Writing and copy
 
@@ -318,6 +312,8 @@ December 24, 2026:
 
 - Phone: rounded corners are kept for the home and lock screens (widgets, icons, the dock, notifications). Anything opened is square like the website: inner pages are the same windows with title bars, the dock on those pages is a flat tab bar on the bottom edge, and the toys (Terminal, Card, Swatches, Save file) rise from the bottom as square windows. This follows how phones work: an opened app fills the screen as a plain rectangle, and rounding belongs to things that float on the home screen.
 - The terminal's question buttons show on phones only, and are set in the terminal's own typeface.
+- `tests/check.js`: one command that checks the README's rules. Writing (em dashes, emojis, arrows missing `&#xFE0E;`), privacy (email addresses, phone numbers, street addresses, keys, tokens), photos (location and device data), `content.js` (missing names and text, home page services that match nothing, missing images), and pages (out-of-date `?v=` codes, links to missing files, a theme script that differs between pages). GitHub runs it with the terminal's test questions on every push.
+- The `?v=` codes are set by `node tests/check.js --stamp` from the contents of each file, and an optional hook in `.githooks/` runs it before each commit. Not built: an Action that rewrites the codes on `main` by itself. That would mean a bot committing to `main`, which is Kwame's call.
 - The Newsreader font is served from the site (`assets/fonts`, Latin and extended Latin), with `font-display: swap` and a preload on every page. No page asks Google for anything now.
 
 Not checked yet, and worth a few minutes on real devices: Safari on an iPhone (everything was tested in Chromium only), the share sheet behind "Send myself the link," and how a real link preview looks on LinkedIn and in Messages.

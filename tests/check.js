@@ -1,0 +1,289 @@
+#!/usr/bin/env node
+/* Checks the site against the rules in the README. It needs Node and nothing else.
+
+     node tests/check.js            check everything, and say what is wrong and where
+     node tests/check.js --stamp    first set the ?v= codes on every page, then check
+
+   What it checks:
+     1. Writing: no em dashes and no emojis in the site's words, and every arrow is followed by the
+        text-style mark (&#xFE0E;) so phones do not draw it as an emoji.
+     2. Privacy: no email address, phone number, street address, key, or token anywhere in the repo.
+     3. Photos: no location or device data inside any image.
+     4. content.js: every project, service, and fact has what the site needs, and every image exists.
+     5. Pages: the ?v= codes match the files they point to, every local link and file exists, and the
+        small script at the top of each page is the same on all of them.
+
+   It exits with 0 when everything passes and 1 when anything fails. */
+"use strict";
+var fs = require("fs"), path = require("path"), crypto = require("crypto");
+var ROOT = path.join(__dirname, ".."), problems = [], counts = {}, section = "";
+var rel = function (f) { return path.relative(ROOT, f).split(path.sep).join("/"); };
+var bad = function (file, line, msg) { problems.push({ section: section, where: file + (line ? ":" + line : ""), msg: msg }); };
+var start = function (name) { section = name; counts[name] = 0; };
+var looked = function (n) { counts[section] += n === undefined ? 1 : n; };
+var lineOf = function (text, index) { return text.slice(0, index).split("\n").length; };
+
+/* Every file in the repo, leaving out git's own folder and anything installed */
+var walk = function (dir, out) {
+  fs.readdirSync(dir, { withFileTypes: true }).forEach(function (e) {
+    if (e.name === ".git" || e.name === "node_modules") return;
+    var p = path.join(dir, e.name);
+    if (e.isDirectory()) walk(p, out); else out.push(p);
+  });
+  return out;
+};
+var files = walk(ROOT, []);
+var isText = function (f) { return /\.(html|css|js|json|md|txt|xml|svg|webmanifest|yml|yaml)$/i.test(f) || /(^|\/)\.[a-z]+$/i.test(rel(f)) && !/\.gitkeep$/.test(f); };
+var isImage = function (f) { return /\.(jpe?g|png|webp|avif|gif|heic|tiff?)$/i.test(f); };
+var read = function (f) { return fs.readFileSync(f, "utf8"); };
+var pages = files.filter(function (f) { return /\.html$/.test(f) && path.dirname(f) === ROOT; }).sort();
+
+/* ---------- The ?v= codes ---------- */
+/* Each code is the first 8 characters of a fingerprint of the file it points to, so it changes exactly
+   when the file does. Browsers keep an old copy of a file until its code changes. */
+var codeFor = function (file) { return crypto.createHash("sha1").update(fs.readFileSync(file)).digest("hex").slice(0, 8); };
+var versioned = /((?:href|src)=")(\/?assets\/[^"?]+)\?v=([^"]*)(")/g;
+if (process.argv.indexOf("--stamp") !== -1) {
+  var changed = 0;
+  pages.forEach(function (p) {
+    var before = read(p), after = before.replace(versioned, function (m, a, file, code, z) {
+      var target = path.join(ROOT, file.replace(/^\//, ""));
+      return fs.existsSync(target) ? a + file + "?v=" + codeFor(target) + z : m;
+    });
+    if (after !== before) { fs.writeFileSync(p, after); changed++; }
+  });
+  console.log(changed ? "Set the ?v= codes on " + changed + " page" + (changed === 1 ? "" : "s") + "." : "The ?v= codes were already right.");
+}
+
+/* ---------- 1. Writing ---------- */
+start("Writing");
+var copyFiles = files.filter(function (f) { return /\.html$/.test(f) || /assets\/js\/(content|site)\.js$/.test(rel(f)) || /\.webmanifest$/.test(f); });
+var ARROW = /[\u2190-\u21FF\u27F0-\u27FF\u2900-\u297F\u2B00-\u2B0F]|&(?:[lrud]arr|[lrud]Arr|harr|nearr|searr|swarr|nwarr);/g;
+var TEXT_MARK = /^(?:\uFE0E|&#xFE0E;|&#65038;|\\uFE0E)/i;
+var PICTURE = /\p{Extended_Pictographic}/gu;
+var PLAIN = /[\u00A9\u00AE\u2122\u2190-\u21FF\u2900-\u297F\u2B00-\u2B0F]/; /* (c), (R), TM, and arrows, which have their own rule */
+copyFiles.forEach(function (f) {
+  var text = read(f), name = rel(f), m;
+  looked();
+  for (var i = text.indexOf("\u2014"); i !== -1; i = text.indexOf("\u2014", i + 1)) bad(name, lineOf(text, i), "Em dash. Use a comma, a colon, or parentheses.");
+  ARROW.lastIndex = 0;
+  while ((m = ARROW.exec(text))) {
+    if (!TEXT_MARK.test(text.slice(m.index + m[0].length, m.index + m[0].length + 10))) bad(name, lineOf(text, m.index), "The arrow " + m[0] + " needs &#xFE0E; right after it, or phones may draw it as an emoji.");
+  }
+  PICTURE.lastIndex = 0;
+  while ((m = PICTURE.exec(text))) {
+    if (PLAIN.test(m[0]) || TEXT_MARK.test(text.slice(m.index + m[0].length, m.index + m[0].length + 10))) continue;
+    bad(name, lineOf(text, m.index), "Emoji " + m[0] + " (U+" + m[0].codePointAt(0).toString(16).toUpperCase() + "). The site does not use emojis.");
+  }
+  for (i = text.indexOf("\uFE0F"); i !== -1; i = text.indexOf("\uFE0F", i + 1)) bad(name, lineOf(text, i), "An emoji-style mark (U+FE0F) follows a character here. Remove it.");
+});
+
+/* ---------- 2. Privacy ---------- */
+start("Privacy");
+var EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
+var EMAIL_OK = /@(?:[a-z0-9-]+\.)*example\.(?:com|org|net)$|^noreply@|@users\.noreply\.github\.com$/i;
+var PHONE = /(?:\+?1[\s.-]?)?(?:\(\d{3}\)\s?|\b\d{3}[\s.-])\d{3}[\s.-]\d{4}\b/g;
+var STREET = /\b\d{1,6}\s+(?:[NSEW]\.?\s+)?(?:[A-Z][A-Za-z']+\s+){1,3}(?:Street|St|Avenue|Ave|Boulevard|Blvd|Road|Rd|Drive|Dr|Lane|Ln|Court|Ct|Place|Pl|Terrace|Circle|Parkway|Pkwy|Highway|Hwy)\b\.?(?:,|\s+(?:Apt|Unit|Suite|Ste|#)|\s*$)/gm;
+var SECRETS = [
+  [/-----BEGIN [A-Z ]*PRIVATE KEY-----/g, "a private key"],
+  [/\bgh[pousr]_[A-Za-z0-9]{30,}\b|\bgithub_pat_[A-Za-z0-9_]{30,}\b/g, "a GitHub token"],
+  [/\bsk-[A-Za-z0-9_-]{24,}\b/g, "an API key"],
+  [/\bAKIA[0-9A-Z]{16}\b/g, "an AWS key"],
+  [/\bAIza[0-9A-Za-z_-]{35}\b/g, "a Google API key"],
+  [/\bxox[abprs]-[A-Za-z0-9-]{10,}\b/g, "a Slack token"],
+  [/\b(?:password|passwd|secret|api[_-]?key|token)\s*[:=]\s*["'][^"'\s]{8,}["']/gi, "a password or key"]
+];
+files.filter(isText).forEach(function (f) {
+  var text = read(f), name = rel(f), m;
+  if (name === "tests/check.js") return; /* this file spells out the patterns it looks for */
+  looked();
+  EMAIL.lastIndex = 0;
+  while ((m = EMAIL.exec(text))) if (!EMAIL_OK.test(m[0])) bad(name, lineOf(text, m.index), "Email address. The README says to keep these out of the repo. Link to the contact page instead.");
+  PHONE.lastIndex = 0;
+  while ((m = PHONE.exec(text))) if (!/555[\s.-]01\d\d$/.test(m[0])) bad(name, lineOf(text, m.index), "This looks like a phone number: " + m[0].replace(/\d{4}$/, "XXXX"));
+  STREET.lastIndex = 0;
+  while ((m = STREET.exec(text))) bad(name, lineOf(text, m.index), "This looks like a street address.");
+  SECRETS.forEach(function (s) {
+    s[0].lastIndex = 0;
+    while ((m = s[0].exec(text))) bad(name, lineOf(text, m.index), "This looks like " + s[1] + ". Remove it, and change it wherever it came from, because it is now in the history.");
+  });
+});
+
+/* ---------- 3. Photos ---------- */
+start("Photos");
+/* Cameras and phones write hidden notes into a photo: where it was taken, and with what. Those notes sit
+   in a block called EXIF (or in a block of text called XMP). This reads both. */
+var exifBlocks = function (buf) {
+  var out = [], i;
+  if (buf.length > 4 && buf[0] === 0xFF && buf[1] === 0xD8) { /* JPEG */
+    for (i = 2; i + 4 < buf.length && buf[i] === 0xFF;) {
+      var marker = buf[i + 1], len = buf.readUInt16BE(i + 2);
+      if (marker === 0xDA) break;
+      if (marker === 0xE1 && buf.toString("latin1", i + 4, i + 10) === "Exif\0\0") out.push(buf.subarray(i + 10, i + 2 + len));
+      i += 2 + len;
+    }
+  } else if (buf.length > 8 && buf.toString("latin1", 1, 4) === "PNG") {
+    for (i = 8; i + 8 < buf.length;) {
+      var size = buf.readUInt32BE(i), type = buf.toString("latin1", i + 4, i + 8);
+      if (type === "eXIf") out.push(buf.subarray(i + 8, i + 8 + size));
+      i += 12 + size;
+    }
+  } else if (buf.length > 12 && buf.toString("latin1", 0, 4) === "RIFF" && buf.toString("latin1", 8, 12) === "WEBP") {
+    for (i = 12; i + 8 < buf.length;) {
+      var sz = buf.readUInt32LE(i + 4);
+      if (buf.toString("latin1", i, i + 4) === "EXIF") { var b = buf.subarray(i + 8, i + 8 + sz); out.push(b.toString("latin1", 0, 6) === "Exif\0\0" ? b.subarray(6) : b); }
+      i += 8 + sz + (sz % 2);
+    }
+  }
+  return out;
+};
+var exifFinds = function (tiff) {
+  var finds = [];
+  try {
+    var le = tiff.toString("latin1", 0, 2) === "II";
+    var u16 = function (o) { return le ? tiff.readUInt16LE(o) : tiff.readUInt16BE(o); }, u32 = function (o) { return le ? tiff.readUInt32LE(o) : tiff.readUInt32BE(o); };
+    var dir = function (at) { var list = [], n = u16(at); for (var k = 0; k < n; k++) list.push({ tag: u16(at + 2 + k * 12), value: u32(at + 2 + k * 12 + 8) }); return list; };
+    var main = dir(u32(4));
+    main.forEach(function (e) {
+      if (e.tag === 0x010F || e.tag === 0x0110) finds.push("the camera or phone it was taken with");
+      if (e.tag === 0x8825 && dir(e.value).some(function (g) { return g.tag >= 1 && g.tag <= 6; })) finds.push("where it was taken (GPS)");
+      if (e.tag === 0x8769 && dir(e.value).some(function (x) { return x.tag === 0xA431 || x.tag === 0xA434 || x.tag === 0xA435; })) finds.push("a camera or lens serial number");
+    });
+  } catch (e) { finds.push("data this check could not read"); }
+  return finds;
+};
+files.filter(isImage).forEach(function (f) {
+  var buf = fs.readFileSync(f), name = rel(f), finds = [];
+  looked();
+  exifBlocks(buf).forEach(function (t) { finds = finds.concat(exifFinds(t)); });
+  var raw = buf.toString("latin1");
+  if (/GPSLatitude|GPSLongitude|exif:GPS/.test(raw)) finds.push("where it was taken (GPS, in XMP)");
+  if (/<(?:tiff:Make|tiff:Model|aux:SerialNumber)>|tiff:Model="/.test(raw)) finds.push("the camera or phone it was taken with (in XMP)");
+  finds.filter(function (x, k) { return finds.indexOf(x) === k; }).forEach(function (x) { bad(name, 0, "This image still says " + x + ". Export it again without location and device data."); });
+});
+
+/* ---------- 4. content.js ---------- */
+start("content.js");
+var S = null;
+try {
+  var box = { window: {} };
+  require("vm").runInNewContext(read(path.join(ROOT, "assets/js/content.js")), box);
+  S = box.window.SITE;
+  if (!S) bad("assets/js/content.js", 0, "The file ran, but it did not set window.SITE.");
+} catch (e) {
+  bad("assets/js/content.js", e.stack && /content\.js:(\d+)/.test(e.stack) ? +RegExp.$1 : 0, "The file has a mistake and will not load: " + e.message);
+}
+if (S) {
+  var C = "assets/js/content.js";
+  var str = function (v) { return typeof v === "string" && v.trim() !== ""; };
+  var list = function (name) { if (!Array.isArray(S[name])) { bad(C, 0, name + " should be a list."); return []; } return S[name]; };
+  var exists = function (p) { return fs.existsSync(path.join(ROOT, String(p).split(/[?#]/)[0])); };
+  var web = function (v) { return /^https:\/\/[^\s]+$/.test(v); };
+  var image = function (owner, p) { if (p && !/^https?:/.test(p) && !exists(p)) bad(C, 0, owner + ": the image " + p + " is not in the repo."); };
+  looked();
+  if (S.portrait) image("portrait", S.portrait);
+  if (S.formEndpoint && !web(S.formEndpoint)) bad(C, 0, "formEndpoint should be a full https:// address.");
+  var names = {};
+  list("services").forEach(function (s, i) {
+    looked();
+    var who = "services, item " + (i + 1) + (s && s.name ? " (" + s.name + ")" : "");
+    if (!s || !str(s.name)) { bad(C, 0, who + ": needs a name."); return; }
+    if (names[s.name]) bad(C, 0, who + ": two services share this name.");
+    names[s.name] = true;
+    if (!str(s.line)) bad(C, 0, who + ": needs a line, the one-sentence summary.");
+    if (!Array.isArray(s.includes) || !s.includes.length || !s.includes.every(str)) bad(C, 0, who + ": includes should be a list with at least one item.");
+    if (s.asks !== undefined && (!Array.isArray(s.asks) || !s.asks.every(str))) bad(C, 0, who + ": asks should be a list of phrases.");
+  });
+  list("homeServices").forEach(function (n) { looked(); if (!names[n]) bad(C, 0, "homeServices: \"" + n + "\" does not match the name of any service."); });
+  list("projects").forEach(function (p, i) {
+    looked();
+    var who = "projects, item " + (i + 1) + (p && p.name ? " (" + p.name + ")" : "");
+    if (!p || !str(p.name)) bad(C, 0, who + ": needs a name.");
+    if (!p || !str(p.text)) bad(C, 0, who + ": needs text.");
+    if (p && p.link && !web(p.link)) bad(C, 0, who + ": link should be a full https:// address.");
+    if (p) image(who, p.image);
+  });
+  list("design").forEach(function (d, i) {
+    looked();
+    var who = "design, item " + (i + 1) + (d && d.title ? " (" + d.title + ")" : "");
+    if (!d || !str(d.title)) bad(C, 0, who + ": needs a title.");
+    if (!d || !str(d.type)) bad(C, 0, who + ": needs a type, such as Logos.");
+    if (d && !d.image && !str(d.glyph)) bad(C, 0, who + ": needs an image or a glyph to show.");
+    if (d) image(who, d.image);
+  });
+  var ids = {};
+  list("facts").forEach(function (f, i) {
+    looked();
+    var who = "facts, item " + (i + 1) + (f && f.id ? " (" + f.id + ")" : "");
+    if (!f || !str(f.id)) { bad(C, 0, who + ": needs an id."); return; }
+    if (ids[f.id]) bad(C, 0, who + ": two facts share this id.");
+    ids[f.id] = true;
+    if (!Array.isArray(f.keys) || !f.keys.length || !f.keys.every(str)) bad(C, 0, who + ": keys should be a list with at least one phrase.");
+    if (!str(f.a) && !str(f.use)) bad(C, 0, who + ": needs an answer (a).");
+  });
+  /* use borrows its answer from elsewhere in the file, written as a path such as afrofuturism.intro */
+  list("facts").forEach(function (f) {
+    if (!f || !f.use) return;
+    var at = String(f.use).split(".").reduce(function (o, k) { return o && o[k]; }, S);
+    if (!str(at)) bad(C, 0, "facts (" + f.id + "): use points to \"" + f.use + "\", and there is no text there.");
+  });
+  ["phrases", "tips", "asks", "secrets", "cards"].forEach(function (name) {
+    if (S[name] === undefined) return;
+    list(name).forEach(function (v, i) { looked(); if (!str(v)) bad(C, 0, name + ", item " + (i + 1) + ": should be a line of text."); });
+  });
+  if (S.champions) list("champions").forEach(function (c, i) { looked(); if (!c || !str(c.name) || !web(c.url || "")) bad(C, 0, "champions, item " + (i + 1) + ": needs a name and a full https:// address."); });
+}
+
+/* ---------- 5. Pages ---------- */
+start("Pages");
+var boots = {};
+pages.forEach(function (p) {
+  var text = read(p), name = rel(p), m;
+  looked();
+  if (!/<html[^>]*\slang="[a-z-]+"/i.test(text)) bad(name, 1, "The <html> tag needs a lang, such as lang=\"en\".");
+  if (!/<title>[^<]+<\/title>/.test(text)) bad(name, 0, "The page needs a <title>.");
+  if (!/<meta name="viewport"/.test(text)) bad(name, 0, "The page needs the viewport line, or phones will show it tiny.");
+  /* ?v= codes */
+  versioned.lastIndex = 0;
+  var seen = 0;
+  while ((m = versioned.exec(text))) {
+    seen++;
+    var target = path.join(ROOT, m[2].replace(/^\//, ""));
+    if (fs.existsSync(target) && m[3] !== codeFor(target)) bad(name, lineOf(text, m.index), m[2] + " has changed since its ?v= code was set. Run: node tests/check.js --stamp");
+  }
+  var plain = /(?:href|src)="(\/?assets\/(?:css|js)\/[^"?]+)"/g;
+  while ((m = plain.exec(text))) bad(name, lineOf(text, m.index), m[1] + " has no ?v= code, so browsers may keep showing an old copy. Add ?v=1 and run: node tests/check.js --stamp");
+  /* every local file a page points to */
+  var ref = /(?:href|src|poster)="([^"]*)"|srcset="([^"]*)"/g;
+  while ((m = ref.exec(text))) {
+    (m[1] !== undefined ? [m[1]] : m[2].split(",").map(function (x) { return x.trim().split(/\s+/)[0]; })).forEach(function (url) {
+      if (!url || /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(url)) return;
+      var file = decodeURIComponent(url.split(/[?#]/)[0]);
+      if (file === "" || file === "/") return;
+      var full = path.join(ROOT, file.charAt(0) === "/" ? file.slice(1) : file);
+      if (!fs.existsSync(full)) bad(name, lineOf(text, m.index), "This points to " + url + ", which is not in the repo.");
+    });
+  }
+  var boot = /<script>(try\{var t=localStorage[\s\S]*?)<\/script>/.exec(text);
+  if (!boot) bad(name, 0, "The small script in the <head> that sets the theme before the page draws is missing.");
+  else (boots[boot[1]] = boots[boot[1]] || []).push(name);
+});
+var kinds = Object.keys(boots);
+if (kinds.length > 1) {
+  kinds.sort(function (a, b) { return boots[b].length - boots[a].length; });
+  kinds.slice(1).forEach(function (k) { boots[k].forEach(function (name) { bad(name, 0, "The small theme script in the <head> differs from the one on " + boots[kinds[0]][0] + ". Copy that one over it."); }); });
+}
+var sitemap = path.join(ROOT, "sitemap.xml");
+if (fs.existsSync(sitemap)) {
+  var sm = read(sitemap), loc = /<loc>https?:\/\/[^/]+\/([^<]*)<\/loc>/g, hit;
+  while ((hit = loc.exec(sm))) { looked(); if (hit[1] && !fs.existsSync(path.join(ROOT, hit[1]))) bad("sitemap.xml", lineOf(sm, hit.index), "This lists " + hit[1] + ", which is not in the repo."); }
+}
+
+/* ---------- Report ---------- */
+Object.keys(counts).forEach(function (name) {
+  var mine = problems.filter(function (p) { return p.section === name; });
+  console.log((mine.length ? "FAIL  " : "ok    ") + name + (mine.length ? ": " + mine.length + " problem" + (mine.length === 1 ? "" : "s") : " (" + counts[name] + " checked)"));
+  mine.forEach(function (p) { console.log("      " + p.where + "  " + p.msg); });
+});
+console.log(problems.length ? "\n" + problems.length + " problem" + (problems.length === 1 ? "" : "s") + " to fix." : "\nEverything passes.");
+process.exit(problems.length ? 1 : 0);

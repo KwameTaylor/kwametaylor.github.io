@@ -19,6 +19,9 @@ Plain HTML, CSS, and JavaScript. There is no build step: edit a file, commit, pu
 | `assets/img/` | Images. |
 | `assets/fonts/` | The Newsreader typeface and its license. The site loads it from here, not from Google. |
 | `tests/terminal/` | Visitor questions for the terminal and the script that checks its answers. |
+| `tests/check.js` | Checks the site against the rules in this file, and sets the `?v=` codes. See "Checks" below. |
+| `.github/workflows/check.yml` | Tells GitHub to run the checks on every push. |
+| `.githooks/` | An optional step that runs the checks before each commit on your computer. |
 | `IDEAS.md` | Ideas not built yet, and a list of what has been. |
 
 ## Common edits
@@ -58,7 +61,7 @@ Only `name` and `text` are required. Without `link` the page says a link is comi
 
 **Change the swatch colors.** Edit `var colors` in `assets/js/site.js`. Each entry is `["#hexcode", "Name"]`.
 
-**Change the portrait.** Replace `assets/img/portrait.jpg` with a new photo of the same name, with location data removed. Then change the `?v=` code.
+**Change the portrait.** Replace `assets/img/portrait.jpg` with a new photo of the same name, with location data removed. Visitors see the new photo within about ten minutes, which is how long GitHub lets browsers keep an image.
 
 **Add a terminal answer.** Add an entry to `facts`. When a visitor's question matches the `keys`, the terminal prints `a`. The comment above `facts` in `content.js` explains scoring, weak keys (`~now`), and `topic`, the phrase the dead-end reply suggests:
 
@@ -119,6 +122,32 @@ This repository is public, including its history.
 - Do not commit keys, tokens, or passwords.
 - Remove location and device data from photos before adding them. On most phones, sharing a photo with location turned off does this; `exiftool -all= photo.jpg` does it on a computer.
 
+## Checks
+
+One command checks the site against the rules above. It needs Node and nothing else.
+
+```
+node tests/check.js
+```
+
+It looks for:
+
+- Em dashes, emojis, and arrows missing `&#xFE0E;` in the pages, `content.js`, and `site.js`.
+- Email addresses, phone numbers, street addresses, keys, and tokens anywhere in the repo.
+- Location or device data inside any image.
+- Mistakes in `content.js`: a project with no name or text, a service on the home page that does not match a service, a fact with no answer, an image that is not in the repo.
+- Pages with out-of-date `?v=` codes, links to files that do not exist, or a theme script that differs from the other pages.
+
+Each problem is listed with its file and line and what to do about it. The address and phone checks are pattern matches, so they can miss an unusual format: still read what you are adding.
+
+GitHub runs the same command, plus the terminal's test questions, on every push (`.github/workflows/check.yml`). A red X next to a commit means something failed; click it to read the list. The checks only read the repo. They never change it.
+
+To run the checks before every commit on your computer, turn on the hook once:
+
+```
+git config core.hooksPath .githooks
+```
+
 ## Link previews
 
 When a page is shared on LinkedIn or in a message, the preview uses that page's title and description and the picture `assets/img/share.png`, a 1200 by 630 screenshot of the home page on a computer. If the home page changes enough that the picture looks out of date, take a new screenshot at the same size and replace the file. `sitemap.xml` lists the pages for search engines: add a line there when a page is added.
@@ -137,4 +166,12 @@ Open `index.html` in a browser, or run `python3 -m http.server` in this folder a
 
 ## After an update
 
-Each page loads its stylesheet and scripts with `?v=` and a short code on the end, for example `assets/css/site.css?v=f5453ee`. Browsers cache files by their full address, so changing that code makes every visitor fetch the new version instead of an old copy. After editing `site.css`, `site.js` or `content.js`, change the code on all the pages to anything new (the latest commit's short ID is a good choice).
+Each page loads its stylesheet and scripts with `?v=` and a short code on the end, for example `assets/css/site.css?v=3f9a1c2e`. Browsers cache files by their full address, so a new code makes every visitor fetch the new version instead of an old copy.
+
+After editing `site.css`, `site.js`, or `content.js`, run this once and commit the pages it changes:
+
+```
+node tests/check.js --stamp
+```
+
+It sets each code from the contents of the file it points to, so a code changes exactly when its file does. If you forget, the checks say so. Editing on github.com with no computer at hand? Change the codes by hand to anything new, as before; the check will ask for a stamp, and the site will still work.

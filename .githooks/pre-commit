@@ -1,0 +1,8 @@
+#!/bin/sh
+# Runs before every commit on this computer: sets the ?v= codes on the pages, then runs the checks.
+# Turn it on once with:  git config core.hooksPath .githooks
+# Skip it for one commit with:  git commit --no-verify
+out=$(node tests/check.js --stamp) || { echo "$out"; echo; echo "The commit was stopped. Fix the problems above and commit again."; exit 1; }
+case "$out" in
+  "Set the ?v= codes"*) echo "The ?v= codes on the pages were out of date and have been set. Add the pages (git add *.html) and commit again."; exit 1 ;;
+esac

@@ -41,3 +41,5 @@ if (!all) {
   if (gapHits.length) console.log("\nGap questions that now match something (right answer, or a misfire?):\n" + gapHits.join("\n"));
   console.log("\n" + ok + " pass, " + bad + " fail, " + gaps + " gaps still on the dead end, " + gapHits.length + " gaps matching something");
 }
+/* A wrong answer fails the run, so the check on GitHub goes red */
+if (bad) process.exitCode = 1;
