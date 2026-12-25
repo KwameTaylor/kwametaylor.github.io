@@ -360,6 +360,15 @@ if (fs.existsSync(swFile)) {
     swPages.concat(swFiles).forEach(function (u) { looked(); if (u !== "/" && !fs.existsSync(path.join(ROOT, u.slice(1)))) bad("sw.js", lineOf(sw, sw.indexOf(u)), "This lists " + u + ", which is not in the repo."); });
   }
 }
+/* security.txt tells people how to report a problem. Its Expires line has to be renewed about once a year. */
+var sec = path.join(ROOT, ".well-known", "security.txt");
+if (fs.existsSync(sec)) {
+  looked();
+  var secText = read(sec), until = /^Expires: (\S+)$/m.exec(secText);
+  if (!/^Contact: https:\/\/kwametaylor\.github\.io\/contact\.html$/m.test(secText)) bad(rel(sec), 0, "Contact should be the contact page's address, and nothing more personal.");
+  if (!until || isNaN(Date.parse(until[1]))) bad(rel(sec), 0, "It needs an Expires line with a date, such as Expires: 2027-12-01T00:00:00.000Z");
+  else if (Date.parse(until[1]) < Date.now()) bad(rel(sec), 0, "Its Expires date has passed. Move the date about a year ahead.");
+}
 var sitemap = path.join(ROOT, "sitemap.xml");
 if (fs.existsSync(sitemap)) {
   var sm = read(sitemap), loc = /<loc>https?:\/\/[^/]+\/([^<]*)<\/loc>/g, hit;

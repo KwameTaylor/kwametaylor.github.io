@@ -303,6 +303,35 @@
     sb.addEventListener("click", function (e) { e.stopPropagation(); setMenu(sm.hidden); if (!sm.hidden) $("a", sm).focus(); });
     document.addEventListener("click", function (e) { if (!e.target.closest(".start")) setMenu(false); });
     addEventListener("keydown", function (e) { if (e.key === "Escape" && !sm.hidden) { setMenu(false); sb.focus(); } });
+    /* Keyboard shortcuts: a list in a dialog, from the Start menu or the ? key. Add a row here when a shortcut is added. */
+    var keysDlg = null;
+    var showKeys = function () {
+      if (!keysDlg) {
+        var K = [["Tab", "Move to the next link, button, or window. Shift and Tab goes back."],
+          ["\u2191 \u2193", "In the Site window and in lists: move up and down."],
+          ["Enter", "Open the selected item, or press the selected button."],
+          ["Shift and \u2190 \u2191 \u2192 \u2193", "On a window's \u00d7 button: move that window."],
+          ["Enter on \u00d7", "Minimize a window. Its tab in the taskbar brings it back."],
+          ["\u2191 \u2193 in the terminal", "Earlier commands."],
+          ["Tab in the terminal", "Finish the word being typed."],
+          ["Esc", "Close a menu or this list."],
+          ["?", "Show this list."]];
+        keysDlg = document.createElement("dialog"); keysDlg.className = "keysdlg"; keysDlg.setAttribute("aria-labelledby", "keystitle");
+        keysDlg.innerHTML = '<div class="tb"><span id="keystitle">Keyboard shortcuts</span><button type="button" aria-label="Close">Close \u2715\ufe0e</button></div><dl>' +
+          K.map(function (k) { return "<dt>" + k[0].split(" ").map(function (w) { return /^(and|on|in|the|terminal)$/.test(w) ? w : "<kbd>" + w + "</kbd>"; }).join(" ") + "</dt><dd>" + k[1] + "</dd>"; }).join("") +
+          '</dl><div class="st"><span>The terminal lists its own commands: type help</span></div>';
+        document.body.appendChild(keysDlg);
+        $("button", keysDlg).addEventListener("click", function () { keysDlg.close(); });
+        keysDlg.addEventListener("click", function (e) { if (e.target === keysDlg) keysDlg.close(); });
+      }
+      setMenu(false);
+      if (keysDlg.showModal && !keysDlg.open) keysDlg.showModal();
+    };
+    if ($("#keysbtn")) $("#keysbtn").addEventListener("click", showKeys);
+    addEventListener("keydown", function (e) {
+      if (e.key !== "?" || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName) || stacked()) return;
+      e.preventDefault(); showKeys();
+    });
   }
 
   /* Home: always start from the default layout. A browser can restore a page from memory when the

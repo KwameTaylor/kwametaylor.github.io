@@ -239,6 +239,25 @@ check("tablet: scope creep makes the terminal taller, never wider than the scree
   t.ok(!s.errors.length, s.errors.join("; "));
   await s.close();
 });
+check("computer: the keyboard shortcuts list opens from the Start menu and the ? key", async function (t) {
+  var s = await open("computer"); await s.go("index.html"); await s.page.waitForTimeout(900);
+  await s.page.click("#startbtn"); await s.page.click("#keysbtn"); await s.page.waitForTimeout(200);
+  var dlg = s.page.locator("dialog.keysdlg");
+  t.ok(await dlg.evaluate(function (d) { return d.open; }) && await dlg.locator("dt").count() >= 8 && await s.page.locator("#startmenu").isHidden(), "Keyboard shortcuts in the Start menu should open the list and close the menu");
+  t.ok(await dlg.evaluate(function (d) { return d.contains(document.activeElement); }), "the keyboard should be inside the list while it is open");
+  var fits = await dlg.evaluate(function (d) { var r = d.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && d.scrollWidth <= d.clientWidth + 1; });
+  t.ok(fits, "the list should fit the screen");
+  await s.page.keyboard.press("Escape"); await s.page.waitForTimeout(150);
+  t.ok(!(await dlg.evaluate(function (d) { return d.open; })), "Escape should close the list");
+  await s.page.locator("body").click({ position: { x: 5, y: 300 } });
+  await s.page.keyboard.press("Shift+?"); await s.page.waitForTimeout(150);
+  t.ok(await dlg.evaluate(function (d) { return d.open; }), "the ? key should open the list");
+  await dlg.locator(".tb button").click();
+  await s.page.focus("#ti"); await s.page.keyboard.type("why?"); await s.page.waitForTimeout(150);
+  t.ok(!(await dlg.evaluate(function (d) { return d.open; })) && await s.page.inputValue("#ti") === "why?", "a ? typed in the terminal should stay in the terminal");
+  t.ok(!s.errors.length, s.errors.join("; "));
+  await s.close();
+});
 check("computer: achievements are earned, listed, and counted in the save file", async function (t) {
   var s = await open("computer"); await s.go("index.html"); await s.page.waitForTimeout(900);
   var total = await s.page.evaluate(function () { return SITE.badges.length; });

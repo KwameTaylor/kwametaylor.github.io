@@ -24,6 +24,7 @@ Plain HTML, CSS, and JavaScript. There is no build step: edit a file, commit, pu
 | `tests/terminal/` | Visitor questions for the terminal and the script that checks its answers. |
 | `tests/check.js` | Checks the site against the rules in this file, and sets the `?v=` codes. See "Checks" below. |
 | `tests/browser/run.js` | Opens the site in a real browser and uses it like a visitor would. See "Checks" below. |
+| `.well-known/security.txt` | Tells anyone who finds a security problem to use the contact page. Its `Expires` date needs moving ahead about once a year; the checks say when. |
 | `tests/share.js` | Draws the six link preview pictures. See "Link previews" below. |
 | `tests/scores.js` | Scores five pages with Lighthouse. It only reports. See "Checks" below. |
 | `.github/workflows/check.yml` | Tells GitHub to run the checks on every push. |
@@ -43,6 +44,8 @@ demo: { label: "Prompts",
 ```
 
 Each side is up to four lines of 36 characters or fewer, so nothing is cut off on a phone. The checks enforce that.
+
+**Keyboard shortcuts.** On a computer, "Keyboard shortcuts" in the Start menu, or the ? key, opens a list of them. The rows are in `site.js` (search for `showKeys`); add one when a shortcut is added.
 
 **Achievements.** The home page has an Achievements window (minimized in the taskbar on a computer; under "All apps" on a phone) with thirteen badges for things a visitor can do: open every page, switch the theme, type `trogdor`, and so on. Earning one shows a notice in the corner, and the save file's Slot 2 counts them. They last until the tab closes. The names and one-line descriptions are in `badges` in `content.js`. Each badge's `id` says what earns it and has to stay as it is, and its small picture is drawn in `site.js` (`PIX`), eight rows of eight squares.
 

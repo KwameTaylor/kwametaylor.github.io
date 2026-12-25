@@ -107,8 +107,16 @@ body[data-page="home"] .desk { min-height: calc(100vh - 42px - 44px); margin-bot
 #startbtn:hover, #startbtn[aria-expanded="true"] { background: var(--sel); color: var(--on-sel); }
 .startmenu { position: absolute; left: 0; bottom: calc(100% + 8px); min-width: 210px; background: var(--win); border: 1.5px solid var(--line); box-shadow: 5px 5px 0 var(--shadow); padding: 6px 0; display: flex; flex-direction: column; }
 .startmenu[hidden] { display: none; }
-.startmenu a { padding: 6px 16px; font-size: 18px; }
-.startmenu a:hover, .startmenu a:focus-visible { background: var(--sel); color: var(--on-sel); outline: 0; }
+.startmenu a, .startmenu button { padding: 6px 16px; font-size: 18px; }
+.startmenu button { border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+.startmenu a:hover, .startmenu a:focus-visible, .startmenu button:hover, .startmenu button:focus-visible { background: var(--sel); color: var(--on-sel); outline: 0; }
+/* The list of keyboard shortcuts, opened from the Start menu or with the ? key */
+dialog.keysdlg { width: min(92vw, 560px); }
+.keysdlg dl { margin: 0; padding: 8px 16px 10px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 18px; font-size: 16px; line-height: 1.3; }
+.keysdlg dt, .keysdlg dd { margin: 0; padding: 8px 0 6px; border-top: 1px solid var(--win-rule); }
+.keysdlg dt:first-of-type, .keysdlg dt:first-of-type + dd { border-top: 0; }
+.keysdlg dt { white-space: nowrap; color: var(--mute); }
+.keysdlg kbd { color: var(--ink); }
 .startmenu hr { border: 0; border-top: 1px solid var(--win-rule); margin: 6px 0; }
 .dock { flex: 1; min-width: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
 .dock button { flex: none; border: 1.5px solid var(--line); background: var(--win); color: var(--ink); padding: 4px 12px; font-size: 15px; cursor: pointer; display: flex; align-items: center; gap: 8px; animation: pop .25s both; }

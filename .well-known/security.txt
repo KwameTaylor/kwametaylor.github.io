@@ -1,0 +1,6 @@
+# How to report a security problem with this site.
+# The contact page is the way to reach Kwame; no address is published here on purpose.
+Contact: https://kwametaylor.github.io/contact.html
+Expires: 2027-12-01T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://kwametaylor.github.io/.well-known/security.txt
