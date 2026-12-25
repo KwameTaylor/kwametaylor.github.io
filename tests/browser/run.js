@@ -297,6 +297,24 @@ check("tablet: no question buttons, and nothing spills", async function (t) {
   t.ok(!s.errors.length, s.errors.join("; "));
   await s.close();
 });
+check("not found: the small terminal answers and opens pages", async function (t) {
+  for (var size of ["computer", "phone"]) {
+    var s = await open(size); await s.go("not-a-page/deeper/still");
+    t.ok(/Nothing here/.test(await s.page.textContent("h1")), size + ": a wrong address should show the Not found page");
+    t.ok(/Commands: ls/.test(await say(s.page, "help")), size + ": help did not list the commands");
+    t.ok(/services\.html/.test(await say(s.page, "ls")), size + ": ls did not list the pages");
+    t.ok(/program manager/i.test(await say(s.page, "what does Kwame do")), size + ": a plain question did not get the introduction");
+    t.ok(/home page/.test(await say(s.page, "trogdor")), size + ": a trick should point to the home page's terminal");
+    var box = await s.page.locator(".miniterm").boundingBox(), link = await s.page.locator(".orbit .cta").boundingBox();
+    t.ok(box.y >= link.y + link.height, size + ": the terminal covers the link back home");
+    t.ok(await s.page.evaluate(function () { return document.documentElement.scrollWidth <= innerWidth; }), size + ": the page spills sideways");
+    await s.page.evaluate(function () { document.querySelector("#ti").value = "open services"; document.querySelector("#tf").requestSubmit(); });
+    await s.page.waitForTimeout(700);
+    t.ok(/\/services\.html$/.test(s.page.url()), size + ": open services went to " + s.page.url());
+    t.ok(!s.errors.length, s.errors.join("; "));
+    await s.close();
+  }
+});
 
 /* ---------- Offline ---------- */
 check("offline: the site opens with no signal", async function (t) {
@@ -313,6 +331,7 @@ check("offline: the site opens with no signal", async function (t) {
   t.ok(/program manager/i.test(await say(s.page, "what does Kwame do")), "the terminal did not answer with no signal");
   await s.go("a-page-never-saved.html");
   t.ok(/No signal/.test(await s.page.textContent("h1")), "a page that was never saved should show No signal");
+  t.ok(/program manager/i.test(await say(s.page, "what does Kwame do")), "the No signal page's terminal did not answer");
   await s.close();
 });
 

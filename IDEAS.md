@@ -227,7 +227,6 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - Convert the remaining images to AVIF/WebP with `<picture>` fallbacks: the portrait (147 KB JPG) is the one left. The share image (`assets/img/share.png`) should stay a PNG or JPG, since link previews do not all read WebP. The card images are done.
 - A designed share image for each page. Every page now has link preview tags, but they all use one image of the desktop.
 - A `security.txt` (minor, but fun for a technical person's site; only include a contact method Kwame is comfortable publishing, which per the README probably means the contact page URL rather than an email).
-- Put the terminal on the 404 page ("Page not found. Try `ls`."). The page itself was checked at a deep address on December 17, 2026: its styles, scripts, and every link use paths from the site root, so it works at any depth.
 - A Content Security Policy via meta tag, now that the site is mostly self-contained. The rickroll and YouTube embeds need allowances.
 - Track nothing by default. If analytics are wanted, use a privacy-friendly option (Plausible, GoatCounter) and note it in the colophon. GoatCounter has a free tier for personal sites.
 - Unit tests for the pure functions in `site.js` (slug, esc, fuzzy match if added) with a zero-dependency test page or Node's built-in test runner.
@@ -314,6 +313,7 @@ December 24, 2026:
 - `humans.txt` credits Kwame, the typeface, and the things the terminal nods to, and `cat humans.txt` prints it. The list of inspirations is short and is Kwame's to extend.
 - The services page describes itself to search engines (JSON-LD, a ProfessionalService with each service as an offer). It is built from the `services` list in `content.js`, so there is nothing extra to keep up. Not yet run through Google's Rich Results Test.
 - An `.editorconfig`, so every editor saves the files the same way (two spaces, Unix line endings).
+- A small terminal on the Not found page ("Page not found. Try `ls`.") and on the No signal page. It answers questions with the same matcher as the home page's terminal, lists and opens pages, and sends tricks and games back to the home page. Still open: the full set of commands there.
 - A Lighthouse audit, run by hand on December 24, 2026 against a local copy: accessibility, best practices, and SEO score 100 on every page checked, and performance 96 to 100 on the inner pages and 88 on the phone home page (slow phone, slow connection). Fixed from it: the Menu's theme button had no name for screen readers until the menu opened, the design tiles' spoken names did not match their captions, the gray text was too faint on the snow background, and two images had no stated size. Still open from it: the portrait is 147 KB and loads at full size even where it shows as a small avatar.
 - The Newsreader font is served from the site (`assets/fonts`, Latin and extended Latin), with `font-display: swap` and a preload on every page. No page asks Google for anything now.
 

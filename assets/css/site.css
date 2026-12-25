@@ -335,6 +335,11 @@ dialog .big img { position: absolute; inset: 0; width: 100%; height: 100%; objec
 .orbit .ctr .h { font-size: clamp(44px, 7.4vw, 124px); }
 .orbit .ctr p { margin-top: 12px; color: var(--mute); font-size: 13px; letter-spacing: .3em; text-transform: uppercase; }
 .orbit .ctr .cta { margin-top: 22px; }
+/* The small terminal on the Not found and No signal pages. On Not found it sits under the words, in front of the orbiting planets. */
+.miniterm { display: flex; flex-direction: column; width: min(100%, 460px); height: 176px; text-align: left; }
+.orbit .miniterm { position: absolute; left: 50%; top: calc(48% + clamp(118px, 9vw + 70px, 170px)); transform: translateX(-50%); width: min(90%, 460px); z-index: 30; }
+.orbit:has(.miniterm) { min-height: max(calc(100vh - 84px), 640px); }
+.thanks .miniterm { margin-top: 30px; }
 .ring { position: absolute; left: 50%; top: 48%; border: 1px solid var(--ink); border-radius: 50%; transform: translate(-50%, -50%); opacity: .3; transition: opacity .2s; }
 .ring.on { opacity: 1; }
 .planet { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 12px; will-change: transform; }
@@ -360,6 +365,11 @@ dialog .big img { position: absolute; inset: 0; width: 100%; height: 100%; objec
   .termwin { resize: none; height: 260px; }
   .st .keys { display: none; }
   .ring, .planet { display: none; }
+  /* With no orbit to sit inside, the Not found page stacks: the words, then the terminal */
+  .orbit:has(.miniterm) { min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; padding: 40px 0; }
+  .orbit:has(.miniterm) .ctr, .orbit .miniterm { position: static; transform: none; }
+  /* 16px keeps phones from zooming in when the line is tapped */
+  .miniterm .term input { font-size: 16px; }
 }
 @media (max-width: 900px) {
   .bar .r #clock { display: none; }
@@ -585,7 +595,7 @@ body:not(.locked) .lockscr .flakes { display: none; }
   .compose .st span { font-size: 13px; line-height: 1.25; }
   .compose .btn { padding: 8px 18px; flex: none; }
   /* While the visitor types, the dock steps aside so it never covers the field above the keyboard */
-  body:has(.page input:not([type="range"]):focus, .page textarea:focus) .phdock.tabs { display: none; }
+  body:has(.page input:not([type="range"]):focus, .page textarea:focus, .miniterm input:focus) .phdock.tabs { display: none; }
   .foot { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
   body[data-page="home"] .foot { padding-bottom: 0; }
   /* Services: a tap opens a row, so only the open row is highlighted */

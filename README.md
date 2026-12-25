@@ -12,7 +12,7 @@ Plain HTML, CSS, and JavaScript. There is no build step: edit a file, commit, pu
 | `index.html` | Home page: the name, tagline, and the desktop windows. Each window is a `<section class="win">`; its position is the `--x`, `--y`, and `--w` values on it. |
 | `about.html` | About text, work history, and training, written directly in the page. |
 | `services.html`, `projects.html`, `design.html`, `contact.html` | Page frames. Their lists are filled from `content.js`. |
-| `404.html` | Shown for addresses that do not exist. |
+| `404.html` | Shown for addresses that do not exist. It has a small terminal: questions about Kwame, `ls`, `open <page>`, `home`, and `clear`. The tricks and games stay on the home page. |
 | `offline.html` | "No signal." Shown when a visitor has no connection and asks for a page their device has not saved. |
 | `humans.txt` | Credits: who made the site and with what. The terminal prints it with `cat humans.txt`. Edit it like any text file. |
 | `sw.js` | Saves a copy of the site on each visitor's device so it opens with no signal. See "Offline" below. |
@@ -181,7 +181,7 @@ From December 22 through 29, Los Angeles time, it snows on the home page. The ba
 After one visit, the site opens with no signal: every page, the terminal, the fonts, and the portrait. This matters most for people who add the site to their phone's home screen. The work is done by `sw.js`, a small script the browser keeps beside the site.
 
 - With a connection, visitors always get the newest version. The saved copy is only used when the network fails or takes more than five seconds.
-- With no signal, a page that was never saved shows `offline.html`, and it reloads by itself when the connection comes back.
+- With no signal, a page that was never saved shows `offline.html`, and it reloads by itself when the connection comes back. It carries the same small terminal as the Not found page, so questions still get answers.
 - The contact form needs a connection. It already says so and keeps the message.
 - It only runs on the live site, never on a preview on your computer.
 

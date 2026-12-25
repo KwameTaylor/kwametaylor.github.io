@@ -216,57 +216,10 @@
   if (page === "home") addEventListener("pageshow", function (e) { if (e.persisted) location.reload(); });
 
   /* Home */
-  if (page === "home") {
-    var svc = $("#svc");
-    if (svc && S.services) svc.innerHTML = homeSvc.map(function (s) {
-      return '<li><a href="services.html#' + slug(s.name) + '">' + esc(s.name) + "</a></li>";
-    }).join("");
-    if (S.projects) $("#pcount").textContent = S.projects.length + " items";
-
-
-    /* Site window: arrow keys */
-    var files = $$("#files a");
-    var fl = arrowList(files.length, function (c) {
-      files.forEach(function (a, j) { a.classList.toggle("cur", j === c); });
-    }, function (c) { files[c].click(); });
-    files.forEach(function (a, j) {
-      a.addEventListener("mouseenter", function () { fl.go(j); });
-      a.addEventListener("focus", function () { fl.go(j); });
-    });
-
-    /* Design folder */
-    if (S.design) $("#folder").innerHTML = S.design.slice(0, 6).map(function (d) {
-      return '<a href="design.html"><i class="' + (d.tone === "k" ? "k" : "") + '" aria-hidden="true">' + esc(d.glyph || "") + "</i>" + esc(d.type) + "</a>";
-    }).join("");
-
-    /* Swatches: the accent color, remembered */
-    var colors = [["#ffe24a", "Yellow"], ["#c9b3ec", "Lavender"], ["#a9c8ee", "Sky"], ["#f1c3e8", "Orchid"], ["#d99a6c", "Clay"], ["#cfd3d8", "Silver"]];
-    var current = (getComputedStyle(document.documentElement).getPropertyValue("--sel") || "").trim().toLowerCase();
-    var sw = $("#sw");
-    sw.innerHTML = colors.map(function (c) {
-      return '<button type="button" style="--c:' + c[0] + '" data-c="' + c[0] + '" aria-label="' + c[1] + '" aria-pressed="' + (c[0] === current) + '"></button>';
-    }).join("");
-    sw.addEventListener("click", function (e) {
-      var b = e.target.closest("button"); if (!b) return;
-      document.documentElement.style.setProperty("--sel", b.dataset.c);
-      try { sessionStorage.setItem("accent", b.dataset.c); } catch (err) {}
-      $$("button", sw).forEach(function (x) { x.setAttribute("aria-pressed", x === b); });
-    });
-
-    /* Terminal */
-    var tout = $("#tout"), ti = $("#ti"), pages = ["services", "projects", "design", "about", "contact"];
-    /* On a phone the terminal says so, and it leads with question buttons instead of a hint. */
-    var place = function () { return phone.matches ? "phone" : "desktop"; };
-    var tip = function () {
-      if (!S.tips || !S.tips.length) return;
-      var tp = document.createElement("p"); tp.className = "tip";
-      tp.textContent = S.tips[Math.floor(Math.random() * S.tips.length)];
-      tout.appendChild(tp); tout.scrollTop = 1e6;
-    };
-    var asked = 0, tipped = !phone.matches;
-    if (phone.matches) $("p", tout).innerHTML = "This is Kwame's phone. Ask me about them: tap a question below, or type your own.";
-    else tip();
-    var say = function (t) { var p = document.createElement("p"); p.innerHTML = t; tout.appendChild(p); tout.scrollTop = 1e6; };
+  /* ===== The terminal's question matcher =====
+     Used by the terminal on the home page and by the small one on the Not found and No signal pages.
+     tests/terminal/run.js reads this part of the file, from "var stop" to the end of "var answer". */
+  if (page === "home" || page === "404" || page === "offline") {
     var stop = "a an the is are was were be been do does did i im ive id you youre youve youd your yours u he his him they them their what whats who whos where when how hows which why can could would should will tell me my about of in on at for to and or with has have had kwame kwames s it its this that there any some ever just also so as by from if into please hey see show list view stuff thing things ur r wats taylor kwami mr done abt yo sup howdy hii hiii".split(" ");
     /* Every service on the Services page can be asked about by name ("what's included in spreadsheet
        cleanup"). The answers are built from the services list in content.js, so they never go stale. */
@@ -350,6 +303,59 @@
       var t = near.concat(rest).slice(0, 3);
       return "I don't have that on file. Try asking about " + t[0] + ", " + t[1] + ", or " + t[2] + ". Or type open contact to ask Kwame directly.";
     };
+  }
+
+  if (page === "home") {
+    var svc = $("#svc");
+    if (svc && S.services) svc.innerHTML = homeSvc.map(function (s) {
+      return '<li><a href="services.html#' + slug(s.name) + '">' + esc(s.name) + "</a></li>";
+    }).join("");
+    if (S.projects) $("#pcount").textContent = S.projects.length + " items";
+
+
+    /* Site window: arrow keys */
+    var files = $$("#files a");
+    var fl = arrowList(files.length, function (c) {
+      files.forEach(function (a, j) { a.classList.toggle("cur", j === c); });
+    }, function (c) { files[c].click(); });
+    files.forEach(function (a, j) {
+      a.addEventListener("mouseenter", function () { fl.go(j); });
+      a.addEventListener("focus", function () { fl.go(j); });
+    });
+
+    /* Design folder */
+    if (S.design) $("#folder").innerHTML = S.design.slice(0, 6).map(function (d) {
+      return '<a href="design.html"><i class="' + (d.tone === "k" ? "k" : "") + '" aria-hidden="true">' + esc(d.glyph || "") + "</i>" + esc(d.type) + "</a>";
+    }).join("");
+
+    /* Swatches: the accent color, remembered */
+    var colors = [["#ffe24a", "Yellow"], ["#c9b3ec", "Lavender"], ["#a9c8ee", "Sky"], ["#f1c3e8", "Orchid"], ["#d99a6c", "Clay"], ["#cfd3d8", "Silver"]];
+    var current = (getComputedStyle(document.documentElement).getPropertyValue("--sel") || "").trim().toLowerCase();
+    var sw = $("#sw");
+    sw.innerHTML = colors.map(function (c) {
+      return '<button type="button" style="--c:' + c[0] + '" data-c="' + c[0] + '" aria-label="' + c[1] + '" aria-pressed="' + (c[0] === current) + '"></button>';
+    }).join("");
+    sw.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      document.documentElement.style.setProperty("--sel", b.dataset.c);
+      try { sessionStorage.setItem("accent", b.dataset.c); } catch (err) {}
+      $$("button", sw).forEach(function (x) { x.setAttribute("aria-pressed", x === b); });
+    });
+
+    /* Terminal */
+    var tout = $("#tout"), ti = $("#ti"), pages = ["services", "projects", "design", "about", "contact"];
+    /* On a phone the terminal says so, and it leads with question buttons instead of a hint. */
+    var place = function () { return phone.matches ? "phone" : "desktop"; };
+    var tip = function () {
+      if (!S.tips || !S.tips.length) return;
+      var tp = document.createElement("p"); tp.className = "tip";
+      tp.textContent = S.tips[Math.floor(Math.random() * S.tips.length)];
+      tout.appendChild(tp); tout.scrollTop = 1e6;
+    };
+    var asked = 0, tipped = !phone.matches;
+    if (phone.matches) $("p", tout).innerHTML = "This is Kwame's phone. Ask me about them: tap a question below, or type your own.";
+    else tip();
+    var say = function (t) { var p = document.createElement("p"); p.innerHTML = t; tout.appendChild(p); tout.scrollTop = 1e6; };
     /* A near miss on a command ("hlep", "opne contact", "trogdr") gets a suggestion instead of the dead end. */
     var cmds = ["help", "ls", "open", "clear", "cat"].concat(S.secrets || []);
     var nearCmd = function (v) {
@@ -1379,6 +1385,30 @@
     };
     requestAnimationFrame(frame);
     if (reduce) addEventListener("resize", function () { frame(performance.now()); });
+  }
+
+  /* The small terminal on the Not found and No signal pages: questions, ls, and open. The tricks and
+     games stay on the home page. */
+  if ((page === "404" || page === "offline") && $("#tf")) {
+    var mout = $("#tout"), min = $("#ti"), mpages = ["services", "projects", "design", "about", "contact"];
+    var msay = function (t) { var p = document.createElement("p"); p.innerHTML = t; mout.appendChild(p); mout.scrollTop = 1e6; };
+    var mlinked = function (t) { return esc(t).replace(/\bopen (services|projects|design|about|contact)\b/g, '<a href="/$1.html">open $1</a>'); };
+    $("#tf").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var v = min.value.trim(), w = v.toLowerCase().split(/\s+/); min.value = "";
+      if (!v) return;
+      msay("<b>kwame $</b> " + esc(v));
+      var to = w[0] === "open" || w[0] === "cd" ? (w[1] || "").replace(/\.html$/, "") : "";
+      if (w[0] === "help") msay("Ask about Kwame in plain words, for example: what does Kwame do? Commands: ls, open &lt;page&gt;, home, clear. The tricks and games are in the terminal on the home page.");
+      else if (w[0] === "ls") msay("index.html  " + mpages.map(function (p) { return p + ".html"; }).join("  "));
+      else if (w[0] === "clear") mout.innerHTML = "";
+      else if (w[0] === "home" || w[0] === "exit" || w[0] === "quit" || /^(index|home|desktop|~|\/|\.\.)$/.test(to)) { msay("Going home..."); location.href = "/index.html"; }
+      else if (mpages.indexOf(to) > -1) { msay("Opening " + to + "..."); location.href = "/" + to + ".html"; }
+      else if (w[0] === "open" || w[0] === "cd") msay("No page called " + esc(w[1] || "") + ". Try ls.");
+      else if ((S.secrets || []).indexOf(v.toLowerCase()) > -1) msay('That one runs in the terminal on the home page. Type <a href="/index.html">home</a> to go there.');
+      else msay(mlinked(answer(v)));
+    });
+    $("#term").addEventListener("click", function (e) { if (!e.target.closest("a") && !String(getSelection())) min.focus(); });
   }
 
   /* No signal: go back to the page that was asked for as soon as the connection returns */
