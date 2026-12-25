@@ -716,6 +716,13 @@ gap | do you need visa sponsorship
 gap | are you authorized to work in the us
 gap | how do you handle scope creep
 rescue | tell me about a time a project went off the rails and how you fixed it
+escalation | how does he handle a production incident at 3 am
+escalation | has he been on call
+escalation | how do you work under pressure
+ai-coding | do you use claude code
+ai-coding | experience with ai coding agents
+ai-coding | does he do agentic development
+fierce | what was the broken windows campaign
 gap | how long does a typical project take
 gap | how do i say your name
 gap | is kwame your real name

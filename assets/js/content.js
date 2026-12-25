@@ -306,6 +306,9 @@ var SITE = window.SITE = {
     { id: "ai-prompts", topic: "AI prompt libraries", keys: ["ai", "prompt", "prompts", "claude", "llm", "llms", "chatgpt", "gpt", "prompt library", "artificial intelligence"],
       a: "Kwame built a reusable AI prompt library for change management deliverables, drawing on hundreds of initiative files and house style rules: 12 tested prompts, and a blind test on a live initiative that surfaced 3 input gaps and led to 6 prompt fixes. It cut the time to produce a project's materials by about 85%." },
 
+    { id: "ai-coding", keys: ["claude code", "ai coding", "coding agent", "coding agents", "ai agent", "ai agents", "agentic", "code with ai", "ai write code", "ai assisted coding", "ai-assisted", "vibe coding"],
+      a: "Kwame directs AI coding agents, and is building Duel Magician, a deckbuilding companion, in Python with Claude Code. At NLACRC Kwame built a Claude prompt library that cut the time to produce a project's materials by about 85%." },
+
     /* GiveDirectly */
     { id: "givedirectly", topic: "GiveDirectly", keys: ["givedirectly", "give directly", "previous", "~before", "cash transfer", "cash transfers", "last job", "previous job", "last role", "previous role", "old job"],
       a: "From 2021 to 2023 Kwame was a Technical Program Manager at GiveDirectly, building the data models and payment systems behind a $60M+ cash transfer portfolio across 8 countries." },
@@ -328,13 +331,16 @@ var SITE = window.SITE = {
     { id: "election", topic: "Kenya's 2022 election", keys: ["election", "kenya election", "2022", "crisis", "political", "risk", "contingency", "unrest", "safety", "biggest risk", "risk kenya"],
       a: "During Kenya's 2022 election Kwame designed contingency plans that accelerated timelines to keep cash flowing while reducing physical safety risk." },
 
+    { id: "escalation", keys: ["escalation", "escalations", "on call", "on-call", "3 am", "middle of the night", "under pressure", "pressure", "emergency", "urgent bug", "production bug"],
+      a: "At GiveDirectly Kwame resolved a 3 a.m. field escalation within an hour, fixing and testing an enrollment survey bug that would have kept about 40 field officers from working that day. Kwame also covered overnight release windows across East African and Moroccan time zones." },
+
     /* FIERCE! and the Audre Lorde Project */
     { id: "fundraising", keys: ["fundraising", "fundraise", "raise", "raised", "$32k", "32k", "$0 budget", "zero budget"],
       a: "At FIERCE! Kwame raised $32K net on a $0 budget using donated space, products, and services." },
     { id: "archive", topic: "the LGBTQ footage archive", keys: ["archive", "archiving", "archival", "preservation", "digitize", "digitized", "footage", "marsha", "marsha p johnson", "lgbtq history"],
       a: "At FIERCE! Kwame digitized, backed up, categorized, and archived historically significant footage of New York City's LGBTQ liberation movement, including the Christopher Street pier and legends such as Marsha P. Johnson." },
-    { id: "fierce", keys: ["fierce", "audre lorde", "~nonprofit", "organizing", "before givedirectly", "2012", "christopher street", "hiv", "new york", "nyc", "activism", "activist", "lgbtq", "queer", "social justice work"],
-      a: "From 2012 to 2016 Kwame was Program Manager at FIERCE! and the Audre Lorde Project (sister orgs) in New York, running education programs, Know Your Rights trainings, and campaigns that won a mobile HIV testing unit for the Christopher Street community." },
+    { id: "fierce", keys: ["fierce", "audre lorde", "~nonprofit", "organizing", "before givedirectly", "2012", "christopher street", "hiv", "broken windows", "broken windows campaign", "greenwich village", "repeal", "new york", "nyc", "activism", "activist", "lgbtq", "queer", "social justice work"],
+      a: "From 2012 to 2016 Kwame was Program Manager at FIERCE! and the Audre Lorde Project (sister orgs) in New York, running education programs, Know Your Rights trainings, and campaigns that won a mobile HIV testing unit for the Christopher Street community and the full repeal of a Greenwich Village \"broken windows\" policy." },
 
     /* Design, services, skills */
     { id: "design-process", keys: ["design and program management", "designer approaches", "overlap", "design thinking", "human-centered", "human centered"],
