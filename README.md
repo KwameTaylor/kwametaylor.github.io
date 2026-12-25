@@ -82,6 +82,8 @@ Only `name` and `text` are required. Without `link` the page says a link is comi
 
 **The phone's Control Center.** On the phone home screen, pulling down from the top right corner opens a small panel: dark mode, snow, lock, the terminal, and the accent colors. Everything in it can also be reached another way (the Menu, the lock button, Swatches, the terminal), so nobody needs to know the gesture. To add or remove a tile, search `assets/js/site.js` for `Control Center`.
 
+**Moving between pages.** In browsers that support it (Chrome, Edge, and Safari), pages fade into each other instead of flashing. On a computer, the Site window on the home page grows into the main window of the page being opened, and shrinks back on the way home. For that to work, each inner page needs exactly one window without an `aria-label`: its main one. The checks count them.
+
 **Show desktop.** On a computer, the small screen button at the far right of the taskbar minimizes every open window at once. Clicking it again brings back the ones it put away.
 
 **More contrast.** When a visitor's device is set to increase contrast, the gray text and thin lines get stronger by themselves. The rules are near the end of `assets/css/site.css` under "More contrast".

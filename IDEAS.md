@@ -169,7 +169,6 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - The rotating phrase could use a typewriter or split-flap animation instead of a swap, respecting reduced motion.
 - Window open and close animations that zoom from the dock icon, like classic genie effects but subtle.
 - Custom cursors per theme (a small arrow drawn in the accent color).
-- View Transitions API for page navigations so windows morph between pages instead of a hard reload.
 - Accent color on scrollbars. (Selected text and the tab icon take the accent now, see Built. Focus rings stay black on purpose: a yellow ring on a white page is too faint for people who find their way by keyboard.)
 - Dynamic favicon that shows a tiny dot when the terminal has unread output.
 
@@ -274,6 +273,7 @@ December 24, 2026:
 - `humans.txt` credits Kwame, the typeface, and the things the terminal nods to, and `cat humans.txt` prints it. The list of inspirations is short and is Kwame's to extend.
 - The services page describes itself to search engines (JSON-LD, a ProfessionalService with each service as an offer). It is built from the `services` list in `content.js`, so there is nothing extra to keep up. Not yet run through Google's Rich Results Test.
 - An `.editorconfig`, so every editor saves the files the same way (two spaces, Unix line endings).
+- Windows morph between pages. Pages already faded into each other. Now, on a computer, the Site window on the home page grows into the main window of the page being opened and shrinks back on the way home. The frame changes size while its contents keep theirs, so no text is stretched. Phones keep the plain fade with the tab bar staying put, and reduced motion gets neither. Not seen in Safari or on a real phone.
 - A Show desktop button at the far end of the taskbar. One click minimizes every open window, and the next brings back the ones it put away, leaving alone any the visitor had already minimized.
 - `help --all` prints the map: every built-in command, grouped (pages, files, clock, look, shell, keys), and none of the hidden ones. `help` now ends by pointing to it. When a built-in command is added, add it to this list too: search `site.js` for "help (--all".
 - The accent color in more places. Selected text is highlighted in the accent, and the tab's icon takes the accent on every page for the visit. `color` in the terminal sets it by swatch name (`color sky`) or by any light color (`color #ff00ff`), turns down colors too dark to read on, and `color reset` brings back yellow.

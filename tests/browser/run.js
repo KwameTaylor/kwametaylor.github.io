@@ -214,6 +214,19 @@ check("computer: Show desktop tucks the windows away and brings them back", asyn
   t.ok(!s.errors.length, s.errors.join("; "));
   await s.close();
 });
+check("computer: one window on each page is marked to grow into the next page", async function (t) {
+  /* Two windows with the same mark on one page would switch the page-change animation off, so count them. */
+  var marked = function (s) { return s.page.evaluate(function () { return [].filter.call(document.querySelectorAll("*"), function (e) { return getComputedStyle(e).viewTransitionName === "mainwin"; }).length; }); };
+  var s = await open("computer");
+  for (var f of ["index", "services", "projects", "design", "about", "contact"]) { await s.go(f + ".html"); t.ok(await marked(s) === 1, f + ".html should have one window marked and has " + await marked(s)); }
+  await s.close();
+  s = await open("phone"); await s.go("about.html");
+  t.ok(await marked(s) === 0, "a phone should not use the growing window");
+  await s.close();
+  s = await open("computer", { still: true }); await s.go("about.html");
+  t.ok(await marked(s) === 0, "reduced motion should not use the growing window");
+  await s.close();
+});
 check("computer: services, projects, and design pages respond", async function (t) {
   var s = await open("computer");
   await s.go("services.html");
