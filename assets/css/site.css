@@ -422,9 +422,9 @@ body.consummate .hero h1 em { transform: scale(1.35) rotate(-8deg); color: var(-
 
 /* Snow, December 22 through 29. The page turns the color of a winter sky so that white reads as white,
    flakes fall in front of it, and a mound of snow builds on top of each window. */
-body.snowing { --bg: #d9e5f3; --dot: #bfd0e4; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body.snowing { --bg: #0e1829; --dot: #1e2e47; } }
-:root[data-theme="dark"] body.snowing { --bg: #0e1829; --dot: #1e2e47; }
+body.snowing { --bg: #d9e5f3; --dot: #bfd0e4; --mute: #565c66; } /* the gray text goes a shade darker so it still reads on blue */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body.snowing { --bg: #0e1829; --dot: #1e2e47; --mute: #9b9890; } }
+:root[data-theme="dark"] body.snowing { --bg: #0e1829; --dot: #1e2e47; --mute: #9b9890; }
 .drift { position: absolute; pointer-events: none; overflow: visible; transform-origin: 50% 100%; animation: settle 24s cubic-bezier(.1, .7, .3, 1) both; }
 .drift path { fill: #ffffff; }
 .drift path:nth-child(2) { fill: #dde8f5; }
@@ -448,6 +448,9 @@ body:not(.locked) .lockscr .flakes { display: none; }
 
 /* rm -rf / : a fake wipe */
 .cc { display: none; }
+.nt header i img { object-fit: cover; }
+/* For screen readers only: text that is read aloud but not shown */
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .wipe { position: fixed; inset: 0; z-index: 200; background: #000; color: #efede7; display: grid; place-items: center; font: 15px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
 
 .slot .hint { grid-column: 1 / 3; font-size: 14px; color: var(--mute); }
