@@ -418,7 +418,9 @@
       /* less, more, head, tail, and bat read a file the same way cat does */
       var reader = /^(less|more|head|tail|bat)$/.test(w[0]) ? w[0] : "cat";
       if (reader !== "cat") { w = ["cat", w[w.length - 1] === w[0] ? "" : w[w.length - 1]]; }
-      if (w[0] === "help") say("This is Kwame's " + place() + ". Ask me about them in plain words, for example: what did Kwame do at GiveDirectly? What do they build? Commands: ls, open &lt;page&gt;, clear.");
+      /* ls projects and cat projects/<name> are answered with the other commands, further down */
+      if (/^(ls projects\/?|(cat|less|more|head|tail|bat) projects\/.+)$/i.test(v) && egg(v)) { /* answered */ }
+      else if (w[0] === "help") say("This is Kwame's " + place() + ". Ask me about them in plain words, for example: what did Kwame do at GiveDirectly? What do they build? Commands: ls, open &lt;page&gt;, clear.");
       else if (w[0] === "ls" && (w[1] === "-a" || w[1] === "-la" || w[1] === "-al")) say(".  ..  .secrets  " + pages.map(function (p) { return p + ".html"; }).join("  ") + "  humans.txt");
       else if (w[0] === "ls") say(pages.map(function (p) { return p + ".html"; }).join("  ") + "  humans.txt");
       else if (/^(nano|vim|vi|emacs|edit)$/.test(w[0])) say(esc(w[0]) + ": " + esc(w[1] || "file") + " is read-only. You can look, but you can't touch.");
@@ -457,15 +459,17 @@
     var tabbed = null;
     var finish = function (v) {
       var parts = v.split(/\s+/), first = parts[0].toLowerCase(), last = parts[parts.length - 1].toLowerCase(), pool;
-      if (parts.length === 1) pool = ["help", "ls", "open", "cd", "cat", "clear", "history", "pwd"].concat(foundList());
+      if (parts.length === 1) pool = ["help", "ls", "open", "cd", "cat", "clear", "history", "pwd", "date", "cal", "tree", "theme", "env"].concat(foundList());
       else if (parts.length === 2 && (first === "open" || first === "cd")) pool = pages;
-      else if (parts.length === 2 && /^(cat|less|more|head|tail|bat)$/.test(first)) pool = ["humans.txt"].concat(last.charAt(0) === "." ? [".secrets"] : []);
+      else if (parts.length === 2 && first === "theme") pool = ["dark", "light"];
+      else if (parts.length === 2 && first === "ls") pool = ["projects"];
+      else if (parts.length === 2 && /^(cat|less|more|head|tail|bat)$/.test(first)) pool = ["humans.txt"].concat(last.charAt(0) === "." ? [".secrets"] : [], (S.projects || []).map(function (p) { return "projects/" + slug(p.name); }));
       else return null;
       var hits = pool.filter(function (c) { return last && c.indexOf(last) === 0; });
       if (!hits.length) return null;
       var common = hits[0];
       hits.forEach(function (h) { while (h.indexOf(common) !== 0) common = common.slice(0, -1); });
-      var takesMore = parts.length === 1 && /^(open|cd|cat)$/.test(hits[0]);
+      var takesMore = parts.length === 1 && /^(open|cd|cat|theme)$/.test(hits[0]);
       return { value: parts.slice(0, -1).concat([common]).join(" ") + (hits.length === 1 && takesMore ? " " : ""), hits: hits };
     };
     ti.addEventListener("keydown", function (e) {
@@ -1140,6 +1144,80 @@
         setTimeout(function () { wipe.remove(); say("Nice try."); ti.focus(); }, reduce ? 600 : 1800);
         return true;
       }
+      /* ----- Shell commands: the clock, the files, and the settings ----- */
+      var laNow = function () { return new Date(new Date().toLocaleString("en-US", { timeZone: "America/Los_Angeles" })); };
+      if (v === "date" || v === "time") {
+        say(new Date().toLocaleString("en-US", { timeZone: "America/Los_Angeles", weekday: "long", month: "long", day: "numeric", year: "numeric" }) + ", " +
+          new Date().toLocaleString("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", minute: "2-digit" }) + " in Los Angeles");
+        return true;
+      }
+      if (v === "cal" || v === "calendar") {
+        var la = laNow(), calTitle = la.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+        var firstDay = new Date(la.getFullYear(), la.getMonth(), 1).getDay(), lastDate = new Date(la.getFullYear(), la.getMonth() + 1, 0).getDate();
+        var grid = " ".repeat(Math.max(0, Math.floor((20 - calTitle.length) / 2))) + calTitle + "\nSu Mo Tu We Th Fr Sa\n" + "   ".repeat(firstDay);
+        for (var cd = 1; cd <= lastDate; cd++) grid += (cd === la.getDate() ? "<b>" + (cd < 10 ? " " : "") + cd + "</b>" : (cd < 10 ? " " : "") + cd) + ((firstDay + cd) % 7 === 0 ? "\n" : " ");
+        say(grid.replace(/\s+$/, "")); return true;
+      }
+      if (v === "weather") {
+        var skies = ["sunny, probably", "earthquake season, probably", "surf weather, probably", "possibly Santa Ana winds, don't get blown away"];
+        var sky = skies[Math.floor(Math.random() * skies.length)];
+        say("Los Angeles: " + sky + (/probably$/.test(sky) ? "." : "!")); return true;
+      }
+      var wantTheme = /^(theme (dark|light)|(dark|light) mode|(dark|light) theme)$/.exec(v);
+      if (wantTheme) {
+        var toDark = /dark/.test(v);
+        if (isDark() === toDark) say("Already " + (toDark ? "dark" : "light") + ".");
+        else { if (themeBtn) themeBtn.click(); say((toDark ? "Dark" : "Light") + " mode."); }
+        return true;
+      }
+      if (v === "theme") { say("It's " + (isDark() ? "dark" : "light") + " mode. Type theme " + (isDark() ? "light" : "dark") + " to switch."); return true; }
+      if (v === "ls projects" || v === "ls projects/") { say((S.projects || []).map(function (p) { return slug(p.name); }).join("  ") + "\nRead one with cat, for example: cat projects/" + slug(((S.projects || [])[0] || {}).name || "")); return true; }
+      var readProject = /^(?:cat|less|more|head|tail|bat) projects\/(.+)$/.exec(v);
+      if (readProject) {
+        var proj = (S.projects || []).filter(function (p) { return slug(p.name) === slug(readProject[1]); })[0];
+        say(proj ? linked(proj.name + (proj.status ? "\n" + proj.status : "") + "\n" + (proj.text && !/will go here/i.test(proj.text) ? proj.text : "Nothing is written about this one yet.") + "\nType open projects to see it.") : "cat: projects/" + esc(readProject[1]) + ": No such project. Try ls projects.");
+        return true;
+      }
+      if (v === "tree") {
+        var kids = (S.projects || []).map(function (p) { return slug(p.name); });
+        say(".\n\u251c\u2500 services.html\n\u251c\u2500 projects.html\n" + kids.map(function (k, ki) { return "\u2502 " + (ki === kids.length - 1 ? "\u2514" : "\u251c") + "\u2500 " + k; }).join("\n") +
+          "\n\u251c\u2500 design.html\n\u251c\u2500 about.html\n\u251c\u2500 contact.html\n\u2514\u2500 humans.txt");
+        return true;
+      }
+      if (v === "neofetch" || v === "fastfetch" || v === "screenfetch") {
+        var tint = (getComputedStyle(document.documentElement).getPropertyValue("--sel") || "").trim().toLowerCase();
+        var tintName = (colors.filter(function (c) { return c[0] === tint; })[0] || [0, tint])[1];
+        var info = ["<b>kwame@la</b>", "--------", "OS: Kwame OS " + laNow().getFullYear(), "Shell: PMP", "Theme: " + (isDark() ? "Dark" : "Light"), "Accent: " + esc(tintName), "Uptime: " + mins((Date.now() - started) / 1000)];
+        say(["K   K", "K  K ", "K K  ", "KK   ", "K K  ", "K  K ", "K   K"].map(function (row, ri) { return "<b>" + row + "</b>   " + info[ri]; }).join("\n"));
+        return true;
+      }
+      if (v === "card" || v === "business card") {
+        restore("Business card"); say("Here's the card. It flips.");
+        if (!reduce) setTimeout(function () { var fb = $('.desk .win[aria-label="Business card"] .flip'); if (fb) fb.click(); }, 900);
+        return true;
+      }
+      if (v === "env" || v === "printenv") { say("CITY=Los Angeles\nCERT=PMP\nFAVORITE_GENRE=Afrofuturism\nFAVORITE_LANGUAGE=Python"); return true; }
+      if (/^echo \$path$/.test(v)) { say("/services:/projects:/design:/about:/contact"); return true; }
+      if (/^echo( |$)/.test(v)) { say(esc(raw.trim().slice(5))); return true; }
+      if (v === "ssh kwame@la") { say("Connection established. Type help."); return true; }
+      if (v === "npm install kwame" || v === "npm i kwame") { say("[####################] 100%\nadded 1 program manager, 0 vulnerabilities."); return true; }
+      if (v === "pip install kwame") { say("Collecting kwame\n[####################] 100%\nSuccessfully installed 1 program manager, 0 vulnerabilities."); return true; }
+      if (v === "make") { say("make: *** No rule to make target 'coffee'. Stop."); return true; }
+      if (/^rm (-[a-z]+ )?(\.\/)?(services|projects|design|about|contact)(\.html)?$/.test(v)) { say("Permission denied. Kwame worked hard on that."); return true; }
+      if (v === "git blame") { say("Everything here: Kwame. The typos too."); return true; }
+      /* ----- Small eggs ----- */
+      if (v === "42" || v === "the answer") { say("What was the question?"); return true; }
+      if (v === "hello world") {
+        say("<b>Python</b>\nprint(\"Hello, world\")\n<b>Apex</b>\nSystem.debug('Hello, world');\n<b>Java</b>\nSystem.out.println(\"Hello, world\");\n<b>JavaScript</b>\nconsole.log(\"Hello, world\");\n<b>HTML</b>\n&lt;p&gt;Hello, world&lt;/p&gt;");
+        return true;
+      }
+      if (v === "fibonacci" || v === "fibbonaci" || v === "fib") { var fibs = [0, 1]; while (fibs.length < 16) fibs.push(fibs[fibs.length - 1] + fibs[fibs.length - 2]); say(fibs.join(", ") + ", ..."); return true; }
+      if (v === "standup") { say("Yesterday: built this site. Today: talking to you. Blockers: needs coffee."); return true; }
+      if (v === "raci") { say("RACI for \"Making this website\"\nResponsible  Kwame\nAccountable  Kwame\nConsulted    Kwame's friends\nInformed     you"); return true; }
+      if (v === "zelda") { say(linked("It's dangerous to go alone. Take this: open contact")); return true; }
+      if (v === "easter" || v === "easter egg") { say("You're already in an Easter egg."); return true; }
+      if (v === "konami" || v === "konami code") { say("The Konami code works anywhere on this page, no terminal needed. You know the one."); return true; }
+      if (v === "earthseed") { say("\"All that you touch you change. All that you change changes you.\" Octavia E. Butler, Parable of the Sower."); return true; }
       if (v === "coffee" || v === "make coffee" || v === "brew coffee" || v === "brew") { say("Error 418: I'm a teapot."); return true; }
       if (/^(dysentery|oregon trail|ford the river|caulk the wagon)$/.test(v)) { say(v === "ford the river" ? "You attempt to ford the river. Kwame's résumé floats. Your oxen do not." : v === "caulk the wagon" ? "You caulk the wagon and float across. Kwame approves of this process improvement." : "You have died of dysentery.\n\nHere lies a visitor. Should have typed open contact."); return true; }
       if (v === "fizzbuzz" || v === "fizz buzz") { var fb = []; for (var i = 1; i <= 15; i++) fb.push(i % 15 ? i % 5 ? i % 3 ? i : "Fizz" : "Buzz" : "FizzBuzz"); say(fb.join("\n") + "\n\nHired? Type open contact."); return true; }
