@@ -431,7 +431,21 @@ check("phone: rounded on the home screen, square once something is opened", asyn
   t.ok(await css(s.page, ".page .win > .tb", "display") !== "none", "windows on an opened page should keep their title bar");
   t.ok(/Services/.test(await s.page.locator('.phdock.tabs a[aria-current="page"]').textContent()), "the tab bar should mark the page you are on");
   await s.go("contact.html");
-  t.ok(!round(await css(s.page, ".thread .bub", "borderTopLeftRadius")), "the contact page's message should be square");
+  /* The one exception, which Kwame asked for: the message thread is shaped like a phone's Messages app */
+  t.ok(!round(await css(s.page, ".page .win.compose", "borderTopLeftRadius")) && !round(await css(s.page, "#send", "borderTopLeftRadius")), "the contact page's window and Send button should be square");
+  t.ok(round(await css(s.page, ".thread .bub", "borderTopLeftRadius")) && round(await css(s.page, "#message", "borderTopLeftRadius")), "both message bubbles should be rounded");
+  var tails = await s.page.evaluate(function () {
+    var b = document.querySelector(".thread .bub:last-child"), m = document.querySelector(".mine"), br = b.getBoundingClientRect(), mr = m.getBoundingClientRect();
+    var tb = getComputedStyle(b, "::after"), tm = getComputedStyle(m, "::after");
+    return { theirs: parseFloat(tb.left) < 0 && tb.content !== "none", mine: parseFloat(tm.right) < 0 && tm.content !== "none", theirsLeft: br.left < innerWidth / 3, mineRight: mr.right > innerWidth * 2 / 3,
+      gapLeft: br.left, gapRight: innerWidth - mr.right, wide: document.documentElement.scrollWidth, screen: innerWidth, bubbles: document.querySelectorAll(".thread .bub").length, tailed: [].filter.call(document.querySelectorAll(".thread .bub"), function (x) { return getComputedStyle(x, "::after").content !== "none"; }).length };
+  });
+  t.ok(tails.theirs && tails.theirsLeft, "Kwame's bubble should sit on the left with its tail on the left");
+  t.ok(tails.mine && tails.mineRight, "the visitor's bubble should sit on the right with its tail on the right");
+  t.ok(tails.tailed === 1 && tails.wide <= tails.screen, "only the last bubble on a side should have a tail, and the page should not scroll sideways");
+  await s.go("contact.html?about=Spreadsheet%20cleanup");
+  var two = await s.page.evaluate(function () { var all = document.querySelectorAll(".thread .bub"); return [all.length, [].filter.call(all, function (x) { return getComputedStyle(x, "::after").content !== "none"; }).length, getComputedStyle(all[0], "::after").content]; });
+  t.ok(two[0] === 2 && two[1] === 1 && two[2] === "none", "with two bubbles from Kwame, only the second should have a tail: " + two);
   await s.close();
 });
 check("phone: App Library", async function (t) {

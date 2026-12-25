@@ -601,14 +601,26 @@ body:not(.locked) .lockscr .flakes { display: none; }
   .thread .who img, .thread .who i { width: 44px; height: 44px; border: 1.5px solid var(--line); object-fit: cover; object-position: 50% 15%; flex: none; display: grid; place-items: center; font-style: italic; }
   .thread .who b { display: block; font-weight: 600; font-size: 18px; line-height: 1.1; }
   .thread .who small { color: var(--mute); font-size: 13px; }
-  .thread .bub { width: fit-content; max-width: 84%; margin: 0 0 8px; padding: 9px 13px; border: 1.5px solid var(--line); background: var(--win); font-size: 16px; line-height: 1.3; }
+  /* The message thread is the one rounded thing on an opened page. Its two sides are shaped like the bubbles in
+     a phone's Messages app: Kwame's on the left with a tail at the lower left, the visitor's on the right with a
+     tail at the lower right. Only the last bubble on a side has a tail. Each tail is two pieces: a flat foot in
+     the bubble's color, and a quarter circle in the window's color that carves the curve into it. */
+  .thread .bub { position: relative; width: fit-content; max-width: 82%; margin: 0 0 8px 9px; padding: 9px 14px; border: 1.5px solid var(--line); border-radius: 19px; background: var(--win); font-size: 16px; line-height: 1.3; }
+  .thread .bub:last-child::before, .thread .bub:last-child::after, .mine::before, .mine::after { content: ""; position: absolute; height: 12px; pointer-events: none; }
+  .thread .bub:last-child::before { left: -8.5px; bottom: -1.5px; width: 25px; background: var(--win); border-bottom: 1.5px solid var(--line); }
+  .thread .bub:last-child::after { left: -10.5px; bottom: -1.5px; width: 10.5px; height: 17px; background: var(--win); border: solid var(--line); border-width: 0 1.5px 1.5px 0; border-bottom-right-radius: 100%; }
+  .mine { position: relative; margin: 14px 23px 4px 15%; }
+  .mine::before { right: -7px; bottom: 0; width: 25px; background: var(--sel); border-bottom: 1.5px solid var(--line); }
+  .mine::after { right: -9px; bottom: 0; width: 10.5px; height: 17px; background: var(--win); border: solid var(--line); border-width: 0 0 1.5px 1.5px; border-bottom-left-radius: 100%; }
   .compose .f:has(#to) { display: none; }
   .compose .f { margin: 0 14px; grid-template-columns: 4.6em minmax(0, 1fr); }
   .compose .f:has(#name) { margin-top: 10px; border-top: 1px solid var(--rule); }
   .compose .f label { padding-left: 2px; }
-  .compose textarea { min-height: 112px; width: auto; margin: 14px 14px 4px 15%; width: calc(85% - 14px); padding: 10px 13px; border: 1.5px solid var(--line); background: var(--sel); color: var(--on-sel); resize: none; }
+  .compose textarea { min-height: 112px; width: 100%; margin: 0; padding: 10px 14px; border: 1.5px solid var(--line); border-radius: 19px; background: var(--sel); color: var(--on-sel); resize: none; }
   .compose textarea::placeholder { color: var(--on-sel); opacity: .6; }
-  .compose textarea:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; box-shadow: none; }
+  .compose textarea:focus-visible { outline: 0; box-shadow: inset 0 0 0 1.5px var(--win-ink); } /* the outline doubles in weight; a ring outside would cut across the tail */
+  .mine:focus-within::before { border-bottom-width: 3px; }
+  .mine:focus-within::after { border-width: 0 0 3px 3px; }
   .page .compose .st { border-top: 0; align-items: center; padding: 6px 14px 14px; flex-wrap: nowrap; }
   .compose .st span { font-size: 13px; line-height: 1.25; }
   .compose .btn { padding: 8px 18px; flex: none; }

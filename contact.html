@@ -22,7 +22,7 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="preload" href="assets/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/newsreader-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/site.css?v=65440d00">
+<link rel="stylesheet" href="assets/css/site.css?v=7eaf7589">
 <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t;localStorage.removeItem("accent");localStorage.removeItem("save2");var a=sessionStorage.getItem("accent");if(/^#[0-9a-f]{6}$/i.test(a))document.documentElement.style.setProperty("--sel",a)}catch(e){}</script>
 </head>
 <body data-page="contact">
@@ -42,7 +42,7 @@
         <div class="f"><label for="subject">Subject</label><input id="subject" name="subject" list="topics" placeholder="What is this about?"><datalist id="topics"></datalist></div>
         <div class="hp" aria-hidden="true"><label for="gotcha">Leave this empty</label><input id="gotcha" name="_gotcha" tabindex="-1" autocomplete="off"></div>
         <label for="message" class="hp">Message</label>
-        <textarea id="message" name="message" placeholder="Write your message here." required></textarea>
+        <div class="mine"><textarea id="message" name="message" placeholder="Write your message here." required></textarea></div>
         <div class="st"><span id="fstatus" role="status">I read every message and reply by email.</span><button class="btn" id="send" type="submit">Send <b>→︎</b></button></div>
       </form>
     </section>
