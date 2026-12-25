@@ -239,6 +239,35 @@ check("tablet: scope creep makes the terminal taller, never wider than the scree
   t.ok(!s.errors.length, s.errors.join("; "));
   await s.close();
 });
+check("services: the Before / After window switches between four examples", async function (t) {
+  for (var kind of ["computer", "phone"]) {
+    var s = await open(kind); await s.go("services.html"); await s.page.waitForTimeout(700);
+    var tabs = s.page.locator("#batabs button");
+    t.ok(await tabs.count() === 4 && await tabs.first().getAttribute("aria-pressed") === "true", kind + ": there should be four example buttons, the first pressed");
+    var tall = await s.page.evaluate(function () { return document.querySelector("#ba").offsetHeight; });
+    for (var n = 1; n < 4; n++) {
+      await tabs.nth(n).click(); await s.page.waitForTimeout(150);
+      var st = await s.page.evaluate(function () {
+        var pre = document.querySelectorAll("#ba pre"), a = document.querySelector("#ba").parentNode.querySelector(".st a");
+        return { p: document.querySelector("#bar").value, before: pre[0].textContent.trim(), after: pre[1].textContent.trim(), fits: pre[0].scrollWidth <= pre[0].clientWidth && pre[1].scrollWidth <= pre[1].clientWidth,
+          h: document.querySelector("#ba").offsetHeight, link: a.getAttribute("href"), name: a.textContent, wide: document.documentElement.scrollWidth - innerWidth };
+      });
+      t.ok(st.p === "0" && st.before && st.after && st.before !== st.after, kind + ": example " + n + " should start on its before side with both sides filled in");
+      t.ok(st.fits && st.h === tall && st.wide <= 0, kind + ": example " + n + " should fit its window without changing its height: " + JSON.stringify([st.fits, st.h, tall, st.wide]));
+      t.ok(/^services\.html#[a-z-]+$/.test(st.link) && await s.page.locator(st.link.replace("services.html", "")).count() === 1, kind + ": the link under example " + n + " should lead to its service: " + st.link);
+      await s.page.waitForTimeout(1900);
+      t.ok(await s.page.inputValue("#bar") === "100" && await tabs.nth(n).getAttribute("aria-pressed") === "true", kind + ": example " + n + " should wipe across to its after side");
+    }
+    await tabs.first().click(); await s.page.waitForTimeout(150);
+    t.ok(await s.page.inputValue("#bar") === "50" && /2026-01-05/.test(await s.page.locator("#ba pre.after").textContent()), kind + ": the first button should bring back the spreadsheet example");
+    t.ok(!s.errors.length, s.errors.join("; "));
+    await s.close();
+  }
+  var still = await open("computer", { still: true }); await still.go("services.html"); await still.page.waitForTimeout(600);
+  await still.page.locator("#batabs button").nth(1).click(); await still.page.waitForTimeout(1900);
+  t.ok(await still.page.inputValue("#bar") === "0", "with reduced motion an example should stay on its before side until the slider is moved");
+  await still.close();
+});
 check("computer: notices for a found command, sudo, and the end of a sprint", async function (t) {
   var s = await open("computer"); await s.go("index.html"); await s.page.waitForTimeout(900);
   var total = await s.page.evaluate(function () { return SITE.secrets.length; });

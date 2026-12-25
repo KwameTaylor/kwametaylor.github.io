@@ -10,6 +10,12 @@
    @property {string[]} asks     Other words a visitor might use for it in the terminal.
    @property {string} line       One line under the name.
    @property {string[]} includes What is included, one item each.
+   @property {ServiceDemo} [demo] An example for the Before / After window on the Services page.
+
+   @typedef {Object} ServiceDemo
+   @property {string} label      The word on its button, such as "Prompts".
+   @property {string[]} before   Up to four lines, each 36 characters or fewer, in a fixed-width face.
+   @property {string[]} after    The same, for the finished side.
 
    @typedef {Object} Project
    @property {string} name
@@ -125,7 +131,20 @@ var SITE = window.SITE = {
       "Sources combined", 
       "Clear column names", 
       "Aggregate fields"
-    ] 
+    ],
+    demo: { label: "Consolidation",
+      before: [
+        "donors.csv    Ana Ruiz    gave 50",
+        "events.xlsx   Ruiz, Ana   2 seats",
+        "emails.txt    ana ruiz    subscribed",
+        "3 files, 3 spellings, 1 person"
+      ],
+      after: [
+        "name       gave   seats   emails",
+        "Ana Ruiz     50       2   yes",
+        "1 list from 3 sources, each row",
+        "marked with where it came from"
+      ] }
   },
   { 
     name: "Business cards with data viz", 
@@ -165,7 +184,18 @@ var SITE = window.SITE = {
       "Audit of your existing documents and style rules", 
       "Tested, reusable prompts for recurring deliverables", 
       "Setup and team training guide"
-    ] 
+    ],
+    demo: { label: "Prompts",
+      before: [
+        "Write a recap email for",
+        "today's meeting."
+      ],
+      after: [
+        "Recap in our house style:",
+        "decisions first, then owners and",
+        "dates. Under 150 words, no jargon.",
+        "Use only what the transcript says."
+      ] }
   },
   { 
     name: "Record deduplication and matching", 
@@ -175,7 +205,20 @@ var SITE = window.SITE = {
       "Custom matching rules for names, dates, and locations", 
       "Standardized formatting across legacy exports", 
       "Change log and clean, import-ready files"
-    ] 
+    ],
+    demo: { label: "Deduplication",
+      before: [
+        "id   name           city",
+        "17   Maria Lopez    Van Nuys",
+        "52   Lopez, Maria   van nuys",
+        "88   Maria Lopes    Van Nuys"
+      ],
+      after: [
+        "id   name           city",
+        "17   Maria Lopez    Van Nuys",
+        "     52 merged into 17",
+        "     88 flagged for a person"
+      ] }
   },
   { 
     name: "Process mapping and SOPs", 

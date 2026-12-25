@@ -220,6 +220,11 @@ input[type="range"] { width: 100%; accent-color: var(--ink); margin: 0; }
 .ba { position: relative; font: 13px/1.9 ui-monospace, "SF Mono", Menlo, Consolas, monospace; border-bottom: 1.5px solid var(--line); overflow: hidden; }
 .ba pre { margin: 0; padding: 10px 14px; white-space: pre; overflow: hidden; }
 .ba .after { position: absolute; inset: 0; background: var(--sel); color: var(--on-sel); clip-path: inset(0 calc(100% - var(--p, 50) * 1%) 0 0); }
+.batabs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.batabs[hidden] { display: none; }
+.batabs button { border: 1px solid currentColor; background: none; color: inherit; padding: 6px 9px 2px; font-size: 14px; line-height: 1.2; cursor: pointer; }
+.batabs button:hover, .batabs button[aria-pressed="true"] { background: var(--sel); color: var(--on-sel); border-color: var(--on-sel); }
+@media (pointer: coarse) { .batabs button { padding: 10px 11px 6px; } }
 .ba::after { content: ""; position: absolute; top: 0; bottom: 0; left: calc(var(--p, 50) * 1%); width: 2px; margin-left: -1px; background: var(--ink); }
 /* Terminal */
 .termwin { resize: both; overflow: hidden; min-width: 240px; min-height: 160px; height: 232px; display: flex; flex-direction: column; }

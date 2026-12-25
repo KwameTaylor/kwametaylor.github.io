@@ -225,6 +225,14 @@ if (S) {
     if (!str(s.line)) bad(C, 0, who + ": needs a line, the one-sentence summary.");
     if (!Array.isArray(s.includes) || !s.includes.length || !s.includes.every(str)) bad(C, 0, who + ": includes should be a list with at least one item.");
     if (s.asks !== undefined && (!Array.isArray(s.asks) || !s.asks.every(str))) bad(C, 0, who + ": asks should be a list of phrases.");
+    if (s.demo !== undefined) {
+      if (!s.demo || !str(s.demo.label)) bad(C, 0, who + ": its demo needs a label, the word on its button.");
+      ["before", "after"].forEach(function (side) {
+        var lines = s.demo && s.demo[side];
+        if (!Array.isArray(lines) || !lines.length || lines.length > 4 || !lines.every(function (l) { return typeof l === "string" && l.length <= 36; }))
+          bad(C, 0, who + ": its demo's " + side + " should be one to four lines of 36 characters or fewer, or they will be cut off on a phone.");
+      });
+    }
   });
   list("homeServices").forEach(function (n) { looked(); if (!names[n]) bad(C, 0, "homeServices: \"" + n + "\" does not match the name of any service."); });
   list("projects").forEach(function (p, i) {

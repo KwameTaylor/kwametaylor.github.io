@@ -34,6 +34,16 @@ Plain HTML, CSS, and JavaScript. There is no build step: edit a file, commit, pu
 
 All of these are in `assets/js/content.js`. Each list is a set of `{ ... }` entries separated by commas. Copy an existing entry, paste it where you want it to appear, and change the text.
 
+**Add an example to the Before / After window.** On the Services page that window has a button per example. The first is written in `services.html`. The others come from a `demo` on a service in `content.js`:
+
+```js
+demo: { label: "Prompts",
+  before: ["Write a recap email for", "today's meeting."],
+  after: ["Recap in our house style:", "decisions first, then owners and", "dates. Under 150 words, no jargon."] }
+```
+
+Each side is up to four lines of 36 characters or fewer, so nothing is cut off on a phone. The checks enforce that.
+
 **Add a project.** Add an entry to `projects`:
 
 ```js
