@@ -228,8 +228,6 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - Add Lighthouse CI in an Action to track performance, accessibility, best practices, and SEO scores over time.
 - Split `site.js` (61 KB) into a few files by concern (desktop, terminal, phone, eggs), loaded with `defer`. Or keep one file but lazy-load the eggs module on first terminal use. Faster first paint on phones.
 - Similarly, the Trogdor flames and other heavy eggs could be loaded only when invoked.
-- Self-host the Newsreader font (subset to Latin) to remove the Google Fonts dependency, improve privacy, and speed up first paint.
-- Add `font-display: swap` behavior check and preload the font file.
 - Compress and convert images to AVIF/WebP with `<picture>` fallbacks. The card figures are PNGs and could shrink a lot. The share image (`assets/img/share.png`) should stay a PNG or JPG, since link previews do not all read WebP.
 - Add a small service worker for offline support with a custom offline page styled as a disconnected desktop ("No signal. The terminal still works."). The terminal could genuinely still work offline.
 - A designed share image for each page. Every page now has link preview tags, but they all use one image of the desktop.
@@ -315,5 +313,9 @@ December 17, 2026:
 - The business card's alt text matches the card as it is now. It leaves out the contact lines printed on the card, which fits the README's rule about addresses.
 - Reduced motion: one rule in `site.css` switches off every CSS animation and transition, and the snow follows it. The script-driven eggs (Trogdor's sparks, the rotating tagline) check the same setting.
 - Accent contrast: dark text on each of the six swatch colors measures 7.9 to 1 or better (Clay is the lowest, Yellow the highest at 14.6), in both themes. The one failure was the accent used alone as a focus ring on a light window, about 1.3 to 1; the contact form's fields now get a dark bar with the ring.
+
+December 24, 2026:
+
+- The Newsreader font is served from the site (`assets/fonts`, Latin and extended Latin), with `font-display: swap` and a preload on every page. No page asks Google for anything now.
 
 Not checked yet, and worth a few minutes on real devices: Safari on an iPhone (everything was tested in Chromium only), the share sheet behind "Send myself the link," and how a real link preview looks on LinkedIn and in Messages.

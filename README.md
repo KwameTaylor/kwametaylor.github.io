@@ -17,6 +17,7 @@ Plain HTML, CSS, and JavaScript. There is no build step: edit a file, commit, pu
 | `assets/css/site.css` | All styles. Colors and the typeface are the variables at the top. |
 | `assets/js/site.js` | Behavior: dragging windows, arrow keys, the theme switch, the form. |
 | `assets/img/` | Images. |
+| `assets/fonts/` | The Newsreader typeface and its license. The site loads it from here, not from Google. |
 | `tests/terminal/` | Visitor questions for the terminal and the script that checks its answers. |
 | `IDEAS.md` | Ideas not built yet, and a list of what has been. |
 
