@@ -121,6 +121,8 @@ check("computer: windows drag, minimize, and come back", async function (t) {
 check("computer: services, projects, and design pages respond", async function (t) {
   var s = await open("computer");
   await s.go("services.html");
+  var data = await s.page.evaluate(function () { return JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent); });
+  t.ok(data["@type"] === "ProfessionalService" && data.hasOfferCatalog.itemListElement.length === await s.page.locator("#rows > li").count(), "the list for search engines should name every service on the page");
   await s.page.locator("#rows button").nth(1).click(); await s.page.waitForTimeout(300);
   t.ok(await s.page.locator("#rows .inc li").first().isVisible() || await s.page.locator("#rows button[aria-expanded='true']").count() > 0, "a service row did not open");
   await s.go("projects.html");

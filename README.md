@@ -168,6 +168,10 @@ git config core.hooksPath .githooks
 
 When a page is shared on LinkedIn or in a message, the preview uses that page's title and description and the picture `assets/img/share.png`, a 1200 by 630 screenshot of the home page on a computer. If the home page changes enough that the picture looks out of date, take a new screenshot at the same size and replace the file. `sitemap.xml` lists the pages for search engines: add a line there when a page is added.
 
+## Search engines
+
+The home page carries a short description of Kwame for search engines (name, title, city, LinkedIn, and GitHub) in a `<script type="application/ld+json">` line near the top of `index.html`. If the title or the links change, change them there too. The services page builds its own description from the `services` list in `content.js`, so it needs nothing.
+
 ## Snow
 
 From December 22 through 29, Los Angeles time, it snows on the home page. The background turns the pale blue of a winter sky (deep blue in dark mode) so the snow shows up as white, flakes of different sizes fall in front of the page, and a mound of snow builds on top of each window and along the taskbar. On a phone the mounds sit on the widgets, the dock, and the lock screen's notifications. The flakes never block a click or a tap. Visitors who ask for reduced motion get the mounds and flakes that hang still. The other pages stay clear so they are easy to read. To see it on any other day, type `snow` in the terminal, and `snow off` to stop it. The dates are near the end of `assets/js/site.js`: search for `snow(true)`. The colors are in `assets/css/site.css`: search for `body.snowing`.
