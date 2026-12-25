@@ -205,6 +205,12 @@ if (S) {
   var image = function (owner, p) { if (p && !/^https?:/.test(p) && !exists(p)) bad(C, 0, owner + ": the image " + p + " is not in the repo."); };
   looked();
   if (S.portrait) image("portrait", S.portrait);
+  (S.portraitCopies || []).forEach(function (c) {
+    image("portraitCopies", c.file);
+    if (!(c.width > 0)) bad(C, 0, "portraitCopies: " + c.file + " needs its width in pixels, such as width: 480.");
+    var made = fs.existsSync(copiesFile) ? (JSON.parse(read(copiesFile)).copies[c.file] || {}).from : S.portrait;
+    if (made !== S.portrait) bad(C, 0, "portraitCopies: " + c.file + " was made from " + (made || "an image tests/copies.json does not know") + ", but the portrait is now " + S.portrait + ", so most visitors would see the old photo. Remake the copies from the new portrait and update tests/copies.json, or set portraitCopies to [].");
+  });
   if (S.formEndpoint && !web(S.formEndpoint)) bad(C, 0, "formEndpoint should be a full https:// address.");
   var names = {};
   list("services").forEach(function (s, i) {

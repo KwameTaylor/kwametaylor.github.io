@@ -111,6 +111,7 @@ body[data-page="home"] .desk { min-height: calc(100vh - 42px - 44px); margin-bot
 .photo::before { content: ""; position: absolute; left: 28%; right: 28%; top: 18%; height: 40%; border: 1px solid var(--photo-line); border-radius: 50%; }
 .photo::after { content: ""; position: absolute; left: 10%; right: 10%; bottom: -1px; height: 32%; border: 1px solid var(--photo-line); border-radius: 50% 50% 0 0; }
 .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.photo picture, .hphoto picture, .nt picture, .who picture, .bio picture { display: contents; }
 .photo.has::before, .photo.has::after { display: none; }
 .cta {
   display: inline-block; font: italic 400 clamp(24px, 2.4vw, 38px)/1 var(--serif); letter-spacing: -.02em;

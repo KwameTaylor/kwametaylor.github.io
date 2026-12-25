@@ -50,11 +50,18 @@
   }
 
   /* Portrait: use the image from content.js when there is one. */
+  /* The small copies listed in content.js load first; the original is the fallback. "sizes" tells the
+     browser how wide the picture will show, so a phone avatar fetches the small copy and a full-width
+     portrait the large one. */
+  var portraitTag = function (sizes, attrs) {
+    var copies = (S.portraitCopies || []).map(function (c) { return esc(c.file) + " " + c.width + "w"; }).join(", ");
+    var img = '<img src="' + esc(S.portrait) + '" ' + attrs + ">";
+    return copies ? '<picture><source type="image/webp" srcset="' + copies + '" sizes="' + sizes + '">' + img + "</picture>" : img;
+  };
   if (S.portrait) {
     $$(".photo").forEach(function (p) {
-      var img = new Image();
-      img.src = S.portrait; img.alt = "Portrait of Kwame V. Taylor";
-      p.appendChild(img); p.classList.add("has");
+      p.insertAdjacentHTML("beforeend", portraitTag(page === "about" ? "(max-width: 900px) 100vw, 380px" : "(max-width: 700px) 130px, (max-width: 900px) 320px, (min-width: 1600px) 290px, 200px", 'alt="Portrait of Kwame V. Taylor"'));
+      p.classList.add("has");
       p.removeAttribute("role"); p.removeAttribute("aria-label");
     });
   }
@@ -609,7 +616,7 @@
       noteWaiting = false;
       try { sessionStorage.setItem("deskNote", "1"); } catch (e) {}
       var n = document.createElement("section"); n.className = "phnote nt"; n.setAttribute("role", "status"); n.setAttribute("aria-label", "A note about this site");
-      n.innerHTML = "<header><i>" + (S.portrait ? '<img src="' + esc(S.portrait) + '" width="40" height="50" alt="">' : "K") + "</i>Kwame V. Taylor<em>now</em></header><b>Best on a computer</b>" +
+      n.innerHTML = "<header><i>" + (S.portrait ? portraitTag("40px", 'width="40" height="50" alt=""') : "K") + "</i>Kwame V. Taylor<em>now</em></header><b>Best on a computer</b>" +
         "<p>You're on the phone version. On a computer this site is a full desktop, with windows to drag, a bigger terminal, and more hidden in it.</p>" +
         '<div class="acts"><button type="button" data-n="send">Send myself the link</button><button type="button" data-n="ok">Got it</button></div>';
       document.body.appendChild(n);
@@ -696,7 +703,7 @@
     /* The portrait sits in the name card and opens About */
     if (S.portrait) {
       hero.classList.add("hasphoto");
-      hero.insertAdjacentHTML("beforeend", '<a class="hphoto" href="about.html"><img src="' + esc(S.portrait) + '" alt="Portrait of Kwame V. Taylor"><span>About</span></a>');
+      hero.insertAdjacentHTML("beforeend", '<a class="hphoto" href="about.html">' + portraitTag("130px", 'alt="Portrait of Kwame V. Taylor"') + "<span>About</span></a>");
     }
     home.innerHTML =
       '<div class="wdg w-svc"><h3><span>Services</span><a href="services.html">All ' + SV.length + " →︎</a></h3>" + homeSvc.map(function (s) { return '<a class="s" href="services.html#' + slug(s.name) + '">' + esc(s.name) + "</a>"; }).join("") + "</div>" +
@@ -741,7 +748,7 @@
     var first = (S.phrases && S.phrases[0]) || "data models.";
     lk.innerHTML =
       '<div class="lk-time"><small id="lkdate"></small><b id="lktime"></b></div><div class="lk-notes">' +
-      '<button type="button" class="nt"><header><i>' + (S.portrait ? '<img src="' + esc(S.portrait) + '" width="40" height="50" alt="">' : "K") + "</i>Kwame V. Taylor<em>now</em></header><b>Hi, I'm Kwame.</b><p>Technical program manager and designer." + '</p><div class="more"><div class="tb">About</div><div class="bio">' + (S.portrait ? '<img src="' + esc(S.portrait) + '" alt="">' : "") + "<span>Technical program manager, PMP, in Los Angeles. I build programs, data systems, and tools, and I design logos and identities.</span></div><a class=\"go\" href=\"about.html\">About Kwame →︎</a></div></button>" +
+      '<button type="button" class="nt"><header><i>' + (S.portrait ? portraitTag("40px", 'width="40" height="50" alt=""') : "K") + "</i>Kwame V. Taylor<em>now</em></header><b>Hi, I'm Kwame.</b><p>Technical program manager and designer." + '</p><div class="more"><div class="tb">About</div><div class="bio">' + (S.portrait ? portraitTag("64px", 'alt=""') : "") + "<span>Technical program manager, PMP, in Los Angeles. I build programs, data systems, and tools, and I design logos and identities.</span></div><a class=\"go\" href=\"about.html\">About Kwame →︎</a></div></button>" +
       '<button type="button" class="nt"><header><i class="svg">' + dockIcons[0][2] + '</i>Services<em>' + SV.length + "</em></header><b>Freelance data and design work</b><p>" + homeSvc.slice(0, 3).map(function (s, i) { return esc(i ? s.name.charAt(0).toLowerCase() + s.name.slice(1) : s.name); }).join(", ") + (SV.length > 3 ? ", and " + (SV.length - 3) + " more" : "") + '.</p><div class="more"><div class="tb">Services</div>' + SV.map(function (s) { return '<a class="row" href="services.html#' + slug(s.name) + '"><span>' + esc(s.name) + "</span><span>→︎</span></a>"; }).join("") + '<a class="go" href="services.html">Open Services →︎</a></div></button>' +
       '<button type="button" class="nt"><header><i class="svg">' + dockIcons[1][2] + '</i>Projects<em>' + P.length + "</em></header><b>" + esc((P[0] || {}).name || "Projects") + "</b><p>Plus " + Math.max(0, P.length - 1) + ' more.</p><div class="more"><div class="tb">Projects</div>' + P.slice(0, 4).map(function (p) { return '<a class="row" href="projects.html#' + slug(p.name) + '"><span>' + esc(p.name) + "</span><span>→︎</span></a>"; }).join("") + '<a class="go" href="projects.html">Open Projects →︎</a></div></button>' +
       '<a class="nt" href="contact.html" draggable="false"><header><i class="svg">' + dockIcons[3][2] + '</i>Message</header><b>Say hello</b><p>Tap to write to Kwame.</p></a>' +
@@ -1541,7 +1548,7 @@
     /* Phone: the form reads as a message thread. Kwame's side opens it; the visitor's reply is the form. */
     var svcAsked = about && (S.services || []).filter(function (s) { return s.name === about; })[0];
     $("h1", form).insertAdjacentHTML("afterend", '<div class="thread" aria-hidden="true"><div class="who">' +
-      (S.portrait ? '<img src="' + esc(S.portrait) + '" alt="">' : "<i>K</i>") + "<span><b>Kwame V. Taylor</b><small>Replies by email</small></span></div>" +
+      (S.portrait ? portraitTag("44px", 'alt=""') : "<i>K</i>") + "<span><b>Kwame V. Taylor</b><small>Replies by email</small></span></div>" +
       '<p class="bub">Hi, I\'m Kwame. Tell me what you\'re working on, or just say hello.</p>' +
       (svcAsked ? '<p class="bub">You\'re asking about ' + esc(svcAsked.name.charAt(0).toLowerCase() + svcAsked.name.slice(1)) + ". A few details about what you have now will help me answer.</p>" : "") +
       "</div>");

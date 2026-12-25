@@ -42,6 +42,7 @@
 
    @typedef {Object} Site
    @property {string} portrait
+   @property {{file: string, width: number}[]} [portraitCopies]
    @property {string} formEndpoint
    @property {string[]} phrases
    @property {string[]} homeServices
@@ -65,6 +66,13 @@ var SITE = window.SITE = {
   /* Portrait. Put the image in assets/img and write its path here, for example "assets/img/portrait.jpg".
      Leave it empty to show the drawn placeholder. */
   portrait: "assets/img/portrait.jpg",
+
+  /* Smaller copies of the portrait, which is what most visitors download. If you replace the portrait,
+     remake these from it (README, "Change the portrait"), or set this to [] to use the original alone. */
+  portraitCopies: [
+    { file: "assets/img/portrait-480.webp", width: 480 },
+    { file: "assets/img/portrait.webp", width: 938 }
+  ],
 
   /* Contact form endpoint from your form service, for example "https://formspree.io/f/abcdwxyz".
      Leave it empty until the form is set up. */

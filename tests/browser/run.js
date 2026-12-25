@@ -165,6 +165,24 @@ check("computer: the business card flips and uses the small images", async funct
   t.ok(/fig-2\.webp:852/.test(await shown()), "the back of the card did not move on to the next figure: " + await shown());
   await s.close();
 });
+check("the portrait loads as a small copy, not the original", async function (t) {
+  /* Each screen should download one portrait file: the 480 pixel copy, or the full-size copy where the
+     portrait fills a sharp screen. Never the original, which is three times the size. */
+  var visit = async function (name, options, file, want) {
+    var ctx = await browser.newContext(Object.assign({ serviceWorkers: "block" }, options)), page = await ctx.newPage(), asked = [];
+    await ctx.addInitScript(function () { try { sessionStorage.setItem("unlocked", "1"); sessionStorage.setItem("deskNote", "1"); } catch (e) {} });
+    page.on("request", function (r) { var n = r.url().split("/").pop().split("?")[0]; if (/^portrait/.test(n) && asked.indexOf(n) < 0) asked.push(n); });
+    await page.goto(BASE + "/" + file); await page.waitForTimeout(500);
+    t.ok(asked.join(" ") === want, name + " should download " + want + " and downloaded " + (asked.join(" ") || "nothing"));
+    await ctx.close();
+  };
+  var sharpPhone = pw.devices["iPhone 13"];
+  await visit("the home page on a computer", SIZES.computer, "index.html", "portrait-480.webp");
+  await visit("the home page on a sharp computer screen", Object.assign({ deviceScaleFactor: 2 }, SIZES.computer), "index.html", "portrait-480.webp");
+  await visit("the home screen on a phone", sharpPhone, "index.html", "portrait-480.webp");
+  await visit("the contact page on a phone", sharpPhone, "contact.html", "portrait-480.webp");
+  await visit("the About page on a phone, where the portrait is full width,", sharpPhone, "about.html", "portrait.webp");
+});
 
 /* ---------- Phone ---------- */
 check("phone: lock screen", async function (t) {
