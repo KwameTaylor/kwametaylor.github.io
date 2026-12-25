@@ -22,6 +22,7 @@ Plain HTML, CSS, and JavaScript. There is no build step: edit a file, commit, pu
 | `assets/fonts/` | The Newsreader typeface and its license. The site loads it from here, not from Google. |
 | `tests/terminal/` | Visitor questions for the terminal and the script that checks its answers. |
 | `tests/check.js` | Checks the site against the rules in this file, and sets the `?v=` codes. See "Checks" below. |
+| `tests/browser/run.js` | Opens the site in a real browser and uses it like a visitor would. See "Checks" below. |
 | `.github/workflows/check.yml` | Tells GitHub to run the checks on every push. |
 | `.githooks/` | An optional step that runs the checks before each commit on your computer. |
 | `IDEAS.md` | Ideas not built yet, and a list of what has been. |
@@ -144,7 +145,17 @@ It looks for:
 
 Each problem is listed with its file and line and what to do about it. The address and phone checks are pattern matches, so they can miss an unusual format: still read what you are adding.
 
-GitHub runs the same command, plus the terminal's test questions, on every push (`.github/workflows/check.yml`). A red X next to a commit means something failed; click it to read the list. The checks only read the repo. They never change it.
+A second script opens the site in a real browser and uses it: every page on a computer, a phone, and a tablet in light and dark, the terminal, the windows, the phone's lock screen and apps, the contact form, the snow, and opening the site with no signal. It never contacts the real contact form or any other site. It needs Playwright, which is installed once and is not part of the site:
+
+```
+npm install --no-save playwright
+npx playwright install chromium
+node tests/browser/run.js
+```
+
+It takes about two minutes. To run part of it, add a word from a check's name: `node tests/browser/run.js phone`. It tests one browser, Chrome's. Safari and real phones still need a look by hand.
+
+GitHub runs all of this, plus the terminal's test questions, on every push (`.github/workflows/check.yml`). A red X next to a commit means something failed; click it to read the list. The checks only read the repo. They never change it.
 
 To run the checks before every commit on your computer, turn on the hook once:
 

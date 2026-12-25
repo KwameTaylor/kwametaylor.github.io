@@ -1,0 +1,332 @@
+#!/usr/bin/env node
+/* Opens the site in a real browser and uses it the way a visitor would: on a computer, a phone, and a
+   tablet, in light and dark. It needs Playwright, which is not part of the site. Install it once:
+
+     npm install --no-save playwright
+     npx playwright install chromium
+
+   Then:
+
+     node tests/browser/run.js            run everything
+     node tests/browser/run.js contact    run only the checks with "contact" in their name
+
+   It serves the site itself on a spare port, so nothing else has to be running. Nothing it does leaves
+   the computer: requests to other sites are blocked, and the contact form talks to a stand-in, never to
+   the real form address. It exits with 0 when everything passes and 1 when anything fails. */
+"use strict";
+var fs = require("fs"), path = require("path"), http = require("http");
+var pw;
+try { pw = require("playwright"); } catch (e) {
+  console.error("Playwright is not installed. Run these two lines once, then try again:\n\n  npm install --no-save playwright\n  npx playwright install chromium\n");
+  process.exit(2);
+}
+var ROOT = path.join(__dirname, "..", ".."), BASE = "";
+var TYPES = { html: "text/html; charset=utf-8", css: "text/css", js: "text/javascript", json: "application/json", webmanifest: "application/manifest+json", svg: "image/svg+xml", png: "image/png", jpg: "image/jpeg", webp: "image/webp", woff2: "font/woff2", xml: "application/xml", txt: "text/plain" };
+
+/* A tiny copy of how GitHub Pages serves the site: the file if it exists, and 404.html if it does not */
+var server = http.createServer(function (req, res) {
+  var file = decodeURIComponent(req.url.split(/[?#]/)[0]);
+  if (file.slice(-1) === "/") file += "index.html";
+  var full = path.join(ROOT, file), status = 200;
+  if (full.indexOf(ROOT) !== 0 || !fs.existsSync(full) || fs.statSync(full).isDirectory()) { full = path.join(ROOT, "404.html"); status = 404; }
+  res.writeHead(status, { "Content-Type": TYPES[path.extname(full).slice(1)] || "application/octet-stream", "Cache-Control": "no-store" });
+  fs.createReadStream(full).pipe(res);
+});
+
+var PAGES = ["index", "services", "projects", "design", "about", "contact", "thanks", "404", "offline"];
+var NO_SNOW = "2026-11-10T18:30:00-08:00"; /* an ordinary day, so the snow only shows when a check asks for it */
+var SIZES = {
+  computer: { viewport: { width: 1280, height: 800 } },
+  phone: Object.assign({}, pw.devices["iPhone 13"], { deviceScaleFactor: 1 }),
+  "small phone": { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true },
+  tablet: { viewport: { width: 820, height: 1180 }, isMobile: true, hasTouch: true },
+  sideways: { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }
+};
+var browser, checks = [], failures = [];
+var check = function (name, fn) { checks.push({ name: name, fn: fn }); };
+
+/* Open a browser tab of the given size. Options: scheme ("light" or "dark"), date, locked (keep the
+   phone's lock screen up), still (the visitor asked for reduced motion). */
+var open = async function (size, o) {
+  o = o || {};
+  var ctx = await browser.newContext(Object.assign({}, SIZES[size], { colorScheme: o.scheme || "light", reducedMotion: o.still ? "reduce" : "no-preference" }));
+  await ctx.clock.install({ time: new Date(o.date || NO_SNOW) });
+  if (!o.locked) await ctx.addInitScript(function () { try { sessionStorage.setItem("unlocked", "1"); sessionStorage.setItem("deskNote", "1"); } catch (e) {} });
+  var form = { posts: 0, answer: "ok" };
+  await ctx.route(function (url) { return url.origin !== BASE; }, function (route) {
+    if (route.request().method() !== "POST") return route.abort();
+    form.posts++;
+    if (form.answer === "ok") return route.fulfill({ status: 200, contentType: "application/json", body: '{"ok":true}' });
+    return form.answer === "error" ? route.fulfill({ status: 500, contentType: "application/json", body: '{"error":"no"}' }) : route.abort();
+  });
+  var page = await ctx.newPage(), errors = [];
+  page.on("pageerror", function (e) { errors.push("script error: " + e.message); });
+  page.on("console", function (m) { if (m.type() === "error" && !/Failed to load resource|net::ERR/.test(m.text())) errors.push("console: " + m.text()); });
+  page.on("response", function (r) { if (r.url().indexOf(BASE) === 0 && r.status() >= 400 && !/not-a-page/.test(r.url())) errors.push(r.status() + " " + r.url().slice(BASE.length)); });
+  var go = async function (where) { await page.goto(BASE + "/" + where); await page.waitForTimeout(600); };
+  return { ctx: ctx, page: page, errors: errors, form: form, go: go, close: function () { return ctx.close(); } };
+};
+var say = async function (page, text) { /* type a line into the terminal and return its reply */
+  await page.evaluate(function (t) { document.querySelector("#ti").value = t; document.querySelector("#tf").requestSubmit(); }, text);
+  await page.waitForTimeout(250);
+  return page.evaluate(function () { return document.querySelector("#tout").lastElementChild.textContent; });
+};
+var toy = async function (page, name) { await page.locator(".phome button", { hasText: name }).first().tap(); await page.waitForTimeout(600); };
+var css = function (page, selector, prop) { return page.evaluate(function (a) { var el = document.querySelector(a[0]); return el ? getComputedStyle(el)[a[1]] : "(missing)"; }, [selector, prop]); };
+
+/* ---------- Every page loads cleanly ---------- */
+["computer", "phone", "small phone", "tablet", "sideways"].forEach(function (size) {
+  ["light", "dark"].forEach(function (scheme) {
+    check("every page loads: " + size + ", " + scheme, async function (t) {
+      var s = await open(size, { scheme: scheme });
+      for (var i = 0; i < PAGES.length + 1; i++) {
+        var name = PAGES[i] ? PAGES[i] + ".html" : "not-a-page/deep/inside";
+        s.errors.length = 0;
+        await s.go(name);
+        var m = await s.page.evaluate(function () { return { wide: document.documentElement.scrollWidth, room: innerWidth, h1: document.querySelectorAll("h1").length, styled: getComputedStyle(document.querySelector(".bar")).position }; });
+        t.ok(!s.errors.length, name + ": " + s.errors.join("; "));
+        t.ok(m.wide <= m.room + 1, name + " scrolls sideways (" + m.wide + " wide in a " + m.room + " screen)");
+        t.ok(m.h1 === 1, name + " has " + m.h1 + " main headings, and should have 1");
+        t.ok(m.styled === "sticky", name + " loaded without its stylesheet");
+      }
+      await s.close();
+    });
+  });
+});
+
+/* ---------- Computer ---------- */
+check("computer: the terminal answers", async function (t) {
+  var s = await open("computer"); await s.go("index.html");
+  t.ok(/Commands: ls/.test(await say(s.page, "help")), "help did not list the commands");
+  t.ok(/services\.html/.test(await say(s.page, "ls")), "ls did not list the pages");
+  t.ok(/program manager/i.test(await say(s.page, "what does Kwame do")), "a plain question did not get the introduction");
+  t.ok(await css(s.page, "#asks", "display") === "none", "the question buttons should only show on phones");
+  t.ok(!s.errors.length, s.errors.join("; "));
+  await s.close();
+});
+check("computer: windows drag, minimize, and come back", async function (t) {
+  var s = await open("computer"); await s.go("index.html");
+  var bar = s.page.locator(".termwin .tb"), a = await bar.boundingBox();
+  await s.page.mouse.move(a.x + 60, a.y + 10); await s.page.mouse.down(); await s.page.mouse.move(a.x - 140, a.y - 90, { steps: 5 }); await s.page.mouse.up();
+  var b = await bar.boundingBox();
+  t.ok(Math.abs(b.x - a.x + 200) < 12 && Math.abs(b.y - a.y + 100) < 12, "the terminal window did not follow the drag");
+  await s.page.click(".termwin .tb .x"); await s.page.waitForTimeout(300);
+  t.ok(!(await s.page.locator(".termwin").isVisible()), "the terminal did not minimize");
+  await s.page.locator("#dock button", { hasText: "Terminal" }).click(); await s.page.waitForTimeout(300);
+  t.ok(await s.page.locator(".termwin").isVisible(), "the taskbar button did not bring the terminal back");
+  await s.close();
+});
+check("computer: services, projects, and design pages respond", async function (t) {
+  var s = await open("computer");
+  await s.go("services.html");
+  await s.page.locator("#rows button").nth(1).click(); await s.page.waitForTimeout(300);
+  t.ok(await s.page.locator("#rows .inc li").first().isVisible() || await s.page.locator("#rows button[aria-expanded='true']").count() > 0, "a service row did not open");
+  await s.go("projects.html");
+  var first = await s.page.textContent("#pname");
+  await s.page.locator("#plist button").nth(1).click(); await s.page.waitForTimeout(300);
+  t.ok(await s.page.textContent("#pname") !== first, "picking another project did not change the one shown");
+  await s.go("design.html");
+  await s.page.locator("#gal .tile").first().click(); await s.page.waitForTimeout(400);
+  t.ok(await s.page.locator("#viewer").isVisible(), "a design piece did not open");
+  await s.page.keyboard.press("Escape"); await s.page.waitForTimeout(300);
+  t.ok(!(await s.page.locator("#viewer").isVisible()), "Escape did not close the design piece");
+  t.ok(!s.errors.length, s.errors.join("; "));
+  await s.close();
+});
+check("computer: the business card flips and uses the small images", async function (t) {
+  var s = await open("computer"); await s.go("services.html");
+  var shown = function () { return s.page.evaluate(function () { return [].map.call(document.querySelectorAll(".face img"), function (i) { return i.currentSrc.split("/").pop() + ":" + i.naturalWidth; }).join(" "); }); };
+  t.ok(/front\.webp:852 fig-1\.webp:852/.test(await shown()), "the card did not load its WebP images: " + await shown());
+  await s.page.click(".flip"); await s.page.waitForTimeout(700); await s.page.click(".flip"); await s.page.waitForTimeout(700); await s.page.click(".flip"); await s.page.waitForTimeout(700);
+  t.ok(/fig-2\.webp:852/.test(await shown()), "the back of the card did not move on to the next figure: " + await shown());
+  await s.close();
+});
+
+/* ---------- Phone ---------- */
+check("phone: lock screen", async function (t) {
+  var s = await open("phone", { locked: true }); await s.go("index.html");
+  var locked = function () { return s.page.evaluate(function () { return document.body.classList.contains("locked"); }); };
+  t.ok(await locked(), "a first visit on a phone should start on the lock screen");
+  t.ok(await s.page.evaluate(function () { return document.querySelector(".bar").inert && document.querySelector(".desk").inert; }), "the page behind the lock screen should not take the keyboard");
+  await s.page.locator(".lockscr .nt").nth(1).tap(); await s.page.waitForTimeout(300);
+  t.ok(await s.page.locator(".lockscr .nt.open").count() === 1, "a notification did not open");
+  await s.page.evaluate(function () { document.querySelector("#lkopen").click(); }); await s.page.waitForTimeout(1300);
+  t.ok(!(await locked()), "the lock screen did not unlock");
+  await s.page.locator(".lockbtn").tap(); await s.page.waitForTimeout(500);
+  t.ok(await locked(), "the lock button did not lock the phone again");
+  t.ok(!s.errors.length, s.errors.join("; "));
+  await s.close();
+});
+check("phone: every app opens as a sheet and Back closes it", async function (t) {
+  var s = await open("phone"); await s.go("index.html");
+  var names = [["Terminal", "Terminal"], ["Card", "Business card"], ["Swatches", "Swatches"], ["Save file", "Save file"]];
+  for (var i = 0; i < names.length; i++) {
+    await toy(s.page, names[i][0]);
+    t.ok(await s.page.locator('.win.sheet[aria-label="' + names[i][1] + '"]').count() === 1, names[i][0] + " did not open");
+    await s.page.evaluate(function () { history.back(); }); await s.page.waitForTimeout(500);
+    t.ok(await s.page.locator(".win.sheet").count() === 0, names[i][0] + " did not close on Back");
+  }
+  t.ok(!s.errors.length, s.errors.join("; "));
+  await s.close();
+});
+check("phone: terminal questions and its own keyboard", async function (t) {
+  var s = await open("phone"); await s.go("index.html");
+  await toy(s.page, "Terminal");
+  var last = function () { return s.page.evaluate(function () { return document.querySelector("#tout").lastElementChild.textContent; }); };
+  t.ok(await css(s.page, "#asks", "display") === "flex", "the question buttons are missing on the phone");
+  t.ok(/mono/i.test(await css(s.page, "#asks button", "fontFamily")), "the question buttons should be set in the terminal's typeface");
+  await s.page.locator("#asks button").first().tap(); await s.page.waitForTimeout(300);
+  t.ok(/program manager/i.test(await last()), "tapping a question did not answer it");
+  await s.page.tap("#tout"); await s.page.waitForTimeout(300);
+  t.ok(await css(s.page, ".osk", "display") !== "none", "the terminal's keyboard did not open");
+  var keys = ["l", "s", "return"];
+  for (var i = 0; i < keys.length; i++) await s.page.tap('.osk button[data-k="' + keys[i] + '"]');
+  await s.page.waitForTimeout(300);
+  t.ok(/services\.html/.test(await last()), "typing ls on the terminal's keyboard did not list the pages");
+  t.ok(!s.errors.length, s.errors.join("; "));
+  await s.close();
+});
+check("phone: menu", async function (t) {
+  var s = await open("phone"); await s.go("about.html");
+  await s.page.locator(".menubtn").tap(); await s.page.waitForTimeout(400);
+  t.ok(await s.page.locator("#msheet.on nav a").count() === 6, "the menu should list six pages");
+  t.ok(await s.page.locator('#msheet nav a[aria-current="page"]').textContent().then(function (x) { return /About/.test(x); }), "the menu should mark the page you are on");
+  await s.page.keyboard.press("Escape"); await s.page.waitForTimeout(300);
+  t.ok(await s.page.locator("#msheet.on").count() === 0, "Escape did not close the menu");
+  await s.close();
+});
+check("phone: rounded on the home screen, square once something is opened", async function (t) {
+  var s = await open("phone"); await s.go("index.html");
+  var round = function (v) { return parseFloat(v) > 0; };
+  t.ok(round(await css(s.page, ".wdg", "borderTopLeftRadius")), "home screen widgets should be rounded");
+  t.ok(round(await css(s.page, ".phdock", "borderTopLeftRadius")), "the home screen dock should be rounded");
+  await toy(s.page, "Swatches");
+  t.ok(!round(await css(s.page, ".win.sheet", "borderTopLeftRadius")), "an opened app should be a square window");
+  await s.go("services.html");
+  t.ok(!round(await css(s.page, ".page .win", "borderTopLeftRadius")), "windows on an opened page should be square");
+  t.ok(!round(await css(s.page, ".phdock.tabs", "borderTopLeftRadius")), "the tab bar on an opened page should be square");
+  t.ok(await css(s.page, ".page .win > .tb", "display") !== "none", "windows on an opened page should keep their title bar");
+  t.ok(/Services/.test(await s.page.locator('.phdock.tabs a[aria-current="page"]').textContent()), "the tab bar should mark the page you are on");
+  await s.go("contact.html");
+  t.ok(!round(await css(s.page, ".thread .bub", "borderTopLeftRadius")), "the contact page's message should be square");
+  await s.close();
+});
+check("phone: Control Center", async function (t) {
+  var s = await open("phone"); await s.go("index.html");
+  var cdp = await s.ctx.newCDPSession(s.page);
+  var pull = async function (x, from, to) {
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: x, y: from }] });
+    for (var i = 1; i <= 6; i++) { await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x, y: from + (to - from) * i / 6 }] }); await s.page.waitForTimeout(16); }
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await s.page.waitForTimeout(450);
+  };
+  var isOpen = function () { return s.page.evaluate(function () { return document.querySelector("#cc").classList.contains("on"); }); };
+  await pull(100, 20, 140);
+  t.ok(!(await isOpen()), "a pull on the left half of the bar should not open it");
+  await pull(340, 20, 140);
+  t.ok(await isOpen(), "pulling down from the top right corner did not open it");
+  await s.page.locator("#ccdark").tap(); await s.page.waitForTimeout(300);
+  t.ok(await s.page.evaluate(function () { return document.documentElement.dataset.theme; }) === "dark", "the Dark tile did not switch to dark mode");
+  await s.page.locator("#ccsnow").tap(); await s.page.waitForTimeout(300);
+  t.ok(await s.page.locator("body.snowing").count() === 1, "the Snow tile did not start the snow");
+  await s.page.locator(".ccsw button").nth(2).tap(); await s.page.waitForTimeout(200);
+  t.ok(await s.page.evaluate(function () { return getComputedStyle(document.documentElement).getPropertyValue("--sel").trim(); }) === "#a9c8ee", "an accent color did not apply");
+  await s.page.keyboard.press("Escape"); await s.page.waitForTimeout(300);
+  t.ok(!(await isOpen()), "Escape did not close it");
+  await pull(300, 20, 140); await pull(300, 200, 110);
+  t.ok(!(await isOpen()), "pushing it back up did not close it");
+  await s.page.locator(".menubtn").tap(); await s.page.waitForTimeout(400);
+  t.ok(await s.page.locator("#msheet.on").count() === 1, "the Menu button should still open the menu on a tap");
+  t.ok(!s.errors.length, s.errors.join("; "));
+  await s.close();
+});
+
+/* ---------- Contact form ---------- */
+["computer", "phone"].forEach(function (size) {
+  check("contact form: " + size, async function (t) {
+    var s = await open(size); await s.go("contact.html");
+    var status = function () { return s.page.locator("#fstatus").innerText(); };
+    await s.page.locator("#send").click();
+    t.ok((await status()).length > 5 && s.form.posts === 0, "an empty form should be stopped with a message");
+    await s.page.fill("#name", "Test Person"); await s.page.fill("#email", "nope"); await s.page.fill("#message", "Hello there"); await s.page.locator("#send").click();
+    t.ok(/email/i.test(await status()) && s.form.posts === 0, "a bad email address should be stopped with a message");
+    await s.page.fill("#email", "someone@example.com");
+    s.form.answer = "error"; await s.page.locator("#send").click(); await s.page.waitForTimeout(500);
+    t.ok(/did not send/i.test(await status()), "a failed send should say so");
+    t.ok(await s.page.inputValue("#message") === "Hello there", "a failed send should keep the message");
+    await s.ctx.setOffline(true); await s.page.locator("#send").click(); await s.page.waitForTimeout(500);
+    t.ok(/offline/i.test(await status()), "sending with no signal should say so");
+    await s.ctx.setOffline(false);
+    s.form.answer = "ok"; await s.page.locator("#send").click();
+    await s.page.waitForURL("**/thanks.html", { timeout: 5000 }).catch(function () {});
+    t.ok(/thanks\.html$/.test(s.page.url()), "a sent message should lead to the thank you page");
+    await s.close();
+  });
+});
+
+/* ---------- Snow ---------- */
+check("snow: only December 22 through 29, or on request", async function (t) {
+  var days = [["2026-12-21T12:00:00-08:00", false], ["2026-12-22T00:30:00-08:00", true], ["2026-12-29T23:30:00-08:00", true], ["2026-12-30T00:30:00-08:00", false]];
+  for (var i = 0; i < days.length; i++) {
+    var d = await open("computer", { date: days[i][0] }); await d.go("index.html");
+    t.ok((await d.page.locator("body.snowing").count() === 1) === days[i][1], "on " + days[i][0].slice(0, 10) + " the snow should be " + (days[i][1] ? "on" : "off"));
+    await d.close();
+  }
+  var s = await open("computer"); await s.go("index.html");
+  await say(s.page, "snow");
+  var m = await s.page.evaluate(function () { return { flakes: document.querySelectorAll(".flakes i").length, mounds: document.querySelectorAll(".drift").length, over: document.elementFromPoint(640, 400).closest(".flakes") }; });
+  t.ok(m.flakes >= 100 && m.mounds >= 5, "the snow command should bring flakes and mounds (" + m.flakes + " flakes, " + m.mounds + " mounds)");
+  t.ok(!m.over, "flakes should never take a click");
+  await say(s.page, "snow off");
+  t.ok(await s.page.locator(".flakes, .drift").count() === 0, "snow off should clear all of it");
+  t.ok(!s.errors.length, s.errors.join("; "));
+  await s.close();
+  var still = await open("computer", { date: "2026-12-24T12:00:00-08:00", still: true }); await still.go("index.html");
+  t.ok(await still.page.locator(".flakes.still").count() === 1, "with reduced motion the flakes should hang still");
+  await still.close();
+});
+
+/* ---------- Tablet ---------- */
+check("tablet: no question buttons, and nothing spills", async function (t) {
+  var s = await open("tablet"); await s.go("index.html");
+  t.ok(await css(s.page, "#asks", "display") === "none", "the question buttons should only show on phones");
+  t.ok(/program manager/i.test(await say(s.page, "what does Kwame do")), "the terminal did not answer");
+  t.ok(!s.errors.length, s.errors.join("; "));
+  await s.close();
+});
+
+/* ---------- Offline ---------- */
+check("offline: the site opens with no signal", async function (t) {
+  var s = await open("phone"); await s.go("index.html");
+  await s.page.evaluate(async function () { await navigator.serviceWorker.register("/sw.js"); await navigator.serviceWorker.ready; });
+  await s.page.waitForTimeout(1500); await s.go("index.html");
+  t.ok(await s.page.evaluate(function () { return !!navigator.serviceWorker.controller; }), "the service worker did not take over");
+  await s.ctx.setOffline(true);
+  for (var i = 1; i < 6; i++) {
+    await s.go(PAGES[i] + ".html");
+    t.ok(await css(s.page, ".bar", "position") === "sticky" && await s.page.locator("h1").count() === 1, PAGES[i] + ".html did not open with no signal");
+  }
+  await s.go("index.html"); await toy(s.page, "Terminal");
+  t.ok(/program manager/i.test(await say(s.page, "what does Kwame do")), "the terminal did not answer with no signal");
+  await s.go("a-page-never-saved.html");
+  t.ok(/No signal/.test(await s.page.textContent("h1")), "a page that was never saved should show No signal");
+  await s.close();
+});
+
+/* ---------- Run ---------- */
+(async function () {
+  await new Promise(function (done) { server.listen(0, "127.0.0.1", done); });
+  BASE = "http://localhost:" + server.address().port;
+  browser = await pw.chromium.launch();
+  var only = process.argv[2], ran = 0, began = Date.now();
+  for (var i = 0; i < checks.length; i++) {
+    var c = checks[i], mine = [];
+    if (only && c.name.toLowerCase().indexOf(only.toLowerCase()) === -1) continue;
+    ran++;
+    try { await c.fn({ ok: function (pass, msg) { if (!pass) mine.push(msg); } }); } catch (e) { mine.push("the check itself stopped: " + String(e.message).split("\n")[0]); }
+    console.log((mine.length ? "FAIL  " : "ok    ") + c.name);
+    mine.forEach(function (m) { console.log("      " + m); failures.push(c.name + ": " + m); });
+  }
+  await browser.close(); server.close();
+  console.log("\n" + ran + " checks in " + Math.round((Date.now() - began) / 1000) + " seconds. " + (failures.length ? failures.length + " problem" + (failures.length === 1 ? "" : "s") + " to fix." : "Everything passes."));
+  process.exit(failures.length ? 1 : 0);
+})();

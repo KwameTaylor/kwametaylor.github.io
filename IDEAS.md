@@ -233,7 +233,6 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - A Content Security Policy via meta tag, now that the site is mostly self-contained. The rickroll and YouTube embeds need allowances.
 - Track nothing by default. If analytics are wanted, use a privacy-friendly option (Plausible, GoatCounter) and note it in the colophon. GoatCounter has a free tier for personal sites.
 - Unit tests for the pure functions in `site.js` (slug, esc, fuzzy match if added) with a zero-dependency test page or Node's built-in test runner.
-- Playwright smoke test in CI: open each page on a desktop and a phone viewport, check for console errors, type `help` in the terminal, submit nothing, take screenshots for visual review.
 - Visual regression screenshots per commit, posted as an Action artifact.
 - An `.editorconfig` for consistent whitespace.
 - A `CONTRIBUTING.md` or expand the README for future collaborators (or future Kwame).
@@ -314,6 +313,7 @@ December 24, 2026:
 - Offline: after one visit the whole site opens with no signal, terminal included, so the home screen app works on a plane. `sw.js` saves a copy of each page and always prefers the network when there is one, so nobody is shown an old version. A page that was never saved gets `offline.html`: "No signal." Not tested in Safari or on a real phone yet. Still open from the original idea: the No signal page is plain, not drawn as a disconnected desktop, and it has no terminal of its own (it sends people to the home page for that).
 - Phone Control Center: pull down from the top right corner of the home screen for dark mode, snow, lock, the terminal, and the accent colors. Pushing it up, tapping outside it, or Escape closes it, and the terminal command `controls` opens it. No sound toggle, because the site has no sound yet.
 - A short buzz on unlocking the phone lock screen, on phones that can make one (Android; iPhones stay silent).
+- `tests/browser/run.js`: 25 checks that open the site in a real browser (Chrome's) and use it. Every page at five screen sizes in light and dark, the terminal, dragging and minimizing windows, the phone's lock screen, apps, keyboard, menu, and Control Center, the contact form against a stand-in, the snow dates, and the site with no signal. One check holds the phone design rule: rounded on the home screen, square once something is opened. GitHub runs it on every push. Not built: screenshots saved per commit for comparing by eye.
 - The Newsreader font is served from the site (`assets/fonts`, Latin and extended Latin), with `font-display: swap` and a preload on every page. No page asks Google for anything now.
 
 Not checked yet, and worth a few minutes on real devices: Safari on an iPhone (everything was tested in Chromium only), the share sheet behind "Send myself the link," and how a real link preview looks on LinkedIn and in Messages.

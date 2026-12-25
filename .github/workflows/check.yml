@@ -1,6 +1,7 @@
 # Runs the site's checks on every push and pull request. Nothing here changes the site or the repo.
 # If a check fails, GitHub emails the person who pushed and marks the commit with a red X.
 # To run the same checks on a computer: node tests/check.js && node tests/terminal/run.js
+# The second job opens the site in a real browser. See "Checks" in the README for how to run it yourself.
 name: Check the site
 
 on:
@@ -20,3 +21,15 @@ jobs:
         run: node tests/check.js
       - name: The terminal's answers
         run: node tests/terminal/run.js
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install the browser the tests drive
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Use the site on a computer, a phone, and a tablet
+        run: node tests/browser/run.js
