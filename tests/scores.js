@@ -12,7 +12,7 @@
 
    From December 22 through 29 the home page is scored with the snow falling, which costs a point or two. */
 "use strict";
-var fs = require("fs"), path = require("path"), http = require("http"), os = require("os"), cp = require("child_process");
+var fs = require("fs"), path = require("path"), http = require("http"), os = require("os"), cp = require("child_process"), zlib = require("zlib");
 var ROOT = path.join(__dirname, "..");
 var TYPES = { html: "text/html; charset=utf-8", css: "text/css", js: "text/javascript", json: "application/json", webmanifest: "application/manifest+json", svg: "image/svg+xml", png: "image/png", jpg: "image/jpeg", webp: "image/webp", woff2: "font/woff2", txt: "text/plain; charset=utf-8", xml: "application/xml" };
 var server = http.createServer(function (req, res) {
@@ -20,7 +20,15 @@ var server = http.createServer(function (req, res) {
   if (file.slice(-1) === "/") file += "index.html";
   var full = path.join(ROOT, file), status = 200;
   if (full.indexOf(ROOT) !== 0 || !fs.existsSync(full) || fs.statSync(full).isDirectory()) { full = path.join(ROOT, "404.html"); status = 404; }
-  res.writeHead(status, { "Content-Type": TYPES[path.extname(full).slice(1)] || "application/octet-stream" });
+  var type = TYPES[path.extname(full).slice(1)] || "application/octet-stream";
+  /* Text is sent compressed, as GitHub Pages sends it. Without this the scores read as if every visitor
+     downloaded the pages, styles, and scripts at three to five times their real size. */
+  if (/^(text\/|application\/(json|manifest\+json)|image\/svg)/.test(type) && /\bgzip\b/.test(req.headers["accept-encoding"] || "")) {
+    res.writeHead(status, { "Content-Type": type, "Content-Encoding": "gzip", "Vary": "Accept-Encoding" });
+    fs.createReadStream(full).pipe(zlib.createGzip()).pipe(res);
+    return;
+  }
+  res.writeHead(status, { "Content-Type": type });
   fs.createReadStream(full).pipe(res);
 });
 
