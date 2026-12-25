@@ -57,6 +57,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 h1, h2, h3, p { margin: 0; }
 ul { margin: 0; padding: 0; list-style: none; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+::selection { background: var(--sel); color: var(--on-sel); }
 .skip { position: absolute; left: -999px; top: 8px; background: var(--sel); color: var(--on-sel); padding: 6px 10px; z-index: 100; }
 .skip:focus { left: 8px; }
 .mute { color: var(--mute); }

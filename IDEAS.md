@@ -40,7 +40,6 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - `sql` opens a fake SQL prompt with one table, `services`. `SELECT * FROM services;` prints the real services list from `content.js`. `DROP TABLE services;` triggers a Little Bobby Tables joke (with a link to the XKCD comic strip) and restores it.
 - `regex` lets visitors test a regex against the rotating phrases list.
 - `ascii` converts whatever follows into big block letters.
-- `color #ff00ff` sets the accent color directly, same as a swatch, with validation.
 - `font` cycles through the alternate fonts (the comic sans egg already exists; add `font mono`, `font serif`, `font wingdings` with a quick revert).
 - `fig 3` opens a specific figure on the card back.
 - `afk` dims the desktop until the visitor moves the mouse.
@@ -173,7 +172,7 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - Window open and close animations that zoom from the dock icon, like classic genie effects but subtle.
 - Custom cursors per theme (a small arrow drawn in the accent color).
 - View Transitions API for page navigations so windows morph between pages instead of a hard reload.
-- Accent color applies to more surfaces: selection color, focus rings, scrollbars, and the favicon (dynamic SVG favicon in the chosen accent).
+- Accent color on scrollbars. (Selected text and the tab icon take the accent now, see Built. Focus rings stay black on purpose: a yellow ring on a white page is too faint for people who find their way by keyboard.)
 - Dynamic favicon that shows a tiny dot when the terminal has unread output.
 
 ## Accessibility
@@ -182,7 +181,7 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - Terminal output is announced to screen readers. Checked December 17, 2026: no egg is longer than 200 characters (the longest is the Strong Bad email), so none needs cutting short. If a long one is added, such as ASCII art, hide it from screen readers and give it a one-line description.
 - Reduced motion: every animation built so far has a still alternative (see "Built"). Check again when a new one is added, such as a boot screen, confetti, or matrix rain.
 - A "Plain mode" link that shows every page as a simple document with no desktop metaphor, for people who find the desktop confusing or are on assistive tech. Could also be what search engines index.
-- If a darker swatch is ever added, add a small runtime contrast check that picks a readable text color on top of the accent. The six current accents were checked and need nothing (see "Built").
+- If a darker swatch is ever added, add a small runtime contrast check that picks a readable text color on top of the accent. The six current accents were checked and need nothing (see "Built"). The terminal's `color` command gets around this by turning down any color too dark for near-black words (under 4.5 to 1).
 - Test with VoiceOver on iOS and TalkBack on Android, since the phone layout is elaborate.
 
 ## Technical work
@@ -277,6 +276,7 @@ December 24, 2026:
 - `humans.txt` credits Kwame, the typeface, and the things the terminal nods to, and `cat humans.txt` prints it. The list of inspirations is short and is Kwame's to extend.
 - The services page describes itself to search engines (JSON-LD, a ProfessionalService with each service as an offer). It is built from the `services` list in `content.js`, so there is nothing extra to keep up. Not yet run through Google's Rich Results Test.
 - An `.editorconfig`, so every editor saves the files the same way (two spaces, Unix line endings).
+- The accent color in more places. Selected text is highlighted in the accent, and the tab's icon takes the accent on every page for the visit. `color` in the terminal sets it by swatch name (`color sky`) or by any light color (`color #ff00ff`), turns down colors too dark to read on, and `color reset` brings back yellow.
 - Twenty-six terminal commands from the list above, worded as they were written there. In the README's built-in list and finished by Tab: `date`, `cal` (today marked), `tree`, `ls projects`, `cat projects/<name>` (read from `content.js`, so a new project appears by itself), `theme dark` and `theme light`, `env`, `echo`, and `card`. Hidden: `neofetch` (the year in "Kwame OS" follows the calendar), `weather`, `git blame`, `ssh kwame@la`, `npm install kwame`, `pip install kwame`, `make`, `rm` plus a page name, `42`, `hello world`, `fibonacci`, `standup`, `raci`, `zelda`, `easter`, `konami`, and `earthseed`. Left out on purpose: the animated progress bar for `npm install` (the bar prints full), and `sudo` anything, which wants a toast the computer layout does not have yet.
 - The terminal works like a shell. The up and down arrows walk back through what was typed, and Tab finishes a command, a page name, or a file name: `open con` and Tab becomes `open contact`, and when several fit, it lists them. `history` prints what was typed, numbered, `!!` runs the last command again, and `!3` runs the third. The history lasts for the visit and survives going to another page and back. `cd projects` opens a page the way `open` does, `cd ..` says you are already home, and `pwd` prints `/`. Tab never gives away a hidden command the visitor has not found, and a second press moves on to the next control, so keyboard users are never stuck in the terminal. Not built: the arrows and Tab on the phone's drawn keyboard, which has no such keys.
 - The portrait as small WebP copies. It was the largest image on the site at 147 KB, downloaded in full even for a 40 pixel avatar. Now there is a 480 pixel copy (19 KB) and a full-size copy (75 KB), and each screen downloads the one it needs: the small one on the home page and for avatars, the large one where the portrait fills a sharp screen, as on the phone's About page. The original stays as the fallback. The checks fail if the portrait is replaced without remaking the copies. The share image (`assets/img/share.png`) stays a PNG, since link previews do not all read WebP.

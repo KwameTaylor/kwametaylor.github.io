@@ -30,6 +30,23 @@
     m.content = isDark() ? "#151515" : locked ? "#ffe24a" : "#ffffff";
   }
   tint();
+  /* The accent color: the six swatches, or any light color from the terminal's color command. It lasts
+     for the visit. The tab's icon takes it too. */
+  var accentNow = function () { return (getComputedStyle(document.documentElement).getPropertyValue("--sel") || "").trim().toLowerCase(); };
+  var tabIcon = function () {
+    var link = $('link[rel="icon"]'), c = accentNow();
+    if (!link || !/^#[0-9a-f]{6}$/.test(c)) return;
+    if (!link.dataset.first) link.dataset.first = link.getAttribute("href");
+    link.setAttribute("href", c === "#ffe24a" ? link.dataset.first : "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" fill="' + c +
+      '"/><path fill="#111" d="M16 4c.9 7.4 4.6 11.1 12 12-7.4.9-11.1 4.6-12 12-.9-7.4-4.6-11.1-12-12 7.4-.9 11.1-4.6 12-12z"/></svg>'));
+  };
+  var setAccent = function (c) {
+    document.documentElement.style.setProperty("--sel", c);
+    try { sessionStorage.setItem("accent", c); } catch (err) {}
+    $$("#sw button").forEach(function (x) { x.setAttribute("aria-pressed", x.dataset.c === c); });
+    tabIcon();
+  };
+  tabIcon();
   if (themeBtn) {
     labelTheme();
     themeBtn.addEventListener("click", function () {
@@ -337,16 +354,14 @@
 
     /* Swatches: the accent color, remembered */
     var colors = [["#ffe24a", "Yellow"], ["#c9b3ec", "Lavender"], ["#a9c8ee", "Sky"], ["#f1c3e8", "Orchid"], ["#d99a6c", "Clay"], ["#cfd3d8", "Silver"]];
-    var current = (getComputedStyle(document.documentElement).getPropertyValue("--sel") || "").trim().toLowerCase();
+    var current = accentNow();
     var sw = $("#sw");
     sw.innerHTML = colors.map(function (c) {
       return '<button type="button" style="--c:' + c[0] + '" data-c="' + c[0] + '" aria-label="' + c[1] + '" aria-pressed="' + (c[0] === current) + '"></button>';
     }).join("");
     sw.addEventListener("click", function (e) {
       var b = e.target.closest("button"); if (!b) return;
-      document.documentElement.style.setProperty("--sel", b.dataset.c);
-      try { sessionStorage.setItem("accent", b.dataset.c); } catch (err) {}
-      $$("button", sw).forEach(function (x) { x.setAttribute("aria-pressed", x === b); });
+      setAccent(b.dataset.c);
     });
 
     /* Terminal */
@@ -459,9 +474,10 @@
     var tabbed = null;
     var finish = function (v) {
       var parts = v.split(/\s+/), first = parts[0].toLowerCase(), last = parts[parts.length - 1].toLowerCase(), pool;
-      if (parts.length === 1) pool = ["help", "ls", "open", "cd", "cat", "clear", "history", "pwd", "date", "cal", "tree", "theme", "env"].concat(foundList());
+      if (parts.length === 1) pool = ["help", "ls", "open", "cd", "cat", "clear", "history", "pwd", "date", "cal", "tree", "theme", "env", "color"].concat(foundList());
       else if (parts.length === 2 && (first === "open" || first === "cd")) pool = pages;
       else if (parts.length === 2 && first === "theme") pool = ["dark", "light"];
+      else if (parts.length === 2 && first === "color") pool = ["yellow", "lavender", "sky", "orchid", "clay", "silver", "reset"];
       else if (parts.length === 2 && first === "ls") pool = ["projects"];
       else if (parts.length === 2 && /^(cat|less|more|head|tail|bat)$/.test(first)) pool = ["humans.txt"].concat(last.charAt(0) === "." ? [".secrets"] : [], (S.projects || []).map(function (p) { return "projects/" + slug(p.name); }));
       else return null;
@@ -469,7 +485,7 @@
       if (!hits.length) return null;
       var common = hits[0];
       hits.forEach(function (h) { while (h.indexOf(common) !== 0) common = common.slice(0, -1); });
-      var takesMore = parts.length === 1 && /^(open|cd|cat|theme)$/.test(hits[0]);
+      var takesMore = parts.length === 1 && /^(open|cd|cat|theme|color)$/.test(hits[0]);
       return { value: parts.slice(0, -1).concat([common]).join(" ") + (hits.length === 1 && takesMore ? " " : ""), hits: hits };
     };
     ti.addEventListener("keydown", function (e) {
@@ -1185,8 +1201,7 @@
         return true;
       }
       if (v === "neofetch" || v === "fastfetch" || v === "screenfetch") {
-        var tint = (getComputedStyle(document.documentElement).getPropertyValue("--sel") || "").trim().toLowerCase();
-        var tintName = (colors.filter(function (c) { return c[0] === tint; })[0] || [0, tint])[1];
+        var tintName = (colors.filter(function (c) { return c[0] === accentNow(); })[0] || [0, accentNow()])[1];
         var info = ["<b>kwame@la</b>", "--------", "OS: Kwame OS " + laNow().getFullYear(), "Shell: PMP", "Theme: " + (isDark() ? "Dark" : "Light"), "Accent: " + esc(tintName), "Uptime: " + mins((Date.now() - started) / 1000)];
         say(["K   K", "K  K ", "K K  ", "KK   ", "K K  ", "K  K ", "K   K"].map(function (row, ri) { return "<b>" + row + "</b>   " + info[ri]; }).join("\n"));
         return true;
@@ -1194,6 +1209,21 @@
       if (v === "card" || v === "business card") {
         restore("Business card"); say("Here's the card. It flips.");
         if (!reduce) setTimeout(function () { var fb = $('.desk .win[aria-label="Business card"] .flip'); if (fb) fb.click(); }, 900);
+        return true;
+      }
+      /* color #ff00ff, or a swatch by name. Words on the accent are always near-black, so a color too dark to read them on is turned down. */
+      var wantColor = /^colou?r(?: (.+))?$/.exec(v);
+      if (wantColor) {
+        var names = colors.map(function (c) { return c[1].toLowerCase(); }), asked6 = (wantColor[1] || "").replace(/^#?([0-9a-f])([0-9a-f])([0-9a-f])$/, "#$1$1$2$2$3$3").replace(/^([0-9a-f]{6})$/, "#$1");
+        if (!wantColor[1]) say("The accent is " + esc((colors.filter(function (c) { return c[0] === accentNow(); })[0] || [0, accentNow()])[1].toLowerCase()) + ". Try color sky, or any light color, such as color #ff9ecf. color reset brings back yellow.");
+        else if (wantColor[1] === "reset") { setAccent(colors[0][0]); say("Back to yellow."); }
+        else if (names.indexOf(wantColor[1]) > -1) { setAccent(colors[names.indexOf(wantColor[1])][0]); say("Accent set to " + esc(wantColor[1]) + "."); }
+        else if (!/^#[0-9a-f]{6}$/.test(asked6)) say("color: " + esc(wantColor[1]) + " is not a color I know. Try " + names.join(", ") + ", or six digits such as #ff9ecf.");
+        else {
+          var lum = [1, 3, 5].map(function (i) { var ch = parseInt(asked6.substr(i, 2), 16) / 255; return ch <= .03928 ? ch / 12.92 : Math.pow((ch + .055) / 1.055, 2.4); });
+          if ((.2126 * lum[0] + .7152 * lum[1] + .0722 * lum[2] + .05) / .0556 < 4.5) say("color: " + esc(asked6) + " is too dark to read on. Try something lighter.");
+          else { setAccent(asked6); say("Accent set to " + esc(asked6) + "."); }
+        }
         return true;
       }
       if (v === "env" || v === "printenv") { say("CITY=Los Angeles\nCERT=PMP\nFAVORITE_GENRE=Afrofuturism\nFAVORITE_LANGUAGE=Python"); return true; }

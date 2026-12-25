@@ -135,7 +135,7 @@ check("computer: the terminal works like a shell: history, arrows, and Tab", asy
   await s.page.fill("#ti", "op"); await key("Tab"); t.ok(await val() === "open ", "Tab should finish op as open and a space and gave: " + JSON.stringify(await val()));
   await s.page.keyboard.type("con"); await key("Tab"); t.ok(await val() === "open contact", "Tab should finish the page name and gave: " + await val());
   await s.page.fill("#ti", "c"); await key("Tab");
-  t.ok(await val() === "c" && await lastLine() === "cd  cat  clear  cal" && await s.page.evaluate(function () { return document.activeElement.id; }) === "ti", "Tab on c should list cd, cat, clear, and cal and stay in the terminal: " + await lastLine());
+  t.ok(await val() === "c" && await lastLine() === "cd  cat  clear  cal  color" && await s.page.evaluate(function () { return document.activeElement.id; }) === "ti", "Tab on c should list cd, cat, clear, cal, and color and stay in the terminal: " + await lastLine());
   await key("Tab"); t.ok(await s.page.evaluate(function () { return document.activeElement.id; }) !== "ti", "a second Tab with nothing left to finish should move on to the next control");
   await s.page.fill("#ti", "trog"); await key("Tab"); t.ok(await val() === "trog", "Tab should not give away a hidden command nobody has found");
   await say(s.page, "trogdor"); await s.page.waitForTimeout(300); await s.page.fill("#ti", "trog"); await s.page.focus("#ti"); await key("Tab"); t.ok(await val() === "trogdor", "Tab should finish a hidden command once it has been found: " + await val());
@@ -168,6 +168,16 @@ check("computer: the terminal's clock, files, settings, and small eggs", async f
   for (var q in eggs) { var got = await say(s.page, q); t.ok(eggs[q].test(got), q + " gave: " + got); }
   t.ok(/dangerous to go alone/.test(await say(s.page, "zelda")) && /contact\.html/.test(await html()), "zelda should hand over the contact link");
   t.ok(/Error 418/.test(await say(s.page, "make coffee")) && /contact form/.test(await say(s.page, "hello")), "make coffee and hello should still answer as before");
+  var icon = function () { return s.page.evaluate(function () { return decodeURIComponent(document.querySelector('link[rel="icon"]').getAttribute("href")); }); };
+  var accent = function () { return s.page.evaluate(function () { return getComputedStyle(document.documentElement).getPropertyValue("--sel").trim(); }); };
+  t.ok(/The accent is yellow/.test(await say(s.page, "color")) && await icon() === "favicon.svg", "color alone should name the accent, and the tab icon should start as the file");
+  t.ok(await say(s.page, "color sky") === "Accent set to sky." && await accent() === "#a9c8ee" && /fill="#a9c8ee"/.test(await icon()), "color sky should set the accent and the tab icon: " + await accent());
+  t.ok(await s.page.locator('#sw button[aria-label="Sky"]').getAttribute("aria-pressed") === "true", "the Sky swatch should show as picked");
+  t.ok(await say(s.page, "color #ff00ff") === "Accent set to #ff00ff." && await accent() === "#ff00ff" && await s.page.locator('#sw button[aria-pressed="true"]').count() === 0, "color #ff00ff should set the accent, with no swatch picked");
+  t.ok(/too dark to read on/.test(await say(s.page, "color #000080")) && /not a color I know/.test(await say(s.page, "color banana")) && await accent() === "#ff00ff", "a dark color or a made-up one should be turned down and change nothing");
+  await s.go("about.html"); t.ok(/fill="#ff00ff"/.test(await icon()), "the tab icon should keep the accent on other pages"); await s.go("index.html");
+  t.ok(await say(s.page, "color reset") === "Back to yellow." && await icon() === "favicon.svg", "color reset should bring back yellow and the icon file");
+  t.ok(await s.page.evaluate(function () { var p = document.querySelector(".hero p") || document.querySelector("p"); return getComputedStyle(p, "::selection").backgroundColor; }) === "rgb(255, 226, 74)", "selected text should be highlighted in the accent");
   await say(s.page, "card"); await s.page.waitForTimeout(400);
   t.ok(await s.page.locator('.desk .win[aria-label="Business card"]').isVisible(), "card should open the business card");
   t.ok(!s.errors.length, s.errors.join("; "));
