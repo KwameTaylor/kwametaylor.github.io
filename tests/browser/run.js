@@ -382,6 +382,33 @@ check("computer: achievements are earned, listed, and counted in the save file",
   await shot(s.page, "computer achievements");
   await s.close();
 });
+check("phone: the closed menu, the notifications, and the keyboard keys are sound for screen readers", async function (t) {
+  var s = await open("phone", { locked: true }); await s.go("index.html"); await s.page.waitForTimeout(600);
+  var lock = await s.page.evaluate(function () {
+    var cards = [].slice.call(document.querySelectorAll(".lockscr .nt"));
+    return { nested: document.querySelectorAll(".lockscr button a, .lockscr a button").length, tops: document.querySelectorAll(".lockscr .nt > .nt-top[aria-expanded=false]").length, cards: cards.length };
+  });
+  t.ok(lock.nested === 0 && lock.tops === 3 && lock.cards === 4, "no link should sit inside a button on the lock screen: " + JSON.stringify(lock));
+  await s.page.locator(".lockscr .nt-top").first().tap(); await s.page.waitForTimeout(300);
+  var open1 = await s.page.evaluate(function () { var b = document.querySelector(".lockscr .nt-top"), m = b.parentNode.querySelector(".more span"); return { exp: b.getAttribute("aria-expanded"), open: b.parentNode.classList.contains("open"), ink: getComputedStyle(m).color }; });
+  t.ok(open1.exp === "true" && open1.open, "tapping a notification should open it and say so: " + JSON.stringify(open1));
+  await s.close();
+  s = await open("phone", { scheme: "dark" }); await s.go("contact.html"); await s.page.waitForTimeout(600);
+  var menu = await s.page.evaluate(function () { var m = document.querySelector("#msheet"); return { inert: m.inert, navs: [].map.call(document.querySelectorAll("nav"), function (n) { return n.getAttribute("aria-label"); }) }; });
+  t.ok(menu.inert === true, "the closed menu should be out of reach of the keyboard");
+  t.ok(menu.navs.length === new Set(menu.navs).size, "each navigation area should have its own name: " + menu.navs.join(", "));
+  await s.page.locator(".menubtn").tap(); await s.page.waitForTimeout(300);
+  t.ok(await s.page.evaluate(function () { var m = document.querySelector("#msheet"); return !m.inert && m.contains(document.activeElement); }), "the open menu should take the keyboard");
+  await s.page.keyboard.press("Escape"); await s.page.waitForTimeout(300);
+  t.ok(await s.page.evaluate(function () { return document.querySelector("#msheet").inert; }), "closing the menu should put it out of reach again");
+  await s.go("index.html"); await s.page.waitForTimeout(700);
+  t.ok(await s.page.evaluate(function () { return document.querySelectorAll(".phome h2").length === 2 && document.querySelectorAll(".phome h3").length === 0; }), "the home screen widgets should be second-level headings");
+  await toy(s.page, "Terminal");
+  var keys = await s.page.evaluate(function () { return [].map.call(document.querySelectorAll(".osk button.fn"), function (b) { var face = b.textContent.trim().toLowerCase(), name = (b.getAttribute("aria-label") || "").toLowerCase(); return /^[a-z0-9]+$/.test(face) && name.indexOf(face) !== 0 ? face + " is named " + name : ""; }).filter(Boolean); });
+  t.ok(!keys.length, "a key's name should start with what is printed on it: " + keys.join("; "));
+  t.ok(!s.errors.length, s.errors.join("; "));
+  await s.close();
+});
 check("computer: the Achievements window fits a short screen", async function (t) {
   var s = await open("computer"); await s.page.setViewportSize({ width: 1000, height: 600 }); await s.go("index.html"); await s.page.waitForTimeout(900);
   await s.page.evaluate(function () { document.querySelector('#dock button[aria-label="Restore Achievements"]').click(); }); await s.page.waitForTimeout(600);

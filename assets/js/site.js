@@ -264,15 +264,16 @@
     var links = [["index", "Home"], ["services", "Services"], ["projects", "Projects"], ["design", "Design work"], ["about", "About"], ["contact", "Contact"]];
     var sh = document.createElement("div");
     sh.className = "msheet"; sh.id = "msheet";
-    sh.innerHTML = '<div class="win" role="dialog" aria-label="Menu"><div class="tb">Kwame V. Taylor / Site</div><nav aria-label="Pages">' +
+    sh.innerHTML = '<div class="win" role="dialog" aria-label="Menu"><div class="tb">Kwame V. Taylor / Site</div><nav aria-label="Menu">' +
       links.map(function (l) { var on = l[0] === here || (l[0] === "index" && here === "home"); return '<a href="' + root + l[0] + '.html"' + (on ? ' aria-current="page"' : "") + "><span>" + l[1] + "</span><small>" + (on ? "You are here" : "") + "</small></a>"; }).join("") +
       '</nav><div class="mfoot"><button type="button" class="mtheme"></button><span><a href="https://www.linkedin.com/in/kwame-v-taylor" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/KwameTaylor" target="_blank" rel="noopener">GitHub</a></span></div></div>';
     document.body.appendChild(sh);
+    sh.inert = true; /* closed: it is only faded out, so keep the keyboard and screen readers out of it */
     var mt = $(".mtheme", sh);
     var mtLabel = function () { mt.textContent = isDark() ? "Light mode" : "Dark mode"; };
     mtLabel();
     var setSheet = function (on) {
-      sh.classList.toggle("on", on); mb.setAttribute("aria-expanded", on);
+      sh.classList.toggle("on", on); sh.inert = !on; mb.setAttribute("aria-expanded", on);
       if (on) { mtLabel(); $("nav a", sh).focus(); }
     };
     mb.addEventListener("click", function () { setSheet(!sh.classList.contains("on")); });
@@ -296,7 +297,7 @@
   var makeDock = function (parent) {
     var here = (page === "thanks" ? "contact" : page) + ".html";
     var list = page === "home" ? dockIcons : [["index.html", "i-svg", ico('<path d="M4.5 13.5L14 5l9.5 8.5"/><path d="M7 11.5V23h14V11.5"/><path d="M11.5 23v-6.5h5V23"/>'), "Home"]].concat(dockIcons);
-    var pd = document.createElement("nav"); pd.className = "phdock" + (page === "home" ? "" : " tabs"); pd.setAttribute("aria-label", "Pages");
+    var pd = document.createElement("nav"); pd.className = "phdock" + (page === "home" ? "" : " tabs"); pd.setAttribute("aria-label", page === "home" ? "Dock" : "Tabs");
     pd.innerHTML = list.map(function (d) { return '<a class="ic ' + d[1] + '" href="' + root + d[0] + '"' + (d[0] === here ? ' aria-current="page"' : "") + '><i aria-hidden="true">' + d[2] + "</i><span>" + d[3] + "</span></a>"; }).join("");
     parent.appendChild(pd);
   };
@@ -648,7 +649,7 @@
       abc: ["qwertyuiop".split(""), "asdfghjkl".split(""), ["123"].concat("zxcvbnm".split(""), ["del"]), ["hide", "up", "tab", "space", ".", "return"]],
       num: ["1234567890".split(""), "-/:;()$&@".split(""), ["abc"].concat([".", ",", "?", "!", "'", "\"", "+"], ["del"]), ["hide", "?", "space", ".", "return"]]
     };
-    var names = { del: "Delete", space: "Space", "return": "Return", hide: "Hide the keyboard", "123": "Numbers and symbols", abc: "Letters", up: "Earlier command", tab: "Finish the word" };
+    var names = { del: "Delete", space: "Space", "return": "Return", hide: "Hide the keyboard", "123": "123, numbers and symbols", abc: "abc, letters", up: "Earlier command", tab: "tab, finish the word" };
     var faces = { del: "\u232b\ufe0e", space: "space", "return": "return", hide: "\u25be", "123": "123", abc: "abc", up: "\u2191\ufe0e", tab: "tab" };
     var drawKeys = function (which) {
       osk.innerHTML = layers[which].map(function (row, r) {
@@ -843,7 +844,7 @@
       noteWaiting = false;
       try { sessionStorage.setItem("deskNote", "1"); } catch (e) {}
       var n = document.createElement("section"); n.className = "phnote nt"; n.setAttribute("role", "status"); n.setAttribute("aria-label", "A note about this site");
-      n.innerHTML = "<header><i>" + (S.portrait ? portraitTag("40px", 'width="40" height="50" alt=""') : "K") + "</i>Kwame V. Taylor<em>now</em></header><b>Best on a computer</b>" +
+      n.innerHTML = "<header role=\"none\"><i>" + (S.portrait ? portraitTag("40px", 'width="40" height="50" alt=""') : "K") + "</i>Kwame V. Taylor<em>now</em></header><b>Best on a computer</b>" +
         "<p>You're on the phone version. On a computer this site is a full desktop, with windows to drag, a bigger terminal, and more hidden in it.</p>" +
         '<div class="acts"><button type="button" data-n="send">Send myself the link</button><button type="button" data-n="ok">Got it</button></div>';
       document.body.appendChild(n);
@@ -934,8 +935,8 @@
       hero.insertAdjacentHTML("beforeend", '<a class="hphoto" href="about.html">' + portraitTag("130px", 'alt="Portrait of Kwame V. Taylor"') + "<span>About</span></a>");
     }
     home.innerHTML =
-      '<div class="wdg w-svc"><h3><span>Services</span><a href="services.html">All ' + SV.length + " →︎</a></h3>" + homeSvc.map(function (s) { return '<a class="s" href="services.html#' + slug(s.name) + '">' + esc(s.name) + "</a>"; }).join("") + "</div>" +
-      '<a class="wdg w-proj" href="projects.html"><h3><span>Projects</span><span>All ' + P.length + " →︎</span></h3><p>" + P.slice(0, 2).map(function (p) { return "<span>" + esc(p.name) + "</span>"; }).join("") + (P.length > 2 ? "<em>+ " + (P.length - 2) + " more</em>" : "") + "</p></a>" +
+      '<div class="wdg w-svc"><h2><span>Services</span><a href="services.html">All ' + SV.length + " →︎</a></h2>" + homeSvc.map(function (s) { return '<a class="s" href="services.html#' + slug(s.name) + '">' + esc(s.name) + "</a>"; }).join("") + "</div>" +
+      '<a class="wdg w-proj" href="projects.html"><h2><span>Projects</span><span>All ' + P.length + " →︎</span></h2><p>" + P.slice(0, 2).map(function (p) { return "<span>" + esc(p.name) + "</span>"; }).join("") + (P.length > 2 ? "<em>+ " + (P.length - 2) + " more</em>" : "") + "</p></a>" +
       '<span class="plabel"><span>Extras</span><button type="button" id="allapps">All apps →︎</button></span>';
     var TOYS = [["Terminal", "i-term", "&gt;_"], ["Business card", "i-card", '<picture><source srcset="assets/img/card/front-icon.webp" type="image/webp"><img src="assets/img/card/front.png" width="852" height="480" alt=""></picture>'], ["Swatches", "i-sw", ""], ["Save file", "i-svg", '<svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h15l3 3v15H5z"/><path d="M9 5v6h9V5"/><rect x="8.5" y="15" width="11" height="8"/></svg>']];
     TOYS.forEach(function (t) {
@@ -976,9 +977,9 @@
     var first = (S.phrases && S.phrases[0]) || "data models.";
     lk.innerHTML =
       '<div class="lk-time"><small id="lkdate"></small><b id="lktime"></b></div><div class="lk-notes">' +
-      '<button type="button" class="nt"><header><i>' + (S.portrait ? portraitTag("40px", 'width="40" height="50" alt=""') : "K") + "</i>Kwame V. Taylor<em>now</em></header><b>Hi, I'm Kwame.</b><p>Technical program manager and designer." + '</p><div class="more"><div class="tb">About</div><div class="bio">' + (S.portrait ? portraitTag("64px", 'alt=""') : "") + "<span>Technical program manager, PMP, in Los Angeles. I build programs, data systems, and tools, and I design logos and identities.</span></div><a class=\"go\" href=\"about.html\">About Kwame →︎</a></div></button>" +
-      '<button type="button" class="nt"><header><i class="svg">' + dockIcons[0][2] + '</i>Services<em>' + SV.length + "</em></header><b>Freelance data and design work</b><p>" + homeSvc.slice(0, 3).map(function (s, i) { return esc(i ? s.name.charAt(0).toLowerCase() + s.name.slice(1) : s.name); }).join(", ") + (SV.length > 3 ? ", and " + (SV.length - 3) + " more" : "") + '.</p><div class="more"><div class="tb">Services</div>' + SV.map(function (s) { return '<a class="row" href="services.html#' + slug(s.name) + '"><span>' + esc(s.name) + "</span><span>→︎</span></a>"; }).join("") + '<a class="go" href="services.html">Open Services →︎</a></div></button>' +
-      '<button type="button" class="nt"><header><i class="svg">' + dockIcons[1][2] + '</i>Projects<em>' + P.length + "</em></header><b>" + esc((P[0] || {}).name || "Projects") + "</b><p>Plus " + Math.max(0, P.length - 1) + ' more.</p><div class="more"><div class="tb">Projects</div>' + P.slice(0, 4).map(function (p) { return '<a class="row" href="projects.html#' + slug(p.name) + '"><span>' + esc(p.name) + "</span><span>→︎</span></a>"; }).join("") + '<a class="go" href="projects.html">Open Projects →︎</a></div></button>' +
+      '<div class="nt"><button type="button" class="nt-top" aria-expanded="false"><header><i>' + (S.portrait ? portraitTag("40px", 'width="40" height="50" alt=""') : "K") + "</i>Kwame V. Taylor<em>now</em></header><b>Hi, I'm Kwame.</b><p>Technical program manager and designer." + '</p></button><div class="more"><div class="tb">About</div><div class="bio">' + (S.portrait ? portraitTag("64px", 'alt=""') : "") + "<span>Technical program manager, PMP, in Los Angeles. I build programs, data systems, and tools, and I design logos and identities.</span></div><a class=\"go\" href=\"about.html\">About Kwame →︎</a></div></div>" +
+      '<div class="nt"><button type="button" class="nt-top" aria-expanded="false"><header><i class="svg">' + dockIcons[0][2] + '</i>Services<em>' + SV.length + "</em></header><b>Freelance data and design work</b><p>" + homeSvc.slice(0, 3).map(function (s, i) { return esc(i ? s.name.charAt(0).toLowerCase() + s.name.slice(1) : s.name); }).join(", ") + (SV.length > 3 ? ", and " + (SV.length - 3) + " more" : "") + '.</p></button><div class="more"><div class="tb">Services</div>' + SV.map(function (s) { return '<a class="row" href="services.html#' + slug(s.name) + '"><span>' + esc(s.name) + "</span><span>→︎</span></a>"; }).join("") + '<a class="go" href="services.html">Open Services →︎</a></div></div>' +
+      '<div class="nt"><button type="button" class="nt-top" aria-expanded="false"><header><i class="svg">' + dockIcons[1][2] + '</i>Projects<em>' + P.length + "</em></header><b>" + esc((P[0] || {}).name || "Projects") + "</b><p>Plus " + Math.max(0, P.length - 1) + ' more.</p></button><div class="more"><div class="tb">Projects</div>' + P.slice(0, 4).map(function (p) { return '<a class="row" href="projects.html#' + slug(p.name) + '"><span>' + esc(p.name) + "</span><span>→︎</span></a>"; }).join("") + '<a class="go" href="projects.html">Open Projects →︎</a></div></div>' +
       '<a class="nt" href="contact.html" draggable="false"><header><i class="svg">' + dockIcons[3][2] + '</i>Message</header><b>Say hello</b><p>Tap to write to Kwame.</p></a>' +
       '<p class="lk-none" hidden>No notifications</p>' +
       '</div><div class="lk-foot"><button type="button" class="lk-circ" id="lkterm" aria-label="Unlock and open the terminal">&gt;_</button>' +
@@ -1015,10 +1016,13 @@
         var was = n.classList.contains("open");
         $$(".nt.open", lk).forEach(function (o) { o.classList.remove("open"); });
         if (!was) n.classList.add("open");
+        noteSync();
       });
     });
     /* Swipe a notification sideways to clear it. They all come back the next time the phone locks. */
-    var cleared = function () { $(".lk-none", lk).hidden = $$(".nt:not([hidden])", lk).length > 0; };
+    /* tell screen readers which notification is open */
+    var noteSync = function () { $$(".nt-top", lk).forEach(function (b) { b.setAttribute("aria-expanded", b.parentNode.classList.contains("open")); }); };
+    var cleared = function () { $(".lk-none", lk).hidden = $$(".nt:not([hidden])", lk).length > 0; noteSync(); };
     $$(".nt", lk).forEach(function (n) {
       var sx = null, sy = 0, dx = 0, swiping = false, swiped = false;
       n.addEventListener("pointerdown", function (e) { if (e.button) return; sx = e.clientX; sy = e.clientY; dx = 0; swiping = false; });
