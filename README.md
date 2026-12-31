@@ -32,6 +32,7 @@ Plain HTML, CSS, and JavaScript. There is no build step: edit a file, commit, pu
 | `tests/links.js` | Asks every outside address the site links to whether it is still there. GitHub runs it once a week. See "Checks" below. |
 | `tests/htmlvalidate.json` | Settings for the HTML validator GitHub runs on every push. |
 | `tests/eslint.config.js` | Rules for the JavaScript linter GitHub runs on every push. |
+| `tests/limits.json` | How large the script, the styles, a page, and a picture may grow, each with its reason. `tests/check.js` holds the site to them. |
 | `.github/workflows/check.yml` | Tells GitHub to run the checks on every push. |
 | `.githooks/` | An optional step that runs the checks before each commit on your computer. |
 | `IDEAS.md` | Ideas not built yet, and a list of what has been. |
@@ -201,6 +202,7 @@ It looks for:
 - Location or device data inside any image, and a business card image or portrait whose small `.webp` copy was made from an older version of it.
 - Mistakes in `content.js`: a project with no name or text, a service on the home page that does not match a service, a fact with no answer, an image that is not in the repo.
 - Pages with out-of-date `?v=` codes, links to files that do not exist, a theme script that differs from the other pages, or a page missing from `sw.js`.
+- A script, stylesheet, page, or picture larger than its limit in `tests/limits.json`, and a layout breakpoint asked for in more than one place in `site.js`. Each limit has its reason in that file. Raise one only in a commit of its own that says why.
 - Skills in `.claude/skills/` with no name or description, a skill the `workflows` router or the folder's list never mentions, a router row that names a skill that does not exist, and a `CLAUDE.md` longer than 90 lines.
 
 Each problem is listed with its file and line and what to do about it. The address and phone checks are pattern matches, so they can miss an unusual format: still read what you are adding.

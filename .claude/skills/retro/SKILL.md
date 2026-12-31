@@ -16,6 +16,7 @@ Ask whether it has happened before. A correction Kwame has given more than once 
 Which check, rule, or skill should have caught it, and why did it not?
 
 - No check exists.
+- A check exists and is not running: a hook that was never switched on, a job that only reports, a check whose filter no longer matches, a test that passes when its command crashes. Run it by hand and see it fail on the mistake before writing a new one.
 - A rule exists but is somewhere a session does not read (a memory, an old reply, the middle of the README).
 - A rule exists and was read, but is worded so loosely that it did not bind.
 - A skill led the wrong way.

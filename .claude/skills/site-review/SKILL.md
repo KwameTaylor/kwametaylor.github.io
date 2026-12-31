@@ -11,7 +11,7 @@ Pin the fixed point first and confirm the diff is not empty: `git diff <fixed-po
 
 ## Reading 1: Standards
 
-Does the diff follow what this repository documents? Sources: `CLAUDE.md`, the README's "Writing style", "Before committing", and "Every terminal command" sections, and the `site-copy` skill.
+Does the diff follow what this repository documents? Sources: `CLAUDE.md`, the README's "Writing style", "Before committing", and "Every terminal command" sections, the `site-copy` skill, and `_shared/coding-standards.md`.
 
 Look for:
 
@@ -22,7 +22,19 @@ Look for:
 - New behavior with no check, or a new terminal command missing from the README's list.
 - README or `IDEAS.md` lines the change made untrue.
 - Code that does not match the file around it (`site.js` is one ES5-style function with small helpers; new code uses them).
-- Baseline smells, each a judgment call and never a hard violation: a name that hides what the thing does, the same logic written twice, a value hardcoded in `site.js` that belongs in `content.js`, an abstraction nothing needs yet.
+- A check that was deleted, skipped, or loosened, or a number in `tests/limits.json` raised, with no reason in the commit message (`limits`).
+- Baseline smells, each a judgment call and never a hard violation:
+  - a name that hides what the thing does, or one name used for two things;
+  - the same logic written twice;
+  - a value hardcoded in `site.js` that belongs in `content.js`;
+  - an abstraction nothing needs yet, or a function that only passes its arguments on;
+  - a function that does several jobs, or nests three levels deep;
+  - a flag argument that switches a function between two behaviors;
+  - a check that waits a fixed time where it could wait for a state;
+  - a check that would still pass if the feature were removed;
+  - a comment that repeats the code, or history in a comment that belongs in the commit message;
+  - dead code: a variable never read, a rule no element matches;
+  - a new stored value with no line in the README.
 
 ## Reading 2: Spec
 
@@ -38,7 +50,7 @@ Quote the line of the request for each finding.
 
 ## How to run it
 
-For a small diff, do both readings yourself, one after the other, and write them under two headings. For a large one, give each reading to its own fresh subagent with the diff command and the files it may read, and ask for a report under 400 words. A reviewer that wrote the code should say so.
+For a small diff, do both readings yourself, one after the other, and write them under two headings. For a large one, give each reading to its own fresh subagent with the diff command and the files it may read, and ask for a report under 400 words. Paste the standards into the brief, or name the files: a subagent knows only what its brief says. Give it the diff and the request, not the conclusion hoped for. A reviewer that wrote the code should say so.
 
 ## After
 

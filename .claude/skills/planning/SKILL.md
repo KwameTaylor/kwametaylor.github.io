@@ -21,6 +21,13 @@ description: Choose and order work for this site, or break one feature into smal
 
 ## Breaking one piece of work into steps
 
+Before the steps, write four short things:
+
+- **Assumptions.** What is being taken as true without checking (a screen size, what Kwame meant, what a browser does). Check the ones that would sink the plan if wrong. A picture approved at one size is an assumption about every other size.
+- **Two or three approaches**, one line each, and which one was picked and why.
+- **Done means.** What will be true and how it will be shown: a check's name, a picture, a number.
+- **Not doing.** What was left out on purpose, so it is not mistaken for forgotten.
+
 - Each step is a thin slice that works from the page to the check: after it, the checks pass and something can be looked at.
 - The least certain step goes first, so a wrong idea fails early.
 - A step that adds behavior names the check that will fail without it.

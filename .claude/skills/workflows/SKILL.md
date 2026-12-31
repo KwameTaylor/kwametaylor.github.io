@@ -16,6 +16,8 @@ Find the row for the incoming work. Say the chain in one line, then run it in or
 | Visual or design feedback from Kwame | `visual-check` before and after the change, then `retro` if it repeats earlier feedback |
 | A browser feature, an HTML or ARIA pattern, or a service the site has not used before | `research` before writing code |
 | Splitting `site.js`, moving code, or a new module | `codebase-design`, then `incremental`, then `site-review` |
+| Cleaning up code that works: a tangle, a linter finding, dead code | `code-simplification`, then `site-review` |
+| A file hits a size limit, a number in `tests/limits.json` is questioned, or a check is in the way of a change | `limits` |
 | Accessibility audit or a reported barrier | `accessibility` |
 | Editing `CLAUDE.md`, a skill, or the README's rules | `writing-for-agents` |
 | Kwame corrected something, or a check missed a mistake | `retro` |
@@ -27,5 +29,6 @@ Find the row for the incoming work. Say the chain in one line, then run it in or
 - Kwame's request is the yes for the chain. Ask only about what a row marks as Kwame's decision, and never in an unsupervised run: decide, record the call, and list it in the report.
 - Skip a step only when its condition is plainly not met, and say so in one clause.
 - The built-in `/code-review` finds bugs in a diff. `site-review` checks the diff against this site's rules and against what was asked. Run both on anything larger than a small fix.
+- `_shared/coding-standards.md` is read before writing code, and `_shared/glossary.md` holds the words to use for the site's parts.
 - Nothing is called done until its list in `_shared/definition-of-done.md` is met with evidence.
 - Sources and licenses for the adapted skills: `README.md` in this folder.

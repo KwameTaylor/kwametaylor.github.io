@@ -11,6 +11,8 @@ Ask the whole frontier in one round, numbered, each with a recommended answer an
 
 Facts are the session's job; decisions are Kwame's. Look up anything the resume, the site, `IDEAS.md`, or the web can answer instead of asking.
 
+End each round with a short list headed "My calls": the decisions the session made by itself this round and will build unless Kwame objects. Kwame reads it in seconds and it keeps small choices from turning into questions.
+
 A decision is Kwame's alone when it is about their taste, their story, what they will charge, what they are willing to show, or what goes live. How code is built, named, or tested is the session's call: make it and list it.
 
 Done when the frontier is empty. Record the outcome where it belongs (`IDEAS.md` for the backlog, `CLAUDE.md` for a rule), and build what was decided.
