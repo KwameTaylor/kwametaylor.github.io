@@ -101,6 +101,8 @@ kbd { font: inherit; border: 1px solid; padding: 0 4px; margin-right: 3px; }
 /* Taskbar on the home page: start menu, minimized windows, clock */
 body[data-page="home"] .foot { display: none; }
 body[data-page="home"] .desk { min-height: calc(100vh - 42px - 44px); margin-bottom: 44px; overflow: clip; }
+/* The taskbar is the home page's footer, a landmark, so screen readers can jump to it. Its toolbar sits inside and adds no box of its own. */
+.taskbar .tbin { display: contents; }
 .taskbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 var(--gut); border-top: 1.5px solid var(--line); background: var(--win); color: var(--win-ink); --ink: var(--win-ink); --mute: var(--win-mute); }
 .start { position: relative; flex: none; }
 #startbtn { border: 0; background: var(--ink); color: var(--win); font: 600 16px/1 var(--serif); padding: 8px 14px; cursor: pointer; }

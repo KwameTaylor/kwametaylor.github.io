@@ -900,6 +900,19 @@ check("forced colors: what is current keeps a highlight that can be read", async
   await d.close();
 });
 
+check("home: the taskbar is a landmark a screen reader can jump to", async function (t) {
+  /* Everything on a page should sit inside a landmark. The taskbar is the home page's footer, with its toolbar inside. */
+  var s = await open("computer"); await s.go("index.html");
+  var bar = await s.page.evaluate(function () {
+    var b = document.querySelector(".taskbar"), tool = b.querySelector('[role="toolbar"]'), kids = [].filter.call(tool.children, function (e) { return e.getClientRects().length; });
+    return { tag: b.tagName, tool: !!tool && tool.getAttribute("aria-label"), kids: kids.length, inRow: kids.every(function (e) { var r = e.getBoundingClientRect(), o = b.getBoundingClientRect(); return r.top >= o.top - 1 && r.bottom <= o.bottom + 1; }),
+      loose: [].filter.call(document.body.children, function (e) { return e.getClientRects().length && !/^(HEADER|MAIN|FOOTER|NAV|A|SCRIPT|DIALOG)$/.test(e.tagName) && !e.getAttribute("role") && !e.hasAttribute("aria-hidden") && e.innerText.trim(); }).map(function (e) { return e.tagName + "." + e.className; }) };
+  });
+  t.ok(bar.tag === "FOOTER" && bar.tool === "Taskbar" && bar.kids >= 3 && bar.inRow, "the taskbar should be a footer with its toolbar inside, laid out in one row: " + JSON.stringify(bar));
+  t.ok(!bar.loose.length, "nothing with words on the home page should sit outside a landmark: " + bar.loose.join(", "));
+  await s.close();
+});
+
 check("home: the name and the line under it stand alone", async function (t) {
   /* Kwame's call, December 31, 2026: anything more under the name (a row of project numbers was tried) makes the first screen too busy */
   var s = await open("computer"); await s.go("index.html"); await s.page.waitForTimeout(900);

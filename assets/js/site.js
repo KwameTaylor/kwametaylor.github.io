@@ -1490,7 +1490,7 @@
         if (sprintEnd) { say("A sprint is already running. " + Math.max(1, Math.ceil((sprintEnd - Date.now()) / 1000)) + " seconds left."); return true; }
         /* The countdown sits in the taskbar where there is one, and in a notice that stays where there is not */
         var tbar = $(".taskbar"), chip, holder;
-        if (tbar && tbar.getClientRects().length && $("#clock")) { chip = holder = document.createElement("span"); chip.className = "sprint"; chip.setAttribute("role", "timer"); tbar.insertBefore(chip, $("#clock")); }
+        if (tbar && tbar.getClientRects().length && $("#clock")) { chip = holder = document.createElement("span"); chip.className = "sprint"; chip.setAttribute("role", "timer"); $("#clock").parentNode.insertBefore(chip, $("#clock")); }
         else { holder = toast("", true); holder.setAttribute("aria-live", "off"); chip = holder.firstChild; }
         sprintEnd = Date.now() + 60000;
         var sprintTick = function () {
