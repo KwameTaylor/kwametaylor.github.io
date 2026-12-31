@@ -9,6 +9,8 @@
 
      node tests/browser/run.js            run everything
      node tests/browser/run.js contact    run only the checks with "contact" in their name
+     BROWSER=webkit node tests/browser/run.js   run in Safari's engine instead of Chrome's (after
+                                          npx playwright install webkit). GitHub does this on every push.
      node tests/browser/run.js --shots    also save a picture of every page at every size, light and
                                           dark, into tests/browser/shots/ (about 100 pictures)
 
@@ -1272,7 +1274,10 @@ check("offline: the site opens with no signal", async function (t) {
 (async function () {
   await new Promise(function (done) { server.listen(0, "127.0.0.1", done); });
   BASE = "http://localhost:" + server.address().port;
-  browser = await pw.chromium.launch();
+  /* Chrome's engine unless told otherwise. BROWSER=webkit runs the same checks in the engine Safari and every iPhone browser use. */
+  var engine = { webkit: "webkit", firefox: "firefox" }[process.env.BROWSER] || "chromium";
+  browser = await pw[engine].launch();
+  if (engine !== "chromium") console.log("Running in " + engine + ".\n");
   var only = process.argv.slice(2).filter(function (a) { return a.indexOf("--") !== 0; })[0], ran = 0, began = Date.now();
   if (SHOTS) { fs.rmSync(SHOTS, { recursive: true, force: true }); fs.mkdirSync(SHOTS, { recursive: true }); }
   for (var i = 0; i < checks.length; i++) {
