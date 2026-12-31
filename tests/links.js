@@ -1,0 +1,56 @@
+#!/usr/bin/env node
+/* Asks every outside address the site links to whether it is still there.
+
+     node tests/links.js
+
+   It reads the links a visitor can follow: every href in the pages, and every address in content.js.
+   It never touches the contact form's address, and it skips this site's own pages, which
+   tests/check.js already checks without the network.
+
+   A link is "gone" when its site says so (404 or 410) or cannot be found at all. Some sites refuse
+   every robot (LinkedIn does), so a refusal is listed as "could not tell" and is not a failure.
+   It exits with 1 when any link is gone. GitHub runs it once a week (.github/workflows/links.yml). */
+"use strict";
+var fs = require("fs"), path = require("path");
+var ROOT = path.join(__dirname, "..");
+var read = function (f) { return fs.readFileSync(path.join(ROOT, f), "utf8"); };
+
+var S = (function () { var box = { window: {} }; require("vm").runInNewContext(read("assets/js/content.js"), box); return box.window.SITE || {}; })();
+var own = /^https:\/\/kwametaylor\.github\.io(\/|$)/, form = String(S.formEndpoint || "");
+var found = {};
+var add = function (url, where) {
+  url = url.replace(/&amp;/g, "&");
+  if (own.test(url) || /formspree\.io/.test(url) || (form && url.indexOf(form) === 0)) return;
+  (found[url] = found[url] || []).indexOf(where) === -1 && found[url].push(where);
+};
+fs.readdirSync(ROOT).filter(function (f) { return /\.html$/.test(f); }).forEach(function (f) {
+  var m, re = /<a\b[^>]*\bhref="(https?:\/\/[^"]+)"/g, text = read(f);
+  while ((m = re.exec(text))) add(m[1], f);
+});
+(function walk(v) {
+  if (typeof v === "string") { if (/^https?:\/\/\S+$/.test(v)) add(v, "content.js"); }
+  else if (v && typeof v === "object") Object.keys(v).forEach(function (k) { walk(v[k]); });
+})(S);
+
+var ask = async function (url) {
+  var stop = new AbortController(), timer = setTimeout(function () { stop.abort(); }, 20000);
+  try {
+    var r = await fetch(url, { redirect: "follow", signal: stop.signal, headers: { "User-Agent": "Mozilla/5.0 (compatible; link check for a personal site)", Accept: "text/html,*/*" } });
+    return { status: r.status };
+  } catch (e) { return { error: (e.cause && e.cause.code) || e.name || String(e) }; }
+  finally { clearTimeout(timer); }
+};
+
+(async function () {
+  var urls = Object.keys(found).sort(), gone = [], unsure = [];
+  for (var i = 0; i < urls.length; i++) {
+    var u = urls[i], a = await ask(u);
+    if (a.error && !/ENOTFOUND/.test(a.error)) a = await ask(u);   /* one more try for a slow or busy site */
+    var line = u + "  (" + found[u].join(", ") + ")";
+    if (a.status === 404 || a.status === 410 || /ENOTFOUND/.test(a.error || "")) { gone.push(line + ": " + (a.status || "no such site")); console.log("GONE  " + line); }
+    else if (a.status && a.status < 400) console.log("ok    " + line);
+    else { unsure.push(line + ": " + (a.status || a.error)); console.log("?     " + line + ": " + (a.status || a.error)); }
+  }
+  console.log("\n" + urls.length + " outside links. " + (gone.length ? gone.length + " gone." : "None gone.") + (unsure.length ? " " + unsure.length + " could not be told (the site refused or did not answer)." : ""));
+  process.exit(gone.length ? 1 : 0);
+})();

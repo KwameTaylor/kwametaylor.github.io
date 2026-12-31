@@ -7,7 +7,8 @@
 # GitHub keeps each set for 14 days.
 # The third job runs the same browser checks in WebKit, the engine Safari and every iPhone browser use. It only reports:
 # a failure there shows in the run's list of jobs, and never marks the commit as failed, until its results are trusted.
-# The fourth job scores the site with Lighthouse and writes the scores on the same page.
+# The fourth job reads every page with an HTML validator. It only reports too.
+# The fifth job scores the site with Lighthouse and writes the scores on the same page.
 name: Check the site
 
 on:
@@ -69,6 +70,18 @@ jobs:
           path: tests/browser/shots/
           retention-days: 14
           if-no-files-found: ignore
+
+  # Every page through an HTML validator: tags closed in order, no attribute twice, no id twice. Report only.
+  markup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v5
+      - name: Validate the HTML of every page
+        run: |
+          npm install --no-save html-validate
+          npx html-validate --config tests/htmlvalidate.json *.html
 
   # Lighthouse scores for a slow phone: performance, accessibility, best practices, and search.
   # They are written on the run's summary page. This job only reports. It can never mark a commit as failed.

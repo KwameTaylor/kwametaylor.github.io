@@ -147,7 +147,7 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 
 ## Technical work
 
-- Add a GitHub Action that runs an HTML validator and a link checker on every push and opens an issue on failure. (Links to files inside the site are checked now by `tests/check.js`. Links to other sites are not. An HTML validator, html-validate, was run by hand on December 24, 2026 and found one real problem, now fixed: the taskbar's row of minimized windows had a label screen readers could not use. Its other complaints were about parts the script fills in after the page loads, so running it on every push would mostly raise false alarms. Run by hand again late on December 24 after the Achievements window, the example buttons, and the Contact bubbles went in: nothing new, only its preference that every `<input>` name its type.)
+- Have the weekly link check open an issue when a link is gone, in place of the email GitHub sends. (The HTML validator on every push and the weekly check of outside links are built, see Built.)
 - Split `site.js` (171 KB) into a few files by concern (desktop, terminal, phone, eggs), loaded with `defer`. Or keep one file but lazy-load the eggs module on first terminal use. Faster first paint on phones.
 - Similarly, the Trogdor flames and other heavy eggs could be loaded only when invoked.
 - A Content Security Policy via meta tag, now that the site is mostly self-contained. The rickroll and YouTube embeds need allowances.
@@ -222,6 +222,7 @@ December 17, 2026:
 
 December 31, 2026:
 
+- An HTML validator reads every page on every push, and once a week GitHub asks every outside link whether it is still there (`tests/links.js`). Both found nothing wrong on the day they were added: nine pages valid, eleven links alive. (A dead link to the Queue Tip app had been found by hand earlier the same day, which is why.)
 - Tried and taken out the same day, at Kwame's word: a row of three project numbers under the name on the computer home page. Kwame found it too busy. The name and the one line under it stay as they are, and a browser check holds that. How the home page shows the program work is Kwame's call.
 - A script that fails to load no longer leaves a phone with a name and nothing else: the page falls back to its plain form, the same one a visitor with scripts off gets. That plain form puts away the slider demonstrations, the 404 page's terminal, and every hint that names a click. The contact form carries its own address, so it sends by itself when no script is there to send it. A printed Projects page puts each picture beside its words.
 - GitHub runs the browser checks a second time in WebKit, the engine Safari and every iPhone browser use. The site had never been run there. On the first run every check about the site passed; the two that failed were using Chrome-only features, and now say so. The job only reports. A real iPhone is still untested.

@@ -1,0 +1,22 @@
+# Once a week, asks every outside address the site links to whether it is still there.
+# A link rots without anyone pushing a change, so this runs on a schedule and not on every push.
+# If a link is gone, the run fails and GitHub emails the repository's owner. Nothing here changes the site or the repo.
+# To run the same check on a computer: node tests/links.js
+name: Check outside links
+
+on:
+  schedule:
+    - cron: "17 16 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Ask each outside link whether it is still there
+        run: node tests/links.js

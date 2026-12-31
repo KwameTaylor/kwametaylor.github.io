@@ -28,6 +28,8 @@ Plain HTML, CSS, and JavaScript. There is no build step: edit a file, commit, pu
 | `tests/static.js` | Writes what comes from `content.js` into the pages as plain HTML: the services, projects, and design pieces, the portrait, the home page's lists and counts, and the About page's bookmarks. `tests/check.js --stamp` runs it. See "Search engines" below. |
 | `tests/share.js` | Draws the six link preview pictures. See "Link previews" below. |
 | `tests/scores.js` | Scores five pages with Lighthouse. It only reports. See "Checks" below. |
+| `tests/links.js` | Asks every outside address the site links to whether it is still there. GitHub runs it once a week. See "Checks" below. |
+| `tests/htmlvalidate.json` | Settings for the HTML validator GitHub runs on every push. |
 | `.github/workflows/check.yml` | Tells GitHub to run the checks on every push. |
 | `.githooks/` | An optional step that runs the checks before each commit on your computer. |
 | `IDEAS.md` | Ideas not built yet, and a list of what has been. |
@@ -212,6 +214,8 @@ It takes about six minutes. To run part of it, add a word from a check's name: `
 To see how every page looks without opening each one, add `--shots`: `node tests/browser/run.js --shots` saves about 100 pictures into `tests/browser/shots/`, one for every page at every size in light and dark, plus the lock screen, the App Library, Maps, and the snow. Git ignores that folder.
 
 GitHub runs all of this, plus the terminal's test questions, on every push (`.github/workflows/check.yml`). A red X next to a commit means something failed; click it to read the list. The checks only read the repo. They never change it. Each run also keeps its set of pictures for 14 days: open the run on the Actions tab and download `pictures-of-every-page` at the bottom.
+
+Two more things run on GitHub. Every push, an HTML validator reads every page (the "markup" job; report only, like the Safari job). To run it at home: `npm install --no-save html-validate`, then `npx html-validate --config tests/htmlvalidate.json *.html`. And once a week `node tests/links.js` asks every outside address the site links to whether it is still there (`.github/workflows/links.yml`). A link that is gone fails that run, and GitHub emails the repository's owner. Sites that refuse robots, such as LinkedIn, are listed as "could not tell" and do not fail it. It never touches the contact form's address.
 
 A third script, `node tests/scores.js`, scores five pages with Lighthouse, Google's page audit, as a slow phone on a slow connection would see them: performance, accessibility, best practices, and search, each out of 100. GitHub runs it on every push and writes the table on the run's summary page (Actions tab, then the run). The script sends pages, styles, and scripts compressed, the way GitHub Pages does, so the numbers match what visitors get. It only reports and never fails a push, because the performance number moves between runs, and GitHub's machines score it about ten points lower than a laptop does. The other three should stay at 100; if one drops, the script lists what to look at.
 
