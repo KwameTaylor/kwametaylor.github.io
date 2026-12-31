@@ -10,7 +10,11 @@
 
    A link is "gone" when its site says so (404 or 410) or cannot be found at all. Some sites refuse
    every robot (LinkedIn does), so a refusal is listed as "could not tell" and is not a failure.
-   It exits with 1 when any link is gone. GitHub runs it once a week (.github/workflows/links.yml). */
+   It exits with 1 when any link is gone. GitHub runs it once a week (.github/workflows/links.yml).
+
+     node tests/links.js --report gone.md
+
+   also writes the gone links to a file as a list, for the issue GitHub opens. With none gone, no file is written. */
 "use strict";
 var fs = require("fs"), path = require("path");
 var ROOT = path.join(__dirname, "..");
@@ -57,5 +61,10 @@ var ask = async function (url) {
     else { unsure.push(line + ": " + (a.status || a.error)); console.log("?     " + line + ": " + (a.status || a.error)); }
   }
   console.log("\n" + urls.length + " outside links. " + (gone.length ? gone.length + " gone." : "None gone.") + (unsure.length ? " " + unsure.length + " could not be told (the site refused or did not answer)." : ""));
+  var at = process.argv.indexOf("--report");
+  if (at > -1 && process.argv[at + 1] && gone.length) {
+    fs.writeFileSync(process.argv[at + 1], "The weekly check found " + (gone.length === 1 ? "a link that is" : gone.length + " links that are") + " gone. Each line gives the address, where the site uses it, and what came back.\n\n" +
+      gone.map(function (g) { return "- " + g; }).join("\n") + "\n\nTo fix: change or remove the address where it is used (`content.js` holds most of them), then run `node tests/links.js`. This issue closes by itself the next time the check finds nothing gone.\n");
+  }
   process.exit(gone.length ? 1 : 0);
 })();

@@ -146,7 +146,6 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 
 ## Technical work
 
-- Have the weekly link check open an issue when a link is gone, in place of the email GitHub sends. (The HTML validator on every push and the weekly check of outside links are built, see Built.)
 - Split `site.js` (171 KB) into a few files by concern (desktop, terminal, phone, eggs), loaded with `defer`. Or keep one file but lazy-load the eggs module on first terminal use. Faster first paint on phones.
 - Similarly, the Trogdor flames and other heavy eggs could be loaded only when invoked.
 - Track nothing by default. If analytics are wanted, use a privacy-friendly option (Plausible, GoatCounter) and note it in the colophon. GoatCounter has a free tier for personal sites.
@@ -218,6 +217,7 @@ December 17, 2026:
 
 December 31, 2026:
 
+- The weekly link check opens an issue when a link is gone, adds to it while it stays gone, and closes it when everything is back. Tried in all four cases against a stand-in for GitHub's command; its first real run is the Monday after this reaches `main`.
 - Lighthouse scores are the middle of three runs a page, with the timings listed when a page is under 90. The home page had read 74 and 99 on the same day with nothing changed between; one run was never a number to act on. On the home page, the clock's first reading no longer happens inside startup (about a seventh less time too busy to respond on a slowed phone, measured five runs each way), and a phone is told to fetch the portrait first.
 - Unit tests for the small functions in `site.js` (`tests/unit.js`, run by `node tests/check.js`): 35 tests of `slug`, `esc`, `num`, the edit distance the terminal uses to forgive a typo, and the content security policy builder. The two copies of the edit distance in `site.js` became one.
 - A content security policy on every page, written and kept current by `node tests/check.js --stamp`. Scripts load only from the site's own files, requests go only to the site and the contact form's service, and the only outside frame is the video player. The browser checks fail if the browser refuses anything the site asks for, and one check tries five ways in and sees each refused. See the README, "The content security policy".
