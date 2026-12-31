@@ -96,7 +96,6 @@ spoken | do you speak any other languages
 ## More questions, informed by the résumé
 tpm | what is a TPM
 scale | what's the biggest budget you've managed
-funding | MacKenzie Scott
 tools | have you used jira
 tools/intranet | do you have SharePoint experience
 lanterman | what is the Lanterman Act
