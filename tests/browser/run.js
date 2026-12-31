@@ -740,8 +740,9 @@ check("search: services, projects, and design carry their words before any scrip
   t.ok(b.list === 12 && b.heads === 3 && b.all === 1 && b.arts === 12 && !(await on.page.locator(".printall").isVisible()), "with scripts on, Projects should have one list of twelve under three headings and one hidden copy for printing: " + JSON.stringify(b));
   await off.go("design.html"); await on.go("design.html");
   a = await count(off.page); b = await count(on.page);
-  t.ok(a.tiles === 8 && await seen("#gal .tile img") && /Source: Google Trends/.test(await off.page.locator("main").innerText()) && (await off.page.locator("#gcount").innerText()) === "8 pieces", "with scripts off, Design should show all eight pieces and their notes: " + JSON.stringify(a));
-  t.ok(b.tiles === 8 && b.chips === 1, "with scripts on, Design should still have eight pieces and one filter row: " + JSON.stringify(b));
+  var pieces = await on.page.evaluate(function () { return window.SITE.design.length; });
+  t.ok(a.tiles === pieces && await seen("#gal .tile img") && /Source: Google Trends/.test(await off.page.locator("main").innerText()) && (await off.page.locator("#gcount").innerText()) === pieces + " pieces", "with scripts off, Design should show every piece and its note: " + JSON.stringify(a));
+  t.ok(b.tiles === pieces && b.chips === 1, "with scripts on, Design should still have every piece once and one filter row: " + JSON.stringify(b));
   t.ok(!on.errors.length, on.errors.join("; "));
   /* What tests/static.js writes and what site.js builds must be the same markup, or the page would change under a visitor as the script runs */
   /* A part written inside an element the page already has (">" in front) is compared by what is inside it; the others whole */
@@ -768,9 +769,9 @@ check("computer: the home page's Design work window shows small pictures of real
   var s = await open("computer"); await s.go("index.html");
   await s.page.locator(".taskbar button", { hasText: "Design work" }).first().click(); await s.page.waitForTimeout(900);
   var f = await s.page.evaluate(function () {
-    return { cells: [].map.call(document.querySelectorAll("#folder a"), function (a) { var i = a.querySelector("img"); return { name: a.innerText.trim(), pic: !!i && i.complete && i.naturalWidth > 0, href: a.getAttribute("href") }; }), count: document.querySelector("#dcount").innerText, total: window.SITE.design.length };
+    return { cells: [].map.call(document.querySelectorAll("#folder a"), function (a) { var i = a.querySelector("img"); var b = i && i.getBoundingClientRect(), c = a.querySelector("i").getBoundingClientRect(); return { name: a.innerText.trim(), pic: !!i && i.complete && i.naturalWidth > 0, whole: !!i && getComputedStyle(i).objectFit === "contain" && b.width <= c.width + 1 && b.height <= c.height + 1, href: a.getAttribute("href") }; }), count: document.querySelector("#dcount").innerText, total: window.SITE.design.length };
   });
-  t.ok(f.cells.length === Math.min(6, f.total) && f.cells.every(function (c) { return c.pic && c.name && c.href === "design.html"; }), "each cell should be a loaded picture with a name, linking to the gallery: " + JSON.stringify(f.cells));
+  t.ok(f.cells.length === Math.min(6, f.total) && f.cells.every(function (c) { return c.pic && c.whole && c.name && c.href === "design.html"; }), "each cell should be a loaded picture shown whole inside its frame, with a name, linking to the gallery: " + JSON.stringify(f.cells));
   t.ok(f.cells.filter(function (c, i, a) { return a.findIndex(function (x) { return x.name === c.name; }) === i; }).length === f.cells.length, "no two cells should carry the same name: " + JSON.stringify(f.cells.map(function (c) { return c.name; })));
   t.ok(f.count === f.total + " pieces", "the status line should count the pieces: " + f.count);
   t.ok(!s.errors.length, s.errors.join("; "));
@@ -783,10 +784,16 @@ check("design: the gallery shows real work, each piece whole, with a note when o
   var tiles = await s.page.evaluate(function () {
     return [].map.call(document.querySelectorAll("#gal .tile"), function (t) {
       var i = t.querySelector("img"), c = t.querySelector(".cap"), ib = i && i.getBoundingClientRect(), cb = c.getBoundingClientRect();
-      return { name: c.innerText, pic: !!i && i.complete && i.naturalWidth > 0, alt: i ? i.alt : "", whole: !!i && Math.abs(ib.width / ib.height - i.naturalWidth / i.naturalHeight) < 0.02, clear: !!i && cb.top >= ib.bottom - 1 };
+      return { name: c.innerText, pic: !!i && i.complete && i.naturalWidth > 0, alt: i ? i.alt : "", whole: !!i && (Math.abs(ib.width / ib.height - i.naturalWidth / i.naturalHeight) < 0.02 || getComputedStyle(i).objectFit === "contain"), tall: t.classList.contains("tall"), rows: getComputedStyle(t).gridRowStart + " " + getComputedStyle(t).gridRowEnd, high: Math.round(ib ? ib.height : 0), wide: Math.round(t.getBoundingClientRect().width), clear: !!i && cb.top >= ib.bottom - 1 };
     });
   });
-  t.ok(tiles.length >= 8, "the gallery should hold the business card's front and seven backs, and has " + tiles.length);
+  var total = await s.page.evaluate(function () { return window.SITE.design.length; });
+  t.ok(tiles.length === total && total >= 9, "the gallery should hold every piece in content.js (a poster, and the business card's front and seven backs), and has " + tiles.length + " of " + total);
+  /* A piece taller than it is wide takes two rows, so it is seen whole at a readable size beside the wide ones */
+  var poster = tiles.filter(function (x) { return x.tall; })[0], card = tiles.filter(function (x) { return !x.tall; })[0];
+  t.ok(poster && /span 2/.test(poster.rows) && poster.high > 300 && Math.abs(poster.wide - card.wide) <= 2, "the poster should take two rows at the same width as the pieces beside it: " + JSON.stringify(poster));
+  var types = await s.page.locator("#chips button").allInnerTexts();
+  t.ok(types.length === 3 && types[0] === "All", "two kinds of work bring the filter buttons back: " + JSON.stringify(types));
   tiles.forEach(function (x) {
     t.ok(x.pic && x.alt.length > 30, x.name + " should be a real picture that says what it shows: " + JSON.stringify(x.alt));
     t.ok(x.whole && x.clear, x.name + " should be shown whole, with its name under it and not over it");
@@ -794,7 +801,12 @@ check("design: the gallery shows real work, each piece whole, with a note when o
   });
   t.ok(!/stand-ins?|placeholder/i.test(await s.page.locator("main").innerText()), "the Design page should not mention stand-ins");
   t.ok((await s.page.locator("#gcount").innerText()).trim() === tiles.length + " pieces", "the status line should count the pieces: " + await s.page.locator("#gcount").innerText());
-  await s.page.locator("#gal .tile").nth(3).click(); await s.page.waitForTimeout(400);
+  /* The poster opens whole: the viewer narrows to its shape and fits the screen */
+  await s.page.locator("#gal .tile.tall").first().click(); await s.page.waitForTimeout(400);
+  var pv = await s.page.evaluate(function () { var b = document.querySelector("#vbig").getBoundingClientRect(), i = document.querySelector("#vbig img"), d = document.querySelector("#viewer").getBoundingClientRect(); return { ratio: b.width / b.height, want: i.naturalWidth / i.naturalHeight, top: d.top, bottom: d.bottom, h: innerHeight, note: document.querySelector("#vnote").innerText.length }; });
+  t.ok(Math.abs(pv.ratio - pv.want) < 0.03 && pv.top >= 0 && pv.bottom <= pv.h && pv.note > 40, "the opened poster should keep its shape, fit the screen, and come with a note: " + JSON.stringify(pv));
+  await s.page.keyboard.press("Escape"); await s.page.waitForTimeout(200);
+  await s.page.locator("#gal .tile", { hasText: "Fig. 1" }).click(); await s.page.waitForTimeout(400);
   var note = await s.page.locator("#vnote").innerText(), big = await s.page.evaluate(function () { var b = document.querySelector("#vbig").getBoundingClientRect(), i = document.querySelector("#vbig img"); return { ratio: b.width / b.height, want: i.naturalWidth / i.naturalHeight, tall: document.querySelector("#viewer").getBoundingClientRect().bottom, h: innerHeight }; });
   t.ok(/Source:/.test(note) && note.length > 60, "an opened chart should come with a note naming its source: " + JSON.stringify(note));
   t.ok(Math.abs(big.ratio - big.want) < 0.03 && big.tall <= big.h, "the opened picture should keep its shape and fit the screen: " + JSON.stringify(big));
@@ -802,9 +814,9 @@ check("design: the gallery shows real work, each piece whole, with a note when o
   var p = await open("phone"); await p.go("design.html"); await p.page.waitForTimeout(300);
   var ph = await p.page.evaluate(function () { var t = document.querySelector("#gal .tile").getBoundingClientRect(); return { fits: document.documentElement.scrollWidth <= innerWidth, left: t.left, right: t.right, w: innerWidth }; });
   t.ok(ph.fits && ph.left >= 0 && ph.right <= ph.w && ph.right - ph.left > ph.w * 0.7, "on a phone each piece should fill the width without scrolling sideways: " + JSON.stringify(ph));
-  await p.page.locator("#gal .tile").nth(2).tap(); await p.page.waitForTimeout(400);
-  var pd = await p.page.evaluate(function () { var d = document.querySelector("#viewer").getBoundingClientRect(); return { open: document.querySelector("#viewer").open, left: d.left, right: d.right, bottom: d.bottom, w: innerWidth, h: innerHeight }; });
-  t.ok(pd.open && pd.left >= 0 && pd.right <= pd.w && pd.bottom <= pd.h, "on a phone an opened piece and its note should fit the screen: " + JSON.stringify(pd));
+  await p.page.locator("#gal .tile").first().tap(); await p.page.waitForTimeout(400);
+  var pd = await p.page.evaluate(function () { var d = document.querySelector("#viewer").getBoundingClientRect(); return { open: document.querySelector("#viewer").open, left: d.left, right: d.right, top: d.top, bottom: d.bottom, w: innerWidth, h: innerHeight }; });
+  t.ok(pd.open && pd.left >= 0 && pd.right <= pd.w && pd.top >= 0 && pd.bottom <= pd.h, "on a phone the opened poster, the tallest piece, and its note should fit the screen: " + JSON.stringify(pd));
   var close = await p.page.evaluate(function () { var r = document.querySelector("#vclose").getBoundingClientRect(); return Math.round(r.height); });
   t.ok(close >= 44, "on a phone the viewer's Close button should be at least 44 pixels tall, and is " + close);
   await s.close(); await p.close();

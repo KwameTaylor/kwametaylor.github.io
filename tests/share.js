@@ -27,7 +27,7 @@ var CARDS = [
     side: '<div class="win side"><header><i></i><span>Services</span><b></b></header><ul>' + rows(S.services || [], 4) + "</ul></div>" },
   { file: "projects", nav: "Projects", title: "Projects", line: "Programs, data, and tools.", strip: (S.projects || []).length + " projects",
     side: '<div class="win side"><header><i></i><span>Projects</span><b></b></header><ul class="files">' + rows(S.projects || [], 5) + "</ul></div>" },
-  { file: "design", nav: "Design", title: "Design work", line: "Logos, visual identity, and print.", strip: "Graphic design since 2011",
+  { file: "design", nav: "Design", title: "Design work", line: "Posters and print.", strip: "Graphic design since 2011",
     side: '<div class="win side sw"><header><i></i><span>Swatches</span><b></b></header><div class="chips"><u style="background:#111"></u><u style="background:#fff"></u><u style="background:#ffe24a"></u></div><p class="aa">Aa</p></div>' },
   { file: "about", nav: "About", title: "About", line: "Technical program manager and designer in Los Angeles.", strip: "Kwame V. Taylor, PMP", side: portrait },
   { file: "contact", nav: "Contact", title: "Contact", line: "Have a project in mind? Send a message.", strip: "New message",

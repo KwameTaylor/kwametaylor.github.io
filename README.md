@@ -19,7 +19,7 @@ Plain HTML, CSS, and JavaScript. There is no build step: edit a file, commit, pu
 | `thanks.html` | Shown after the contact form sends. |
 | `assets/css/site.css` | All styles. Colors and the typeface are the variables at the top. |
 | `assets/js/site.js` | Behavior: dragging windows, arrow keys, the theme switch, the form. |
-| `assets/img/` | Images. `card/` holds the business card: the front and seven backs, each as a `.png` and a smaller `.webp` copy. The front also has `front-icon.webp`, 240 pixels wide, for the Card icon on the phone's home screen. The portrait has two `.webp` copies as well (see "Change the portrait"). To change a card image, replace the `.png`, make a new `.webp` from it (any converter works, such as squoosh.app), and run `node tests/check.js --copies`. The checks fail until the copy matches. |
+| `assets/img/` | Images. `design/` holds design pieces for the gallery, `projects/` the project pictures. `card/` holds the business card: the front and seven backs, each as a `.png` and a smaller `.webp` copy. The front also has `front-icon.webp`, 240 pixels wide, for the Card icon on the phone's home screen. The portrait has two `.webp` copies as well (see "Change the portrait"). To change a card image, replace the `.png`, make a new `.webp` from it (any converter works, such as squoosh.app), and run `node tests/check.js --copies`. The checks fail until the copy matches. |
 | `assets/fonts/` | The Newsreader typeface and its license. The site loads it from here, not from Google. |
 | `tests/terminal/` | Visitor questions for the terminal and the script that checks its answers. |
 | `tests/check.js` | Checks the site against the rules in this file, and sets the `?v=` codes. See "Checks" below. |
@@ -76,14 +76,14 @@ Each side is up to four lines of 36 characters or fewer, so nothing is cut off o
 
 The order of the list is the order on the page, and the first project is the one a visitor sees on arrival. `group` puts a project under a heading in the list: "Work", "Building now", or "Data science". Without `link` the page says a link is coming. For work that will never have a public link, add `note: "Internal work, so there is nothing public to link."` and the page shows that instead. Only link to something a stranger can open: an app behind a login gets a `note`, not a `link`.
 
-**Add a design piece.** Put the image in `assets/img/`, then add an entry to `design`:
+**Add a design piece.** Put the image in `assets/img/design/`, then add an entry to `design`:
 
 ```js
-{ title: "Client or piece name", type: "Logos", image: "assets/img/piece.webp", w: 1200, h: 900,
+{ title: "Client or piece name", type: "Logos", image: "assets/img/design/piece.webp", w: 1200, h: 900,
   alt: "What the picture shows.", note: "A sentence or two shown when the piece is opened." },
 ```
 
-`w` and `h` are the picture's size in pixels, so each piece is shown whole at its own shape. `alt` says what it shows for people who cannot see it. `type` is the filter the piece appears under. With one type the filter buttons are left off; a second type brings them back, and each filter has its own address to share: `design.html?type=logos` opens the page with Logos already picked. The gallery holds real work only: the checks fail on a piece titled as a placeholder or a stand-in. The business card's front and seven backs are the same files the home page's card uses, in `assets/img/card/`.
+`w` and `h` are the picture's size in pixels, so each piece is shown whole at its own shape. A piece clearly taller than it is wide, such as a poster, takes two rows of the gallery, and its viewer narrows to fit the screen's height. Save the image without location or device data. `alt` says what it shows for people who cannot see it. `type` is the filter the piece appears under. With one type the filter buttons are left off; a second type brings them back, and each filter has its own address to share: `design.html?type=logos` opens the page with Logos already picked. The gallery holds real work only: the checks fail on a piece titled as a placeholder or a stand-in. The business card's front and seven backs are the same files the home page's card uses, in `assets/img/card/`. The first six pieces also appear, small, in the home page's Design work window.
 
 **Add an organization.** Add an entry to `champions`:
 

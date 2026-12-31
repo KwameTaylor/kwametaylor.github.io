@@ -91,7 +91,7 @@ function design(S) {
       return '<button aria-pressed="' + (i === 0) + '">' + esc(t) + "</button>";
     }).join("") + "</div>",
     gallery: '<div class="gal' + (D.every(function (d) { return d.image; }) ? " pics" : "") + '" id="gal">' + D.map(function (d, k) {
-      return '\n        <button class="tile ' + (d.image ? "pic" : esc(d.shape || "square") + " " + esc(d.tone || "")) + '" data-k="' + k + '" data-type="' + esc(d.type) + '"' + (d.image && d.w && d.h ? ' style="--r:' + d.w + " / " + d.h + '"' : "") + ">" +
+      return '\n        <button class="tile ' + (d.image ? "pic" + (d.h > d.w * 1.15 ? " tall" : "") : esc(d.shape || "square") + " " + esc(d.tone || "")) + '" data-k="' + k + '" data-type="' + esc(d.type) + '"' + (d.image && d.w && d.h ? ' style="--r:' + d.w + " / " + d.h + '"' : "") + ">" +
         (d.image ? '<img src="' + esc(d.image) + '" alt="' + esc(d.alt || d.title) + '"' + (d.w && d.h ? ' width="' + d.w + '" height="' + d.h + '"' : "") + ' loading="lazy"><span class="cap">' + esc(d.title) + "</span>"
           : '<span class="vh">' + esc(d.title) + '. </span><span aria-hidden="true">' + esc(d.glyph || "") + '</span><span class="cap">' + esc(d.type) + "</span>") + "</button>";
     }).join("") + "\n      </div>",

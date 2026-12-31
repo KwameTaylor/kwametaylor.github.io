@@ -212,8 +212,8 @@ input[type="range"] { width: 100%; accent-color: var(--ink); margin: 0; }
 .folder a { display: block; text-align: center; font-size: 13px; color: var(--mute); }
 .folder a i { display: grid; place-items: center; aspect-ratio: 1; border: 1.5px solid var(--line); font-style: normal; font-size: clamp(24px, 2.4vw, 36px); letter-spacing: -.04em; color: var(--ink); margin-bottom: 4px; transition: background .15s; }
 .folder a i.k { background: var(--photo); color: var(--photo-line); }
-.folder a i.pic { aspect-ratio: 4 / 3; background: #fff; overflow: hidden; }
-.folder a i.pic img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.folder a i.pic { aspect-ratio: 4 / 3; background: #fff; overflow: hidden; position: relative; }
+.folder a i.pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .folder a:hover i, .folder a:focus-visible i { background: var(--sel); color: var(--on-sel); }
 /* Swatches */
 .sw { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -354,6 +354,13 @@ body[data-page="projects"] .cta { font-size: clamp(20px, 2vw, 32px); }
 .tile.pic img { position: static; display: block; height: auto; aspect-ratio: var(--r, 16 / 9); object-fit: contain; background: #fff; }
 .tile.pic .cap { position: static; display: block; opacity: 1; padding: 6px 10px 7px; border-top: 1.5px solid var(--line); font-size: 15px; line-height: 1.25; }
 .chips[hidden] { display: none; }
+/* A piece taller than it is wide (a poster) takes two rows and is shown whole inside them. Its picture adds no height of its own,
+   so the rows keep the height of the pieces beside it; the least height is for a row that holds only tall pieces. */
+@media (min-width: 601px) {
+  .gal.pics .tile.tall { grid-row: span 2; }
+  .gal.pics .tile.tall img { aspect-ratio: auto; height: 0; flex: 1 1 0; min-height: 300px; }
+}
+dialog.tallv { width: min(92vw, max(380px, calc(min(64vh, 680px) * var(--vr, .66)))); }
 dialog .big.pic { cursor: default; border-width: 0 0 1.5px; display: grid; }
 dialog .big.pic img { position: absolute; height: 100%; }
 dialog .big.pic:hover { transform: none; box-shadow: none; }
