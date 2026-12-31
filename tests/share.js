@@ -25,7 +25,7 @@ var CARDS = [
   { file: "home", nav: "", title: 'Kwame <em>V.</em><br>Taylor<sup>PMP</sup>', line: "Technical program manager and designer. I build <mark>programs.</mark>", strip: "", side: portrait, big: true },
   { file: "services", nav: "Services", title: "Services", line: "Data, process, and design work.", strip: "What I can do for you",
     side: '<div class="win side"><header><i></i><span>Services</span><b></b></header><ul>' + rows(S.services || [], 4) + "</ul></div>" },
-  { file: "projects", nav: "Projects", title: "Projects", line: "Code, data, and tools.", strip: (S.projects || []).length + " projects",
+  { file: "projects", nav: "Projects", title: "Projects", line: "Programs, data, and tools.", strip: (S.projects || []).length + " projects",
     side: '<div class="win side"><header><i></i><span>Projects</span><b></b></header><ul class="files">' + rows(S.projects || [], 5) + "</ul></div>" },
   { file: "design", nav: "Design", title: "Design work", line: "Logos, visual identity, and print.", strip: "Graphic design since 2011",
     side: '<div class="win side sw"><header><i></i><span>Swatches</span><b></b></header><div class="chips"><u style="background:#111"></u><u style="background:#fff"></u><u style="background:#ffe24a"></u></div><p class="aa">Aa</p></div>' },
