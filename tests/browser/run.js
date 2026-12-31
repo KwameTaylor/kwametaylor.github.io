@@ -608,7 +608,7 @@ check("projects: every project shows a real picture or a figure, and no link lea
     t.ok(seen.fits, name + " should not make the page scroll sideways");
     t.ok(!/streamlit\.app/.test(seen.link), name + " links to an app that asks visitors to sign in: " + seen.link);
   }
-  t.ok(kinds.pic >= 5 && kinds.fig >= 5, "there should be at least five pictures and five figures: " + JSON.stringify(kinds));
+  t.ok(kinds.pic >= 6 && kinds.fig >= 5, "there should be at least six pictures and five figures: " + JSON.stringify(kinds));
   await s.page.locator("#plist button", { hasText: "Case transfer smart form" }).click(); await s.page.waitForTimeout(150);
   var bars = await s.page.evaluate(function () { return [].map.call(document.querySelectorAll("#pshot .fill"), function (f) { return Math.round(f.getBoundingClientRect().width); }); });
   t.ok(bars.length === 2 && bars[0] > bars[1] && Math.abs(bars[1] / bars[0] - 8 / 13) < 0.06, "the before and after bars should be drawn to scale, 13 to 8: " + bars.join(", "));
