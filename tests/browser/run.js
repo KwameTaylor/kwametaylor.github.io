@@ -864,6 +864,10 @@ check("search: a script that fails to load leaves the plain page, and nothing de
   t.ok(await off.page.evaluate(function () { return [].every.call(document.querySelectorAll("#rows > li > button b"), function (e) { return getComputedStyle(e).visibility === "visible" && e.getClientRects().length; }) && getComputedStyle(document.querySelector(".flip img, .flip > *")).visibility === "visible"; }), "Services with scripts off should still show every service's name and the card");
   await off.go("design.html"); var dz = await shown(off.page);
   t.ok(dz.wins.join() === "Design work" && !dz.dead && await off.page.evaluate(function () { return document.querySelectorAll(".plain.nojs li").length > 0 && document.querySelector(".plain.nojs").getClientRects().length > 0; }), "Design with scripts off should show the gallery and the note on each piece, without the two slider windows: " + JSON.stringify(dz));
+  var dstops = [];
+  for (var k2 = 0; k2 < 40; k2++) { await off.page.keyboard.press("Tab"); var at2 = await off.page.evaluate(function () { var e = document.activeElement; return e === document.body ? "" : e.tagName; }); if (!at2) break; dstops.push(at2); }
+  t.ok(dstops.length > 5 && dstops.indexOf("BUTTON") === -1, "Design with scripts off should have no button the keyboard can stop on, and had " + dstops.filter(function (s) { return s === "BUTTON"; }).length);
+  t.ok(await off.page.evaluate(function () { return [].every.call(document.querySelectorAll(".tile.pic"), function (b) { var i = b.querySelector("img"), c = b.querySelector(".cap"); return getComputedStyle(i).visibility === "visible" && getComputedStyle(c).visibility === "visible" && getComputedStyle(i).boxShadow !== "none"; }); }), "Design with scripts off should still show every picture, its caption, and its frame");
   await off.go("not-a-page-at-all.html"); var nf = await shown(off.page);
   t.ok(!nf.dead, "the 404 page with scripts off should not show a terminal nobody can type in");
   /* The contact form has its own address, so it still sends, and the browser checks the fields */

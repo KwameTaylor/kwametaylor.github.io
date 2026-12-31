@@ -671,10 +671,15 @@ html:not(.js) body[data-page="home"] .desk { margin-bottom: 0; }
 html:not(.js) .win[aria-label="Before / After"], html:not(.js) .win[aria-label="Specimen"], html:not(.js) .win[aria-label="Tracking"],
 html:not(.js) .miniterm, html:not(.js) .st .tip, html:not(.js) .rows button > i, html:not(.js) #ppath .sub { display: none; }
 html:not(.js) .tile, html:not(.js) .rows button, html:not(.js) .flip { pointer-events: none; cursor: default; }
-/* A Services row and the card's flip are buttons only a script can work. Unseen, a button takes no keyboard focus and is
+/* A Services row, the card's flip, and a gallery tile are buttons only a script can work. Unseen, a button takes no keyboard focus and is
    no button to a screen reader; what is inside it is shown again, so the words and the card stay as they were. */
-html:not(.js) .rows button, html:not(.js) .flip { visibility: hidden; }
-html:not(.js) .rows button > *, html:not(.js) .flip > * { visibility: visible; }
+html:not(.js) .rows button, html:not(.js) .flip, html:not(.js) .tile.pic { visibility: hidden; }
+html:not(.js) .rows button > *, html:not(.js) .flip > *, html:not(.js) .tile.pic > * { visibility: visible; }
+/* A gallery tile's frame is the button's own border, which goes unseen with it, so the picture and its caption draw the frame */
+html:not(.js) .tile.pic { overflow: visible; }
+html:not(.js) .tile.pic img, html:not(.js) .tile.pic .cap { box-shadow: 0 0 0 1.5px var(--line); }
+html:not(.js) .tile.pic img { clip-path: inset(-2px -2px 0 -2px); }
+html:not(.js) .tile.pic .cap { clip-path: inset(0 -2px -2px -2px); }
 /* Services: every service with what it includes. Projects: the whole list in place of the one project a script would show.
    Design: the note on each piece, which the viewer would show. */
 html:not(.js) .rows .inc { display: block; }
