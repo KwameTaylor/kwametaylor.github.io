@@ -40,5 +40,5 @@ Nothing on the site gives away the work a service charges for, and nothing asks 
 
 1. Draft from the resume and the site's existing words.
 2. Check each sentence against the resume, then against the rules above.
-3. Run `node tests/check.js`. For terminal answers, add the questions to `tests/terminal/questions.txt` and run `node tests/terminal/run.js`.
+3. Run `node tests/check.js`. For terminal answers, add the questions to `tests/terminal/questions.txt` and run `node tests/terminal/run.js`. Add two kinds of question for each new answer: ones that should reach it, and questions about Kwame's jobs that share its words and should keep the answer they have ("how soon can you start" belongs to availability, not to a project timeline). A key that contains a common word such as "what" or "you" matches those words anywhere in a question, so tie each key to a word only the new answer's asker would use.
 4. List every new claim and every judgment call for Kwame in the report, with the page it is on.
