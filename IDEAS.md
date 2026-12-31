@@ -121,7 +121,6 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - Pricing guidance or "starting at" ranges for services, or a simple "Book a 20-minute call" link via a scheduling service.
 - A Blog page for short posts. Markdown files rendered client side with a tiny parser, or hand-written HTML to keep the no-build rule.
 - Expand `facts` with more answers: favorite games, current ROM hack, favorite typefaces, favorite data viz, favorite LA spots, how Kwame got into design, why program management.
-- Add service regarding smart home automation setup.
 
 ## Themes and visual
 
@@ -228,6 +227,7 @@ December 31, 2026:
 - A script that fails to load no longer leaves a phone with a name and nothing else: the page falls back to its plain form, the same one a visitor with scripts off gets. That plain form puts away the slider demonstrations, the 404 page's terminal, and every hint that names a click. The contact form carries its own address, so it sends by itself when no script is there to send it. A printed Projects page puts each picture beside its words.
 - The About page describes itself to search engines as a profile page about Kwame (JSON-LD, a `ProfilePage`), the type Google reads for a page about one person. It is copied from the home page's description, so the two cannot drift, and both name the same person by one id.
 - Three pages' titles, the line a search result and a browser tab show, now say what the page holds: "Freelance services: automation, data, and design", "Projects: programs, data, and tools", and "About Kwame V. Taylor, PMP" with the role. Link previews keep the short names.
+- A ninth service, "Smart home automation setup", from the Content list. Its line and its three inclusions are a draft for Kwame: nothing about it is in the resume. Two things on the Services page may not fit it yet: the opening words speak to teams and small businesses, and the answer about location says the work is remote by default.
 - GitHub runs the browser checks a second time in WebKit, the engine Safari and every iPhone browser use. The site had never been run there. On the first run every check about the site passed; the two that failed were using Chrome-only features, and now say so. The job only reports. A real iPhone is still untested.
 - An accessibility pass over the day's work. axe found nothing new on any page, size, or theme. By hand: in a Windows contrast theme (forced colors) every "current" marker vanished, because the site shows them with its accent background, which such a theme removes. The current page, project, service, tab, filter, and the visitor's steps in the process map now take the system's highlight colors there. Not tested: VoiceOver, TalkBack, or a real device. One older finding, the home page's taskbar sitting outside any landmark, was fixed later the same day: the taskbar is the page's footer now, with its toolbar inside.
 - The Projects window's status line ends with "Say hello", the way the Services windows end with "Send a message". Before, the only way from a project to the contact page was the small link in the page's footer.

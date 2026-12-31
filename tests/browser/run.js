@@ -742,10 +742,10 @@ check("search: every page carries its words and its links before any script runs
   var seen = async function (q) { return off.page.locator(q).first().isVisible(); };
   await off.go("services.html"); await on.go("services.html");
   var a = await count(off.page), b = await count(on.page);
-  t.ok(a.rows === 8 && a.ld === 1 && await seen("#rows .inc li") && /Ask about this/.test(await off.page.locator("#rows").innerText()), "with scripts off, Services should list all eight services with what each includes: " + JSON.stringify(a));
-  t.ok(b.rows === 8 && b.ld === 1, "with scripts on, Services should still have eight rows and one description for search engines: " + JSON.stringify(b));
+  t.ok(a.rows === 9 && a.ld === 1 && await seen("#rows .inc li") && /Ask about this/.test(await off.page.locator("#rows").innerText()), "with scripts off, Services should list all nine services with what each includes: " + JSON.stringify(a));
+  t.ok(b.rows === 9 && b.ld === 1, "with scripts on, Services should still have nine rows and one description for search engines: " + JSON.stringify(b));
   var ld = JSON.parse(await off.page.locator('script[type="application/ld+json"]').textContent());
-  t.ok(ld["@type"] === "ProfessionalService" && ld.hasOfferCatalog.itemListElement.length === 8, "the description for search engines should be in the page itself, with eight offers");
+  t.ok(ld["@type"] === "ProfessionalService" && ld.hasOfferCatalog.itemListElement.length === 9, "the description for search engines should be in the page itself, with nine offers");
   /* About describes Kwame to search engines as a profile page, with the same person the home page describes */
   await off.go("index.html"); var me = JSON.parse(await off.page.locator('script[type="application/ld+json"]').textContent());
   await off.go("about.html"); var prof = JSON.parse(await off.page.locator('script[type="application/ld+json"]').textContent());

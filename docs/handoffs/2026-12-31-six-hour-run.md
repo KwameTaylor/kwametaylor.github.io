@@ -3,7 +3,7 @@
 ## Where things stand
 
 - Branch `claude/festive-archimedes-hr152e`. The last commit before this note's final edit is `e4e340b`. 141 commits ahead of `main` with this note; 38 are from this run (after `bbf18bc`). No pull request: Kwame opens it.
-- `node tests/check.js`, `node tests/terminal/run.js` (712 pass), and `node tests/browser/run.js` (61 checks) pass. GitHub's "Check the site" is green, and its two report-only jobs (`safari`, `markup`) pass too.
+- `node tests/check.js`, `node tests/terminal/run.js` (717 pass), and `node tests/browser/run.js` (61 checks) pass. GitHub's "Check the site" is green, and its two report-only jobs (`safari`, `markup`) pass too.
 - Lighthouse on a slow phone: speed 99 to 100, and 100 for accessibility, best practices, and search on all five pages scored.
 
 ## Done this session
@@ -14,7 +14,7 @@ Each is its own commit. `IDEAS.md`, "Built", December 31, 2026 has the detail.
 - A real picture or a drawn figure for every project, and a new order (IDEAS: "More project pictures").
 - The gallery shows the business card, front and seven backs, in place of stand-ins.
 - About, titles, and descriptions in the newer resume's words. The home title names the role.
-- Services: "How a project works" (eight steps) and "Questions" (eight answers). No prices.
+- Services: "How a project works" (eight steps), "Questions" (eight answers), and a ninth service, smart home automation setup (IDEAS: Content). No prices.
 - Phone: About as lists, Projects with the picture first and a Next button, the home Projects widget with numbers.
 - Every page carries its words in the HTML and works with scripts off or when a script fails to load (IDEAS: "Plain mode", in part).
 - Contrast themes keep what is current highlighted. The home taskbar is a landmark. axe finds nothing on any page.
@@ -26,8 +26,8 @@ Each is its own commit. `IDEAS.md`, "Built", December 31, 2026 has the detail.
 
 Drafted from the resume and the site. Each is on the branch and none is confirmed.
 
-1. `services.html`, "How a project works": all eight steps, and which are marked as the client's.
-2. `services.html`, "Questions": all eight answers. They promise a written scope, a price in writing with a payment schedule before work starts, private files, remote work by default, and named file formats.
+1. `services.html`, the ninth service, "Smart home automation setup": its line and three inclusions are drafted with no source. The page's opening words (teams, small businesses) and the "remote by default" answer may not fit it.
+2. `services.html`, "How a project works" (all eight steps, and which are the client's) and "Questions": all eight answers. They promise a written scope, a price in writing with a payment schedule before work starts, private files, remote work by default, and named file formats.
 3. `projects.html`, Resume Tailoring Pipeline: a new entry, written from the resume.
 4. `projects.html`, Queue Tip: marked in progress, its dead link removed, its screens drawn from made-up data.
 5. `projects.html`, One million households: the contractors sentence, "$50M donation" with no donor named, and the public visualization shown with a credit.

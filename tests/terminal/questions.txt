@@ -575,7 +575,7 @@ design | do you do graphic design
 sops/svc-process-mapping-and-sops/svc-process-mapping-and-sops | what is process mapping
 
 ## A blind list of client questions, December 17, 2026
-# Prospective freelance clients asking about the eight services. An id starting with svc- is the
+# Prospective freelance clients asking about the services. An id starting with svc- is the
 # answer built from that service in content.js.
 svc-spreadsheet-cleanup | spredsheet cleanup - what does that actually mean
 rates | logo price?
@@ -776,3 +776,10 @@ miss | how do i make pancakes
 miss | who is the president
 miss | what's the weather like
 miss | tell me a joke
+
+## The smart home service, December 31, 2026
+svc-smart-home-automation-setup | can you set up my smart home
+svc-smart-home-automation-setup | do you do home automation
+svc-smart-home-automation-setup | my smart lights and smart lock dont talk to each other
+svc-smart-home-automation-setup | help with homekit
+svc-automation-tools-and-workflows | automation service

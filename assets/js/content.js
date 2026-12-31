@@ -252,6 +252,16 @@ var SITE = window.SITE = {
       "Plain-English Standard Operating Procedures", 
       "Bottleneck and risk audit"
     ] 
+  },
+  {
+    name: "Smart home automation setup",
+    asks: ["smart home", "home automation", "smart lights", "smart lock", "smart locks", "smart thermostat", "smart speaker", "smart plugs", "smart devices", "alexa", "google home", "homekit", "home assistant"],
+    line: "Lights, locks, sensors, and routines set up to work together.",
+    includes: [
+      "Devices connected in one app",
+      "Routines and schedules built around your day",
+      "A plain-English guide to what does what"
+    ]
   }
 ],
 
