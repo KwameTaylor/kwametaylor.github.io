@@ -75,7 +75,14 @@ var server = http.createServer(function (req, res) {
   fs.createReadStream(full).pipe(res);
 });
 
-server.listen(0, async function () {
+/* A short code for everything the pictures are drawn from: the cards' words, their layout, and the lists from
+   content.js. It is saved beside this script each time the pictures are drawn, and tests/check.js compares it,
+   so a picture that no longer matches the site (a new service, a renamed project) is caught. */
+var DRAWN = path.join(__dirname, "share.drawn");
+exports.code = function () { return require("crypto").createHash("sha1").update(CARDS.map(page).join("\n")).digest("hex").slice(0, 12); };
+exports.drawn = function () { try { return fs.readFileSync(DRAWN, "utf8").trim(); } catch (e) { return ""; } };
+
+if (require.main === module) server.listen(0, async function () {
   var base = "http://localhost:" + server.address().port, browser;
   try {
     browser = await require("playwright").chromium.launch();
@@ -98,6 +105,7 @@ server.listen(0, async function () {
       await tab.screenshot({ path: file, type: "jpeg", quality: 90 });
       console.log(CARDS[i].file + ".jpg  " + Math.round(fs.statSync(file).size / 1024) + " KB");
     }
+    fs.writeFileSync(DRAWN, exports.code() + "\n");
   } catch (e) { console.log("Could not draw the pictures: " + e.message); process.exitCode = 1; }
   if (browser) await browser.close();
   server.close();

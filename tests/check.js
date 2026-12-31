@@ -371,6 +371,11 @@ pages.forEach(function (p) {
       if (!fs.existsSync(full)) bad(name, lineOf(text, m.index), "This points to " + url + ", which is not in the repo.");
     });
   }
+  /* the link preview pictures: drawn from the site as it is now */
+  if (name === "index.html") {
+    var share = require("./share.js");
+    if (share.code() !== share.drawn()) bad(name, 0, "The link preview pictures were drawn from an older version of the site's words or lists. Run: node tests/share.js");
+  }
   /* the link preview picture: in the repo, and the size the tags say it is */
   var og = /<meta property="og:image" content="https:\/\/kwametaylor\.github\.io\/([^"]+)"/.exec(text);
   if (og) {

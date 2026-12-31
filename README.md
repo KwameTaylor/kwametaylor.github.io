@@ -27,6 +27,7 @@ Plain HTML, CSS, and JavaScript. There is no build step: edit a file, commit, pu
 | `.well-known/security.txt` | Tells anyone who finds a security problem to use the contact page. Its `Expires` date needs moving ahead about once a year; the checks say when. |
 | `tests/static.js` | Writes what comes from `content.js` into the pages as plain HTML: the services, projects, and design pieces, the portrait, the home page's lists and counts, and the About page's bookmarks. `tests/check.js --stamp` runs it. See "Search engines" below. |
 | `tests/share.js` | Draws the six link preview pictures. See "Link previews" below. |
+| `tests/share.drawn` | A short code for what the pictures were last drawn from. `tests/share.js` writes it; `tests/check.js` fails when the site has moved on. |
 | `tests/scores.js` | Scores five pages with Lighthouse. It only reports. See "Checks" below. |
 | `tests/links.js` | Asks every outside address the site links to whether it is still there. GitHub runs it once a week. See "Checks" below. |
 | `tests/htmlvalidate.json` | Settings for the HTML validator GitHub runs on every push. |
