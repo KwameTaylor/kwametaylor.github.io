@@ -101,8 +101,9 @@ kbd { font: inherit; border: 1px solid; padding: 0 4px; margin-right: 3px; }
 /* Taskbar on the home page: start menu, minimized windows, clock */
 body[data-page="home"] .foot { display: none; }
 body[data-page="home"] .desk { min-height: calc(100vh - 42px - 44px); margin-bottom: 44px; overflow: clip; }
-/* The taskbar is the home page's footer, a landmark, so screen readers can jump to it. Its toolbar sits inside and adds no box of its own. */
-.taskbar .tbin { display: contents; }
+/* The taskbar is the home page's footer, a landmark, so screen readers can jump to it. Its toolbar sits inside and lays the row out.
+   (Not display: contents, which has cost elements their role in some versions of Safari.) */
+.taskbar .tbin { flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; gap: 10px; }
 .taskbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 var(--gut); border-top: 1.5px solid var(--line); background: var(--win); color: var(--win-ink); --ink: var(--win-ink); --mute: var(--win-mute); }
 .start { position: relative; flex: none; }
 #startbtn { border: 0; background: var(--ink); color: var(--win); font: 600 16px/1 var(--serif); padding: 8px 14px; cursor: pointer; }
@@ -1164,7 +1165,11 @@ html:not(.js) .nojs { display: block; }
   body[data-page="about"] .sidecol { display: block; margin-top: 14px; }
   body[data-page="about"] .xp p, body[data-page="about"] .xp .did, body[data-page="about"] .plain li { max-width: none; }
   /* a job may run onto the next sheet between two of its results, so the sheets fill */
-  body[data-page="about"] .xp > li { break-inside: auto; }
+  /* A job is a grid on screen, and a grid that does not fit what is left of a sheet moves whole to the next one.
+     On paper it is plain blocks, with its dates floated to the right of its title, so it can run across sheets. */
+  body[data-page="about"] .xp > li { display: block; break-inside: auto; }
+  body[data-page="about"] .xp .when { float: right; margin-left: 16px; }
+  body[data-page="about"] .xp > li > span:not(.when) { display: block; }
   body[data-page="about"] .xp > li > b, body[data-page="about"] .xp > li > span, body[data-page="about"] .xp > li > p { break-after: avoid; }
   .page .cta { display: none; }
 

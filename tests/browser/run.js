@@ -1318,9 +1318,26 @@ check("print: a plain document on white, even from dark mode", async function (t
   /* About prints as one document the width of the sheet: the jobs are not squeezed beside an empty column, and no button prints */
   var doc = await s.page.evaluate(function () {
     var w = function (q) { return document.querySelector(q).getBoundingClientRect(); }, main = w("main"), job = w(".xp > li"), first = w(".win.doc .body > p"), pic = w(".photo img");
-    return { job: Math.round(job.width / main.width * 100), beside: pic.left >= first.right - 1 && pic.top < first.bottom, cta: getComputedStyle(document.querySelector(".page .cta")).display, breaks: getComputedStyle(document.querySelector(".xp > li")).breakInside };
+    var title = w(".xp > li > b"), when = w(".xp .when");
+    return { job: Math.round(job.width / main.width * 100), beside: pic.left >= first.right - 1 && pic.top < first.bottom, cta: getComputedStyle(document.querySelector(".page .cta")).display, breaks: getComputedStyle(document.querySelector(".xp > li")).breakInside,
+      flow: getComputedStyle(document.querySelector(".xp > li")).display, dates: when.left > title.right && Math.abs(when.top - title.top) < 16 && when.right > job.right - 4 };
   });
   t.ok(doc.job >= 95 && doc.beside && doc.cta === "none" && doc.breaks === "auto", "About should print its jobs across the full width, with the portrait beside the opening words and no button: " + JSON.stringify(doc));
+  /* A job that is a grid moves whole to the next sheet when it does not fit, which left most of the first A4 sheet empty */
+  t.ok(doc.flow === "block" && doc.dates, "a printed job should be plain blocks that can run across sheets, with its dates to the right of its title: " + JSON.stringify(doc));
+  if (ENGINE === "chromium") {
+    var sheets = async function (format) { return ((await s.page.pdf({ format: format })).toString("latin1").match(/\/Type\s*\/Page[^s]/g) || []).length; };
+    var letter = await sheets("Letter"), a4 = await sheets("A4");
+    t.ok(letter === 3 && a4 === 3, "About should print on three sheets, on Letter and on A4, and took " + letter + " and " + a4);
+  }
+  /* Design: the gallery in one column, its slider windows and hints left off, and no piece cut in two */
+  await s.go("design.html");
+  var dz = await s.page.evaluate(function () {
+    var d = function (q) { var e = document.querySelector(q); return e ? getComputedStyle(e).display : "missing"; }, tiles = [].slice.call(document.querySelectorAll("#gal .tile"));
+    return { specimen: d('.win[aria-label="Specimen"]'), tracking: d('.win[aria-label="Tracking"]'), tip: d(".st .tip"), tiles: tiles.length, shown: tiles.every(function (e) { return e.getClientRects().length > 0; }),
+      whole: tiles.every(function (e) { return getComputedStyle(e).breakInside === "avoid"; }), wide: document.documentElement.scrollWidth <= innerWidth + 1 };
+  });
+  t.ok(dz.specimen === "none" && dz.tracking === "none" && dz.tip === "none" && dz.tiles >= 8 && dz.shown && dz.whole && dz.wide, "Design should print every piece whole, without its slider windows or hints: " + JSON.stringify(dz));
   await s.go("projects.html");
   var beside = await s.page.evaluate(function () { var a = document.querySelector(".printall article:has(.ppic)"), p = a.querySelector(".ppic").getBoundingClientRect(), t = a.querySelector(".t").getBoundingClientRect(); return p.left >= t.right - 1 && p.top < t.bottom; });
   t.ok(beside, "a printed project should have its picture beside its words, not under them");
