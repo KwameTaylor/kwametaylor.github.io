@@ -30,6 +30,7 @@
    @property {string} [alt]        What the picture shows, for people who cannot see it. Needed with image.
    @property {string} [credit]     One line under the picture saying what it is and where it came from.
    @property {ProjectFigure} [fig] A drawn figure, shown when there is no picture. Every project needs an image or a fig.
+   @property {string[]} [stat]     One headline number and its unit, such as ["$60M+", "portfolio"]. The phone home screen shows the first four projects that have one.
    @property {string} [group]      The heading it sits under in the list: "Work", "Building now", or "Data science".
    @property {string} [status]     A short label such as "In progress".
    @property {string} [linkLabel]  The words on the link button.
@@ -261,24 +262,24 @@ var SITE = window.SITE = {
   projects: [
     /* The order here is the order on the page. The first one is what a visitor sees on arrival.
        Work projects are written from Kwame's resume. note is shown where a link would go. */
-    { name: "One million households", group: "Work", status: "GiveDirectly", year: "2021", stack: "Python, pandas",
+    { name: "One million households", stat: ["8M+", "records"], group: "Work", status: "GiveDirectly", year: "2021", stack: "Python, pandas",
       text: "GiveDirectly sent a cash transfer to its one millionth household in 2021. I stepped in after outside contractors could not deliver the dataset. I wrote the rule-based deduplication that isolated unique households across a 15-year, 8M+ record dataset with conflicting names, birthdates, locations, and currencies, and built the anonymized data model behind the public visualization. The visualization helped secure a $50M donation.",
       link: "https://www.givedirectly.org/1-million-households", image: "assets/img/projects/one-million-households.webp",
       alt: "A world map titled One Million Households Paid, with dots across the United States and Africa, a count of 1,071,261 households reached, and a line of households over time from 2016 to 2022.",
       credit: "The public visualization, published by GiveDirectly." },
-    { name: "Payment automation rollout", group: "Work", status: "GiveDirectly", stack: "Python, Apex, Salesforce API, AWS",
+    { name: "Payment automation rollout", stat: ["$60M+", "portfolio"], group: "Work", status: "GiveDirectly", stack: "Python, Apex, Salesforce API, AWS",
       text: "GiveDirectly's payments went from manual to automated while I was there. I was the technical bridge between the programs in 8 countries and the engineering team as it grew from its first hire. I co-owned the auto-pay roadmap with the engineers, wrote Python and Apex automations (some connected through the Salesforce API) that they integrated into AWS, configured programs to run on the new payment system, and built its QC and QA processes. The change helped programs reach more recipients faster.",
       link: "", note: "Internal work, so there is nothing public to link.", image: "",
       fig: { kind: "stats", items: [{ value: "8", label: "countries with programs moved onto automated payments" }, { value: "$60M+", label: "cash transfer portfolio" }, { value: "$300K to $500K", label: "sent in each mobile-money payment cycle" }] } },
-    { name: "USAID Morocco compliance recovery", group: "Work", status: "GiveDirectly", stack: "Salesforce, dashboards, root cause analysis",
+    { name: "USAID Morocco compliance recovery", stat: ["$12M", "program"], group: "Work", status: "GiveDirectly", stack: "Salesforce, dashboards, root cause analysis",
       text: "Manual records kept in parallel conflicted with Salesforce and put a $12M USAID drought relief program in Morocco out of compliance. I ran a root cause analysis with input from every role on the project and presented solutions to leadership and USAID. Then I led the fixes: reconciling the records, moving spreadsheet-only tracking into Salesforce, building pipeline and QC dashboards that flag data problems on a schedule, and getting the field team trained in French and Arabic. The program met USAID's funding conditions for its next two phases.",
       link: "", note: "Internal work, so there is nothing public to link.", image: "",
       fig: { kind: "stats", items: [{ value: "$12M", label: "USAID drought relief program brought back into compliance" }, { value: "2", label: "funding phases whose conditions the program went on to meet" }] } },
-    { name: "AI prompt library", group: "Work", status: "NLACRC", stack: "Claude Projects, prompt engineering",
+    { name: "AI prompt library", stat: ["~85%", "less time"], group: "Work", status: "NLACRC", stack: "Claude Projects, prompt engineering",
       text: "A reusable prompt library, built in a Claude Project, that turns workgroup transcripts and notes into change management deliverables: project charters, session plans, recap emails, SOPs, and training materials. I modeled it on past initiatives' deliverables and on house style rules drawn from their revision history, ingested hundreds of initiative files, and produced 12 tested prompts. A blind test of the charter prompt on a live initiative surfaced 3 input gaps and led to 6 prompt fixes. The library cut the time to produce a project's materials by about 85%: a week's work in under a day.",
       link: "", note: "Internal work, so there is nothing public to link.", image: "",
       fig: { kind: "stats", items: [{ value: "~85%", label: "less time to produce a project's materials" }, { value: "12", label: "tested prompts" }, { value: "6", label: "prompt fixes from one blind test on a live initiative" }] } },
-    { name: "Case transfer smart form", group: "Work", status: "NLACRC", stack: "Smart forms, data validation",
+    { name: "Case transfer smart form", stat: ["13 to 8", "days"], group: "Work", status: "NLACRC", stack: "Smart forms, data validation",
       text: "Transferring a case between offices took a median of 13 business days. I proposed, designed, coded, tested, and shipped a combined smart form and data validation checklist, working around the document management platform's macro constraints. Median transfer time fell to 8 business days, which improved service continuity for the people whose cases were moving.",
       link: "", note: "Internal work, so there is nothing public to link.", image: "",
       fig: { kind: "change", label: "Median time to transfer a case between offices", unit: "business days", before: 13, after: 8 } },

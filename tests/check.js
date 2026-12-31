@@ -255,6 +255,7 @@ if (S) {
     /* Every project shows something: a real picture with words for people who cannot see it, or a drawn figure */
     if (p.image && !str(p.alt)) bad(C, 0, who + ": has an image, so it needs alt, a sentence on what the picture shows.");
     if (!p.image && !p.fig) bad(C, 0, who + ": needs an image or a fig, so the page never shows an empty box.");
+    if (p.stat !== undefined && !(Array.isArray(p.stat) && p.stat.length === 2 && p.stat.every(function (x) { return typeof x === "string" && x && x.length <= 12; }))) bad(C, 0, who + ": stat should be a number and its unit, each 12 characters or fewer, such as [\"$60M+\", \"portfolio\"].");
     if (p.group !== undefined && ["Work", "Building now", "Data science"].indexOf(p.group) === -1) bad(C, 0, who + ": group should be Work, Building now, or Data science.");
     var f = p.fig;
     if (f) {

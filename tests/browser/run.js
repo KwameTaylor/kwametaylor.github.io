@@ -41,6 +41,10 @@ var SIZES = {
   computer: { viewport: { width: 1280, height: 800 } },
   phone: Object.assign({}, pw.devices["iPhone 13"], { deviceScaleFactor: 1 }),
   "small phone": { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true },
+  /* What a browser leaves of the screen once its own bars are drawn: an iPhone 14 in Safari, a large iPhone, and a tall phone or an app's own browser */
+  "phone with bars": { viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true },
+  "large phone": { viewport: { width: 430, height: 739 }, isMobile: true, hasTouch: true },
+  "tall phone": { viewport: { width: 412, height: 830 }, isMobile: true, hasTouch: true },
   tablet: { viewport: { width: 820, height: 1180 }, isMobile: true, hasTouch: true },
   sideways: { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }
 };
@@ -406,7 +410,7 @@ check("phone: the closed menu, the notifications, and the keyboard keys are soun
   await s.page.keyboard.press("Escape"); await s.page.waitForTimeout(300);
   t.ok(await s.page.evaluate(function () { return document.querySelector("#msheet").inert; }), "closing the menu should put it out of reach again");
   await s.go("index.html"); await s.page.waitForTimeout(700);
-  t.ok(await s.page.evaluate(function () { return document.querySelectorAll(".phome h2").length === 2 && document.querySelectorAll(".phome h3").length === 0; }), "the home screen widgets should be second-level headings");
+  t.ok(await s.page.evaluate(function () { return [].filter.call(document.querySelectorAll(".phome h2"), function (h) { return h.getBoundingClientRect().height > 0; }).length === 2 && document.querySelectorAll(".phome h3").length === 0; }), "the home screen should show two widgets, each under a second-level heading");
   await toy(s.page, "Terminal");
   var keys = await s.page.evaluate(function () { return [].map.call(document.querySelectorAll(".osk button.fn"), function (b) { var face = b.textContent.trim().toLowerCase(), name = (b.getAttribute("aria-label") || "").toLowerCase(); return /^[a-z0-9]+$/.test(face) && name.indexOf(face) !== 0 ? face + " is named " + name : ""; }).filter(Boolean); });
   t.ok(!keys.length, "a key's name should start with what is printed on it: " + keys.join("; "));
@@ -771,6 +775,28 @@ check("the portrait loads as a small copy, not the original", async function (t)
 });
 
 /* ---------- Phone ---------- */
+check("phone: a taller home screen shows projects with their numbers, and a short one keeps the row of names", async function (t) {
+  var look = function (page) { return page.evaluate(function () {
+    var seen = function (e) { return !!e && e.getBoundingClientRect().height > 0; };
+    var cells = [].filter.call(document.querySelectorAll(".w-pst a.ps"), seen);
+    var dock = document.querySelector(".phdock"), icons = [].map.call(document.querySelectorAll(".phome > .ic"), function (e) { return e.getBoundingClientRect().bottom; });
+    return { names: seen(document.querySelector(".w-proj")), cells: cells.map(function (c) { return c.innerText.replace(/\s+/g, " ").trim(); }), small: cells.filter(function (c) { return c.getBoundingClientRect().height < 44; }).length,
+      clear: !!dock && Math.max.apply(null, icons) + 12 <= dock.getBoundingClientRect().top, over: document.documentElement.scrollHeight - innerHeight };
+  }); };
+  var a = await open("phone with bars"); await a.go("index.html"); var short = await look(a.page);
+  t.ok(short.names && short.cells.length === 0 && short.over <= 10, "at 390 by 664 the home screen should keep its row of project names and still fit: " + JSON.stringify(short));
+  await a.close();
+  var b = await open("large phone"); await b.go("index.html"); var mid = await look(b.page);
+  t.ok(!mid.names && mid.cells.length === 2 && mid.clear && mid.over === 0 && mid.small === 0, "at 430 by 739 it should show two projects with numbers, clear of the dock, with nothing to scroll: " + JSON.stringify(mid));
+  await b.close();
+  var c = await open("tall phone"); await c.go("index.html"); var tall = await look(c.page);
+  t.ok(!tall.names && tall.cells.length === 4 && tall.clear && tall.over === 0 && /^8M\+ records One million households$/.test(tall.cells[0]) && /^\$60M\+ portfolio Payment automation rollout$/.test(tall.cells[1]), "at 412 by 830 it should show four projects, each with its number, clear of the dock: " + JSON.stringify(tall));
+  await c.page.locator(".w-pst a.ps").nth(1).tap(); await c.page.waitForTimeout(700);
+  t.ok(/projects\.html#payment-automation-rollout$/.test(c.page.url()) && (await c.page.locator("#pname").innerText()) === "Payment automation rollout", "a number should open its project: " + c.page.url());
+  t.ok(!c.errors.length, c.errors.join("; "));
+  await c.close();
+});
+
 check("phone: lock screen", async function (t) {
   var s = await open("phone", { locked: true }); await s.go("index.html");
   var locked = function () { return s.page.evaluate(function () { return document.body.classList.contains("locked"); }); };

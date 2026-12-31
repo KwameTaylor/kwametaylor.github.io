@@ -937,6 +937,11 @@
     home.innerHTML =
       '<div class="wdg w-svc"><h2><span>Services</span><a href="services.html">All ' + SV.length + " →︎</a></h2>" + homeSvc.map(function (s) { return '<a class="s" href="services.html#' + slug(s.name) + '">' + esc(s.name) + "</a>"; }).join("") + "</div>" +
       '<a class="wdg w-proj" href="projects.html"><h2><span>Projects</span><span>All ' + P.length + " →︎</span></h2><p>" + P.slice(0, 2).map(function (p) { return "<span>" + esc(p.name) + "</span>"; }).join("") + (P.length > 2 ? "<em>+ " + (P.length - 2) + " more</em>" : "") + "</p></a>" +
+      /* The same widget for a taller phone, which has room to spare: the first four projects that have a headline number.
+         site.css shows one widget or the other by the screen's height. */
+      '<div class="wdg w-pst"><h2><span>Projects</span><a href="projects.html">All ' + P.length + " →︎</a></h2>" + P.filter(function (p) { return p.stat; }).slice(0, 4).map(function (p) {
+        return '<a class="ps" href="projects.html#' + slug(p.name) + '"><b>' + esc(p.stat[0]) + "</b> <small>" + esc(p.stat[1]) + "</small><span>" + esc(p.name) + "</span></a>";
+      }).join("") + "</div>" +
       '<span class="plabel"><span>Extras</span><button type="button" id="allapps">All apps →︎</button></span>';
     var TOYS = [["Terminal", "i-term", "&gt;_"], ["Business card", "i-card", '<picture><source srcset="assets/img/card/front-icon.webp" type="image/webp"><img src="assets/img/card/front.png" width="852" height="480" alt=""></picture>'], ["Swatches", "i-sw", ""], ["Save file", "i-svg", '<svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h15l3 3v15H5z"/><path d="M9 5v6h9V5"/><rect x="8.5" y="15" width="11" height="8"/></svg>']];
     TOYS.forEach(function (t) {
