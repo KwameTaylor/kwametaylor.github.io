@@ -439,7 +439,9 @@ check("phone: unlocking earns a badge, and Achievements opens from All apps", as
   var s = await open("phone", { locked: true }); await s.go("index.html"); await s.page.waitForTimeout(600);
   await s.page.evaluate(function () { document.querySelector("#lkdark").click(); }); await s.page.waitForTimeout(300);
   t.ok(await s.page.locator(".toast").count() === 0, "a badge earned on the lock screen should not cover the clock with a notice");
-  await s.page.evaluate(function () { document.querySelector("#lkopen").click(); }); await s.page.waitForTimeout(1500);
+  await s.page.evaluate(function () { document.querySelector("#lkopen").click(); }); await s.page.waitForTimeout(2500);
+  t.ok(await s.page.locator(".phnote").count() === 0 && await s.page.locator(".toast").count() === 0, "for the first seconds after unlocking, nothing should cover the name");
+  await s.page.waitForSelector(".phnote", { timeout: 8000 });
   t.ok(await s.page.locator(".phnote").count() === 1 && await s.page.locator(".toast").count() === 0, "after the first unlock the note about computers should have the top of the screen to itself");
   await s.page.locator('.phnote button[data-n="ok"]').tap(); await s.page.waitForTimeout(600);
   var note = await s.page.locator(".toasts").innerText();
@@ -1184,6 +1186,32 @@ check("services: a service names the project that shows the same work, and the l
   var name = await s.page.evaluate(function () { return document.querySelector("#automation-tools-and-workflows .proof a").textContent; });
   await s.page.click("#automation-tools-and-workflows .proof a"); await s.page.waitForTimeout(900);
   t.ok((await s.page.locator("#pname").innerText()) === name, "the link should open that project: " + name + ", at " + s.page.url());
+  await s.close();
+});
+
+check("contact: on a phone the message bubble grows with the message, and a service is acknowledged on a computer", async function (t) {
+  var s = await open("phone"); await s.go("contact.html"); await s.page.waitForTimeout(700);
+  var h0 = await s.page.evaluate(function () { return document.querySelector("#message").offsetHeight; });
+  await s.page.fill("#message", "We re-key orders from a Google Sheet into our invoicing tool every Friday. It takes about four hours. Could this be automated? We would like it running by March. There are about two hundred orders a week, and three of us share the work between us.");
+  await s.page.waitForTimeout(300);
+  var g = await s.page.evaluate(function () { var m = document.querySelector("#message"); return { h: m.offsetHeight, inner: m.clientHeight, need: m.scrollHeight, wide: document.documentElement.scrollWidth > innerWidth }; });
+  t.ok(g.h > h0 && g.need <= g.inner + 1 && !g.wide, "a long message should make the bubble taller until all of it shows: " + JSON.stringify([h0, g]));
+  await s.page.fill("#message", "Hi"); await s.page.waitForTimeout(300);
+  t.ok((await s.page.evaluate(function () { return document.querySelector("#message").offsetHeight; })) === h0, "a short message should bring the bubble back to its first height");
+  await s.close();
+  var c = await open("computer"); await c.go("contact.html?about=" + encodeURIComponent("Automation tools and workflows")); await c.page.waitForTimeout(700);
+  var f = await c.page.evaluate(function () { return { subject: document.querySelector("#subject").value, hint: document.querySelector("#message").placeholder }; });
+  t.ok(f.subject === "Automation tools and workflows" && /what you have now/.test(f.hint), "arriving from a service on a computer should fill the subject and say what would help: " + JSON.stringify(f));
+  await c.close();
+});
+
+check("projects: changing the address to another project shows it without a reload", async function (t) {
+  var s = await open("computer"); await s.go("projects.html#one-million-households"); await s.page.waitForTimeout(800);
+  await s.page.evaluate(function () { location.hash = "#usaid-morocco-compliance-recovery"; }); await s.page.waitForTimeout(600);
+  t.ok((await s.page.locator("#pname").innerText()) === "USAID Morocco compliance recovery", "the project named in the address should be the one on show: " + await s.page.locator("#pname").innerText());
+  await s.page.goBack(); await s.page.waitForTimeout(600);
+  t.ok((await s.page.locator("#pname").innerText()) === "One million households", "Back should return to the project before it");
+  t.ok(!s.errors.length, s.errors.join("; "));
   await s.close();
 });
 

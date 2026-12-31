@@ -1063,10 +1063,11 @@
       if (document.body.classList.contains("locked")) award("phone");
       lk.style.transform = ""; document.body.classList.remove("locked"); tint();
       lk.setAttribute("aria-hidden", "true"); lk.inert = true; behind(false);
-      /* the first unlock is followed by the note about computers; a notice earned while locked comes after it */
+      /* the first unlock is followed by the note about computers; a notice earned while locked comes after it.
+         The note waits six seconds: it covers the name, and a first visitor should read the name first. */
       var noteDue = false; try { noteDue = phone.matches && sessionStorage.getItem("deskNote") !== "1"; } catch (e) {}
       if (!noteDue) releaseToasts();
-      setTimeout(deskNote, reduce ? 300 : 1100);
+      setTimeout(deskNote, 6000);
     };
     if (phone.matches && !unlocked) { document.body.classList.add("locked"); tint(); behind(true); }
     else { lk.setAttribute("aria-hidden", "true"); lk.inert = true; }
@@ -2071,8 +2072,10 @@
       var name = $("#pname"); name.tabIndex = -1; name.focus({ preventScroll: true });
       var top = $(".panes").getBoundingClientRect().top + window.pageYOffset - 56; window.scrollTo(0, Math.max(0, top));
     });
-    var pat = P.findIndex(function (p) { return "#" + slug(p.name) === location.hash; });
-    pl.go(pat > -1 ? pat : 0);
+    var fromHash = function () { for (var k = 0; k < P.length; k++) if ("#" + slug(P[k].name) === location.hash) return k; return -1; };
+    pl.go(fromHash() > -1 ? fromHash() : 0);
+    /* A link to another project followed while this page is open (the address changes, the page does not reload) */
+    addEventListener("hashchange", function () { var k = fromHash(); if (k > -1 && k !== pl.cur()) pl.go(k); });
   }
 
   /* Design work */
@@ -2237,8 +2240,13 @@
     /* write kwame <words> in the terminal opens this page with those words already in the message */
     var preset = new URLSearchParams(location.search).get("msg");
     if (preset) $("#message").value = preset.slice(0, 1000);
+    /* Phone: the message bubble grows with what is typed, so the first line never scrolls out of it */
+    var msgBox = $("#message"), grow = function () { msgBox.style.height = ""; if (phone.matches) msgBox.style.height = msgBox.scrollHeight + "px"; };
+    msgBox.addEventListener("input", grow); addEventListener("resize", grow); grow();
     /* Phone: the form reads as a message thread. Kwame's side opens it; the visitor's reply is the form. */
     var svcAsked = about && (S.services || []).filter(function (s) { return s.name === about; })[0];
+    /* On a computer there is no thread, so the message box itself says what would help */
+    if (svcAsked) msgBox.placeholder = "A few details about what you have now will help me answer.";
     $("h1", form).insertAdjacentHTML("afterend", '<div class="thread" aria-hidden="true"><div class="who">' +
       (S.portrait ? portraitTag("44px", 'alt=""') : "<i>K</i>") + "<span><b>Kwame V. Taylor</b><small>Replies by email</small></span></div>" +
       '<p class="bub">Hi, I\'m Kwame. Tell me what you\'re working on, or just say hello.</p>' +
