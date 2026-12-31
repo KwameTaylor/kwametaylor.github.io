@@ -913,6 +913,24 @@ check("forced colors: what is current keeps a highlight that can be read", async
   await d.close();
 });
 
+check("words: a phone is sent back to its home screen and told to tap, with or without scripts", async function (t) {
+  /* Both wordings are in the page and the layout shows one, so the words never change as the script runs */
+  for (var size of ["computer", "phone"]) for (var noScript of [false, true]) {
+    var s = await open(size, { noScript: noScript }), want = size === "phone" ? "Back to the home screen" : "Back to the desktop", who = size + (noScript ? " without scripts" : "");
+    for (var pg of ["thanks.html", "404.html", "offline.html"]) {
+      await s.go(pg);
+      var link = (await s.page.locator("a.cta").first().innerText()).replace(/\s+/g, " ");
+      t.ok(link.indexOf(want) === 0 && !/desktophome|home screendesktop/.test(link), who + ", " + pg + ": the link should read \"" + want + "\" and read: " + link);
+    }
+    if (!noScript) {
+      await s.go("services.html");
+      var hint = (await s.page.locator('.win[aria-label="Card preview"] .st .tip').innerText()).trim();
+      t.ok(hint === (size === "phone" ? "Tap to flip" : "Click to flip"), who + ": the card's hint should fit the device, and read: " + hint);
+    }
+    await s.close();
+  }
+});
+
 check("home: the taskbar is a landmark a screen reader can jump to", async function (t) {
   /* Everything on a page should sit inside a landmark. The taskbar is the home page's footer, with its toolbar inside. */
   var s = await open("computer"); await s.go("index.html");

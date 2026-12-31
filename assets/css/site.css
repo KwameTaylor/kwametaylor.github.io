@@ -1199,6 +1199,11 @@ html:not(.js) .nojs { display: block; }
 }
 
 /* ===================== Forced colors ===================== */
+/* Words that differ by device: on a phone nobody clicks, and there is no desktop to go back to.
+   Both wordings are in the page, and the layout shows one, so the words never change as the script runs. */
+.on-ph { display: none; }
+@media (max-width: 700px) { .on-pc { display: none; } .on-ph { display: inline; } }
+
 /* A contrast theme (Windows) replaces every background, so "this one is current" or "this one is on", which the site shows
    with its accent color, would vanish. These states take the system's own highlight colors there. Nothing else changes.
    The colors are marked important because hover rules elsewhere are more specific than these. */

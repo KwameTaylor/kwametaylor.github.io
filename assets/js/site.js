@@ -286,11 +286,6 @@
     addEventListener("keydown", function (e) { if (e.key === "Escape" && sh.classList.contains("on")) { setSheet(false); mb.focus(); } });
   }
 
-  /* Phones: nobody clicks, and there is no desktop to go back to */
-  if (phone.matches) {
-    $$(".st span").forEach(function (el) { if (el.textContent === "Click to flip") el.textContent = "Tap to flip"; });
-    $$('a.cta[href$="index.html"]').forEach(function (a) { a.innerHTML = a.innerHTML.replace("Back to the desktop", "Back to the home screen"); });
-  }
 
   /* ===== Phones: the dock. Four pages on the home screen; on every other page it also has Home. ===== */
   var ico = function (d) { return '<svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">' + d + "</svg>"; };
