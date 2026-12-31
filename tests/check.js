@@ -244,6 +244,8 @@ if (S) {
     }
   });
   list("homeServices").forEach(function (n) { looked(); if (!names[n]) bad(C, 0, "homeServices: \"" + n + "\" does not match the name of any service."); });
+  var pnames = {}; list("projects").forEach(function (p) { if (p && p.name) pnames[p.name] = 1; });
+  list("homeProjects").forEach(function (n) { looked(); if (!pnames[n]) bad(C, 0, "homeProjects: \"" + n + "\" does not match the name of any project."); });
   list("projects").forEach(function (p, i) {
     looked();
     var who = "projects, item " + (i + 1) + (p && p.name ? " (" + p.name + ")" : "");

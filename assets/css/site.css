@@ -255,6 +255,10 @@ input[type="range"] { width: 100%; accent-color: var(--ink); margin: 0; }
 .term input { flex: 1; background: none; border: 0; color: var(--sel); min-width: 0; padding: 0; outline: 0; }
 .term label { color: #9b9890; }
 .hello { display: block; padding: 14px 20px; background: var(--sel); color: var(--on-sel); font: italic 400 clamp(30px, 3.4vw, 56px)/1 var(--serif); letter-spacing: -.02em; }
+/* On a short screen Message is a small window between the portrait and Services, and Projects shows three rows */
+.desk .win.slim .hello { padding: 12px; font-size: var(--hf, 24px); white-space: nowrap; }
+.desk .win.short .svc li:nth-child(n+4) { display: none; }
+.desk .win.away { display: none; }
 .hello b { display: inline-block; font-weight: 400; transition: transform .25s; }
 .hello:hover b, .hello:focus-visible b { transform: translateX(.3em); }
 

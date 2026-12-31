@@ -996,6 +996,43 @@ check("home: the name and the line under it stand alone", async function (t) {
   await s.close();
 });
 
+check("computer: the Projects window sits under the name at every screen height, and Message is never under it or over it", async function (t) {
+  /* Kwame's yes, December 31, 2026, to a picture of this window. The picture was drawn at 1280 by 800; a laptop's browser window is shorter, so the two windows share the room they are given */
+  var s = await open("computer");
+  var sizes = [[1280, 800, "stack"], [1920, 1080, "stack"], [1440, 790, "small"], [1366, 657, "small"], [1100, 620, "alone"]];
+  for (var i = 0; i < sizes.length; i++) {
+    await s.page.setViewportSize({ width: sizes[i][0], height: sizes[i][1] }); await s.go("index.html"); await s.page.waitForTimeout(900);
+    var f = await s.page.evaluate(function () {
+      var box = function (e) { if (!e || !e.getClientRects().length) return null; var r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; };
+      var q = function (n) { return document.querySelector('.desk .win[aria-label="' + n + '"]'); }, P = q("Projects"), M = q("Message");
+      var over = function (a, b) { return !!a && !!b && Math.min(a.r, b.r) - Math.max(a.l, b.l) > 1 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 1; };
+      var p = box(P), m = box(M), lead = document.querySelector(".hero .lead").getBoundingClientRect(), bar = document.querySelector(".taskbar").getBoundingClientRect();
+      var others = ["Portrait", "Services", "Kwame V. Taylor / Site", "Terminal"].map(function (n) { return [n, box(q(n))]; });
+      return { p: p, m: m, lead: lead.bottom, bar: bar.top, hit: over(p, m), hits: others.filter(function (o) { return over(p, o[1]) || over(m, o[1]); }).map(function (o) { return o[0]; }),
+        rows: [].filter.call(P.querySelectorAll("li"), function (li) { return li.getClientRects().length; }).map(function (li) { return li.innerText.trim() + " > " + li.querySelector("a").getAttribute("href"); }),
+        more: P.querySelector(".more").getAttribute("href"), hello: M.querySelector(".hello").scrollWidth <= M.querySelector(".hello").clientWidth + 1, scroll: document.documentElement.scrollHeight > innerHeight + 1 };
+    });
+    var at = sizes[i][0] + " by " + sizes[i][1] + ": ", kind = sizes[i][2];
+    t.ok(!f.hit && !f.hits.length && !f.scroll, at + "Projects and Message should overlap neither each other nor another window, and the page should not scroll: " + JSON.stringify([f.hit, f.hits, f.scroll]));
+    t.ok(f.m && f.m.b <= f.bar && f.hello, at + "Message should be on show above the taskbar with its words whole: " + JSON.stringify(f.m));
+    if (kind === "alone") { t.ok(!f.p, at + "with no room for it, the Projects window should be put away"); continue; }
+    t.ok(f.p && f.p.t >= f.lead && f.p.b <= f.bar, at + "Projects should sit below the line under the name and above the taskbar: " + JSON.stringify([f.p, f.lead, f.bar]));
+    t.ok(f.rows.length === (sizes[i][1] < 700 ? 3 : 4) && f.rows.every(function (r) { return /^.+ > projects\.html#[a-z0-9-]+$/.test(r); }) && f.more === "projects.html", at + "its rows should be projects linking to their place on the Projects page, with all of them one row below: " + JSON.stringify(f.rows));
+    t.ok(kind === "stack" ? f.m.t >= f.p.b && Math.abs(f.m.l - f.p.l) < 2 : f.m.b < f.p.t, at + (kind === "stack" ? "Message should sit under Projects, in line with it" : "Message should be the small window up beside the portrait") + ": " + JSON.stringify([f.p, f.m]));
+  }
+  /* The rows are real projects, and a window the visitor minimizes gives the column back */
+  await s.page.setViewportSize({ width: 1440, height: 790 }); await s.go("index.html"); await s.page.waitForTimeout(900);
+  var names = await s.page.evaluate(function () { return [].map.call(document.querySelectorAll("#hproj a"), function (a) { return a.textContent; }); });
+  await s.go("projects.html#" + (await s.page.evaluate(function () { return document.querySelector("#hproj a").getAttribute("href").split("#")[1]; }))); await s.page.waitForTimeout(900);
+  t.ok((await s.page.evaluate(function () { var n = document.querySelector("#pname"); return n ? n.textContent.trim() : ""; })) === names[0], "the first row should open that project on the Projects page: " + names[0]);
+  await s.go("index.html"); await s.page.waitForTimeout(900);
+  await s.page.click('.desk .win[aria-label="Projects"] .x'); await s.page.waitForTimeout(300);
+  var back = await s.page.evaluate(function () { var M = document.querySelector('.desk .win[aria-label="Message"]'), l = document.querySelector(".hero .lead").getBoundingClientRect(); return { slim: M.classList.contains("slim"), under: M.getBoundingClientRect().top > l.bottom, tab: !!document.querySelector('#dock button[aria-label="Restore Projects"]') }; });
+  t.ok(back.tab && !back.slim && back.under, "with Projects minimized, Message should return to the column under the name at full size: " + JSON.stringify(back));
+  t.ok(!s.errors.length, "no script errors: " + s.errors.join("; "));
+  await s.close();
+});
+
 check("computer: the home page's Design work window shows small pictures of real pieces", async function (t) {
   var s = await open("computer"); await s.go("index.html");
   await s.page.locator(".taskbar button", { hasText: "Design work" }).first().click(); await s.page.waitForTimeout(900);

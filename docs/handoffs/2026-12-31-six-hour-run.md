@@ -3,7 +3,7 @@
 ## Where things stand
 
 - Branch `claude/festive-archimedes-hr152e`. The last commit before this note's final edit is `22b2ff5`. 157 commits ahead of `main` with this note; 54 are from this run (after `bbf18bc`). No pull request: Kwame opens it.
-- `node tests/check.js`, `node tests/terminal/run.js` (759 pass), and `node tests/browser/run.js` (63 checks) pass. GitHub's "Check the site" is green, and its two report-only jobs (`safari`, `markup`) pass too.
+- `node tests/check.js`, `node tests/terminal/run.js` (759 pass), and `node tests/browser/run.js` (63 checks then; 64 now) pass. GitHub's "Check the site" is green, and its two report-only jobs (`safari`, `markup`) pass too.
 - Lighthouse on a slow phone: speed 99 to 100, and 100 for accessibility, best practices, and search on all five pages scored.
 
 ## Done this session
@@ -53,7 +53,7 @@ Drafted from the resume and the site. Each is on the branch and none is confirme
 ## Open items and next steps
 
 1. The gallery holds one piece of work. More pieces, chosen by Kwame, would do the most to show Kwame can design.
-2. The computer home page shows services and nothing from the program work. Kwame was sent a picture of one option, a Projects window under the name listing four work projects. It is not built. Build it only on Kwame's yes.
+2. The computer home page shows services and nothing from the program work. Kwame was sent a picture of one option, a Projects window under the name listing four work projects. Kwame said yes after this run and it is built: see the next handoff.
 3. A real iPhone, an Android phone, VoiceOver, and TalkBack are untested. WebKit on Linux is close to Safari and is not Safari.
 4. Whether Google and Bing have indexed the pages is unknown. Search Console needs Kwame's account.
 5. The terminal has 25 questions it cannot answer (`tests/terminal/questions.txt`, "gap"); most need Kwame's own words: travel, references, work authorization, pronouns.

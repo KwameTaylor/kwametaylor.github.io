@@ -221,6 +221,7 @@ December 17, 2026:
 
 December 31, 2026:
 
+- A Projects window on the computer home page, under the name: four work projects by name, each a link to its place on the Projects page, and a row to all of them. Kwame said yes to a picture of it. Before, the first screen named services and nothing from the program work. Which four is set in `homeProjects`. The Message window sits under it on a tall screen and becomes a small window beside the portrait on a laptop, where the room under the name holds one window.
 - The About page prints, or saves as a PDF, as one document the width of the sheet: three sheets in place of five (on Letter and on A4), the portrait beside the opening words, no button. It had printed its jobs in a narrow column beside an empty one.
 - An HTML validator reads every page on every push, and once a week GitHub asks every outside link whether it is still there (`tests/links.js`). Both found nothing wrong on the day they were added: nine pages valid, eleven links alive. (A dead link to the Queue Tip app had been found by hand earlier the same day, which is why.)
 - Tried and taken out the same day, at Kwame's word: a row of three project numbers under the name on the computer home page. Kwame found it too busy. The name and the one line under it stay as they are, and a browser check holds that. How the home page shows the program work is Kwame's call.

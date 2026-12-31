@@ -171,6 +171,12 @@
     return pick.length ? pick.slice(0, 4) : all.slice(0, 4);
   })();
 
+  /* The projects picked for the home page's Projects window, falling back to the first four */
+  var homeProj = (function () {
+    var all = S.projects || [], pick = (S.homeProjects || []).map(function (n) { return all.filter(function (p) { return p.name === n; })[0]; }).filter(Boolean);
+    return pick.length ? pick.slice(0, 4) : all.slice(0, 4);
+  })();
+
   /* Small widgets, on whichever page they appear */
   /* Business card: the front, then a different figure from the back on each flip */
   var figs = {};
@@ -442,6 +448,10 @@
     var svc = $("#svc");
     if (svc && S.services) svc.innerHTML = homeSvc.map(function (s) {
       return '<li><a href="services.html#' + slug(s.name) + '">' + esc(s.name) + "</a></li>";
+    }).join("");
+    var hproj = $("#hproj");
+    if (hproj && S.projects) hproj.innerHTML = homeProj.map(function (p) {
+      return '<li><a href="projects.html#' + slug(p.name) + '">' + esc(p.name) + "</a></li>";
     }).join("");
     if (S.projects) $("#pcount").textContent = S.projects.length + " items";
 
@@ -734,14 +744,43 @@
     /* Windows: drag by the title bar, minimize to the dock, restore from it */
     var z = 10, dock = $("#dock"), desk = $(".desk");
     /* Keep a window's bottom edge inside the desktop so the page never scrolls on a laptop screen. */
+    var placed = [];
     var fit = function (w) {
-      if (stacked() || w.classList.contains("min") || w.hasAttribute("data-moved")) return;
+      if (stacked() || w.classList.contains("min") || w.hasAttribute("data-moved") || placed.indexOf(w) > -1) return;
       w.style.top = "";
       var bar = $(".taskbar"), limit = bar ? bar.getBoundingClientRect().top : innerHeight;
       var room = limit - desk.getBoundingClientRect().top - 28;
       if (w.offsetTop + w.offsetHeight > room) w.style.top = Math.max(8, room - w.offsetHeight) + "px";
     };
-    var fitAll = function () { $$(".desk .win").forEach(fit); };
+    /* The column under the name: Projects, then Message. On a tall screen they stack. Where both will not fit,
+       Projects keeps the column and Message becomes a small window between the portrait and Services.
+       Where even Projects will not fit, it shows three rows. A window the visitor has moved or minimized is left alone. */
+    var win = function (n) { return $('.desk .win[aria-label="' + n + '"]'); };
+    var colP = win("Projects"), colM = win("Message");
+    var column = function () {
+      placed = [];
+      if (!colP || !colM) return;
+      var free = function (w) { return w && !w.classList.contains("min") && !w.hasAttribute("data-moved"); };
+      [colP, colM].forEach(function (w) { if (!w.hasAttribute("data-moved")) { w.style.top = ""; w.style.left = ""; w.style.width = ""; } });
+      colP.classList.remove("short", "away"); colM.classList.remove("slim");
+      if (stacked() || !free(colP) || !free(colM)) return;
+      var dt = desk.getBoundingClientRect().top, bar = $(".taskbar"), room = (bar ? bar.getBoundingClientRect().top : innerHeight) - dt - 28;
+      var from = $(".hero .lead").getBoundingClientRect().bottom - dt + 14;
+      var pt = Math.max(colP.offsetTop, from), mt = Math.max(colM.offsetTop, pt + colP.offsetHeight + 12);
+      if (mt + colM.offsetHeight > room) { mt = room - colM.offsetHeight; pt = Math.min(pt, mt - 12 - colP.offsetHeight); }
+      if (pt >= from) { colP.style.top = pt + "px"; colM.style.top = mt + "px"; placed = [colP, colM]; return; }
+      var po = win("Portrait"), sv = win("Services"), left = free(po) && free(sv) ? po.offsetLeft + po.offsetWidth + 14 : 0, width = left ? sv.offsetLeft - 14 - left : 0;
+      if (width >= 130) { colM.classList.add("slim"); colM.style.left = left + "px"; colM.style.width = width + "px"; colM.style.setProperty("--hf", Math.min(34, Math.floor((width - 34) / 4.7)) + "px"); colM.style.top = sv.offsetTop + "px"; placed.push(colM); }
+      else {
+        /* No room for the small Message either: it keeps the foot of the column, over three rows of Projects if they fit, alone if not */
+        colP.classList.add("short"); mt = room - colM.offsetHeight; colM.style.top = mt + "px"; placed.push(colM);
+        if (mt - 12 - colP.offsetHeight < from - 8) { colP.classList.add("away"); return; }
+        colP.style.top = (mt - 12 - colP.offsetHeight) + "px"; placed.push(colP); return;
+      }
+      if (colP.offsetHeight > room - from + 8) colP.classList.add("short");
+      colP.style.top = Math.max(from - 8, Math.min(from + 12, room - colP.offsetHeight)) + "px"; placed.push(colP);
+    };
+    var fitAll = function () { column(); $$(".desk .win").forEach(fit); };
     var dragify = function (w, handle, isLink) {
       var sx, sy, ox, oy, down = false, moved = false;
       handle.addEventListener("pointerdown", function (e) {
@@ -769,12 +808,12 @@
         tab.type = "button"; tab.innerHTML = "<i aria-hidden=\"true\">" + esc(title.charAt(0)) + "</i><span>" + esc(title.replace("Kwame V. Taylor / ", "")) + "</span>"; tab.setAttribute("aria-label", "Restore " + title);
         tab.addEventListener("click", function () {
           /* a restored window opens at once: the staggered wait is only for the first draw of the page */
-          w.classList.remove("min"); w.removeAttribute("data-start"); fit(w); w.style.zIndex = ++z; w.style.animation = "none"; void w.offsetWidth; w.style.animation = ""; w.style.animationDelay = "0s";
+          w.classList.remove("min"); w.removeAttribute("data-start"); fitAll(); w.style.zIndex = ++z; w.style.animation = "none"; void w.offsetWidth; w.style.animation = ""; w.style.animationDelay = "0s";
           tab.remove();
           $(".x", w).focus();
           if (!$("button", dock)) award("windows");
         });
-        dock.appendChild(tab); if (focusTab) tab.focus();
+        dock.appendChild(tab); if (focusTab) { tab.focus(); fitAll(); }
       };
       x.addEventListener("click", function () { minimize(true); });
       /* Moving a window without a mouse: with its × focused, Shift and an arrow key nudge it. It stays on the desktop. */

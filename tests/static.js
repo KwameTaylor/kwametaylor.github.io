@@ -132,7 +132,11 @@ function about(S) {
 function home(S) {
   var all = (S.services || []).filter(function (s) { return s && s.name; });
   var pick = (S.homeServices || []).map(function (n) { return all.filter(function (s) { return s.name === n; })[0]; }).filter(Boolean);
+  var projects = (S.projects || []).filter(function (p) { return p && p.name; });
+  var chosen = (S.homeProjects || []).map(function (n) { return projects.filter(function (p) { return p.name === n; })[0]; }).filter(Boolean);
   return {
+    /* The Projects window: the four projects picked in homeProjects, each a link to its place on the Projects page */
+    hproj: (chosen.length ? chosen : projects).slice(0, 4).map(function (p) { return '<li><a href="projects.html#' + slug(p.name) + '">' + esc(p.name) + "</a></li>"; }).join(""),
     portrait: portrait(S, "(max-width: 700px) 130px, (max-width: 900px) 320px, (min-width: 1600px) 290px, 200px"),
     svc: (pick.length ? pick : all).slice(0, 4).map(function (s) { return '<li><a href="services.html#' + slug(s.name) + '">' + esc(s.name) + "</a></li>"; }).join(""),
     folder: (S.design || []).slice(0, 6).map(function (d) {
