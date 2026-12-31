@@ -1,7 +1,10 @@
 /* Behavior for kwametaylor.github.io. Content comes from content.js. */
 (function () {
   "use strict";
-  var S = window.SITE || {};
+  /* Without the content (content.js did not load) there is nothing to build with: leave the page as it was written,
+     with the styles for a page whose scripts did not run */
+  if (!window.SITE) { document.documentElement.className = ""; return; }
+  var S = window.SITE;
   var page = document.body.dataset.page;
   /* The 404 and No signal pages can show at any address, so their links start from the site's root */
   var root = page === "404" || page === "offline" ? "/" : "";
@@ -1979,7 +1982,7 @@
       $("#pname").textContent = p.name;
       /* A placeholder sentence ("A short description will go here.") stays off the page */
       $("#ptext").textContent = (p.text || "").replace(/[^.!?]*will go here[.!?]?/gi, "").trim();
-      $("#ppath").textContent = "Projects / " + p.name;
+      $("#ppath").innerHTML = 'Projects<span class="sub"> / ' + esc(p.name) + "</span>";
       $("#pgo").innerHTML = p.link
         ? '<a class="cta" href="' + esc(p.link) + '" target="_blank" rel="noopener">' + esc(p.linkLabel || linkName(p.link)) + ' <b>↗︎</b></a>'
         : '<span class="mute">' + (p.note ? esc(p.note) : p.status === "In progress" ? "In progress. No link yet." : "Link to come.") + "</span>";
@@ -2196,6 +2199,7 @@
     });
     /* Subject suggestions: every service by name, plus the two other reasons people write */
     $("#topics").innerHTML = (S.services || []).map(function (s) { return s.name; }).concat(["A role or job opportunity", "Something else"]).map(function (t) { return '<option value="' + esc(t) + '">'; }).join("");
+    form.noValidate = true;   /* the script checks the fields itself, in the page's own words */
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       if (!S.formEndpoint) { status.textContent = "This form is not connected yet. Please reach me on LinkedIn for now."; return; }

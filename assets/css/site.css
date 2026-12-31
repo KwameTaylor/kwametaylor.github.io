@@ -664,6 +664,21 @@ body:not(.locked) .lockscr .flakes { display: none; }
 /* Every page's first script puts class "js" on <html>. Without it, the parts that only scripts can work are put away. */
 html:not(.js) .termwin, html:not(.js) .taskbar, html:not(.js) #theme, html:not(.js) .tb .x, html:not(.js) .st .keys { display: none; }
 html:not(.js) body[data-page="home"] .desk { margin-bottom: 0; }
+/* The demonstrations that are nothing without their sliders, the 404 page's terminal, and the hints that name a click */
+html:not(.js) .win[aria-label="Before / After"], html:not(.js) .win[aria-label="Specimen"], html:not(.js) .win[aria-label="Tracking"],
+html:not(.js) .miniterm, html:not(.js) .st .tip, html:not(.js) .rows button > i, html:not(.js) #ppath .sub { display: none; }
+html:not(.js) .tile, html:not(.js) .rows button, html:not(.js) .flip { pointer-events: none; cursor: default; }
+/* Services: every service with what it includes. Projects: the whole list in place of the one project a script would show.
+   Design: the note on each piece, which the viewer would show. */
+html:not(.js) .rows .inc { display: block; }
+html:not(.js) .panes:has(+ .printall) { display: none; }
+html:not(.js) .printall { display: block; padding: 4px 22px 10px; }
+html:not(.js) .printall article { padding: 14px 0; border-top: 1px solid var(--win-rule); }
+html:not(.js) .printall .h { font-size: 26px; margin: 2px 0 6px; }
+html:not(.js) .printall .t { margin: 0; max-width: 62ch; }
+html:not(.js) .printall .pfig { max-width: 520px; margin: 12px 0 0; }
+.nojs { display: none; }
+html:not(.js) .nojs { display: block; }
 
 /* ===================== Phones ===================== */
 /* Parts that only exist on phones. Hidden everywhere else. */
@@ -1148,22 +1163,31 @@ html:not(.js) body[data-page="home"] .desk { margin-bottom: 0; }
   .printall .h { font-size: 24px; margin: 2px 0 6px; }
   .printall .t { margin: 0; max-width: 62ch; }
   .printall .lk { margin: 6px 0 0; }
+  /* On paper the picture sits beside the words, small, so two or three projects share a page */
+  .printall article:has(.ppic) { display: grid; grid-template-columns: 1fr 2.5in; column-gap: 20px; align-items: start; }
+  .printall article:has(.ppic) > * { grid-column: 1; }
+  .printall article:has(.ppic) > .ppic { grid-column: 2; grid-row: 1 / span 8; margin: 2px 0 0; }
+  .printall .ppic img { max-height: 2.2in; width: auto; }
   .desk { display: block !important; min-height: 0 !important; height: auto !important; }
   .desk .win { margin: 0 0 14px; }
   .desk .win.p { width: 60mm !important; }
-  .foot { border-top: 1.5px solid #111111; padding-left: 0; padding-right: 0; }
+  .foot { border-top: 1.5px solid #111111; padding-left: 0; padding-right: 0; break-inside: avoid; }
 }
 
 /* ===================== Forced colors ===================== */
 /* A contrast theme (Windows) replaces every background, so "this one is current" or "this one is on", which the site shows
    with its accent color, would vanish. These states take the system's own highlight colors there. Nothing else changes.
-   This block stays last in the file so the rules above cannot outrank it. */
+   The colors are marked important because hover rules elsewhere are more specific than these. */
 @media (forced-colors: active) {
-  .bar nav a[aria-current="page"], .msheet nav a[aria-current="page"], .phdock.tabs .ic[aria-current="page"],
-  .files a.cur, .side button.cur, .rows li.cur > button, .slot.on,
-  .chips button[aria-pressed="true"], .batabs button[aria-pressed="true"], .cct[aria-pressed="true"], .fsbtn[aria-pressed="true"],
-  #startbtn[aria-expanded="true"], .menubtn[aria-expanded="true"],
-  .pmap li.you:not(.lane), .pfig .row.now .fill { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: HighlightText; }
+  :is(.bar nav a[aria-current="page"], .msheet nav a[aria-current="page"], .phdock.tabs .ic[aria-current="page"],
+      .files a.cur, .side button.cur, .rows li.cur > button, .slot.on,
+      .chips button[aria-pressed="true"], .batabs button[aria-pressed="true"], .cct[aria-pressed="true"], .fsbtn[aria-pressed="true"],
+      #startbtn[aria-expanded="true"], .menubtn[aria-expanded="true"],
+      .pmap li.you:not(.lane), .pfig .row.now .fill) { forced-color-adjust: none; background: Highlight !important; color: HighlightText !important; border-color: HighlightText !important; outline-color: CanvasText; }
   /* forced-color-adjust is inherited, so what is inside takes the highlight's text color too, in place of its own */
-  .files a.cur *, .side button.cur *, .rows li.cur > button *, .slot.on *, .pmap li.you:not(.lane) *, .pfig .row.now .fill *, .phdock.tabs .ic[aria-current="page"] *, .menubtn[aria-expanded="true"] * { color: HighlightText !important; }
+  :is(.bar nav a[aria-current="page"], .msheet nav a[aria-current="page"], .phdock.tabs .ic[aria-current="page"],
+      .files a.cur, .side button.cur, .rows li.cur > button, .slot.on,
+      .chips button[aria-pressed="true"], .batabs button[aria-pressed="true"], .cct[aria-pressed="true"], .fsbtn[aria-pressed="true"],
+      #startbtn[aria-expanded="true"], .menubtn[aria-expanded="true"],
+      .pmap li.you:not(.lane), .pfig .row.now .fill) * { color: HighlightText !important; }
 }

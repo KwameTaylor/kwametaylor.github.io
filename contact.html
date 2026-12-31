@@ -22,7 +22,7 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="preload" href="assets/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/newsreader-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/site.css?v=4790d6f6">
+<link rel="stylesheet" href="assets/css/site.css?v=bc9c5ad6">
 <script>document.documentElement.className="js";try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t;localStorage.removeItem("accent");localStorage.removeItem("save2");var a=sessionStorage.getItem("accent");if(/^#[0-9a-f]{6}$/i.test(a))document.documentElement.style.setProperty("--sel",a)}catch(e){}</script>
 </head>
 <body data-page="contact">
@@ -34,7 +34,7 @@
 <main id="main" class="page">
   <div class="cols">
     <section class="win compose"><div class="tb">New message</div>
-      <form id="form" method="post" novalidate>
+      <!--static:form--><form id="form" method="post" action="https://formspree.io/f/xppddnyl"><!--/static:form-->
         <h1 class="h" style="padding:18px 14px 14px;font-size:clamp(34px,4.4vw,64px)">Say hello</h1>
         <div class="f" style="border-top:1px solid var(--rule)"><label for="to">To</label><input id="to" value="Kwame V. Taylor" readonly tabindex="-1"></div>
         <div class="f"><label for="name">Name</label><input id="name" name="name" autocomplete="name" required></div>
@@ -58,7 +58,7 @@
   <span>Kwame V. Taylor, PMP · Los Angeles, CA</span>
   <span><a href="https://www.linkedin.com/in/kwame-v-taylor" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/KwameTaylor" target="_blank" rel="noopener">GitHub</a><a href="contact.html">Say hello</a></span>
 </footer>
-<script src="assets/js/content.js?v=7a36cb13"></script>
-<script src="assets/js/site.js?v=1669c391"></script>
+<script src="assets/js/content.js?v=7a36cb13" onerror="document.documentElement.className=''"></script>
+<script src="assets/js/site.js?v=098d6bcb" onerror="document.documentElement.className=''"></script>
 </body>
 </html>

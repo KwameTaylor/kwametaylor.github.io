@@ -60,7 +60,8 @@ var shot = async function (page, name) {
 var check = function (name, fn) { checks.push({ name: name, fn: fn }); };
 
 /* Open a browser tab of the given size. Options: scheme ("light" or "dark"), date, locked (keep the
-   phone's lock screen up), still (the visitor asked for reduced motion). */
+   phone's lock screen up), still (the visitor asked for reduced motion), noScript (scripts turned off),
+   forced (a contrast theme), drop (part of a file name: that file of the site's never arrives). */
 var open = async function (size, o) {
   o = o || {};
   var ctx = await browser.newContext(Object.assign({}, SIZES[size], { javaScriptEnabled: !o.noScript, forcedColors: o.forced ? "active" : "none", colorScheme: o.scheme || "light", reducedMotion: o.still ? "reduce" : "no-preference" }));
@@ -73,6 +74,7 @@ var open = async function (size, o) {
     if (form.answer === "ok") return route.fulfill({ status: 200, contentType: "application/json", body: '{"ok":true}' });
     return form.answer === "error" ? route.fulfill({ status: 500, contentType: "application/json", body: '{"error":"no"}' }) : route.abort();
   });
+  if (o.drop) await ctx.route(function (url) { return url.origin === BASE && url.pathname.indexOf(o.drop) !== -1; }, function (route) { return route.abort(); });
   var page = await ctx.newPage(), errors = [];
   page.on("pageerror", function (e) { errors.push("script error: " + e.message); });
   page.on("console", function (m) { if (m.type() === "error" && !/Failed to load resource|net::ERR/.test(m.text())) errors.push("console: " + m.text()); });
@@ -806,6 +808,54 @@ check("search: every page carries its words and its links before any script runs
   await off.close(); await on.close();
 });
 
+check("search: a script that fails to load leaves the plain page, and nothing dead is on show", async function (t) {
+  /* The head script marks the page as scripted before site.js arrives. If site.js or content.js never arrives, the mark has to come off,
+     or a phone is left with a name and nothing else. */
+  var shown = function (page) {
+    return page.evaluate(function () {
+      var see = function (q) { return [].filter.call(document.querySelectorAll(q), function (e) { return e.getClientRects().length; }); };
+      return { cls: document.documentElement.className, links: see(".bar nav a").map(function (a) { return a.getAttribute("href"); }),
+        wins: see(".win").map(function (w) { return w.getAttribute("aria-label") || w.querySelector(".tb").textContent.trim(); }),
+        projects: see(".printall article").length, dead: see(".termwin, .miniterm, .taskbar, #theme, .tb .x, .st .keys, .st .tip, .menubtn").length, fits: document.documentElement.scrollWidth <= innerWidth };
+    });
+  };
+  var every = ["services.html", "projects.html", "design.html", "about.html", "contact.html"];
+  var sizes = ["phone", "computer"];
+  for (var i = 0; i < sizes.length; i++) {
+    var a = await open(sizes[i], { drop: "/site.js" }); await a.go("index.html");
+    var h = await shown(a.page);
+    t.ok(h.cls === "" && every.every(function (l) { return h.links.indexOf(l) !== -1; }) && ["Portrait", "Services", "Message"].every(function (w) { return h.wins.indexOf(w) !== -1; }) && !h.dead && h.fits,
+      sizes[i] + ": when site.js does not arrive, the home page should show its plain windows and a link to every page, and nothing that needs the script: " + JSON.stringify(h));
+    await a.close();
+    var b = await open(sizes[i], { drop: "/content.js" }); await b.go("projects.html");
+    var p = await shown(b.page), total = require("vm").runInNewContext("var window = {};" + fs.readFileSync(path.join(ROOT, "assets/js/content.js"), "utf8") + ";window.SITE.projects.length");
+    t.ok(p.cls === "" && p.projects === total && every.every(function (l) { return p.links.indexOf(l) !== -1; }) && !p.dead,
+      sizes[i] + ": when content.js does not arrive, Projects should show all " + total + " projects from the page itself: " + JSON.stringify(p));
+    t.ok(!b.errors.filter(function (e) { return /script error/.test(e); }).length, "site.js should stop quietly when the content is missing: " + b.errors.join("; "));
+    await b.close();
+  }
+  /* Scripts off: the demonstrations that are nothing without their sliders are put away, and so is every hint that names a click */
+  var off = await open("phone", { noScript: true });
+  await off.go("services.html"); var sv = await shown(off.page);
+  t.ok(sv.wins.indexOf("Before / After") === -1 && ["Services", "Card preview", "How a project works", "Questions"].every(function (w) { return sv.wins.indexOf(w) !== -1; }) && !sv.dead, "Services with scripts off should keep its words and put away the slider demonstration and the hints: " + JSON.stringify(sv));
+  t.ok(await off.page.evaluate(function () { return [].every.call(document.querySelectorAll("#rows .inc"), function (e) { return e.getClientRects().length; }); }), "Services with scripts off should show what every service includes");
+  await off.go("design.html"); var dz = await shown(off.page);
+  t.ok(dz.wins.join() === "Design work" && !dz.dead && await off.page.evaluate(function () { return document.querySelectorAll(".plain.nojs li").length > 0 && document.querySelector(".plain.nojs").getClientRects().length > 0; }), "Design with scripts off should show the gallery and the note on each piece, without the two slider windows: " + JSON.stringify(dz));
+  await off.go("not-a-page-at-all.html"); var nf = await shown(off.page);
+  t.ok(!nf.dead, "the 404 page with scripts off should not show a terminal nobody can type in");
+  /* The contact form has its own address, so it still sends, and the browser checks the fields */
+  await off.go("contact.html");
+  var real = require("vm").runInNewContext("var window = {};" + fs.readFileSync(path.join(ROOT, "assets/js/content.js"), "utf8") + ";window.SITE.formEndpoint");
+  var f = await off.page.evaluate(function () { var f = document.querySelector("#form"); return { action: f.getAttribute("action"), method: f.method, checks: !f.noValidate, required: f.querySelectorAll("[required]").length }; });
+  t.ok(f.action === real && f.method === "post" && f.checks && f.required >= 3, "with scripts off the contact form should post to the form service by itself, with the browser checking the fields: " + JSON.stringify(f));
+  await off.close();
+  var on = await open("computer"); await on.go("contact.html");
+  t.ok(await on.page.evaluate(function () { return document.querySelector("#form").noValidate; }), "with scripts on, the page checks the fields itself, in its own words");
+  var pj = await open("computer"); await pj.go("design.html");
+  t.ok(await pj.page.evaluate(function () { return !document.querySelector(".plain.nojs").getClientRects().length; }), "with scripts on, the plain list of notes on the Design page stays out of sight");
+  await on.close(); await pj.close();
+});
+
 check("forced colors: what is current keeps a highlight that can be read", async function (t) {
   /* A contrast theme replaces every background. The current page, project, and step must still stand out, in the system's own colors. */
   var look = function (page, cur, other) {
@@ -837,7 +887,17 @@ check("forced colors: what is current keeps a highlight that can be read", async
   var p = await open("phone", { forced: true }); await p.go("projects.html"); await p.page.waitForTimeout(400);
   var tab = await look(p.page, '.phdock.tabs .ic[aria-current="page"]', '.phdock.tabs .ic:not([aria-current])'), chip = await look(p.page, "#plist .cur", "#plist button:not(.cur)");
   t.ok(good(tab) && good(chip), "on a phone the current tab and the current project should each have their own background: " + JSON.stringify({ tab: tab, chip: chip }));
+  await p.page.locator(".menubtn").tap(); await p.page.waitForTimeout(500);
+  var here = await look(p.page, '.msheet nav a[aria-current="page"]', '.msheet nav a:not([aria-current])');
+  t.ok(good(here) && here.kids.length > 0, "in the phone's menu the current page and its small \"You are here\" should both be readable: " + JSON.stringify(here));
   await s.close(); await p.close();
+  /* A dark contrast theme: the ring around what the keyboard is on must not be drawn in the page's own near-black */
+  var d = await open("computer", { forced: true, scheme: "dark" }); await d.go("services.html"); await d.page.waitForTimeout(300);
+  await d.page.locator("#rows li.cur > button").focus(); await d.page.keyboard.press("ArrowDown"); await d.page.keyboard.press("ArrowUp"); await d.page.waitForTimeout(200);
+  var ring = await d.page.evaluate(function () { var e = document.activeElement, c = getComputedStyle(e); return { on: e.parentElement.className, style: c.outlineStyle, width: parseFloat(c.outlineWidth), color: c.outlineColor, canvas: getComputedStyle(document.body).backgroundColor }; });
+  var lum = function (c) { var m = /(\d+), (\d+), (\d+)/.exec(c) || [0, 0, 0, 0]; return (+m[1] * 299 + +m[2] * 587 + +m[3] * 114) / 1000; };
+  t.ok(/cur/.test(ring.on) && ring.style === "solid" && ring.width >= 2 && Math.abs(lum(ring.color) - lum(ring.canvas)) > 125, "in a dark contrast theme the focus ring on the current service should stand out from the page: " + JSON.stringify(ring));
+  await d.close();
 });
 
 check("home: the name and the line under it stand alone", async function (t) {
@@ -867,7 +927,7 @@ check("design: the gallery shows real work, each piece whole, with a note when o
   var tiles = await s.page.evaluate(function () {
     return [].map.call(document.querySelectorAll("#gal .tile"), function (t) {
       var i = t.querySelector("img"), c = t.querySelector(".cap"), ib = i && i.getBoundingClientRect(), cb = c.getBoundingClientRect();
-      return { name: c.innerText, pic: !!i && i.complete && i.naturalWidth > 0, alt: i ? i.alt : "", whole: !!i && (Math.abs(ib.width / ib.height - i.naturalWidth / i.naturalHeight) < 0.02 || getComputedStyle(i).objectFit === "contain"), clear: !!i && cb.top >= ib.bottom - 1 };
+      return { name: c.innerText, pic: !!i && i.complete && i.naturalWidth > 0, alt: i ? i.alt : "", whole: !!i && Math.abs(ib.width / ib.height - i.naturalWidth / i.naturalHeight) < 0.02, clear: !!i && cb.top >= ib.bottom - 1 };
     });
   });
   var total = await s.page.evaluate(function () { return window.SITE.design.length; });

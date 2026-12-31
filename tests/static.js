@@ -69,7 +69,7 @@ function projects(S) {
     ? '<a class="cta" href="' + esc(p.link) + '" target="_blank" rel="noopener">' + esc(p.linkLabel || linkName(p.link)) + " <b>" + UP + "</b></a>"
     : '<span class="mute">' + (p.note ? esc(p.note) : p.status === "In progress" ? "In progress. No link yet." : "Link to come.") + "</span>";
   return {
-    path: "Projects / " + esc(p.name),
+    path: 'Projects<span class="sub"> / ' + esc(p.name) + "</span>",
     list: (grouped ? "" : "<h2>Projects</h2>") + P.map(function (x, k) {
       return (x.group && (!k || P[k - 1].group !== x.group) ? "<h2>" + esc(x.group) + "</h2>" : "") + '<button data-k="' + k + '"' + (k ? ' aria-current="false"' : ' class="cur" aria-current="true"') + ">" + esc(x.name) + "</button>";
     }).join(""),
@@ -96,9 +96,9 @@ function design(S) {
         (d.image ? '<img src="' + esc(d.image) + '" alt="' + esc(d.alt || d.title) + '"' + (d.w && d.h ? ' width="' + d.w + '" height="' + d.h + '"' : "") + ' loading="lazy"><span class="cap">' + esc(d.title) + "</span>"
           : '<span class="vh">' + esc(d.title) + '. </span><span aria-hidden="true">' + esc(d.glyph || "") + '</span><span class="cap">' + esc(d.type) + "</span>") + "</button>";
     }).join("") + "\n      </div>",
-    notes: D.some(function (d) { return d.note; }) ? '<noscript><ul class="plain">' + D.filter(function (d) { return d.note; }).map(function (d) {
+    notes: D.some(function (d) { return d.note; }) ? '<ul class="plain nojs">' + D.filter(function (d) { return d.note; }).map(function (d) {
       return "\n        <li>" + esc(d.title) + ". " + esc(d.note) + "</li>";
-    }).join("") + "\n      </ul></noscript>" : "",
+    }).join("") + "\n      </ul>" : "",
     count: D.length + (D.length === 1 ? " piece" : " pieces")
   };
 }
@@ -134,9 +134,15 @@ function home(S) {
     dcount: pieces(S)
   };
 }
+/* The contact form's own address, so the form still sends when no script is there to send it.
+   With scripts, site.js sends it and stays on the site; the browser's own checks of the fields are turned off there. */
+function contact(S) {
+  return { form: '<form id="form" method="post"' + (S.formEndpoint ? ' action="' + esc(S.formEndpoint) + '"' : "") + ">" };
+}
+
 function pieces(S) { var n = (S.design || []).length; return n + (n === 1 ? " piece" : " pieces"); }
 
-var PAGES = { "index.html": home, "about.html": about, "services.html": services, "projects.html": projects, "design.html": design };
+var PAGES = { "index.html": home, "about.html": about, "services.html": services, "projects.html": projects, "design.html": design, "contact.html": contact };
 
 /* The page's text with every part rebuilt from content.js. missing lists parts whose two comments are not both in the page. */
 exports.apply = function (name, text, S) {

@@ -76,7 +76,7 @@ Each side is up to four lines of 36 characters or fewer, so nothing is cut off o
 
 The order of the list is the order on the page, and the first project is the one a visitor sees on arrival. `group` puts a project under a heading in the list: "Work", "Building now", or "Data science". Without `link` the page says a link is coming. For work that will never have a public link, add `note: "Internal work, so there is nothing public to link."` and the page shows that instead. Only link to something a stranger can open: an app behind a login gets a `note`, not a `link`.
 
-**Add a design piece.** Put the image in `assets/img/design/`, then add an entry to `design`:
+**Add a design piece.** Put the image in `assets/img/design/` (make the folder if it is not there; the business card's pictures live in `assets/img/card/`), then add an entry to `design`:
 
 ```js
 { title: "Client or piece name", type: "Logos", image: "assets/img/design/piece.webp", w: 1200, h: 900,
@@ -231,7 +231,7 @@ The home page carries a short description of Kwame for search engines (name, tit
 
 The words on Services, Projects, and Design come from `content.js`, and a reader that runs no scripts (some search engines, link preview readers, a visitor whose script fails to load) would see none of them. So `tests/static.js` writes the same lists into those pages as plain HTML, along with the home page's portrait, services, counts, and design thumbnails and the About page's portrait and bookmarks, between pairs of comments like `<!--static:rows-->` and `<!--/static:rows-->`. `node tests/check.js --stamp` rewrites those parts from `content.js`, and `node tests/check.js` fails when one is out of date, so after any edit to `content.js` the stamp is all it takes. Never edit between the comments by hand. `site.js` builds the same thing in the browser, so a change to how a service row, a project, or a gallery tile is drawn goes in both `site.js` and `tests/static.js`.
 
-**Without scripts.** Every page's first script, the one line in the `<head>`, puts the class `js` on the `<html>` element. When it has not run, the styles under "Without scripts" in `site.css` put away what only a script can work (the terminal, the taskbar, the theme button, the minimize buttons), and a phone keeps a row of links in its bar, because its Menu button, home screen, and tab bar are all drawn by script. Something new that needs a script to work should be hidden the same way.
+**Without scripts.** Every page's first script, the one line in the `<head>`, puts the class `js` on the `<html>` element. When it has not run, the styles under "Without scripts" in `site.css` put away what only a script can work (the terminal, the taskbar, the theme button, the minimize buttons), and a phone keeps a row of links in its bar, because its Menu button, home screen, and tab bar are all drawn by script. The two script tags at the foot of each page take the class off again if their file fails to load (`onerror`), and `site.js` does the same if the content is missing, so a visitor on a bad connection gets the same plain page. The styles that show the plain page (every service with what it includes, every project, the note on each design piece) are in that same section, not in `<noscript>` tags, which a failed script would not reach. The contact form's address is written into `contact.html` from `formEndpoint`, so the form sends by itself when no script is there; with scripts, `site.js` sends it and stays on the site. Something new that needs a script to work should be hidden the same way.
 
 ## Snow
 
