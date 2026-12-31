@@ -608,7 +608,7 @@ check("projects: every project shows a real picture or a figure, and no link lea
       return { cls: shot.className, text: shot.innerText, alt: img ? img.alt : null, loaded: img ? img.complete && img.naturalWidth > 0 : null, wide: box.width, tall: box.height,
         fits: document.documentElement.scrollWidth <= innerWidth, link: (document.querySelector("#pgo a") || {}).href || "" };
     });
-    t.ok(!/Preview to come/.test(seen.text) && /\b(pic|fig)\b/.test(seen.cls), name + " should show a picture or a figure, not a stand-in: " + seen.cls);
+    t.ok(!/Preview to come/.test(seen.text) && /\b(pic|drawn)\b/.test(seen.cls), name + " should show a picture or a figure, not a stand-in: " + seen.cls);
     if (/\bpic\b/.test(seen.cls)) { kinds.pic++; t.ok(seen.loaded && seen.alt && seen.alt.length > 40 && !/^Screenshot of/.test(seen.alt), name + ": its picture should load and say what it shows: " + JSON.stringify(seen.alt)); }
     else { kinds.fig++; t.ok(seen.text.trim().length > 20 && seen.tall > 80, name + ": its figure should have words and some height: " + JSON.stringify(seen.text)); }
     t.ok(seen.fits, name + " should not make the page scroll sideways");
@@ -632,6 +632,28 @@ check("projects: every project shows a real picture or a figure, and no link lea
   await p.page.locator("#plist button").last().tap(); await p.page.waitForTimeout(200);
   t.ok(/^Back to the first: One million households/.test((await p.page.locator(".pnext button").innerText()).replace(/\s+/g, " ")), "the last project should lead back to the first: " + await p.page.locator(".pnext button").innerText());
   t.ok(!(await s.page.locator(".pnext").isVisible()), "on a computer the list is always in view, so there is no Next button");
+  /* The page's own heading repeats the window's title on a phone, so it is out of sight there but still read aloud */
+  var head = await p.page.evaluate(function () { var h = document.querySelector(".page > .h"), r = h.getBoundingClientRect(); return { small: r.width <= 2 && r.height <= 2, shown: getComputedStyle(h).display !== "none" && getComputedStyle(h).visibility !== "hidden", text: h.textContent.trim() }; });
+  t.ok(head.small && head.shown && head.text === "Projects", "on a phone the Projects heading should be out of sight but still there for screen readers: " + JSON.stringify(head));
+  /* On a tablet each group of names is a column, and the project sits beside its picture, in view without scrolling */
+  var tb = await open("tablet"); await tb.go("projects.html#queue-tip"); await tb.page.waitForTimeout(300);
+  var tab = await tb.page.evaluate(function () {
+    var box = function (q) { return document.querySelector(q).getBoundingClientRect(); }, heads = [].map.call(document.querySelectorAll("#plist h2"), function (h) { return Math.round(h.getBoundingClientRect().left); });
+    var img = box("#pshot img"), text = box("#ptext");
+    return { cols: heads.filter(function (x, i, a) { return a.indexOf(x) === i; }).length, list: Math.round(box("#plist").height), beside: img.left >= text.right - 1, picTop: Math.round(img.top), picTall: Math.round(img.height), h: innerHeight, fits: document.documentElement.scrollWidth <= innerWidth };
+  });
+  t.ok(tab.cols === 3 && tab.list < 300 && tab.beside && tab.picTop < tab.h / 2 && tab.picTall <= 560 && tab.fits, "on a tablet the names should sit in three columns and a tall picture should sit beside the text, capped in height: " + JSON.stringify(tab));
+  await tb.close();
+  var tall = await p.page.evaluate(function () { return [].map.call(document.querySelectorAll("#plist button"), function (b) { return b.getBoundingClientRect().height; }).filter(function (h) { return h < 44; }).length; });
+  t.ok(tall === 0, "on a phone every button in the row of project names should be at least 44 pixels tall");
+  /* A picture opens at full size, is named by its own description, and says where it came from */
+  await s.go("projects.html"); await s.page.waitForTimeout(300);
+  var pic = await s.page.evaluate(function () { var a = document.querySelector("#pshot a"), i = a && a.querySelector("img"), c = document.querySelector("#pshot .cap"); return { href: a && a.getAttribute("href"), src: i && i.getAttribute("src"), label: a && a.getAttribute("aria-label"), alt: i && i.alt, credit: c ? c.innerText : "" }; });
+  t.ok(pic.href && pic.href === pic.src && !pic.label && pic.alt.length > 30 && /GiveDirectly/.test(pic.credit), "the first project's picture should link to itself at full size, keep its description as the link's name, and credit its source: " + JSON.stringify(pic));
+  /* The printed list carries the figures too */
+  var printed = await s.page.evaluate(function () { return { arts: document.querySelectorAll(".printall article").length, figs: document.querySelectorAll(".printall .pfig").length }; });
+  t.ok(printed.arts === 12 && printed.figs >= 5, "the list for printing should hold every project and its figures: " + JSON.stringify(printed));
+  await s.close(); await p.close();
 });
 
 check("computer: services, projects, and design pages respond", async function (t) {
@@ -690,6 +712,13 @@ check("services: how a project works is a map with a lane for each side, and the
   var p = await open("phone"); await p.go("services.html"); await p.page.waitForTimeout(300);
   var pm = await map(p.page), ps = pm.steps;
   t.ok(pm.fits && pm.heads.length === 0 && ps.every(function (x) { return x.left === ps[0].left && x.right <= 390 && x.tag === (x.who === "you" ? "YOU" : "KWAME"); }), "on a phone the steps should be one lane that fits the screen, each saying whose it is: " + JSON.stringify(ps.map(function (x) { return [x.left, x.right, x.tag]; })));
+  var said = await s.page.evaluate(function () { return [].map.call(document.querySelectorAll(".pmap li:not(.lane) em"), function (e) { var c = getComputedStyle(e), r = e.getBoundingClientRect(); return { text: e.textContent, there: c.display !== "none" && c.visibility !== "hidden", small: r.width <= 2 && r.height <= 2 }; }); });
+  t.ok(said.length === 8 && said.every(function (x) { return /^(You|Kwame)$/.test(x.text) && x.there && x.small; }), "on a computer each step should still say whose it is to a screen reader, out of sight: " + JSON.stringify(said.slice(0, 2)));
+  var wrap = await s.page.evaluate(function () { var c = getComputedStyle(document.querySelector("#process")); return { pad: c.paddingTop, border: c.borderTopWidth }; });
+  t.ok(wrap.pad === "0px" && wrap.border === "0px", "the row that holds the two windows should have no padding or rule of its own: " + JSON.stringify(wrap));
+  var taps = await p.page.evaluate(function () { return [].map.call(document.querySelectorAll(".next a, #process .st a"), function (a) { return { text: a.innerText.trim(), h: Math.round(a.getBoundingClientRect().height) }; }); });
+  t.ok(taps.length === 3 && taps.every(function (x) { return x.h >= 44; }), "on a phone the small links (How a project works, Send a message, Ask another) should be at least 44 pixels tall: " + JSON.stringify(taps));
+  await s.close(); await p.close();
 });
 
 check("search: services, projects, and design carry their words before any script runs", async function (t) {
@@ -714,7 +743,38 @@ check("search: services, projects, and design carry their words before any scrip
   t.ok(a.tiles === 8 && await seen("#gal .tile img") && /Source: Google Trends/.test(await off.page.locator("main").innerText()) && (await off.page.locator("#gcount").innerText()) === "8 pieces", "with scripts off, Design should show all eight pieces and their notes: " + JSON.stringify(a));
   t.ok(b.tiles === 8 && b.chips === 1, "with scripts on, Design should still have eight pieces and one filter row: " + JSON.stringify(b));
   t.ok(!on.errors.length, on.errors.join("; "));
+  /* What tests/static.js writes and what site.js builds must be the same markup, or the page would change under a visitor as the script runs */
+  /* A part written inside an element the page already has (">" in front) is compared by what is inside it; the others whole */
+  var part = function (page, q) { var inside = q.charAt(0) === ">"; return page.locator(inside ? q.slice(1) : q).first().evaluate(function (e, inside) { return (inside ? e.innerHTML : e.outerHTML).replace(/<!--[\s\S]*?-->/g, "").replace(/>\s+</g, "><").replace(/\s+/g, " ").trim(); }, inside); };
+  var pages = [["services.html", [">#rows"]], ["projects.html", [">#plist", ">.view", ".printall", ">#ppath"]], ["design.html", ["#chips", "#gal", ">#gcount"]]];
+  for (var i = 0; i < pages.length; i++) {
+    await off.go(pages[i][0]); await on.go(pages[i][0]);
+    for (var j = 0; j < pages[i][1].length; j++) {
+      var q = pages[i][1][j], written = await part(off.page, q), built = await part(on.page, q), at = 0;
+      while (at < written.length && written[at] === built[at]) at++;
+      t.ok(written === built, pages[i][0] + " " + q + ": the page as written and as built differ. Written: " + written.slice(Math.max(0, at - 40), at + 80) + " | Built: " + built.slice(Math.max(0, at - 40), at + 80) + ". Change tests/static.js or site.js so they match, then run: node tests/check.js --stamp");
+    }
+  }
+  /* On a phone a project ends with its place in the list and the next one, written into the page as well */
+  var po = await open("phone", { noScript: true }), pn = await open("phone");
+  await po.go("projects.html"); await pn.go("projects.html");
+  var w2 = await part(po.page, ">.view"), b2 = await part(pn.page, ">.view");
+  t.ok(w2 === b2 && /class="pnext"/.test(w2), "on a phone the first project should be the same as written and as built, Next button included");
+  await po.close(); await pn.close();
   await off.close(); await on.close();
+});
+
+check("computer: the home page's Design work window shows small pictures of real pieces", async function (t) {
+  var s = await open("computer"); await s.go("index.html");
+  await s.page.locator(".taskbar button", { hasText: "Design work" }).first().click(); await s.page.waitForTimeout(900);
+  var f = await s.page.evaluate(function () {
+    return { cells: [].map.call(document.querySelectorAll("#folder a"), function (a) { var i = a.querySelector("img"); return { name: a.innerText.trim(), pic: !!i && i.complete && i.naturalWidth > 0, href: a.getAttribute("href") }; }), count: document.querySelector("#dcount").innerText, total: window.SITE.design.length };
+  });
+  t.ok(f.cells.length === Math.min(6, f.total) && f.cells.every(function (c) { return c.pic && c.name && c.href === "design.html"; }), "each cell should be a loaded picture with a name, linking to the gallery: " + JSON.stringify(f.cells));
+  t.ok(f.cells.filter(function (c, i, a) { return a.findIndex(function (x) { return x.name === c.name; }) === i; }).length === f.cells.length, "no two cells should carry the same name: " + JSON.stringify(f.cells.map(function (c) { return c.name; })));
+  t.ok(f.count === f.total + " pieces", "the status line should count the pieces: " + f.count);
+  t.ok(!s.errors.length, s.errors.join("; "));
+  await s.close();
 });
 
 check("design: the gallery shows real work, each piece whole, with a note when opened", async function (t) {
@@ -745,6 +805,9 @@ check("design: the gallery shows real work, each piece whole, with a note when o
   await p.page.locator("#gal .tile").nth(2).tap(); await p.page.waitForTimeout(400);
   var pd = await p.page.evaluate(function () { var d = document.querySelector("#viewer").getBoundingClientRect(); return { open: document.querySelector("#viewer").open, left: d.left, right: d.right, bottom: d.bottom, w: innerWidth, h: innerHeight }; });
   t.ok(pd.open && pd.left >= 0 && pd.right <= pd.w && pd.bottom <= pd.h, "on a phone an opened piece and its note should fit the screen: " + JSON.stringify(pd));
+  var close = await p.page.evaluate(function () { var r = document.querySelector("#vclose").getBoundingClientRect(); return Math.round(r.height); });
+  t.ok(close >= 44, "on a phone the viewer's Close button should be at least 44 pixels tall, and is " + close);
+  await s.close(); await p.close();
 });
 
 check("computer: the business card flips and uses the small images", async function (t) {

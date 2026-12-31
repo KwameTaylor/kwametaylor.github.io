@@ -458,9 +458,15 @@
     });
 
     /* Design folder */
-    if (S.design) $("#folder").innerHTML = S.design.slice(0, 6).map(function (d) {
-      return '<a href="design.html"><i class="' + (d.tone === "k" ? "k" : "") + '" aria-hidden="true">' + esc(d.glyph || "") + "</i>" + esc(d.type) + "</a>";
-    }).join("");
+    /* The first six design pieces, each a small picture under its short name ("Fig. 1" from "Fig. 1: Searches for ...") */
+    if (S.design) {
+      $("#folder").innerHTML = S.design.slice(0, 6).map(function (d) {
+        var name = d.title.split(":")[0];
+        return '<a href="design.html">' + (d.image ? '<i class="pic"><img src="' + esc(d.image) + '" alt="" loading="lazy"' + (d.w && d.h ? ' width="' + d.w + '" height="' + d.h + '"' : "") + "></i>"
+          : '<i class="' + (d.tone === "k" ? "k" : "") + '" aria-hidden="true">' + esc(d.glyph || "") + "</i>") + esc(name) + "</a>";
+      }).join("");
+      var dcount = $("#dcount"); if (dcount) dcount.textContent = S.design.length + (S.design.length === 1 ? " piece" : " pieces");
+    }
 
     /* Swatches: the accent color, remembered */
     var colors = [["#ffe24a", "Yellow"], ["#c9b3ec", "Lavender"], ["#a9c8ee", "Sky"], ["#f1c3e8", "Orchid"], ["#d99a6c", "Clay"], ["#cfd3d8", "Silver"]];
@@ -1948,6 +1954,9 @@
     list.innerHTML = (P.some(function (p) { return p.group; }) ? "" : "<h2>Projects</h2>") + P.map(function (p, k) {
       return (p.group && (!k || P[k - 1].group !== p.group) ? "<h2>" + esc(p.group) + "</h2>" : "") + '<button data-k="' + k + '">' + esc(p.name) + "</button>";
     }).join("");
+    /* On a tablet each group is a column (site.css), as tall as the longest group and its heading */
+    var longest = 0, run = 0; P.forEach(function (p, k) { run = k && P[k - 1].group === p.group ? run + 1 : 1; longest = Math.max(longest, run); });
+    list.style.setProperty("--rows", longest + 1);
     /* A drawn figure for a project with nothing to photograph: numbers, a before and after, or steps. Real text, so it can be read aloud and searched. */
     var figure = function (f) {
       var cap = f.label ? "<figcaption>" + esc(f.label) + "</figcaption>" : "";
@@ -1976,10 +1985,10 @@
       var nx = (c + 1) % P.length;
       $("#pgo").insertAdjacentHTML("beforeend", '<p class="pnext"><span>' + (c + 1) + " of " + P.length + '</span><button type="button" data-k="' + nx + '">' + (nx ? "Next: " : "Back to the first: ") + esc(P[nx].name) + " <b>→︎</b></button></p>");
       var shot = $("#pshot");
-      shot.className = "shot" + (p.image ? " pic" : p.fig ? " fig" : " none");
+      shot.className = "shot" + (p.image ? " pic" : p.fig ? " drawn" : " none");
       /* On a phone the list is a row of chips: keep the chosen one in view */
       var row = btns[c].parentNode; if (row.scrollWidth > row.clientWidth) row.scrollLeft = Math.max(0, btns[c].offsetLeft - 14);
-      if (p.image) shot.innerHTML = '<a href="' + esc(p.image) + '" target="_blank" rel="noopener" aria-label="Open the picture at full size"><img src="' + esc(p.image) + '" alt="' + esc(p.alt || "Screenshot of " + p.name) + '"></a>' + (p.credit ? '<p class="cap">' + esc(p.credit) + "</p>" : "");
+      if (p.image) shot.innerHTML = '<a href="' + esc(p.image) + '" target="_blank" rel="noopener" title="Open the picture at full size"><img src="' + esc(p.image) + '" alt="' + esc(p.alt || "Screenshot of " + p.name) + '"></a>' + (p.credit ? '<p class="cap">' + esc(p.credit) + "</p>" : "");
       else if (p.fig) shot.innerHTML = figure(p.fig);
       else {
         if (!$("i", shot)) shot.innerHTML = "<i></i><i></i><i></i><i></i><i></i><span>Preview to come</span>";

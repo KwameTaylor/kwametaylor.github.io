@@ -11,7 +11,7 @@ Plain HTML, CSS, and JavaScript. There is no build step: edit a file, commit, pu
 | `assets/js/content.js` | Services, projects, design pieces, organizations, the rotating phrases, the portrait path, and the contact form address. Most edits happen here. A note at the top lists what each kind of entry needs, and editors such as VS Code use it to suggest names and underline a misspelled one. |
 | `index.html` | Home page: the name, tagline, and the desktop windows. Each window is a `<section class="win">`; its position is the `--x`, `--y`, and `--w` values on it. |
 | `about.html` | About text, work history, and training, written directly in the page. |
-| `services.html`, `projects.html`, `design.html`, `contact.html` | Page frames. Their lists are filled from `content.js`. |
+| `services.html`, `projects.html`, `design.html`, `contact.html` | The other pages. The lists of services, projects, and design pieces come from `content.js`: `tests/check.js --stamp` writes them into the pages, and `site.js` builds the same thing in the browser. See "Search engines" below. |
 | `404.html` | Shown for addresses that do not exist. It has a small terminal: questions about Kwame, `ls`, `open <page>`, `home`, and `clear`. The tricks and games stay on the home page. |
 | `offline.html` | "No signal." Shown when a visitor has no connection and asks for a page their device has not saved. |
 | `humans.txt` | Credits: who made the site and with what. The terminal prints it with `cat humans.txt`. Edit it like any text file. |
@@ -207,7 +207,7 @@ npx playwright install chromium
 node tests/browser/run.js
 ```
 
-It takes about two minutes. To run part of it, add a word from a check's name: `node tests/browser/run.js phone`. It tests one browser, Chrome's. Safari and real phones still need a look by hand.
+It takes about six minutes. To run part of it, add a word from a check's name: `node tests/browser/run.js phone`. It tests one browser, Chrome's. Safari and real phones still need a look by hand.
 
 To see how every page looks without opening each one, add `--shots`: `node tests/browser/run.js --shots` saves about 100 pictures into `tests/browser/shots/`, one for every page at every size in light and dark, plus the lock screen, the App Library, Maps, and the snow. Git ignores that folder.
 

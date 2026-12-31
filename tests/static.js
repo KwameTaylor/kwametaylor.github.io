@@ -52,7 +52,7 @@ function services(S, page) {
   return {
     ld: '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, "\\u003c") + "</script>",
     rows: "\n" + (S.services || []).map(function (s, k) {
-      return '        <li id="' + slug(s.name) + '"><button aria-expanded="false"><small>' + num(k) + "</small><span><b>" + esc(s.name) +
+      return '        <li id="' + slug(s.name) + '"' + (k ? "" : ' class="cur"') + '><button aria-expanded="false"><small>' + num(k) + "</small><span><b>" + esc(s.name) +
         "</b><span>" + esc(s.line) + '</span></span><i aria-hidden="true">' + AR + '</i></button><div class="inc"><ul>' +
         (s.includes || []).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") +
         '</ul><a class="link" href="contact.html?about=' + encodeURIComponent(s.name) + '">Ask about this ' + AR + "</a></div></li>";
@@ -63,7 +63,7 @@ function services(S, page) {
 function projects(S) {
   var P = S.projects || [], p = P[0] || {}, grouped = P.some(function (x) { return x.group; });
   var shot = p.image
-    ? '<a href="' + esc(p.image) + '" target="_blank" rel="noopener" aria-label="Open the picture at full size"><img src="' + esc(p.image) + '" alt="' + esc(p.alt || "Screenshot of " + p.name) + '"></a>' + (p.credit ? '<p class="cap">' + esc(p.credit) + "</p>" : "")
+    ? '<a href="' + esc(p.image) + '" target="_blank" rel="noopener" title="Open the picture at full size"><img src="' + esc(p.image) + '" alt="' + esc(p.alt || "Screenshot of " + p.name) + '"></a>' + (p.credit ? '<p class="cap">' + esc(p.credit) + "</p>" : "")
     : p.fig ? figure(p.fig) : "";
   var go = p.link
     ? '<a class="cta" href="' + esc(p.link) + '" target="_blank" rel="noopener">' + esc(p.linkLabel || linkName(p.link)) + " <b>" + UP + "</b></a>"
@@ -71,11 +71,11 @@ function projects(S) {
   return {
     path: "Projects / " + esc(p.name),
     list: (grouped ? "" : "<h2>Projects</h2>") + P.map(function (x, k) {
-      return (x.group && (!k || P[k - 1].group !== x.group) ? "<h2>" + esc(x.group) + "</h2>" : "") + '<button data-k="' + k + '"' + (k ? "" : ' class="cur" aria-current="true"') + ">" + esc(x.name) + "</button>";
+      return (x.group && (!k || P[k - 1].group !== x.group) ? "<h2>" + esc(x.group) + "</h2>" : "") + '<button data-k="' + k + '"' + (k ? ' aria-current="false"' : ' class="cur" aria-current="true"') + ">" + esc(x.name) + "</button>";
     }).join(""),
     view: '\n        <div><p class="meta" id="pmeta">' + esc(facts(p)) + '</p><h2 class="h" id="pname">' + esc(p.name) + '</h2><p class="t" id="ptext">' + esc(words(p)) + "</p></div>\n" +
-      '        <div class="shot' + (p.image ? " pic" : p.fig ? " fig" : " none") + '" id="pshot">' + shot + "</div>\n" +
-      '        <div class="go" id="pgo">' + go + "</div>\n      ",
+      '        <div class="shot' + (p.image ? " pic" : p.fig ? " drawn" : " none") + '" id="pshot">' + shot + "</div>\n" +
+      '        <div class="go" id="pgo">' + go + (P.length > 1 ? '<p class="pnext"><span>1 of ' + P.length + '</span><button type="button" data-k="1">Next: ' + esc(P[1].name) + " <b>" + AR + "</b></button></p>" : "") + "</div>\n      ",
     all: '\n    <div class="printall">' + P.map(function (x) {
       return "\n      <article>" + (facts(x) ? '<p class="meta">' + esc(facts(x)) + "</p>" : "") + '<h2 class="h">' + esc(x.name) + "</h2>" + (words(x) ? '<p class="t">' + esc(words(x)) + "</p>" : "") +
         (x.fig ? figure(x.fig) : "") +
