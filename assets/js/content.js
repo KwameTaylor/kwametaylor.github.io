@@ -75,6 +75,7 @@
    @property {string} formEndpoint
    @property {string[]} phrases
    @property {string[]} homeServices
+   @property {string[]} homeProjects
    @property {Service[]} services
    @property {Project[]} projects
    @property {DesignPiece[]} design
@@ -132,6 +133,9 @@ var SITE = window.SITE = {
 
   /* The four services shown on the home page (desktop window and phone widget), by name, in order. */
   homeServices: ["Automation tools and workflows", "Custom AI prompt libraries", "Process mapping and SOPs", "Graphic design and visual identity"],
+
+  /* The three projects shown in numbers under the name on the home page, by name, in order. Each needs a stat. */
+  homeProjects: ["One million households", "Payment automation rollout", "AI prompt library"],
 
   /* Each service: name, a one-line pitch, and what it includes. asks is optional: words and short phrases a
      visitor might use for this service, so the terminal answers with it ("my spreadsheet is a mess"). */

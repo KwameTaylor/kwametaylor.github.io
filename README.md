@@ -25,7 +25,7 @@ Plain HTML, CSS, and JavaScript. There is no build step: edit a file, commit, pu
 | `tests/check.js` | Checks the site against the rules in this file, and sets the `?v=` codes. See "Checks" below. |
 | `tests/browser/run.js` | Opens the site in a real browser and uses it like a visitor would. See "Checks" below. |
 | `.well-known/security.txt` | Tells anyone who finds a security problem to use the contact page. Its `Expires` date needs moving ahead about once a year; the checks say when. |
-| `tests/static.js` | Writes the services, projects, and design pieces from `content.js` into their pages as plain HTML. `tests/check.js --stamp` runs it. See "Search engines" below. |
+| `tests/static.js` | Writes the services, projects, and design pieces from `content.js` into their pages as plain HTML, and the three projects under the name into the home page. `tests/check.js --stamp` runs it. See "Search engines" below. |
 | `tests/share.js` | Draws the six link preview pictures. See "Link previews" below. |
 | `tests/scores.js` | Scores five pages with Lighthouse. It only reports. See "Checks" below. |
 | `.github/workflows/check.yml` | Tells GitHub to run the checks on every push. |
@@ -96,6 +96,8 @@ The order of the list is the order on the page, and the first project is the one
 **Change the rotating phrase.** Edit `phrases`.
 
 **Add the portrait.** Put the photo in `assets/img/` and set `portrait: "assets/img/portrait.jpg"`. It appears on the home and About pages. A 4:5 crop at about 1000 by 1250 pixels works well. Then make its two small copies (next paragraph), or set `portraitCopies: []` to use the photo alone.
+
+**Pick the three projects under the name on the home page.** Edit `homeProjects` with the exact names from `projects`, in order. Each needs a `stat`. If no name matches, the first three projects with a `stat` show instead.
 
 **Pick the four home-page services.** Edit `homeServices` with the exact names from `services`, in order. If a name doesn't match, the first four services show instead.
 

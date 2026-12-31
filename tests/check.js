@@ -244,6 +244,12 @@ if (S) {
     }
   });
   list("homeServices").forEach(function (n) { looked(); if (!names[n]) bad(C, 0, "homeServices: \"" + n + "\" does not match the name of any service."); });
+  list("homeProjects").forEach(function (n) {
+    looked();
+    var hit = list("projects").filter(function (p) { return p && p.name === n; })[0];
+    if (!hit) bad(C, 0, "homeProjects: \"" + n + "\" does not match the name of any project.");
+    else if (!hit.stat) bad(C, 0, "homeProjects: \"" + n + "\" has no stat, so the home page has no number to show for it.");
+  });
   list("projects").forEach(function (p, i) {
     looked();
     var who = "projects, item " + (i + 1) + (p && p.name ? " (" + p.name + ")" : "");
@@ -381,8 +387,9 @@ pages.forEach(function (p) {
       if (!size || size[0] !== 1200 || size[1] !== 630) bad(name, lineOf(text, og.index), "The link preview picture " + og[1] + " should be 1200 by 630" + (size ? ", and is " + size[0] + " by " + size[1] : "") + ".");
     }
   }
-  var boot = /<script>(try\{var t=localStorage[\s\S]*?)<\/script>/.exec(text);
-  if (!boot) bad(name, 0, "The small script in the <head> that sets the theme before the page draws is missing.");
+  /* It also marks the page as one where scripts run (class "js" on <html>), which the styles for a page without scripts rely on */
+  var boot = /<script>(document\.documentElement\.className="js";try\{var t=localStorage[\s\S]*?)<\/script>/.exec(text);
+  if (!boot) bad(name, 0, "The small script in the <head> that marks the page as scripted and sets the theme before the page draws is missing.");
   else (boots[boot[1]] = boots[boot[1]] || []).push(name);
 });
 var kinds = Object.keys(boots);
