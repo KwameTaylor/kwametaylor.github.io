@@ -361,6 +361,9 @@ check("computer: achievements are earned, listed, and counted in the save file",
   for (var k of ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"]) await s.page.keyboard.press(k);
   await s.page.waitForTimeout(200); t.ok(await has("konami"), "the Konami code should earn a badge");
   t.ok(!(await has("windows")), "the windows badge should wait until every window is restored");
+  /* Trogdor's flames last three seconds, and every window's entrance plays again when they stop. On a slow
+     machine that moment can land inside the half second measured here, so let the flames finish first. */
+  await s.page.waitForFunction(function () { return !document.body.classList.contains("burninate"); }, null, { timeout: 8000 }); await s.page.waitForTimeout(500);
   var before = Date.now();
   await s.page.locator('#dock button[aria-label="Restore Achievements"]').click(); await s.page.waitForTimeout(450);
   var open1 = await s.page.evaluate(function () { var w = document.querySelector('.win[aria-label="Achievements"]'); return { min: w.classList.contains("min"), opacity: getComputedStyle(w).opacity }; });
