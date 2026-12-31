@@ -25,6 +25,7 @@ try { pw = require("playwright"); } catch (e) {
   process.exit(2);
 }
 var ROOT = path.join(__dirname, "..", ".."), BASE = "";
+var ENGINE = { webkit: "webkit", firefox: "firefox" }[process.env.BROWSER] || "chromium";
 var TYPES = { html: "text/html; charset=utf-8", css: "text/css", js: "text/javascript", json: "application/json", webmanifest: "application/manifest+json", svg: "image/svg+xml", png: "image/png", jpg: "image/jpeg", webp: "image/webp", woff2: "font/woff2", xml: "application/xml", txt: "text/plain" };
 
 /* A tiny copy of how GitHub Pages serves the site: the file if it exists, and 404.html if it does not */
@@ -818,7 +819,8 @@ check("forced colors: what is current keeps a highlight that can be read", async
       return { bg: c.backgroundColor, otherBg: o.backgroundColor, text: c.color, own: c.forcedColorAdjust, accent: accent, kids: kids.filter(function (k, i, a) { return a.indexOf(k) === i; }) };
     }, [cur, other]);
   };
-  var good = function (x) { return x.own === "none" && x.bg !== x.accent && x.bg !== x.otherBg && x.bg !== x.text && x.bg !== "rgba(0, 0, 0, 0)" && x.kids.every(function (k) { return k === x.text; }); };
+  /* Safari's engine has no forced-color-adjust (and no contrast themes to opt out of), so there the property reads as undefined */
+  var good = function (x) { return (x.own === "none" || x.own === undefined) && x.bg !== x.accent && x.bg !== x.otherBg && x.bg !== x.text && x.bg !== "rgba(0, 0, 0, 0)" && x.kids.every(function (k) { return k === x.text; }); };
   var s = await open("computer", { forced: true });
   await s.go("projects.html#payment-automation-rollout"); await s.page.waitForTimeout(400);
   var a = await look(s.page, "#plist .cur", "#plist button:not(.cur)");
@@ -1089,7 +1091,9 @@ check("phone: App Library", async function (t) {
     await b.close();
   }
 });
+/* Needs Chrome's engine: the swipe is sent as real touch input, which Playwright can only do there */
 check("phone: Control Center", async function (t) {
+  if (ENGINE !== "chromium") return "needs Chrome's engine to send a real swipe";
   var s = await open("phone"); await s.go("index.html");
   var cdp = await s.ctx.newCDPSession(s.page);
   var pull = async function (x, from, to) {
@@ -1275,16 +1279,17 @@ check("offline: the site opens with no signal", async function (t) {
   await new Promise(function (done) { server.listen(0, "127.0.0.1", done); });
   BASE = "http://localhost:" + server.address().port;
   /* Chrome's engine unless told otherwise. BROWSER=webkit runs the same checks in the engine Safari and every iPhone browser use. */
-  var engine = { webkit: "webkit", firefox: "firefox" }[process.env.BROWSER] || "chromium";
-  browser = await pw[engine].launch();
-  if (engine !== "chromium") console.log("Running in " + engine + ".\n");
+  browser = await pw[ENGINE].launch();
+  if (ENGINE !== "chromium") console.log("Running in " + ENGINE + ".\n");
   var only = process.argv.slice(2).filter(function (a) { return a.indexOf("--") !== 0; })[0], ran = 0, began = Date.now();
   if (SHOTS) { fs.rmSync(SHOTS, { recursive: true, force: true }); fs.mkdirSync(SHOTS, { recursive: true }); }
   for (var i = 0; i < checks.length; i++) {
     var c = checks[i], mine = [];
     if (only && c.name.toLowerCase().indexOf(only.toLowerCase()) === -1) continue;
     ran++;
-    try { await c.fn({ ok: function (pass, msg) { if (!pass) mine.push(msg); } }); } catch (e) { mine.push("the check itself stopped: " + String(e.message).split("\n")[0]); }
+    var skipped = "";
+    try { skipped = await c.fn({ ok: function (pass, msg) { if (!pass) mine.push(msg); } }); } catch (e) { mine.push("the check itself stopped: " + String(e.message).split("\n")[0]); }
+    if (typeof skipped === "string" && skipped && !mine.length) { console.log("skip  " + c.name + " (" + skipped + ")"); continue; }
     console.log((mine.length ? "FAIL  " : "ok    ") + c.name);
     mine.forEach(function (m) { console.log("      " + m); failures.push(c.name + ": " + m); });
   }
