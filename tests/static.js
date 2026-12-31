@@ -110,8 +110,19 @@ function portrait(S, sizes) {
   var img = '<img src="' + esc(S.portrait) + '" alt="Portrait of Kwame V. Taylor">';
   return copies ? '<picture><source type="image/webp" srcset="' + copies + '" sizes="' + sizes + '">' + img + "</picture>" : img;
 }
+/* The description of Kwame that the home page carries for search engines, read from index.html so the two cannot drift.
+   About presents it as a profile page: the page type search engines read for a page about one person. */
+function profile() {
+  var home = require("fs").readFileSync(require("path").join(__dirname, "..", "index.html"), "utf8");
+  var found = /<script type="application\/ld\+json">(\{[^<]*"@type": ?"Person"[^<]*\})<\/script>/.exec(home), person;
+  try { person = JSON.parse(found[1]); } catch (e) { return ""; }
+  delete person["@context"];
+  var ld = { "@context": "https://schema.org", "@type": "ProfilePage", url: "https://kwametaylor.github.io/about.html", mainEntity: person };
+  return '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, "\\u003c") + "</script>";
+}
 function about(S) {
   return {
+    ld: profile(),
     portrait: portrait(S, "(max-width: 900px) 100vw, 380px"),
     bm: (S.champions || []).map(function (c) {
       return '<li><a href="' + esc(c.url) + '" target="_blank" rel="noopener"><span>' + esc(c.name) + '</span><span aria-hidden="true">' + UP + "</span></a></li>";

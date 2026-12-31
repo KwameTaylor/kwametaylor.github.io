@@ -743,6 +743,12 @@ check("search: every page carries its words and its links before any script runs
   t.ok(b.rows === 8 && b.ld === 1, "with scripts on, Services should still have eight rows and one description for search engines: " + JSON.stringify(b));
   var ld = JSON.parse(await off.page.locator('script[type="application/ld+json"]').textContent());
   t.ok(ld["@type"] === "ProfessionalService" && ld.hasOfferCatalog.itemListElement.length === 8, "the description for search engines should be in the page itself, with eight offers");
+  /* About describes Kwame to search engines as a profile page, with the same person the home page describes */
+  await off.go("index.html"); var me = JSON.parse(await off.page.locator('script[type="application/ld+json"]').textContent());
+  await off.go("about.html"); var prof = JSON.parse(await off.page.locator('script[type="application/ld+json"]').textContent());
+  t.ok(prof["@type"] === "ProfilePage" && /about\.html$/.test(prof.url) && prof.mainEntity["@type"] === "Person" && prof.mainEntity.name === "Kwame V. Taylor", "About should describe itself as a profile page about Kwame: " + JSON.stringify(prof).slice(0, 160));
+  t.ok(["@id", "name", "jobTitle", "description", "image"].every(function (k) { return prof.mainEntity[k] && prof.mainEntity[k] === me[k]; }) && String(prof.mainEntity.sameAs) === String(me.sameAs) && me.sameAs.length === 2, "the person on About should be the person on the home page, with the same title, picture, and links");
+  t.ok(!/@[a-z0-9-]+\.[a-z]{2,}|\d{3}[-. ]\d{4}/i.test(JSON.stringify(prof).replace(/"@(id|type|context)"/g, "")), "the profile should hold no email address or phone number");
   await off.go("projects.html"); await on.go("projects.html");
   a = await count(off.page); b = await count(on.page);
   var text = await off.page.locator("main").innerText();
