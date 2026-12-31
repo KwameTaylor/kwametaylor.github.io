@@ -289,6 +289,9 @@ input[type="range"] { width: 100%; accent-color: var(--ink); margin: 0; }
 .rows li.open .inc { display: block; }
 .rows .inc li { padding: 5px 0; border-bottom: 1px solid var(--rule); }
 .rows .inc a { display: inline-block; margin-top: 12px; }
+.rows .inc .proof { margin-top: 14px; font-size: .9em; color: var(--win-mute); }
+.rows .inc .proof a { margin-top: 0; color: var(--win-ink); text-decoration: underline; text-underline-offset: 3px; }
+.rows .inc .proof span { white-space: nowrap; }
 
 /* Projects: list on the left, the chosen project on the right */
 .panes { display: grid; grid-template-columns: minmax(210px, 3fr) minmax(0, 8fr); min-height: min(54vh, 520px); }

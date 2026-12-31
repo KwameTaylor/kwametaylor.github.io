@@ -1956,11 +1956,16 @@
     });
     if (!ld.parentNode) document.head.appendChild(ld);
     var rows = $("#rows");
+    /* A project that shows the same kind of work, named in the service's proof */
+    var proofOf = function (s) {
+      var p = s.proof && (S.projects || []).filter(function (x) { return x.name === s.proof; })[0];
+      return p ? '<p class="proof">Related work: <a href="projects.html#' + slug(p.name) + '">' + esc(p.name) + "</a>" + (p.stat ? ", <span>" + esc(p.stat.join(" ")) + "</span>" : "") + "</p>" : "";
+    };
     rows.innerHTML = S.services.map(function (s, k) {
       return '<li id="' + slug(s.name) + '"><button aria-expanded="false"><small>' + num(k) + "</small><span><b>" + esc(s.name) +
         "</b><span>" + esc(s.line) + '</span></span><i aria-hidden="true">→︎</i></button><div class="inc"><ul>' +
         (s.includes || []).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") +
-        '</ul><a class="link" href="contact.html?about=' + encodeURIComponent(s.name) + '">Ask about this →︎</a></div></li>';
+        '</ul>' + proofOf(s) + '<a class="link" href="contact.html?about=' + encodeURIComponent(s.name) + '">Ask about this →︎</a></div></li>';
     }).join("");
     var lis = $$("#rows > li");
     var toggle = function (c, force) {

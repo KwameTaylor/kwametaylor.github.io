@@ -1172,6 +1172,21 @@ check("keyboard: what is hidden takes no keys, and the arrow keys still scroll a
   await c.close();
 });
 
+check("services: a service names the project that shows the same work, and the link opens it", async function (t) {
+  var s = await open("computer"); await s.go("services.html#automation-tools-and-workflows"); await s.page.waitForTimeout(900);
+  var f = await s.page.evaluate(function () {
+    var all = [].map.call(document.querySelectorAll("#rows .proof"), function (p) { return p.innerText.trim() + " > " + p.querySelector("a").getAttribute("href"); });
+    var mine = document.querySelector("#automation-tools-and-workflows .proof");
+    return { all: all, shown: !!mine && mine.getClientRects().length > 0, wanted: SITE.services.filter(function (x) { return x.proof; }).length };
+  });
+  t.ok(f.wanted > 0 && f.all.length === f.wanted && f.all.every(function (x) { return /^Related work: .+ > projects\.html#[a-z0-9-]+$/.test(x); }), "each service with a proof should say Related work and link to the project: " + JSON.stringify(f));
+  t.ok(f.shown, "the opened service should show its related work");
+  var name = await s.page.evaluate(function () { return document.querySelector("#automation-tools-and-workflows .proof a").textContent; });
+  await s.page.click("#automation-tools-and-workflows .proof a"); await s.page.waitForTimeout(900);
+  t.ok((await s.page.locator("#pname").innerText()) === name, "the link should open that project: " + name + ", at " + s.page.url());
+  await s.close();
+});
+
 check("phone: lock screen", async function (t) {
   var s = await open("phone", { locked: true }); await s.go("index.html");
   var locked = function () { return s.page.evaluate(function () { return document.body.classList.contains("locked"); }); };

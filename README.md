@@ -96,7 +96,7 @@ The order of the list is the order on the page, and the first project is the one
 { name: "Organization name", url: "https://example.org/" },
 ```
 
-**Add or change a service.** Edit `services`. `includes` is the short list shown when the service is opened. `asks` is optional: words and short phrases a visitor might type for that service ("messy spreadsheet"), so the terminal answers with it.
+**Add or change a service.** Edit `services`. `includes` is the short list shown when the service is opened. `asks` is optional: words and short phrases a visitor might type for that service ("messy spreadsheet"), so the terminal answers with it. `proof` is optional too: the exact name of a project that shows the same kind of work. The opened service then says "Related work" with a link to that project and its headline number.
 
 **Change the rotating phrase.** Edit `phrases`.
 

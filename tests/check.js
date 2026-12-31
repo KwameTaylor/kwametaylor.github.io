@@ -243,6 +243,8 @@ if (S) {
       });
     }
   });
+  var projNames = {}; list("projects").forEach(function (p) { if (p && p.name) projNames[p.name] = 1; });
+  list("services").forEach(function (s) { if (s && s.proof !== undefined) { looked(); if (!projNames[s.proof]) bad(C, 0, "services (" + s.name + "): proof \"" + s.proof + "\" does not match the name of any project."); } });
   list("homeServices").forEach(function (n) { looked(); if (!names[n]) bad(C, 0, "homeServices: \"" + n + "\" does not match the name of any service."); });
   var pnames = {}; list("projects").forEach(function (p) { if (p && p.name) pnames[p.name] = 1; });
   list("homeProjects").forEach(function (n) { looked(); if (!pnames[n]) bad(C, 0, "homeProjects: \"" + n + "\" does not match the name of any project."); });

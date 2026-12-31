@@ -49,13 +49,17 @@ function services(S, page) {
       return { "@type": "Offer", itemOffered: { "@type": "Service", name: s.name, description: s.line || "" } };
     }) }
   };
+  var proofOf = function (s) {
+      var p = s.proof && (S.projects || []).filter(function (x) { return x.name === s.proof; })[0];
+      return p ? '<p class="proof">Related work: <a href="projects.html#' + slug(p.name) + '">' + esc(p.name) + "</a>" + (p.stat ? ", <span>" + esc(p.stat.join(" ")) + "</span>" : "") + "</p>" : "";
+    };
   return {
     ld: '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, "\\u003c") + "</script>",
     rows: "\n" + (S.services || []).map(function (s, k) {
       return '        <li id="' + slug(s.name) + '"' + (k ? "" : ' class="cur"') + '><button aria-expanded="false"><small>' + num(k) + "</small><span><b>" + esc(s.name) +
         "</b><span>" + esc(s.line) + '</span></span><i aria-hidden="true">' + AR + '</i></button><div class="inc"><ul>' +
         (s.includes || []).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") +
-        '</ul><a class="link" href="contact.html?about=' + encodeURIComponent(s.name) + '">Ask about this ' + AR + "</a></div></li>";
+        '</ul>' + proofOf(s) + '<a class="link" href="contact.html?about=' + encodeURIComponent(s.name) + '">Ask about this ' + AR + "</a></div></li>";
     }).join("\n") + "\n      "
   };
 }

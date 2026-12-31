@@ -11,6 +11,7 @@
    @property {string} line       One line under the name.
    @property {string[]} includes What is included, one item each.
    @property {ServiceDemo} [demo] An example for the Before / After window on the Services page.
+   @property {string} [proof]     The exact name of a project that shows this kind of work. The Services page links to it as "Related work".
 
    @typedef {Object} ServiceDemo
    @property {string} label      The word on its button, such as "Prompts".
@@ -151,7 +152,7 @@ var SITE = window.SITE = {
     ] 
   },
   { 
-    name: "Data consolidation", 
+    name: "Data consolidation", proof: "USAID Morocco compliance recovery", 
     asks: ["consolidation", "consolidate", "merge files", "merge excel", "merge spreadsheets", "combine files", "combine spreadsheets", "different spreadsheets", "spreadsheets match", "one list", "several files", "scattered data"],
     line: "Scattered data brought into one place you can easily use.",
     includes: [
@@ -194,7 +195,7 @@ var SITE = window.SITE = {
     ] 
   },
   { 
-    name: "Automation tools and workflows", 
+    name: "Automation tools and workflows", proof: "Payment automation rollout", 
     asks: ["automation", "connect apps", "connect quickbooks", "data entry", "copying data", "copy paste", "copy-paste", "automatic alerts", "alerts when", "form submitted", "manual work", "by hand", "connect my apps", "connect spreadsheet", "automation service", "automation include", "quickbooks"],
     line: "Repetitive tasks handled in the background so you don't have to.",
     includes: [
@@ -204,7 +205,7 @@ var SITE = window.SITE = {
     ] 
   },
   { 
-    name: "Custom AI prompt libraries", 
+    name: "Custom AI prompt libraries", proof: "AI prompt library", 
     asks: ["prompt library", "prompts team", "brand voice", "our voice", "ai team", "ai nonprofit"],
     line: "Tailored AI workspaces trained on your organization's voice and templates.",
     includes: [
@@ -225,7 +226,7 @@ var SITE = window.SITE = {
       ] }
   },
   { 
-    name: "Record deduplication and matching", 
+    name: "Record deduplication and matching", proof: "One million households", 
     asks: ["dedupe", "deduplication service", "deduplication include", "duplicate records", "duplicated records", "duplicate contacts", "duplicate patients", "entered twice", "listed twice", "listed three times", "different spellings", "appear in both", "two lists", "matching records", "record matching", "merge duplicates", "mailchimp", "duplicates"],
     line: "Years of duplicate, mismatched entries reconciled into one reliable list.",
     includes: [
@@ -248,7 +249,7 @@ var SITE = window.SITE = {
       ] }
   },
   { 
-    name: "Process mapping and SOPs", 
+    name: "Process mapping and SOPs", proof: "Case transfer smart form", 
     asks: ["written procedures", "no procedures", "document how", "document process", "flowcharts", "flowchart", "sop look like", "playbook", "in peoples heads", "onboarding process"],
     line: "Messy daily operations turned into clear, repeatable playbooks.",
     includes: [
