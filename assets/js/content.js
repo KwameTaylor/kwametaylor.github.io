@@ -48,8 +48,12 @@
    @typedef {Object} DesignPiece
    @property {string} title
    @property {string} type                      The filter it appears under.
-   @property {string} shape                     "square", "wide", or "tall".
+   @property {string} [shape]                   For a piece with no image: "square", "wide", or "tall".
    @property {string} [image]                   A path in assets/img. Without it the glyph shows.
+   @property {string} [alt]                     What the picture shows, for people who cannot see it. Needed with image.
+   @property {number} [w]                       The picture's width in pixels. Needed with image.
+   @property {number} [h]                       The picture's height in pixels. Needed with image.
+   @property {string} [note]                    A sentence or two shown under the picture when it is opened.
    @property {string} [glyph]
    @property {string} [tone]                    "k" for black, "y" for the accent color, "" for white.
 
@@ -311,18 +315,34 @@ var SITE = window.SITE = {
       credit: "Each language's share of the 20 most common words, from the project notebook." }
   ],
 
-  /* Design gallery. type is the filter it appears under. shape is "square", "wide" or "tall".
-     Add image: "assets/img/your-file.jpg" to show real work; until then the glyph is shown as a placeholder.
-     tone is "", "k" (dark) or "y" (highlight) and only affects placeholders. */
+  /* Design gallery. type is the filter it appears under; with one type the filter buttons are left off.
+     A piece with an image needs alt (what it shows), w and h (the picture's size in pixels), and note (shown when it is opened).
+     A piece with no image shows its glyph: shape is "square", "wide" or "tall", and tone is "", "k" (dark) or "y" (highlight). */
   design: [
-    { title: "Logo, placeholder", type: "Logos", shape: "square", glyph: "Aa", tone: "" },
-    { title: "Identity system, placeholder", type: "Identity", shape: "wide", glyph: "K & T", tone: "k" },
-    { title: "Poster, placeholder", type: "Print", shape: "tall", glyph: "¶", tone: "y" },
-    { title: "Logo, placeholder", type: "Logos", shape: "square", glyph: "&", tone: "k" },
-    { title: "Business card, placeholder", type: "Print", shape: "wide", glyph: "№ 1", tone: "" },
-    { title: "Logo, placeholder", type: "Logos", shape: "square", glyph: "§", tone: "y" },
-    { title: "Identity system, placeholder", type: "Identity", shape: "wide", glyph: "Vv", tone: "" },
-    { title: "Flyer, placeholder", type: "Print", shape: "square", glyph: "!", tone: "k" }
+    { title: "Business card, front", type: "Business card", image: "assets/img/card/front.webp", w: 852, h: 480,
+      alt: "Front of the business card: Kwame V. Taylor, PMP. Technical Program Management, Data Science, Social Impact. Los Angeles, CA.",
+      note: "The front of my business card. One serif face, centered, with a small ornament under the name. The email line is covered on this site." },
+    { title: "Fig. 1: Searches for \u201crickroll\u201d", type: "Business card", image: "assets/img/card/fig-1.webp", w: 852, h: 480,
+      alt: "Back of the card, Fig. 1 of 7. A small purple chart of worldwide Google searches for rickroll from 2007 to 2026, with one tall spike in April 2008.",
+      note: "Worldwide Google searches for \u201crickroll\u201d by month, 2007 to 2026, scaled so the peak month is 100. The peak was April 2008. Source: Google Trends." },
+    { title: "Fig. 2: Bitcoin price", type: "Business card", image: "assets/img/card/fig-2.webp", w: 852, h: 480,
+      alt: "Back of the card, Fig. 2 of 7. A small red bar chart of the price of Bitcoin by quarter from 2010 to 2026, flat for years and then climbing.",
+      note: "The price of Bitcoin every quarter, September 2010 to March 2026: $0.06 to $68,215. Source: Coin Metrics community data." },
+    { title: "Fig. 3: Films passing the Bechdel test", type: "Business card", image: "assets/img/card/fig-3.webp", w: 852, h: 480,
+      alt: "Back of the card, Fig. 3 of 7. A small blue bar chart of the share of films passing the Bechdel test each year from 1980 to 2019, rising slowly.",
+      note: "The share of films that pass the Bechdel test, 1980 to 2019: 52% to 66%, across more than 7,000 films. Source: BechdelTest.com, which is user-submitted." },
+    { title: "Fig. 4: Solar panel price", type: "Business card", image: "assets/img/card/fig-4.webp", w: 852, h: 480,
+      alt: "Back of the card, Fig. 4 of 7. A small pink bar chart of the price of solar panels per watt from 1976 to 2019, falling steeply and then flattening near zero.",
+      note: "The price of a solar panel per watt, 1976 to 2019: $106 to $0.38. Source: Lafond et al. and IRENA, via Our World in Data." },
+    { title: "Fig. 5: Exoplanets discovered", type: "Business card", image: "assets/img/card/fig-5.webp", w: 852, h: 480,
+      alt: "Back of the card, Fig. 5 of 7. A small magenta bar chart of exoplanets discovered each year from 1995 to 2023, with two tall bars late in the series.",
+      note: "Exoplanets discovered each year, 1995 to 2023: 5,397 in all, and 1,499 in the biggest year. Source: Open Exoplanet Catalogue." },
+    { title: "Fig. 6: Mobile money accounts", type: "Business card", image: "assets/img/card/fig-6.webp", w: 852, h: 480,
+      alt: "Back of the card, Fig. 6 of 7. A small purple bar chart of mobile money accounts in Sub-Saharan Africa from 2011 to 2018, each bar taller than the last.",
+      note: "Mobile money accounts in Sub-Saharan Africa, 2011 to 2018: 48 million to 396 million. Source: GSMA (2019), via Our World in Data." },
+    { title: "Fig. 7: Developers on GitHub", type: "Business card", image: "assets/img/card/fig-7.webp", w: 852, h: 480,
+      alt: "Back of the card, Fig. 7 of 7. A small violet bar chart of developers on GitHub in the United States by quarter from 2020 to 2026, rising steadily.",
+      note: "Developers on GitHub in the United States by quarter, 2020 to 2026: 9.8 million to 32.4 million. Source: GitHub Innovation Graph." }
   ],
 
 

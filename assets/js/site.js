@@ -1999,11 +1999,15 @@
     chips.innerHTML = ["All"].concat(types).map(function (t, i) {
       return '<button aria-pressed="' + (i === 0) + '">' + esc(t) + "</button>";
     }).join("");
+    /* One type needs no filter. A gallery of real pictures shows each whole, at its own shape, two across. */
+    chips.hidden = types.length < 2;
+    gal.classList.toggle("pics", D.every(function (d) { return d.image; }));
     gal.innerHTML = D.map(function (d, k) {
-      return '<button class="tile ' + esc(d.shape || "square") + " " + esc(d.tone || "") + '" data-k="' + k + '" data-type="' + esc(d.type) + '"><span class="vh">' + esc(d.title) + ". </span>" +
-        (d.image ? '<img src="' + esc(d.image) + '" alt="" loading="lazy">' : '<span aria-hidden="true">' + esc(d.glyph || "") + "</span>") +
-        '<span class="cap">' + esc(d.type) + "</span></button>";
+      return '<button class="tile ' + (d.image ? "pic" : esc(d.shape || "square") + " " + esc(d.tone || "")) + '" data-k="' + k + '" data-type="' + esc(d.type) + '"' + (d.image && d.w && d.h ? ' style="--r:' + d.w + " / " + d.h + '"' : "") + ">" +
+        (d.image ? '<img src="' + esc(d.image) + '" alt="' + esc(d.alt || d.title) + '"' + (d.w && d.h ? ' width="' + d.w + '" height="' + d.h + '"' : "") + ' loading="lazy"><span class="cap">' + esc(d.title) + "</span>"
+          : '<span class="vh">' + esc(d.title) + '. </span><span aria-hidden="true">' + esc(d.glyph || "") + '</span><span class="cap">' + esc(d.type) + "</span>") + "</button>";
     }).join("");
+    var count = $("#gcount"); if (count) count.textContent = D.length + (D.length === 1 ? " piece" : " pieces");
     /* The chosen filter is kept in the address (design.html?type=logos), so a filtered view can be linked. */
     var typeSlug = function (t) { return t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); };
     var showType = function (b) {
@@ -2023,8 +2027,10 @@
       var d = D[+t.dataset.k];
       $("#vtitle").textContent = d.title;
       var big = $("#vbig");
-      big.className = "big tile " + (d.tone || "");
-      big.innerHTML = d.image ? '<img src="' + esc(d.image) + '" alt="' + esc(d.title) + '">' : '<span aria-hidden="true">' + esc(d.glyph || "") + "</span>";
+      big.className = "big tile " + (d.image ? "pic" : d.tone || "");
+      big.style.aspectRatio = d.image && d.w && d.h ? d.w + " / " + d.h : "";
+      big.innerHTML = d.image ? '<img src="' + esc(d.image) + '" alt="' + esc(d.alt || d.title) + '">' : '<span aria-hidden="true">' + esc(d.glyph || "") + "</span>";
+      var vnote = $("#vnote"); if (vnote) { vnote.textContent = d.note || ""; vnote.hidden = !d.note; }
       $("#vcap").textContent = d.type;
       dlg.showModal();
     });

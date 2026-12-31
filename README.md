@@ -74,10 +74,11 @@ The order of the list is the order on the page, and the first project is the one
 **Add a design piece.** Put the image in `assets/img/`, then add an entry to `design`:
 
 ```js
-{ title: "Client or piece name", type: "Logos", shape: "square", image: "assets/img/piece.jpg" },
+{ title: "Client or piece name", type: "Logos", image: "assets/img/piece.webp", w: 1200, h: 900,
+  alt: "What the picture shows.", note: "A sentence or two shown when the piece is opened." },
 ```
 
-`type` is the filter the piece appears under; a new type creates a new filter button. Each filter has its own address to share: `design.html?type=logos` opens the page with Logos already picked. `shape` is `square`, `wide`, or `tall`. Entries without `image` show a glyph as a stand-in.
+`w` and `h` are the picture's size in pixels, so each piece is shown whole at its own shape. `alt` says what it shows for people who cannot see it. `type` is the filter the piece appears under. With one type the filter buttons are left off; a second type brings them back, and each filter has its own address to share: `design.html?type=logos` opens the page with Logos already picked. The gallery holds real work only: the checks fail on a piece titled as a placeholder or a stand-in. The business card's front and seven backs are the same files the home page's card uses, in `assets/img/card/`.
 
 **Add an organization.** Add an entry to `champions`:
 

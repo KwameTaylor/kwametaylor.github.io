@@ -261,6 +261,8 @@ if (S) {
     if (!d || !str(d.title)) bad(C, 0, who + ": needs a title.");
     if (!d || !str(d.type)) bad(C, 0, who + ": needs a type, such as Logos.");
     if (d && !d.image && !str(d.glyph)) bad(C, 0, who + ": needs an image or a glyph to show.");
+    if (d && d.image && (!str(d.alt) || !(d.w > 0) || !(d.h > 0))) bad(C, 0, who + ": has an image, so it needs alt (what the picture shows) and w and h (its size in pixels).");
+    if (d && /placeholder|stand-in/i.test(d.title || "")) bad(C, 0, who + ": a stand-in should not be on the Design page. Show real work or leave the piece out.");
     if (d) image(who, d.image);
   });
   var ids = {};

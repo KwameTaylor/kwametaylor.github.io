@@ -634,19 +634,53 @@ check("computer: services, projects, and design pages respond", async function (
   t.ok(await s.page.locator("#viewer").isVisible(), "a design piece did not open");
   await s.page.keyboard.press("Escape"); await s.page.waitForTimeout(300);
   t.ok(!(await s.page.locator("#viewer").isVisible()), "Escape did not close the design piece");
-  var kind = (await s.page.locator("#chips button").nth(1).textContent()).trim(), shown = function () { return s.page.locator("#gal .tile:not([hidden])").count(); }, all = await shown();
-  await s.page.locator("#chips button").nth(1).click(); await s.page.waitForTimeout(200);
-  var some = await shown(), address = s.page.url();
-  t.ok(some > 0 && some < all && /\?type=/.test(address), "picking " + kind + " should narrow the gallery and put the choice in the address");
-  await s.page.goto(address); await s.page.waitForTimeout(500);
-  t.ok(await shown() === some && await s.page.locator("#chips button[aria-pressed='true']").textContent() === kind, "opening a filtered address should show the same filtered gallery");
-  await s.page.locator("#chips button").first().click(); await s.page.waitForTimeout(200);
-  t.ok(await shown() === all && !/\?/.test(s.page.url()), "All should show everything and clear the address");
+  var shown = function () { return s.page.locator("#gal .tile:not([hidden])").count(); }, all = await shown();
+  /* The filter only appears when the gallery holds more than one type of work */
+  if (await s.page.locator("#chips button").count() > 2) {
+    var kind = (await s.page.locator("#chips button").nth(1).textContent()).trim();
+    await s.page.locator("#chips button").nth(1).click(); await s.page.waitForTimeout(200);
+    var some = await shown(), address = s.page.url();
+    t.ok(some > 0 && some < all && /\?type=/.test(address), "picking " + kind + " should narrow the gallery and put the choice in the address");
+    await s.page.goto(address); await s.page.waitForTimeout(500);
+    t.ok(await shown() === some && await s.page.locator("#chips button[aria-pressed='true']").textContent() === kind, "opening a filtered address should show the same filtered gallery");
+    await s.page.locator("#chips button").first().click(); await s.page.waitForTimeout(200);
+    t.ok(await shown() === all && !/\?/.test(s.page.url()), "All should show everything and clear the address");
+  } else t.ok(!(await s.page.locator("#chips").isVisible()), "with one type of work the filter buttons should be left off");
   await s.page.goto(BASE + "/design.html?type=%E0%A4%A"); await s.page.waitForTimeout(400);
   t.ok(await shown() === all, "a broken filter in the address should just show everything");
   t.ok(!s.errors.length, s.errors.join("; "));
   await s.close();
 });
+check("design: the gallery shows real work, each piece whole, with a note when opened", async function (t) {
+  var s = await open("computer"); await s.go("design.html"); await s.page.waitForTimeout(300);
+  await s.page.evaluate(function () { [].forEach.call(document.querySelectorAll("#gal img"), function (i) { i.loading = "eager"; }); }); await s.page.waitForTimeout(600);
+  var tiles = await s.page.evaluate(function () {
+    return [].map.call(document.querySelectorAll("#gal .tile"), function (t) {
+      var i = t.querySelector("img"), c = t.querySelector(".cap"), ib = i && i.getBoundingClientRect(), cb = c.getBoundingClientRect();
+      return { name: c.innerText, pic: !!i && i.complete && i.naturalWidth > 0, alt: i ? i.alt : "", whole: !!i && Math.abs(ib.width / ib.height - i.naturalWidth / i.naturalHeight) < 0.02, clear: !!i && cb.top >= ib.bottom - 1 };
+    });
+  });
+  t.ok(tiles.length >= 8, "the gallery should hold the business card's front and seven backs, and has " + tiles.length);
+  tiles.forEach(function (x) {
+    t.ok(x.pic && x.alt.length > 30, x.name + " should be a real picture that says what it shows: " + JSON.stringify(x.alt));
+    t.ok(x.whole && x.clear, x.name + " should be shown whole, with its name under it and not over it");
+    t.ok(!/placeholder|stand-in/i.test(x.name), x.name + " is a stand-in");
+  });
+  t.ok(!/stand-ins?|placeholder/i.test(await s.page.locator("main").innerText()), "the Design page should not mention stand-ins");
+  t.ok((await s.page.locator("#gcount").innerText()).trim() === tiles.length + " pieces", "the status line should count the pieces: " + await s.page.locator("#gcount").innerText());
+  await s.page.locator("#gal .tile").nth(3).click(); await s.page.waitForTimeout(400);
+  var note = await s.page.locator("#vnote").innerText(), big = await s.page.evaluate(function () { var b = document.querySelector("#vbig").getBoundingClientRect(), i = document.querySelector("#vbig img"); return { ratio: b.width / b.height, want: i.naturalWidth / i.naturalHeight, tall: document.querySelector("#viewer").getBoundingClientRect().bottom, h: innerHeight }; });
+  t.ok(/Source:/.test(note) && note.length > 60, "an opened chart should come with a note naming its source: " + JSON.stringify(note));
+  t.ok(Math.abs(big.ratio - big.want) < 0.03 && big.tall <= big.h, "the opened picture should keep its shape and fit the screen: " + JSON.stringify(big));
+  await s.page.keyboard.press("Escape");
+  var p = await open("phone"); await p.go("design.html"); await p.page.waitForTimeout(300);
+  var ph = await p.page.evaluate(function () { var t = document.querySelector("#gal .tile").getBoundingClientRect(); return { fits: document.documentElement.scrollWidth <= innerWidth, left: t.left, right: t.right, w: innerWidth }; });
+  t.ok(ph.fits && ph.left >= 0 && ph.right <= ph.w && ph.right - ph.left > ph.w * 0.7, "on a phone each piece should fill the width without scrolling sideways: " + JSON.stringify(ph));
+  await p.page.locator("#gal .tile").nth(2).tap(); await p.page.waitForTimeout(400);
+  var pd = await p.page.evaluate(function () { var d = document.querySelector("#viewer").getBoundingClientRect(); return { open: document.querySelector("#viewer").open, left: d.left, right: d.right, bottom: d.bottom, w: innerWidth, h: innerHeight }; });
+  t.ok(pd.open && pd.left >= 0 && pd.right <= pd.w && pd.bottom <= pd.h, "on a phone an opened piece and its note should fit the screen: " + JSON.stringify(pd));
+});
+
 check("computer: the business card flips and uses the small images", async function (t) {
   var s = await open("computer"); await s.go("services.html");
   var shown = function () { return s.page.evaluate(function () { return [].map.call(document.querySelectorAll(".face img"), function (i) { return i.currentSrc.split("/").pop() + ":" + i.naturalWidth; }).join(" "); }); };
