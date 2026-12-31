@@ -2106,9 +2106,12 @@
     var wanted = (/[?&]type=([^&#]*)/.exec(location.search) || [])[1];
     if (wanted) $$("button", chips).forEach(function (x) { try { if (slug(x.textContent) === slug(decodeURIComponent(wanted))) showType(x); } catch (err) {} });
     var dlg = $("#viewer");
-    gal.addEventListener("click", function (e) {
-      var t = e.target.closest(".tile"); if (!t || !dlg.showModal) return;
-      var d = D[+t.dataset.k];
+    /* The pieces the viewer steps through are the ones the filter is showing, in the order on the page */
+    var vnow = 0, shownTiles = function () { return $$(".tile", gal).filter(function (x) { return !x.hidden; }); };
+    var view = function (t) {
+      var d = D[+t.dataset.k], all = shownTiles(); vnow = all.indexOf(t);
+      $("#vcount").textContent = (vnow + 1) + " of " + all.length;
+      $("#vprev").disabled = vnow < 1; $("#vnext").disabled = vnow > all.length - 2;
       $("#vtitle").textContent = d.title;
       var big = $("#vbig");
       big.className = "big tile " + (d.image ? "pic" : d.tone || "");
@@ -2116,8 +2119,15 @@
       big.innerHTML = d.image ? '<img src="' + esc(d.image) + '" alt="' + esc(d.alt || d.title) + '">' : '<span aria-hidden="true">' + esc(d.glyph || "") + "</span>";
       var vnote = $("#vnote"); if (vnote) { vnote.textContent = d.note || ""; vnote.hidden = !d.note; }
       $("#vcap").textContent = d.type;
-      dlg.showModal();
+    };
+    var step = function (by) { var all = shownTiles(), t = all[vnow + by]; if (t) view(t); };
+    gal.addEventListener("click", function (e) {
+      var t = e.target.closest(".tile"); if (!t || !dlg.showModal) return;
+      view(t); dlg.showModal();
     });
+    $("#vprev").addEventListener("click", function () { step(-1); if ($("#vprev").disabled) $("#vnext").focus(); });
+    $("#vnext").addEventListener("click", function () { step(1); if ($("#vnext").disabled) $("#vprev").focus(); });
+    dlg.addEventListener("keydown", function (e) { if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); });
     $("#vclose").addEventListener("click", function () { dlg.close(); });
     dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
   }

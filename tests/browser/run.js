@@ -1269,6 +1269,27 @@ check("projects: one with no public link offers a way to ask about it, and that 
   await s.close();
 });
 
+check("design: the viewer steps to the next and the previous piece, by button and by arrow key, within the filter", async function (t) {
+  var s = await open("computer"); await s.go("design.html"); await s.page.waitForTimeout(800);
+  var titles = await s.page.evaluate(function () { return SITE.design.map(function (d) { return d.title; }); });
+  await s.page.locator("#gal .tile").first().click(); await s.page.waitForTimeout(400);
+  var st = async function () { return s.page.evaluate(function () { return { title: document.querySelector("#vtitle").textContent, count: document.querySelector("#vcount").textContent, prev: document.querySelector("#vprev").disabled, next: document.querySelector("#vnext").disabled }; }); };
+  var a = await st();
+  t.ok(a.title === titles[0] && a.count === "1 of " + titles.length && a.prev && !a.next, "the first piece should say 1 of " + titles.length + " with Previous off: " + JSON.stringify(a));
+  await s.page.click("#vnext"); await s.page.waitForTimeout(200); var b = await st();
+  t.ok(b.title === titles[1] && b.count === "2 of " + titles.length, "Next should show the second piece: " + JSON.stringify(b));
+  await s.page.keyboard.press("ArrowRight"); await s.page.waitForTimeout(200); await s.page.keyboard.press("ArrowLeft"); await s.page.keyboard.press("ArrowLeft"); await s.page.waitForTimeout(200);
+  t.ok((await st()).title === titles[0], "the arrow keys should step forward and back: " + JSON.stringify(await st()));
+  await s.page.keyboard.press("Escape"); await s.page.waitForTimeout(300);
+  /* The filter hides tiles; the viewer should count and step through only the ones left showing */
+  await s.page.evaluate(function () { [].slice.call(document.querySelectorAll("#gal .tile"), -3).forEach(function (x) { x.hidden = true; }); });
+  await s.page.locator("#gal .tile:not([hidden])").first().click(); await s.page.waitForTimeout(300);
+  t.ok((await st()).count === "1 of " + (titles.length - 3), "with three pieces filtered out the viewer should count only the rest: " + JSON.stringify(await st()));
+  var box = await s.page.evaluate(function () { var b = document.querySelector("#vnext").getBoundingClientRect(); return [b.width, b.height]; });
+  t.ok(box[0] >= 24 && box[1] >= 24, "the step buttons should be at least 24 pixels: " + box);
+  await s.close();
+});
+
 check("phone: lock screen", async function (t) {
   var s = await open("phone", { locked: true }); await s.go("index.html");
   var locked = function () { return s.page.evaluate(function () { return document.body.classList.contains("locked"); }); };
