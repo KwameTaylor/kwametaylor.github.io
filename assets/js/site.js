@@ -481,11 +481,11 @@
     /* Swatches: the accent color, remembered */
     var colors = [["#ffe24a", "Yellow"], ["#c9b3ec", "Lavender"], ["#a9c8ee", "Sky"], ["#f1c3e8", "Orchid"], ["#d99a6c", "Clay"], ["#cfd3d8", "Silver"]];
     var current = accentNow();
-    var sw = $("#sw");
-    sw.innerHTML = colors.map(function (c) {
+    var swatches = $("#sw");
+    swatches.innerHTML = colors.map(function (c) {
       return '<button type="button" style="--c:' + c[0] + '" data-c="' + c[0] + '" aria-label="' + c[1] + '" aria-pressed="' + (c[0] === current) + '"></button>';
     }).join("");
-    sw.addEventListener("click", function (e) {
+    swatches.addEventListener("click", function (e) {
       var b = e.target.closest("button"); if (!b) return;
       setAccent(b.dataset.c);
     });
@@ -1024,7 +1024,6 @@
     /* Lock screen: shown once per visit; swipe up (or tap) to unlock */
     var lk = document.createElement("section");
     lk.className = "lockscr"; lk.setAttribute("aria-label", "Lock screen");
-    var first = (S.phrases && S.phrases[0]) || "data models.";
     lk.innerHTML =
       '<div class="lk-time"><small id="lkdate"></small><b id="lktime"></b></div><div class="lk-notes">' +
       '<div class="nt"><button type="button" class="nt-top" aria-expanded="false"><header><i>' + (S.portrait ? portraitTag("40px", 'width="40" height="50" alt=""') : "K") + "</i>Kwame V. Taylor<em>now</em></header><b>Hi, I'm Kwame.</b><p>Technical program manager and designer." + '</p></button><div class="more"><div class="tb">About</div><div class="bio">' + (S.portrait ? portraitTag("64px", 'alt=""') : "") + "<span>Technical program manager, PMP, in Los Angeles. I build programs, data systems, and tools, and I design logos and identities.</span></div><a class=\"go\" href=\"about.html\">About Kwame →︎</a></div></div>" +
@@ -1989,14 +1988,14 @@
 
   /* Projects */
   if (page === "projects" && S.projects) {
-    var list = $("#plist"), P = S.projects;
+    var list = $("#plist"); P = S.projects;
     /* Projects that name a group sit under a heading for it. With no groups there is one heading, "Projects".
        The page already holds this list and the first project (tests/static.js writes them in), and this builds over them. */
     list.innerHTML = (P.some(function (p) { return p.group; }) ? "" : "<h2>Projects</h2>") + P.map(function (p, k) {
       return (p.group && (!k || P[k - 1].group !== p.group) ? "<h2>" + esc(p.group) + "</h2>" : "") + '<button data-k="' + k + '">' + esc(p.name) + "</button>";
     }).join("");
     /* On a tablet each group is a column (site.css), as tall as the longest group and its heading */
-    var longest = 0, run = 0; P.forEach(function (p, k) { run = k && P[k - 1].group === p.group ? run + 1 : 1; longest = Math.max(longest, run); });
+    var longest = 0, streak = 0; P.forEach(function (p, k) { streak = k && P[k - 1].group === p.group ? streak + 1 : 1; longest = Math.max(longest, streak); });
     list.style.setProperty("--rows", longest + 1);
     /* A drawn figure for a project with nothing to photograph: numbers, a before and after, or steps. Real text, so it can be read aloud and searched. */
     var figure = function (f) {
@@ -2215,12 +2214,12 @@
 
   /* Contact form */
   if (page === "contact") {
-    var form = $("#form"), status = $("#fstatus"), send = $("#send");
+    var form = $("#form"), fstat = $("#fstatus"), send = $("#send");
     var about = new URLSearchParams(location.search).get("about");
     if (about) $("#subject").value = about.slice(0, 120);
     /* write kwame <words> in the terminal opens this page with those words already in the message */
-    var written = new URLSearchParams(location.search).get("msg");
-    if (written) $("#message").value = written.slice(0, 1000);
+    var preset = new URLSearchParams(location.search).get("msg");
+    if (preset) $("#message").value = preset.slice(0, 1000);
     /* Phone: the form reads as a message thread. Kwame's side opens it; the visitor's reply is the form. */
     var svcAsked = about && (S.services || []).filter(function (s) { return s.name === about; })[0];
     $("h1", form).insertAdjacentHTML("afterend", '<div class="thread" aria-hidden="true"><div class="who">' +
@@ -2238,8 +2237,8 @@
     form.noValidate = true;   /* the script checks the fields itself, in the page's own words */
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      if (!S.formEndpoint) { status.textContent = "This form is not connected yet. Please reach me on LinkedIn for now."; return; }
-      /* Say what is missing in the status line, in plain words, and put the cursor there */
+      if (!S.formEndpoint) { fstat.textContent = "This form is not connected yet. Please reach me on LinkedIn for now."; return; }
+      /* Say what is missing in the fstat line, in plain words, and put the cursor there */
       var bad = null;
       [["#name", "Add your name so I know who is writing."], ["#email", "Add your email address so I can reply."], ["#message", "Write a message first."]].some(function (n) {
         var el = $(n[0]);
@@ -2248,20 +2247,20 @@
         return !!bad;
       });
       $$("[aria-invalid]", form).forEach(function (el) { el.removeAttribute("aria-invalid"); });
-      status.classList.toggle("err", !!bad);
-      if (bad) { status.textContent = bad[1]; bad[0].setAttribute("aria-invalid", "true"); bad[0].focus(); return; }
-      send.disabled = true; status.textContent = "Sending.";
+      fstat.classList.toggle("err", !!bad);
+      if (bad) { fstat.textContent = bad[1]; bad[0].setAttribute("aria-invalid", "true"); bad[0].focus(); return; }
+      send.disabled = true; fstat.textContent = "Sending.";
       fetch(S.formEndpoint, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } })
         .then(function (r) {
           if (!r.ok) throw new Error();
           var first = ($("#name").value || "").trim().split(/\s+/)[0].slice(0, 40);
           try { sessionStorage.setItem("sentName", first); sessionStorage.setItem("sent", "1"); } catch (e) {}
-          form.reset(); status.textContent = "Sent. Thank you.";
+          form.reset(); fstat.textContent = "Sent. Thank you.";
           location.href = "thanks.html";
         })
         .catch(function () {
-          status.classList.add("err");
-          status.textContent = navigator.onLine === false ? "You look offline. Your message is still here. Send it again once you are back online."
+          fstat.classList.add("err");
+          fstat.textContent = navigator.onLine === false ? "You look offline. Your message is still here. Send it again once you are back online."
             : "That did not send. Your message is still here. Please try again, or reach me on LinkedIn.";
         })
         .then(function () { send.disabled = false; });

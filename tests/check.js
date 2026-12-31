@@ -342,9 +342,7 @@ pages.forEach(function (p) {
   if (!/<meta name="viewport"/.test(text)) bad(name, 0, "The page needs the viewport line, or phones will show it tiny.");
   /* ?v= codes */
   versioned.lastIndex = 0;
-  var seen = 0;
   while ((m = versioned.exec(text))) {
-    seen++;
     var target = path.join(ROOT, m[2].replace(/^\//, ""));
     if (fs.existsSync(target) && m[3] !== codeFor(target)) bad(name, lineOf(text, m.index), m[2] + " has changed since its ?v= code was set. Run: node tests/check.js --stamp");
   }

@@ -8,7 +8,8 @@
 # The third job runs the same browser checks in WebKit, the engine Safari and every iPhone browser use. It only reports:
 # a failure there shows in the run's list of jobs, and never marks the commit as failed, until its results are trusted.
 # The fourth job reads every page with an HTML validator. It only reports too.
-# The fifth job scores the site with Lighthouse and writes the scores on the same page.
+# The "lint" job reads the scripts and the tests with a JavaScript linter. It only reports too.
+# The last job scores the site with Lighthouse and writes the scores on the same page.
 name: Check the site
 
 on:
@@ -17,6 +18,11 @@ on:
 
 permissions:
   contents: read
+
+# A newer push to the same branch stops the run for the older one: only the latest commit's result matters.
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   check:
@@ -82,6 +88,19 @@ jobs:
         run: |
           npm install --no-save html-validate
           npx html-validate --config tests/htmlvalidate.json *.html
+
+  # The site's scripts and tests through a JavaScript linter: a name declared twice, a name never declared,
+  # a value never read. Report only. The rules are in tests/eslint.config.js.
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v5
+      - name: Lint the scripts and the tests
+        run: |
+          npm install --no-save eslint@9 @eslint/js globals
+          npx eslint -c tests/eslint.config.js assets/js tests sw.js
 
   # Lighthouse scores for a slow phone: performance, accessibility, best practices, and search.
   # They are written on the run's summary page. This job only reports. It can never mark a commit as failed.
