@@ -346,6 +346,8 @@ body[data-page="projects"] .cta { font-size: clamp(20px, 2vw, 32px); }
 .tile[hidden] { display: none; }
 /* A gallery of real pictures: each one whole, at its own shape, two across */
 .gal.pics { grid-template-columns: repeat(2, 1fr); grid-auto-rows: auto; gap: 18px; }
+/* One piece a row only where two would be too small to read: phones. A tablet keeps two. */
+@media (max-width: 600px) { .gal.pics { grid-template-columns: 1fr; } }
 .tile.pic { display: flex; flex-direction: column; align-items: stretch; place-items: stretch; background: var(--win); color: var(--win-ink); font-size: inherit; letter-spacing: 0; text-align: left; }
 .tile.pic img { position: static; display: block; height: auto; aspect-ratio: var(--r, 16 / 9); object-fit: contain; background: #fff; }
 .tile.pic .cap { position: static; display: block; opacity: 1; padding: 6px 10px 7px; border-top: 1.5px solid var(--line); font-size: 15px; line-height: 1.25; }
@@ -472,7 +474,7 @@ dialog .big img { position: absolute; inset: 0; width: 100%; height: 100%; objec
   .side { border-right: 0; border-bottom: 1.5px solid var(--line); }
   .view .go { grid-column: 1; }
   .gal { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 36vw; }
-  .gal.pics { grid-template-columns: 1fr; grid-auto-rows: auto; gap: 14px; }
+  .gal.pics { gap: 14px; }
   .cols.more { margin-top: 16px; }
   .doc p { font-size: 18px; }
   .xp p { font-size: 17px; }
