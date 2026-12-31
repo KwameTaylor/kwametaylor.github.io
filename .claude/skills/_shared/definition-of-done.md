@@ -22,6 +22,13 @@ The standing bar every change clears before it counts as done. It is the same ev
 - [ ] A new page is in `sitemap.xml`, has a title, a description, and a link preview picture, and is reachable from the navigation on every layout.
 - [ ] `site-review` ran, and every hard finding is fixed.
 
+## A check, a GitHub job, or other test infrastructure
+
+- [ ] A new check was seen failing on the fault it is for, then passing. A check that has never failed has not been tested.
+- [ ] A new or changed GitHub job's first run was read by name, the same hour. A job marked report only turns the run green whether it works or not, so its install step can be broken for days.
+- [ ] Any install line was run from an empty folder before it was pushed. Packages already on the machine hide a line that cannot install.
+- [ ] A number the job reports was taken more than once before anything was decided from it. One Lighthouse run can be 20 points off.
+
 ## Words a visitor reads
 
 - [ ] Every fact traced to a line in the resume, or listed for Kwame as unverified.
@@ -40,7 +47,7 @@ The standing bar every change clears before it counts as done. It is the same ev
 
 - [ ] Worked to the stated end without stopping for answers.
 - [ ] Each piece of work names the goal it serves and its `IDEAS.md` item.
-- [ ] The full check set passes on the last commit, and GitHub Actions is green for it. The `safari` and `markup` jobs only report, so a green run can hide a failure in them: read those two jobs by name.
+- [ ] The full check set passes on the last commit, and GitHub Actions is green for it. The `safari`, `markup`, `lint`, and `pictures` jobs only report, so a green run can hide a failure in them: read those four jobs by name.
 - [ ] One review list for Kwame: every drafted claim, every decision made for them, everything not tested.
 - [ ] `handoff` written and pushed.
 
@@ -48,6 +55,7 @@ The standing bar every change clears before it counts as done. It is the same ev
 
 - "Done" said before the page was opened in a browser.
 - "The checks pass" standing in for looking at it.
+- An edit to `site.css` or `site.js` made by matching text with a script, not looked at afterward. (One landed inside the yellow button's rule and broke it on every page with every check passing.)
 - A different bar because time was short.
 - A question left for Kwame that the resume, the site, or a search could have answered.
 
