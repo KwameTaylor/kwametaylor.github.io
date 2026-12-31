@@ -2,7 +2,7 @@
 
 ## Where things stand
 
-- Branch `claude/festive-archimedes-hr152e`. The last commit before this note's final edit is `a164e70`. 153 commits ahead of `main` with this note; 50 are from this run (after `bbf18bc`). No pull request: Kwame opens it.
+- Branch `claude/festive-archimedes-hr152e`. The last commit before this note's final edit is `962ea2b`. 155 commits ahead of `main` with this note; 52 are from this run (after `bbf18bc`). No pull request: Kwame opens it.
 - `node tests/check.js`, `node tests/terminal/run.js` (759 pass), and `node tests/browser/run.js` (63 checks) pass. GitHub's "Check the site" is green, and its two report-only jobs (`safari`, `markup`) pass too.
 - Lighthouse on a slow phone: speed 99 to 100, and 100 for accessibility, best practices, and search on all five pages scored.
 
@@ -61,7 +61,7 @@ Drafted from the resume and the site. Each is on the branch and none is confirme
 ## Gotchas
 
 - The removed poster's image is still in this branch's history (`83911b2`). A squash merge keeps it out of `main`.
-- `node tests/check.js --stamp` rewrites the parts of six pages between `<!--static:NAME-->` comments. A change in `tests/static.js` needs the same change in `site.js`; the "search:" browser check compares them.
+- `node tests/check.js --stamp` rewrites the parts of seven pages between `<!--static:NAME-->` comments. A change in `tests/static.js` needs the same change in `site.js`; the "search:" browser check compares them.
 - The taskbar's buttons sit in `.tbin` inside the `footer.taskbar`: insert beside a child, not into `.taskbar`. The "Forced colors" block stays last in `site.css`.
 - The one-line script in the `<head>` is the same on all nine pages (`check.js` holds it). It also sets `prelock` for a phone's first visit; README, "A first visit on a phone".
 - The resume is not in the repository. Ask Kwame for the file before writing a new fact.
