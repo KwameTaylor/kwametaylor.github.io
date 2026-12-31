@@ -9,7 +9,9 @@ eval(fs.readFileSync(path.join(root, "assets/js/content.js"), "utf8"));
 var S = window.SITE, src = fs.readFileSync(path.join(root, "assets/js/site.js"), "utf8");
 var m = src.match(/var stop = [\s\S]*?var answer = function[\s\S]*?\n    };/);
 if (!m) { console.error("Couldn't find the matcher in site.js (var stop ... var answer)."); process.exit(1); }
-var answer; eval(m[0]);
+var small = src.match(/\/\* ===== Small functions[\s\S]*?\/\* ===== End of the small functions ===== \*\//);
+if (!small) { console.error("Couldn't find the small functions in site.js (the block that starts \"===== Small functions\")."); process.exit(1); }
+var answer; eval(small[0] + "\n" + m[0]);
 var idOf = function (a) { var f = S.facts.filter(function (x) { return text(x) === a; })[0]; return f ? f.id : "miss"; };
 
 var args = process.argv.slice(2);

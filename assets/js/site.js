@@ -11,9 +11,27 @@
   var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return [].slice.call((r || document).querySelectorAll(s)); }
+  /* ===== Small functions: no page and no storage, only what they are given. tests/unit.js runs these as written. ===== */
+  /* A name as it appears in an address: "AI prompt library" is "ai-prompt-library" */
   function slug(s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+  /* Text made safe to put between tags or inside a double-quoted attribute. Every value written into the page as markup goes through it. */
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  /* The count shown beside a row: 0 is "01", 9 is "10" */
   function num(k) { return (k < 9 ? "0" : "") + (k + 1); }
+  /* How many single slips (a wrong, missing, extra, or swapped letter) turn one word into the other.
+     Words more than one letter apart in length are not compared and count as 9. */
+  function edits(a, b) {
+    if (Math.abs(a.length - b.length) > 1) return 9;
+    var d = [], i, j;
+    for (i = 0; i <= a.length; i++) d[i] = [i];
+    for (j = 0; j <= b.length; j++) d[0][j] = j;
+    for (i = 1; i <= a.length; i++) for (j = 1; j <= b.length; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+    return d[a.length][b.length];
+  }
+  /* ===== End of the small functions ===== */
 
   /* A small notice in the corner that goes away by itself. With stay it waits to be removed or dismissed. */
   /* The box they appear in is on the page from the start, empty, so screen readers announce what is added to it */
@@ -389,15 +407,7 @@
     var stem = function (w) { return w.length > 4 ? w.replace(/(ies)$/, "y").replace(/(ing|ed|es|s|e)$/, "") : w; };
     /* One typo (a wrong, missing, extra, or swapped letter) is forgiven in words of 5 letters or more. */
     var typo = function (a, b) {
-      if (a.length < 5 || b.length < 5 || Math.abs(a.length - b.length) > 1) return false;
-      var d = [], i, j;
-      for (i = 0; i <= a.length; i++) { d[i] = [i]; }
-      for (j = 0; j <= b.length; j++) { d[0][j] = j; }
-      for (i = 1; i <= a.length; i++) for (j = 1; j <= b.length; j++) {
-        d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
-      }
-      return d[a.length][b.length] <= 1;
+      return a.length >= 5 && b.length >= 5 && edits(a, b) <= 1;
     };
     /* Words that appear in some key are taken as spelled right, so "project" never passes for "protect". */
     var known = {};
@@ -512,18 +522,7 @@
     var nearCmd = function (v) {
       var w = v.toLowerCase().split(/\s+/), best = null;
       if (w.length > 2 || w[0].length < 3) return null;
-      var dist = function (a, b) {
-        if (Math.abs(a.length - b.length) > 1) return 9;
-        var d = [], i, j;
-        for (i = 0; i <= a.length; i++) d[i] = [i];
-        for (j = 0; j <= b.length; j++) d[0][j] = j;
-        for (i = 1; i <= a.length; i++) for (j = 1; j <= b.length; j++) {
-          d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-          if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
-        }
-        return d[a.length][b.length];
-      };
-      cmds.forEach(function (c) { if (!best && c.length > 2 && (dist(w[0], c) === 1 || (w.length === 1 && dist(v.toLowerCase(), c) === 1))) best = c; });
+      cmds.forEach(function (c) { if (!best && c.length > 2 && (edits(w[0], c) === 1 || (w.length === 1 && edits(v.toLowerCase(), c) === 1))) best = c; });
       if (!best) return null;
       if (best === "open" || best === "cat") best += w[1] ? " " + w[1] : "";
       return best;

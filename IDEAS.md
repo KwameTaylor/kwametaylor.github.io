@@ -150,7 +150,6 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - Split `site.js` (171 KB) into a few files by concern (desktop, terminal, phone, eggs), loaded with `defer`. Or keep one file but lazy-load the eggs module on first terminal use. Faster first paint on phones.
 - Similarly, the Trogdor flames and other heavy eggs could be loaded only when invoked.
 - Track nothing by default. If analytics are wanted, use a privacy-friendly option (Plausible, GoatCounter) and note it in the colophon. GoatCounter has a free tier for personal sites.
-- Unit tests for the pure functions in `site.js` (slug, esc, fuzzy match if added) with a zero-dependency test page or Node's built-in test runner.
 - Adapt more skills for Claude Code sessions from the GitHub repositories Kwame has starred, as in Kwame's other coding projects, to raise the quality of the code and the work. (Two passes are in `.claude/skills/`, see Built. Still open: a session cannot read Kwame's starred list, so only the projects Kwame's other repositories already draw from were used. Name other starred repositories worth mining, measure whether each skill changes what a session does, and switch on the git hooks for sessions, which a session is not allowed to do for itself.)
 - A `CONTRIBUTING.md` or expand the README for future collaborators (or future Kwame).
 - Check the `localStorage.removeItem("accent")` and `removeItem("save2")` cleanup lines in the head script: they look like migration code from older versions and could be removed after enough time has passed.
@@ -219,6 +218,7 @@ December 17, 2026:
 
 December 31, 2026:
 
+- Unit tests for the small functions in `site.js` (`tests/unit.js`, run by `node tests/check.js`): 35 tests of `slug`, `esc`, `num`, the edit distance the terminal uses to forgive a typo, and the content security policy builder. The two copies of the edit distance in `site.js` became one.
 - A content security policy on every page, written and kept current by `node tests/check.js --stamp`. Scripts load only from the site's own files, requests go only to the site and the contact form's service, and the only outside frame is the video player. The browser checks fail if the browser refuses anything the site asks for, and one check tries five ways in and sees each refused. See the README, "The content security policy".
 - Design page: the viewer steps to the piece before or after without closing, by its two arrow buttons or the arrow keys, and says where it is ("2 of 8"). It counts only the pieces the filter is showing.
 - Projects: one with no public link (the four from work and the three being built) now offers "Ask about this project", which opens Contact with the project as the subject, above its note. The four work projects show the years of the job they come from. The taskbar no longer cuts off its last button on a tablet or a small laptop.

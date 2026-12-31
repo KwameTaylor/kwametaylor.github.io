@@ -1,0 +1,82 @@
+#!/usr/bin/env node
+/* Tests for the small functions at the top of assets/js/site.js (slug, esc, num, edits) and for the content
+   security policy builder in tests/static.js. Each is given a value and its answer is compared with the one
+   written here. No browser and nothing to install.
+
+     node tests/unit.js
+
+   node tests/check.js runs these too, as its "Small functions" section, so there is nothing extra to remember.
+   The functions are read out of site.js as written (the block between "===== Small functions" and
+   "===== End of the small functions"), so a test here is a test of what visitors get. */
+var fs = require("fs"), path = require("path"), ROOT = path.join(__dirname, "..");
+
+var run = function () {
+  var src = fs.readFileSync(path.join(ROOT, "assets/js/site.js"), "utf8");
+  var block = src.match(/\/\* ===== Small functions[\s\S]*?\/\* ===== End of the small functions ===== \*\//);
+  if (!block) return { problems: ["The block of small functions is missing from assets/js/site.js (it starts \"===== Small functions\")."], count: 0 };
+  var slug, esc, num, edits;
+  try { eval(block[0] + "\nslug = slug; esc = esc; num = num; edits = edits;"); }
+  catch (e) { return { problems: ["The small functions in assets/js/site.js do not run: " + e.message], count: 1 }; }
+  var problems = [], count = 0;
+  var same = function (name, got, want) { count++; if (got !== want) problems.push(name + " gave " + JSON.stringify(got) + ", not " + JSON.stringify(want)); };
+
+  /* slug: a name as it appears in an address. Links between pages depend on both ends agreeing. */
+  same('slug("AI prompt library")', slug("AI prompt library"), "ai-prompt-library");
+  same('slug("USAID Morocco compliance recovery")', slug("USAID Morocco compliance recovery"), "usaid-morocco-compliance-recovery");
+  same("slug drops marks at the ends", slug("  Process mapping & SOPs!  "), "process-mapping-sops");
+  same("slug joins a run of marks with one hyphen", slug("Data -- consolidation"), "data-consolidation");
+  same("slug keeps digits", slug("Fig. 2: Bitcoin price"), "fig-2-bitcoin-price");
+  same("slug of nothing", slug(""), "");
+  same("slug leaves no accented letters in an address", slug("Café"), "caf");
+
+  /* esc: every value written into the page as markup goes through it, so nothing in a value can become a tag */
+  same("esc turns a tag into text", esc('<img src=x onerror="alert(1)">'), "&lt;img src=x onerror=&quot;alert(1)&quot;&gt;");
+  same("esc keeps a double quote inside an attribute", esc('a" onmouseover="x'), "a&quot; onmouseover=&quot;x");
+  same("esc escapes an ampersand once", esc("R&D &amp; more"), "R&amp;D &amp;amp; more");
+  same("esc of nothing", esc(null), "");
+  same("esc of no value", esc(undefined), "");
+  same("esc of a number", esc(42), "42");
+  same("esc leaves plain words alone", esc("Kwame V. Taylor, PMP"), "Kwame V. Taylor, PMP");
+  /* esc does not escape a single quote, so the script must never put a value inside a single-quoted attribute */
+  var single = [], at, re = /=(?:'"|\\'') *\+ *esc\(/g;
+  while ((at = re.exec(src))) single.push(src.slice(0, at.index).split("\n").length);
+  count++; if (single.length) problems.push("site.js puts an escaped value inside a single-quoted attribute on line " + single.join(", ") + ". esc does not escape single quotes; use double quotes for the attribute.");
+
+  /* num: the count beside a row */
+  same("num(0)", num(0), "01"); same("num(8)", num(8), "09"); same("num(9)", num(9), "10"); same("num(11)", num(11), "12");
+
+  /* edits: how many slips apart two words are. The terminal forgives one. */
+  same("edits of the same word", edits("projects", "projects"), 0);
+  same("edits: a wrong letter", edits("projects", "projacts"), 1);
+  same("edits: a missing letter", edits("projects", "projcts"), 1);
+  same("edits: an extra letter", edits("projects", "proojects"), 1);
+  same("edits: two letters swapped", edits("projects", "porjects"), 1);
+  same("edits: two slips", edits("projects", "prajacts"), 2);
+  same("edits: lengths too far apart are not compared", edits("help", "helpers"), 9);
+  same("edits works the same both ways", edits("design", "desgin"), edits("desgin", "design"));
+  same("edits of two empty words", edits("", ""), 0);
+
+  /* The content security policy: what it must say and must never say */
+  var statics = require("./static.js");
+  var page = '<head>\n<meta charset="utf-8">\n<script>var a = 1;</script>\n</head>';
+  var S = { formEndpoint: "https://forms.example/f/abc" };
+  var policy = statics.policy(page, S);
+  count++; if (!/script-src 'self' 'sha256-[A-Za-z0-9+/=]{44}'(;|$)/.test(policy)) problems.push("The policy should allow this site's scripts and the one script in the head by its fingerprint: " + policy);
+  count++; if (/script-src[^;]*(unsafe-inline|unsafe-eval|\*|https?:)/.test(policy)) problems.push("The policy must not allow scripts from elsewhere, written into tags, or made from text: " + policy);
+  count++; if (!/connect-src 'self' https:\/\/forms\.example(;|$)/.test(policy) || !/form-action 'self' https:\/\/forms\.example(;|$)/.test(policy)) problems.push("The policy should let the contact form send to the address in content.js and nowhere else: " + policy);
+  count++; if (!/object-src 'none'/.test(policy) || !/base-uri 'self'/.test(policy) || !/default-src 'self'/.test(policy)) problems.push("The policy lost one of its three plain rules (default-src, base-uri, object-src): " + policy);
+  same("the policy changes when the head script does", statics.policy(page.replace("a = 1", "a = 2"), S) === policy, false);
+  var stamped = statics.withPolicy(page, S);
+  same("the policy is written right after the charset line", stamped.indexOf('<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy"'), 7);
+  same("writing the policy twice changes nothing", statics.withPolicy(stamped, S), stamped);
+
+  return { problems: problems, count: count };
+};
+
+exports.run = run;
+if (require.main === module) {
+  var r = run();
+  r.problems.forEach(function (p) { console.log("FAIL  " + p); });
+  console.log(r.problems.length ? "\n" + r.problems.length + " of " + r.count + " tests failed." : r.count + " tests. Everything passes.");
+  process.exit(r.problems.length ? 1 : 0);
+}

@@ -453,6 +453,13 @@ if (fs.existsSync(sitemap)) {
 /* ---------- Limits ---------- */
 /* The numbers in tests/limits.json: how large the scripts, styles, pages, and pictures may grow, and where
    the script may ask which layout it is in. Each has its reason beside it in that file. */
+start("Small functions");
+(function () {
+  var unit = require("./unit.js").run();
+  for (var u = 0; u < unit.count; u++) looked();
+  unit.problems.forEach(function (p) { bad("tests/unit.js", 0, p); });
+})();
+
 start("Limits");
 /* The stylesheet's shape: every brace closes, and no rule opens inside a plain rule. An edit dropped into the
    middle of a rule breaks both rules silently, and a browser shows nothing wrong but a missing style. */
