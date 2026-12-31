@@ -784,7 +784,7 @@
       colP.style.top = Math.max(from - 8, Math.min(from + 12, room - colP.offsetHeight)) + "px"; placed.push(colP);
     };
     var fitAll = function () { column(); $$(".desk .win").forEach(fit); };
-    var dragify = function (w, handle, isLink) {
+    var dragify = function (w, handle) {
       var sx, sy, ox, oy, down = false, moved = false;
       handle.addEventListener("pointerdown", function (e) {
         if (stacked() || e.target.closest(".x")) return;
@@ -799,7 +799,6 @@
       });
       var up = function () { down = false; w.classList.remove("drag"); };
       handle.addEventListener("pointerup", up); handle.addEventListener("pointercancel", up);
-      if (isLink) w.addEventListener("click", function (e) { if (moved) e.preventDefault(); });
     };
     $$(".desk .win").forEach(function (w) {
       dragify(w, $(".tb", w));
@@ -1283,8 +1282,8 @@
       var closeNudge = function () { try { localStorage.setItem("fsNudgeAt", String(Date.now())); } catch (e) {} if (nw.parentNode) nw.parentNode.removeChild(nw); };
       nw.addEventListener("click", function (e) {
         var b = e.target.closest("button"); if (!b) return;
-        if (b.dataset.fs === "go") { fsToggle(); closeNudge("yes"); }
-        else closeNudge("no");
+        if (b.dataset.fs === "go") { fsToggle(); closeNudge(); }
+        else closeNudge();
       });
     }
 
@@ -1408,7 +1407,6 @@
       if (v === "sun ra") { say(esc(S.afrofuturism.sunra)); return true; }
       if (v === "octavia" || v === "octavia butler" || v === "parable") { say(esc(S.afrofuturism.octavia)); return true; }
       var hs = S.homestar || {};
-      var flash = function (cls, ms) { document.body.classList.remove(cls); void document.body.offsetWidth; document.body.classList.add(cls); setTimeout(function () { document.body.classList.remove(cls); }, ms); };
       if (v === "trogdor" || v === "burninate" || v === "burninator") {
         say(esc(hs.trogdor) + '\n<button class="again" type="button">Burninate again</button>');
         burninate();
@@ -2095,7 +2093,6 @@
     }).join("");
     var count = $("#gcount"); if (count) count.textContent = D.length + (D.length === 1 ? " piece" : " pieces");
     /* The chosen filter is kept in the address (design.html?type=logos), so a filtered view can be linked. */
-    var typeSlug = function (t) { return t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); };
     var showType = function (b) {
       $$("button", chips).forEach(function (x) { x.setAttribute("aria-pressed", x === b); });
       $$(".tile", gal).forEach(function (t) { t.hidden = b.textContent !== "All" && t.dataset.type !== b.textContent; });
@@ -2103,10 +2100,10 @@
     chips.addEventListener("click", function (e) {
       var b = e.target.closest("button"); if (!b) return;
       showType(b);
-      try { history.replaceState(null, "", b.textContent === "All" ? location.pathname : "?type=" + typeSlug(b.textContent)); } catch (err) {}
+      try { history.replaceState(null, "", b.textContent === "All" ? location.pathname : "?type=" + slug(b.textContent)); } catch (err) {}
     });
     var wanted = (/[?&]type=([^&#]*)/.exec(location.search) || [])[1];
-    if (wanted) $$("button", chips).forEach(function (x) { try { if (typeSlug(x.textContent) === typeSlug(decodeURIComponent(wanted))) showType(x); } catch (err) {} });
+    if (wanted) $$("button", chips).forEach(function (x) { try { if (slug(x.textContent) === slug(decodeURIComponent(wanted))) showType(x); } catch (err) {} });
     var dlg = $("#viewer");
     gal.addEventListener("click", function (e) {
       var t = e.target.closest(".tile"); if (!t || !dlg.showModal) return;
