@@ -2,7 +2,7 @@
 
 ## Where things stand
 
-- Branch `claude/festive-archimedes-hr152e`. The last commit before this note's final edit is `962ea2b`. 155 commits ahead of `main` with this note; 52 are from this run (after `bbf18bc`). No pull request: Kwame opens it.
+- Branch `claude/festive-archimedes-hr152e`. The last commit before this note's final edit is `22b2ff5`. 157 commits ahead of `main` with this note; 54 are from this run (after `bbf18bc`). No pull request: Kwame opens it.
 - `node tests/check.js`, `node tests/terminal/run.js` (759 pass), and `node tests/browser/run.js` (63 checks) pass. GitHub's "Check the site" is green, and its two report-only jobs (`safari`, `markup`) pass too.
 - Lighthouse on a slow phone: speed 99 to 100, and 100 for accessibility, best practices, and search on all five pages scored.
 
@@ -16,7 +16,7 @@ Each is its own commit. `IDEAS.md`, "Built", December 31, 2026 has the detail.
 - About, titles, and descriptions in the newer resume's words. The home title names the role.
 - Services: "How a project works" (eight steps), "Questions" (eight answers, which the terminal also gives), and a ninth service, smart home automation setup (IDEAS: Content). No prices.
 - Phone: About as lists, Projects with the picture first and a Next button, the home Projects widget with numbers, and a first visit that opens on the lock screen with no flash of the name card.
-- Every page carries its words in the HTML and works with scripts off or when a script fails to load (IDEAS: "Plain mode", in part).
+- Every page carries its words in the HTML and works with scripts off or when a script fails to load (IDEAS: "Plain mode", in part). With scripts off, the keyboard skips the buttons only a script can work.
 - Contrast themes keep what is current highlighted. The home taskbar is a landmark. axe finds nothing on any page.
 - About prints as three full-width sheets, on Letter and on A4; Projects prints each picture beside its words.
 - GitHub also runs the browser checks in Safari's engine, validates the HTML, and checks outside links weekly (IDEAS: Technical work).
@@ -56,7 +56,7 @@ Drafted from the resume and the site. Each is on the branch and none is confirme
 2. The computer home page shows services and nothing from the program work. Kwame was sent a picture of one option, a Projects window under the name listing four work projects. It is not built. Build it only on Kwame's yes.
 3. A real iPhone, an Android phone, VoiceOver, and TalkBack are untested. WebKit on Linux is close to Safari and is not Safari.
 4. Whether Google and Bing have indexed the pages is unknown. Search Console needs Kwame's account.
-5. With scripts off, the eight gallery tiles are still buttons a keyboard can reach and that do nothing (their frames are drawn on the button, so the fix used for the Services rows would take the frames away). The terminal has 25 questions it cannot answer (`tests/terminal/questions.txt`, "gap"); most need Kwame's own words: travel, references, work authorization, pronouns.
+5. The terminal has 25 questions it cannot answer (`tests/terminal/questions.txt`, "gap"); most need Kwame's own words: travel, references, work authorization, pronouns.
 
 ## Gotchas
 
