@@ -290,6 +290,8 @@ check("phone: a SQL table fits the terminal without scrolling sideways", async f
 check("computer: the save file names a class, and New game starts the visit over", async function (t) {
   var s = await open("computer"); await s.go("index.html"); await s.page.waitForTimeout(900);
   var slot = function () { return s.page.locator("#slot2").innerText(); };
+  var bar = await s.page.locator('.win[aria-label="Save file"] .st').innerText();
+  t.ok(/^2 slots\s*Continue to About/.test(bar.trim()), "the Save file status line should count the slots and say where Continue goes: " + JSON.stringify(bar));
   var set = function (o) { return s.page.evaluate(function (o) { for (var k in o) { if (o[k] === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, o[k]); } }, o); };
   t.ok(/Class: Visitor\./.test(await say(s.page, "save")) && /Class\s+Visitor/.test(await slot()), "a first save should name the class Visitor, in the terminal and in Slot 2");
   await set({ ran: "12" }); await say(s.page, "save");
