@@ -359,7 +359,7 @@ var SITE = window.SITE = {
      use instead of a reuses text from elsewhere in this file, such as "afrofuturism.intro". */
   facts: [
     { id: "intro", keys: ["summary", "background", "introduce", "bio", "~yourself", "years experience", "how many years", "whats your deal", "~experience", "how much experience", "how long been doing", "~name", "story", "yrs", "yrs exp", "years exp"],
-      a: "Kwame is a PMP-certified technical program manager in Los Angeles with a data science background and 8+ years leading complex, cross-functional, socially impactful programs." },
+      a: "Kwame is a PMP-certified technical program manager in Los Angeles with a data science background and 8+ years leading complex, cross-functional programs. At GiveDirectly Kwame engineered the data models and technical systems behind a $60M+ cash transfer portfolio across 8 countries, and now leads business transformation at a California regional center serving 44K+ people." },
     { id: "current", topic: "NLACRC", keys: ["~current", "~now", "nlacrc", "regional center", "job", "~role", "position", "~working on", "where work", "employer", "company", "who work for", "day job", "these days", "work now", "you up to", "been up to", "title", "job title"],
       a: "Since May 2025, Kwame has been the Change Management Project Manager and Business Transformation Lead at NLACRC, a regional center in Los Angeles serving 44,000+ people with developmental disabilities. Kwame leads organization-wide process redesign and data-informed change." },
     { id: "transfer", keys: ["nlacrc accomplish", "nlacrc achieve", "nlacrc impact", "case transfer", "cycle time", "smart form", "~shipped"],
