@@ -157,6 +157,7 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - Track nothing by default. If analytics are wanted, use a privacy-friendly option (Plausible, GoatCounter) and note it in the colophon. GoatCounter has a free tier for personal sites.
 - Unit tests for the pure functions in `site.js` (slug, esc, fuzzy match if added) with a zero-dependency test page or Node's built-in test runner.
 - Compare each push's pictures with the last push's and flag pages that changed. (The pictures themselves are saved on every push now, see Built. Comparing them automatically is not built.)
+- Adapt more skills for Claude Code sessions from the GitHub repositories Kwame has starred, as in Kwame's other coding projects, to raise the quality of the code and the work. (A first set is in `.claude/skills/`, see Built. Still open: a session cannot read Kwame's starred list, so only the four projects Kwame's other repositories already draw from were used. Name other starred repositories worth mining, and measure whether each skill changes what a session does.)
 - A `CONTRIBUTING.md` or expand the README for future collaborators (or future Kwame).
 - Check the `localStorage.removeItem("accent")` and `removeItem("save2")` cleanup lines in the head script: they look like migration code from older versions and could be removed after enough time has passed.
 - A check that makes sure nothing very personal gets accidentally added to publicly viewable files/contents in the repo. (`tests/check.js` catches email addresses, phone numbers, street addresses, keys, tokens, and photo location data. Anything personal that is not one of those still needs a human read.)
@@ -221,6 +222,10 @@ December 17, 2026:
 - The business card's alt text matches the card as it is now. It leaves out the contact lines printed on the card, which fits the README's rule about addresses.
 - Reduced motion: one rule in `site.css` switches off every CSS animation and transition, and the snow follows it. The script-driven eggs (Trogdor's sparks, the rotating tagline) check the same setting.
 - Accent contrast: dark text on each of the six swatch colors measures 7.9 to 1 or better (Clay is the lowest, Yellow the highest at 14.6), in both themes. The one failure was the accent used alone as a focus ring on a light window, about 1.3 to 1; the contact form's fields now get a dark bar with the ring.
+
+December 31, 2026:
+
+- A `CLAUDE.md` and fifteen skills for Claude Code sessions, in `.claude/skills/` (Kwame asked for these on December 31, modeled on the skills in Kwame's other projects). `CLAUDE.md` holds the rules every session loads: what the site is for, how to choose work by its effect and never by how little of Kwame's time it needs, the resume as the source of facts, and privacy. `workflows` routes each kind of work to its chain of skills. Twelve skills are adapted from Matt Pocock's skills, Addy Osmani's agent-skills, and Google's elephant-goldfish-model, with ideas from Jesse Vincent's superpowers; `site-copy`, `visual-check`, and `workflows` were written for this site. Licenses are in `.claude/skills/_licenses/`. `tests/check.js` fails if a skill has no description, if the router or the list leaves one out, or if `CLAUDE.md` passes 90 lines.
 
 December 24, 2026:
 

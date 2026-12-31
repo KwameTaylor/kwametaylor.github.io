@@ -30,6 +30,9 @@ Plain HTML, CSS, and JavaScript. There is no build step: edit a file, commit, pu
 | `.github/workflows/check.yml` | Tells GitHub to run the checks on every push. |
 | `.githooks/` | An optional step that runs the checks before each commit on your computer. |
 | `IDEAS.md` | Ideas not built yet, and a list of what has been. |
+| `CLAUDE.md` | The rules every Claude Code session loads before working on the site: what the site is for, how to choose work, facts and privacy, and which checks to run. |
+| `.claude/skills/` | Instructions for each kind of work (planning, copy, visual checks, accessibility, debugging, review, handoffs). `workflows` says which ones a piece of work runs, and the folder's `README.md` lists them and credits the open-source projects they are adapted from. |
+| `docs/handoffs/` | Notes a session leaves for the next one. |
 
 ## Common edits
 
@@ -180,6 +183,7 @@ It looks for:
 - Location or device data inside any image, and a business card image or portrait whose small `.webp` copy was made from an older version of it.
 - Mistakes in `content.js`: a project with no name or text, a service on the home page that does not match a service, a fact with no answer, an image that is not in the repo.
 - Pages with out-of-date `?v=` codes, links to files that do not exist, a theme script that differs from the other pages, or a page missing from `sw.js`.
+- Skills in `.claude/skills/` with no name or description, a skill the `workflows` router or the folder's list never mentions, a router row that names a skill that does not exist, and a `CLAUDE.md` longer than 90 lines.
 
 Each problem is listed with its file and line and what to do about it. The address and phone checks are pattern matches, so they can miss an unusual format: still read what you are adding.
 

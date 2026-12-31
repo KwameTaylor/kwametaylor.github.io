@@ -381,6 +381,39 @@ if (fs.existsSync(sitemap)) {
   while ((hit = loc.exec(sm))) { looked(); if (hit[1] && !fs.existsSync(path.join(ROOT, hit[1]))) bad("sitemap.xml", lineOf(sm, hit.index), "This lists " + hit[1] + ", which is not in the repo."); }
 }
 
+/* ---------- Skills ---------- */
+/* The instructions Claude Code sessions load from .claude/skills. Each skill is a folder with a SKILL.md
+   that opens with its name and a description, and the router (workflows) and the folder's README must
+   name every one, or a session never learns the skill exists. CLAUDE.md loads every session, so it
+   has a length limit. */
+var skillsDir = path.join(ROOT, ".claude", "skills");
+if (fs.existsSync(skillsDir)) {
+  start("Skills");
+  var skillNames = fs.readdirSync(skillsDir, { withFileTypes: true }).filter(function (e) { return e.isDirectory() && e.name.charAt(0) !== "_"; }).map(function (e) { return e.name; });
+  var routerFile = path.join(skillsDir, "workflows", "SKILL.md"), skillsReadme = path.join(skillsDir, "README.md");
+  var routerText = fs.existsSync(routerFile) ? read(routerFile) : "", skillsReadmeText = fs.existsSync(skillsReadme) ? read(skillsReadme) : "";
+  if (!routerText) bad(".claude/skills/workflows/SKILL.md", 0, "The router is missing. It says which skills each kind of work runs.");
+  if (!skillsReadmeText) bad(".claude/skills/README.md", 0, "This file is missing. It lists the skills and credits their sources.");
+  skillNames.forEach(function (name) {
+    looked();
+    var where = ".claude/skills/" + name + "/SKILL.md", file = path.join(skillsDir, name, "SKILL.md");
+    if (!fs.existsSync(file)) { bad(where, 0, "Every skill folder needs a SKILL.md."); return; }
+    var head = /^---\n([\s\S]*?)\n---\n/.exec(read(file));
+    if (!head) { bad(where, 1, "It should open with a --- block holding name: and description:."); return; }
+    var named = /^name: (.+)$/m.exec(head[1]), described = /^description: (.+)$/m.exec(head[1]);
+    if (!named || named[1].trim() !== name) bad(where, 2, "Its name: line should be exactly \"" + name + "\", the folder's name.");
+    if (!described || described[1].trim().length < 40) bad(where, 3, "Its description: line should say what the skill is for and when to use it.");
+    else if (described[1].length > 400) bad(where, 3, "Its description is " + described[1].length + " characters. Every session loads it, so keep it under 400.");
+    if (name !== "workflows" && routerText.indexOf("`" + name + "`") === -1) bad(".claude/skills/workflows/SKILL.md", 0, "The router never names `" + name + "`. Add it to a row, or remove the skill.");
+    if (skillsReadmeText.indexOf("`" + name + "`") === -1) bad(".claude/skills/README.md", 0, "The list of skills leaves out `" + name + "`.");
+  });
+  var named2 = /`([a-z][a-z-]+)`/g, hit2, tableOnly = routerText.split("## Notes")[0];
+  while ((hit2 = named2.exec(tableOnly))) if (/^\|/.test(tableOnly.slice(tableOnly.lastIndexOf("\n", hit2.index) + 1)) && skillNames.indexOf(hit2[1]) === -1) bad(".claude/skills/workflows/SKILL.md", lineOf(routerText, hit2.index), "The router names `" + hit2[1] + "`, and there is no skill folder by that name.");
+  var claudeFile = path.join(ROOT, "CLAUDE.md");
+  if (!fs.existsSync(claudeFile)) bad("CLAUDE.md", 0, "This file is missing. It holds the rules every session loads.");
+  else { looked(); var claudeLines = read(claudeFile).split("\n").length; if (claudeLines > 90) bad("CLAUDE.md", 0, "It is " + claudeLines + " lines. Every session loads all of it, so keep it under 90 and move detail into a skill."); }
+}
+
 /* ---------- Report ---------- */
 Object.keys(counts).forEach(function (name) {
   var mine = problems.filter(function (p) { return p.section === name; });
