@@ -919,6 +919,12 @@ html:not(.js) .nojs { display: block; }
   .hero { position: relative; left: auto; top: auto; }
   .hero::before { content: ""; position: absolute; z-index: 1; left: calc(var(--sx, 83%) - 14px); top: 0; bottom: 0; width: 28px; pointer-events: none; background: no-repeat 50% 50% / 28px 28px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-.5 -.5 17 17'%3E%3Cpath fill='none' stroke='%23111' stroke-width='.7' stroke-linejoin='round' d='M8 0c.6 4.6 3.4 7.4 8 8-4.6.6-7.4 3.4-8 8-.6-4.6-3.4-7.4-8-8 4.6-.6 7.4-3.4 8-8z'/%3E%3C/svg%3E"); }
   .hero::after { content: ""; position: absolute; left: calc(var(--sx, 83%) - 14px); top: 0; bottom: 0; width: 28px; background: var(--sel); -webkit-mask: no-repeat 50% 50% / 28px 28px var(--star); mask: no-repeat 50% 50% / 28px 28px var(--star); --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-.5 -.5 17 17'%3E%3Cpath d='M8 0c.6 4.6 3.4 7.4 8 8-4.6.6-7.4 3.4-8 8-.6-4.6-3.4-7.4-8-8 4.6-.6 7.4-3.4 8-8z'/%3E%3C/svg%3E"); }
+  /* A first visit on a phone opens on the lock screen, which the script draws. Until it has, the page shows the lock
+     screen's ground, so the name card does not flash by first. The small script in the <head> sets this and takes it
+     off again after three seconds, in case the main script never does. */
+  html.prelock body[data-page="home"]::before { content: ""; position: fixed; inset: 0; z-index: 94; background: #ffe24a radial-gradient(rgba(17, 17, 17, .14) 1px, transparent 1.2px) 0 0 / 14px 14px; }
+  html.prelock[data-theme="dark"] body[data-page="home"]::before { background-color: #151515; background-image: radial-gradient(rgba(255, 255, 255, .12) 1px, transparent 1.2px); }
+  @media (prefers-color-scheme: dark) { html.prelock:not([data-theme="light"]) body[data-page="home"]::before { background-color: #151515; background-image: radial-gradient(rgba(255, 255, 255, .12) 1px, transparent 1.2px); } }
   .lockscr.dk { background-color: #151515; background-image: radial-gradient(rgba(255, 255, 255, .12) 1px, transparent 1.2px); color: #ffe24a; }
   .lockscr.dk .lk-unlock { color: #efede7; } .lockscr.dk .lk-unlock::after { background: #efede7; }
   html { overflow-x: clip; }

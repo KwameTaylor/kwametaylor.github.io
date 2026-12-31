@@ -913,6 +913,36 @@ check("forced colors: what is current keeps a highlight that can be read", async
   await d.close();
 });
 
+check("phone: a first visit shows the lock screen's ground until the lock screen is drawn", async function (t) {
+  /* The name card used to show for a moment, then the lock screen covered it. The main script is held back here to see that moment. */
+  var hold = function (s, ms) { return s.ctx.route(function (url) { return /assets\/js\/site\.js/.test(url.pathname); }, function (route) { return ms ? setTimeout(function () { route.continue(); }, ms) : undefined; }); };
+  var look = function (page) { return page.evaluate(function () { var b = getComputedStyle(document.body, "::before"); return { cls: document.documentElement.className, cover: b.content !== "none" && b.position === "fixed", ground: b.backgroundColor, locked: document.body.classList.contains("locked") }; }); };
+  for (var scheme of ["light", "dark"]) {
+    var s = await open("phone", { locked: true, scheme: scheme }); await hold(s, 1500);
+    s.page.goto(BASE + "/index.html").catch(function () {}); await s.page.waitForTimeout(800);
+    var early = await look(s.page);
+    t.ok(early.cover && early.ground === (scheme === "dark" ? "rgb(21, 21, 21)" : "rgb(255, 226, 74)"), scheme + ": before the script, the page should show the lock screen's ground: " + JSON.stringify(early));
+    await s.page.waitForTimeout(1800);
+    var late = await look(s.page);
+    t.ok(late.locked && !late.cover && late.cls === "js", scheme + ": once drawn, the lock screen should stand alone: " + JSON.stringify(late));
+    await s.close();
+  }
+  /* nothing to cover: a visit that is already unlocked, another page, and a computer */
+  for (var c of [["phone", {}, "index.html"], ["phone", { locked: true }, "projects.html"], ["computer", { locked: true }, "index.html"]]) {
+    var s2 = await open(c[0], c[1]); await hold(s2, 1200);
+    s2.page.goto(BASE + "/" + c[2]).catch(function () {}); await s2.page.waitForTimeout(700);
+    var got = await look(s2.page);
+    t.ok(!got.cover, c[0] + " " + c[2] + (c[1].locked ? "" : ", unlocked") + ": nothing should cover the page: " + JSON.stringify(got));
+    await s2.close();
+  }
+  /* the main script never arrives: the ground gives way to the page as written */
+  var s3 = await open("phone", { locked: true }); await hold(s3, 0);
+  s3.page.goto(BASE + "/index.html").catch(function () {}); await s3.page.waitForTimeout(3500);
+  var gone = await look(s3.page);
+  t.ok(!gone.cover && await s3.page.locator(".hero h1").isVisible(), "a script that never arrives should leave the name showing after three seconds: " + JSON.stringify(gone));
+  await s3.close();
+});
+
 check("words: a phone is sent back to its home screen and told to tap, with or without scripts", async function (t) {
   /* Both wordings are in the page and the layout shows one, so the words never change as the script runs */
   for (var size of ["computer", "phone"]) for (var noScript of [false, true]) {

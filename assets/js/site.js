@@ -1020,6 +1020,8 @@
     };
     if (phone.matches && !unlocked) { document.body.classList.add("locked"); tint(); behind(true); }
     else { lk.setAttribute("aria-hidden", "true"); lk.inert = true; }
+    /* The lock screen is drawn, so the plain ground that stood in for it (set by the small script in the <head>) can go */
+    document.documentElement.classList.remove("prelock");
     $$(".nt", lk).forEach(function (n) {
       if (n.tagName === "A") { n.addEventListener("click", unlock); return; }
       n.addEventListener("click", function (e) {
