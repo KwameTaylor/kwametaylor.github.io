@@ -1,7 +1,7 @@
 /* What the JavaScript linter looks for. The site has no build step and no installed packages, so the linter
    is fetched when it is wanted:
 
-     npm install --no-save eslint@9 @eslint/js globals
+     npm install --no-save eslint@9 @eslint/js@9 globals
      npx eslint -c tests/eslint.config.js assets/js tests sw.js
 
    GitHub runs the same two lines on every push, as the "lint" job of "Check the site". It only reports.

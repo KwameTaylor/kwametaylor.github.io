@@ -139,7 +139,7 @@ jobs:
       - uses: actions/checkout@v5
       - name: Lint the scripts and the tests
         run: |
-          npm install --no-save eslint@9 @eslint/js globals
+          npm install --no-save eslint@9 @eslint/js@9 globals
           npx eslint -c tests/eslint.config.js assets/js tests sw.js
 
   # Lighthouse scores for a slow phone: performance, accessibility, best practices, and search.
