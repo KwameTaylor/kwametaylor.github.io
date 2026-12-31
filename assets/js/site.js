@@ -167,13 +167,6 @@
     return pick.length ? pick.slice(0, 4) : all.slice(0, 4);
   })();
 
-  /* The projects picked for the home page: those named in homeProjects that have a stat, or the first three that do */
-  var homeProj = (function () {
-    var all = (S.projects || []).filter(function (p) { return p && p.name && p.stat; });
-    var pick = (S.homeProjects || []).map(function (n) { return all.filter(function (p) { return p.name === n; })[0]; }).filter(Boolean);
-    return (pick.length ? pick : all).slice(0, 3);
-  })();
-
   /* Small widgets, on whichever page they appear */
   /* Business card: the front, then a different figure from the back on each flip */
   var figs = {};
@@ -452,11 +445,6 @@
       return '<li><a href="services.html#' + slug(s.name) + '">' + esc(s.name) + "</a></li>";
     }).join("");
     if (S.projects) $("#pcount").textContent = S.projects.length + " items";
-    /* Three projects in numbers under the name. The page carries the same list already (tests/static.js). */
-    var proof = $("#proof");
-    if (proof) proof.innerHTML = homeProj.map(function (p) {
-      return '<li><a href="projects.html#' + slug(p.name) + '"><b>' + esc(p.stat[0]) + "</b> <small>" + esc(p.stat[1]) + "</small><span>" + esc(p.name) + "</span></a></li>";
-    }).join("");
 
 
     /* Site window: arrow keys */

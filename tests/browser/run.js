@@ -42,7 +42,6 @@ var SIZES = {
   phone: Object.assign({}, pw.devices["iPhone 13"], { deviceScaleFactor: 1 }),
   "small phone": { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true },
   /* What a browser leaves of the screen once its own bars are drawn: an iPhone 14 in Safari, a large iPhone, and a tall phone or an app's own browser */
-  "short laptop": { viewport: { width: 1366, height: 641 } },
   "phone with bars": { viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true },
   "large phone": { viewport: { width: 430, height: 739 }, isMobile: true, hasTouch: true },
   "tall phone": { viewport: { width: 412, height: 830 }, isMobile: true, hasTouch: true },
@@ -748,7 +747,7 @@ check("search: services, projects, and design carry their words before any scrip
   /* What tests/static.js writes and what site.js builds must be the same markup, or the page would change under a visitor as the script runs */
   /* A part written inside an element the page already has (">" in front) is compared by what is inside it; the others whole */
   var part = function (page, q) { var inside = q.charAt(0) === ">"; return page.locator(inside ? q.slice(1) : q).first().evaluate(function (e, inside) { return (inside ? e.innerHTML : e.outerHTML).replace(/<!--[\s\S]*?-->/g, "").replace(/>\s+</g, "><").replace(/\s+/g, " ").trim(); }, inside); };
-  var pages = [["index.html", [">#proof", ">#pcount", ">#dfiles", ">#dcount"]], ["services.html", [">#rows"]], ["projects.html", [">#plist", ">.view", ".printall", ">#ppath"]], ["design.html", ["#chips", "#gal", ">#gcount"]]];
+  var pages = [["index.html", [">#pcount", ">#dfiles", ">#dcount"]], ["services.html", [">#rows"]], ["projects.html", [">#plist", ">.view", ".printall", ">#ppath"]], ["design.html", ["#chips", "#gal", ">#gcount"]]];
   for (var i = 0; i < pages.length; i++) {
     await off.go(pages[i][0]); await on.go(pages[i][0]);
     for (var j = 0; j < pages[i][1].length; j++) {
@@ -766,37 +765,12 @@ check("search: services, projects, and design carry their words before any scrip
   await off.close(); await on.close();
 });
 
-check("home: three projects in numbers sit under the name, clear of every window", async function (t) {
-  var look = function (page) {
-    return page.evaluate(function () {
-      var box = function (e) { var b = e.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom }; };
-      var seen = function (e) { var c = getComputedStyle(e), b = e.getBoundingClientRect(); return c.display !== "none" && c.visibility !== "hidden" && b.width > 2 && b.height > 2; };
-      var list = document.querySelector("#proof"), p = box(list), names = window.SITE.projects.map(function (x) { return x.name; });
-      return {
-        shown: seen(list), under: p.t >= document.querySelector(".hero .lead").getBoundingClientRect().bottom,
-        cells: [].map.call(list.querySelectorAll("a"), function (a) { return { num: a.querySelector("b").innerText, unit: a.querySelector("small").innerText, name: a.querySelector("span").textContent, nameSeen: seen(a.querySelector("span")), href: a.getAttribute("href"), known: names.indexOf(a.querySelector("span").textContent) !== -1 }; }),
-        hits: [].filter.call(document.querySelectorAll(".desk .win"), function (w) { if (!seen(w)) return false; var b = box(w); return b.l < p.r && b.r > p.l && b.t < p.b && b.b > p.t; }).map(function (w) { return w.getAttribute("aria-label"); }),
-        fits: document.documentElement.scrollWidth <= innerWidth
-      };
-    });
-  };
-  var s = await open("computer"); await s.go("index.html"); await s.page.waitForTimeout(1300);
-  var a = await look(s.page);
-  t.ok(a.shown && a.under && a.cells.length === 3 && a.cells.every(function (c) { return c.num && c.unit && c.known && c.nameSeen && /^projects\.html#[a-z0-9-]+$/.test(c.href); }), "on a computer three projects should show a number, its unit, and the project's name, each a link: " + JSON.stringify(a.cells));
-  t.ok(!a.hits.length && a.fits, "no window should start on top of them: " + JSON.stringify(a.hits));
-  await s.page.locator("#proof a").first().click(); await s.page.waitForTimeout(600);
-  t.ok(/projects\.html#/.test(s.page.url()) && (await s.page.locator("#pname").innerText()) === a.cells[0].name, "the first number should open its project: " + s.page.url());
-  var sh = await open("short laptop"); await sh.go("index.html"); await sh.page.waitForTimeout(1300);
-  var b = await look(sh.page);
-  t.ok(b.shown && !b.hits.length && b.cells.every(function (c) { return c.name && !c.nameSeen; }), "on a short screen the numbers should stay clear of the windows, with the names left for screen readers: " + JSON.stringify({ hits: b.hits, cells: b.cells }));
-  var tb = await open("tablet"); await tb.go("index.html"); await tb.page.waitForTimeout(600);
-  var c = await look(tb.page);
-  t.ok(c.shown && c.under && c.fits && c.cells.every(function (x) { return x.nameSeen; }), "on a tablet they should follow the name in the stack: " + JSON.stringify(c.cells));
-  var p = await open("phone"); await p.go("index.html"); await p.page.waitForTimeout(600);
-  var d = await look(p.page);
-  t.ok(!d.shown, "on a phone the home screen's Projects widget carries the numbers, so the row should be out of the way");
-  t.ok(!s.errors.length && !sh.errors.length, s.errors.concat(sh.errors).join("; "));
-  await s.close(); await sh.close(); await tb.close(); await p.close();
+check("home: the name and the line under it stand alone", async function (t) {
+  /* Kwame's call, December 31, 2026: anything more under the name (a row of project numbers was tried) makes the first screen too busy */
+  var s = await open("computer"); await s.go("index.html"); await s.page.waitForTimeout(900);
+  var kids = await s.page.evaluate(function () { return [].filter.call(document.querySelector(".hero").children, function (e) { return getComputedStyle(e).display !== "none"; }).map(function (e) { return e.tagName.toLowerCase() + (e.className ? "." + e.className : ""); }); });
+  t.ok(kids.join(" ") === "h1 p.lead", "on a computer the block with the name should hold the name and one line and nothing else, and holds: " + kids.join(" "));
+  await s.close();
 });
 
 check("computer: the home page's Design work window shows small pictures of real pieces", async function (t) {

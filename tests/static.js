@@ -102,17 +102,8 @@ function design(S) {
   };
 }
 
-/* The projects picked for the home page: those named in homeProjects that have a stat, or the first three that do */
-function homeProjects(S) {
-  var all = (S.projects || []).filter(function (p) { return p && p.name && p.stat; });
-  var pick = (S.homeProjects || []).map(function (n) { return all.filter(function (p) { return p.name === n; })[0]; }).filter(Boolean);
-  return (pick.length ? pick : all).slice(0, 3);
-}
 function home(S) {
   return {
-    proof: homeProjects(S).map(function (p) {
-      return '<li><a href="projects.html#' + slug(p.name) + '"><b>' + esc(p.stat[0]) + "</b> <small>" + esc(p.stat[1]) + "</small><span>" + esc(p.name) + "</span></a></li>";
-    }).join(""),
     /* The counts in the Site window's list and in the Design work window */
     pcount: (S.projects || []).length + " items",
     dfiles: pieces(S),

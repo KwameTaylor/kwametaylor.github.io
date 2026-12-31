@@ -244,12 +244,6 @@ if (S) {
     }
   });
   list("homeServices").forEach(function (n) { looked(); if (!names[n]) bad(C, 0, "homeServices: \"" + n + "\" does not match the name of any service."); });
-  list("homeProjects").forEach(function (n) {
-    looked();
-    var hit = list("projects").filter(function (p) { return p && p.name === n; })[0];
-    if (!hit) bad(C, 0, "homeProjects: \"" + n + "\" does not match the name of any project.");
-    else if (!hit.stat) bad(C, 0, "homeProjects: \"" + n + "\" has no stat, so the home page has no number to show for it.");
-  });
   list("projects").forEach(function (p, i) {
     looked();
     var who = "projects, item " + (i + 1) + (p && p.name ? " (" + p.name + ")" : "");
