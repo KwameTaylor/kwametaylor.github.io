@@ -1880,7 +1880,7 @@
   /* Services */
   if (page === "services" && S.services) {
     /* The same list in the form search engines read (schema.org), so it never has to be kept up by hand */
-    var ld = document.createElement("script"); ld.type = "application/ld+json";
+    var ld = $('script[type="application/ld+json"]') || document.createElement("script"); ld.type = "application/ld+json";
     ld.textContent = JSON.stringify({
       "@context": "https://schema.org", "@type": "ProfessionalService", name: "Kwame V. Taylor, PMP",
       description: ($('meta[name="description"]') || {}).content || "", url: "https://kwametaylor.github.io/services.html",
@@ -1891,7 +1891,7 @@
         return { "@type": "Offer", itemOffered: { "@type": "Service", name: s.name, description: s.line || "" } };
       }) }
     });
-    document.head.appendChild(ld);
+    if (!ld.parentNode) document.head.appendChild(ld);
     var rows = $("#rows");
     rows.innerHTML = S.services.map(function (s, k) {
       return '<li id="' + slug(s.name) + '"><button aria-expanded="false"><small>' + num(k) + "</small><span><b>" + esc(s.name) +
@@ -1938,11 +1938,11 @@
   /* Projects */
   if (page === "projects" && S.projects) {
     var list = $("#plist"), P = S.projects;
-    /* Projects that name a group sit under a heading for it. The page's own "Projects" heading goes when they do. */
-    if (P.some(function (p) { return p.group; })) { var lead = $("h2", list); if (lead) lead.parentNode.removeChild(lead); }
-    list.insertAdjacentHTML("beforeend", P.map(function (p, k) {
+    /* Projects that name a group sit under a heading for it. With no groups there is one heading, "Projects".
+       The page already holds this list and the first project (tests/static.js writes them in), and this builds over them. */
+    list.innerHTML = (P.some(function (p) { return p.group; }) ? "" : "<h2>Projects</h2>") + P.map(function (p, k) {
       return (p.group && (!k || P[k - 1].group !== p.group) ? "<h2>" + esc(p.group) + "</h2>" : "") + '<button data-k="' + k + '">' + esc(p.name) + "</button>";
-    }).join(""));
+    }).join("");
     /* A drawn figure for a project with nothing to photograph: numbers, a before and after, or steps. Real text, so it can be read aloud and searched. */
     var figure = function (f) {
       var cap = f.label ? "<figcaption>" + esc(f.label) + "</figcaption>" : "";
@@ -1983,6 +1983,7 @@
       try { history.replaceState(null, "", "#" + slug(p.name)); } catch (e) {}
     };
     /* For printing: every project in one list, since paper cannot click through them. Hidden on screens. */
+    var written = $(".printall"); if (written) written.parentNode.removeChild(written);
     $(".panes").insertAdjacentHTML("afterend", '<div class="printall">' + P.map(function (p) {
       var words = (p.text || "").replace(/[^.!?]*will go here[.!?]?/gi, "").trim(), facts = [p.status, p.year, p.stack].filter(Boolean).join(" \u00b7 ");
       return "<article>" + (facts ? '<p class="meta">' + esc(facts) + "</p>" : "") + '<h2 class="h">' + esc(p.name) + "</h2>" + (words ? '<p class="t">' + esc(words) + "</p>" : "") +

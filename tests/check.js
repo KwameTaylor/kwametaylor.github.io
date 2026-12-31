@@ -45,7 +45,16 @@ var pages = files.filter(function (f) { return /\.html$/.test(f) && path.dirname
    when the file does. Browsers keep an old copy of a file until its code changes. */
 var codeFor = function (file) { return crypto.createHash("sha1").update(fs.readFileSync(file)).digest("hex").slice(0, 8); };
 var versioned = /((?:href|src)=")(\/?assets\/[^"?]+)\?v=([^"]*)(")/g;
+var statics = require("./static.js");
+var siteData = function () { try { var box = { window: {} }; require("vm").runInNewContext(read(path.join(ROOT, "assets/js/content.js")), box); return box.window.SITE || null; } catch (e) { return null; } };
 if (process.argv.indexOf("--stamp") !== -1) {
+  /* First the parts of pages that come from content.js (see tests/static.js), then the ?v= codes */
+  var data = siteData(), rebuilt = 0;
+  if (data) pages.forEach(function (p) {
+    var before = read(p), after = statics.apply(path.basename(p), before, data).text;
+    if (after !== before) { fs.writeFileSync(p, after); rebuilt++; }
+  });
+  if (rebuilt) console.log("Rebuilt the parts of " + rebuilt + " page" + (rebuilt === 1 ? "" : "s") + " that come from content.js.");
   var changed = 0;
   pages.forEach(function (p) {
     var before = read(p), after = before.replace(versioned, function (m, a, file, code, z) {
@@ -338,6 +347,12 @@ pages.forEach(function (p) {
   }
   var plain = /(?:href|src)="(\/?assets\/(?:css|js)\/[^"?]+)"/g;
   while ((m = plain.exec(text))) bad(name, lineOf(text, m.index), m[1] + " has no ?v= code, so browsers may keep showing an old copy. Add ?v=1 and run: node tests/check.js --stamp");
+  /* The parts of a page that come from content.js are in the page itself, and match content.js as it is now */
+  if (statics.pages.indexOf(name) !== -1 && S) {
+    var fresh = statics.apply(name, text, S);
+    fresh.missing.forEach(function (key) { bad(name, 0, "The page has lost the two comments that hold its \"" + key + "\" part: <!--static:" + key + "--> and <!--/static:" + key + "-->. See tests/static.js."); });
+    if (fresh.text !== text) bad(name, 0, "The words in this page no longer match content.js. Run: node tests/check.js --stamp");
+  }
   /* On an inner page, the one window with no aria-label is the window that grows into the next page (site.css gives it
      the name the page transition uses). A second one breaks that transition, so every other window needs an aria-label. */
   if (/<main[^>]*class="page/.test(text)) {

@@ -56,7 +56,7 @@ var check = function (name, fn) { checks.push({ name: name, fn: fn }); };
    phone's lock screen up), still (the visitor asked for reduced motion). */
 var open = async function (size, o) {
   o = o || {};
-  var ctx = await browser.newContext(Object.assign({}, SIZES[size], { colorScheme: o.scheme || "light", reducedMotion: o.still ? "reduce" : "no-preference" }));
+  var ctx = await browser.newContext(Object.assign({}, SIZES[size], { javaScriptEnabled: !o.noScript, colorScheme: o.scheme || "light", reducedMotion: o.still ? "reduce" : "no-preference" }));
   await ctx.clock.install({ time: new Date(o.date || NO_SNOW) });
   if (!o.locked) await ctx.addInitScript(function () { try { sessionStorage.setItem("unlocked", "1"); sessionStorage.setItem("deskNote", "1"); } catch (e) {} });
   var form = { posts: 0, answer: "ok" };
@@ -684,6 +684,31 @@ check("services: how a project works is a map with a lane for each side, and the
   var p = await open("phone"); await p.go("services.html"); await p.page.waitForTimeout(300);
   var pm = await map(p.page), ps = pm.steps;
   t.ok(pm.fits && pm.heads.length === 0 && ps.every(function (x) { return x.left === ps[0].left && x.right <= 390 && x.tag === (x.who === "you" ? "YOU" : "KWAME"); }), "on a phone the steps should be one lane that fits the screen, each saying whose it is: " + JSON.stringify(ps.map(function (x) { return [x.left, x.right, x.tag]; })));
+});
+
+check("search: services, projects, and design carry their words before any script runs", async function (t) {
+  /* tests/static.js writes these parts into the pages. With scripts off they must all be there to read,
+     and with scripts on the page must build over them, never beside them. */
+  var count = function (page) { return page.evaluate(function () { var n = function (q) { return document.querySelectorAll(q).length; }; return { ld: n('script[type="application/ld+json"]'), rows: n("#rows > li"), list: n("#plist button"), heads: n("#plist h2"), all: n(".printall"), arts: n(".printall article"), tiles: n("#gal .tile"), chips: n("#chips"), words: document.body.innerText.split(/\s+/).length }; }); };
+  var off = await open("computer", { noScript: true }), on = await open("computer");
+  var seen = async function (q) { return off.page.locator(q).first().isVisible(); };
+  await off.go("services.html"); await on.go("services.html");
+  var a = await count(off.page), b = await count(on.page);
+  t.ok(a.rows === 8 && a.ld === 1 && await seen("#rows .inc li") && /Ask about this/.test(await off.page.locator("#rows").innerText()), "with scripts off, Services should list all eight services with what each includes: " + JSON.stringify(a));
+  t.ok(b.rows === 8 && b.ld === 1, "with scripts on, Services should still have eight rows and one description for search engines: " + JSON.stringify(b));
+  var ld = JSON.parse(await off.page.locator('script[type="application/ld+json"]').textContent());
+  t.ok(ld["@type"] === "ProfessionalService" && ld.hasOfferCatalog.itemListElement.length === 8, "the description for search engines should be in the page itself, with eight offers");
+  await off.go("projects.html"); await on.go("projects.html");
+  a = await count(off.page); b = await count(on.page);
+  var text = await off.page.locator("main").innerText();
+  t.ok(a.arts === 12 && await seen(".printall article") && !(await seen(".panes")) && /One million households[\s\S]*GitHub Language Classifier/i.test(text) && /KNN text classifier/.test(text) && a.words > 800, "with scripts off, Projects should show all twelve projects in full: " + JSON.stringify(a));
+  t.ok(b.list === 12 && b.heads === 3 && b.all === 1 && b.arts === 12 && !(await on.page.locator(".printall").isVisible()), "with scripts on, Projects should have one list of twelve under three headings and one hidden copy for printing: " + JSON.stringify(b));
+  await off.go("design.html"); await on.go("design.html");
+  a = await count(off.page); b = await count(on.page);
+  t.ok(a.tiles === 8 && await seen("#gal .tile img") && /Source: Google Trends/.test(await off.page.locator("main").innerText()) && (await off.page.locator("#gcount").innerText()) === "8 pieces", "with scripts off, Design should show all eight pieces and their notes: " + JSON.stringify(a));
+  t.ok(b.tiles === 8 && b.chips === 1, "with scripts on, Design should still have eight pieces and one filter row: " + JSON.stringify(b));
+  t.ok(!on.errors.length, on.errors.join("; "));
+  await off.close(); await on.close();
 });
 
 check("design: the gallery shows real work, each piece whole, with a note when opened", async function (t) {
