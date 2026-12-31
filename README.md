@@ -123,7 +123,7 @@ The order of the list is the order on the page, and the first project is the one
 
 **Show desktop.** On a computer, the small screen button at the far right of the taskbar minimizes every open window at once. Clicking it again brings back the ones it put away.
 
-**More contrast.** When a visitor's device is set to increase contrast, the gray text and thin lines get stronger by themselves. The rules are near the end of `assets/css/site.css` under "More contrast".
+**More contrast.** When a visitor's device is set to increase contrast, the gray text and thin lines get stronger by themselves. The rules are near the end of `assets/css/site.css` under "More contrast". A Windows contrast theme (forced colors) is a separate case: it replaces every background, so the states the site marks with its accent color (the current page, project, service, tab, and filter) take the system's highlight colors instead. Those rules are the last block in the file, "Forced colors", and must stay last.
 
 **Printing.** Any page can be printed or saved as a PDF and comes out as a plain document on white: the words and pictures without the menus, the toys, or the terminal. The rules are at the end of `assets/css/site.css` under "Print".
 
@@ -230,6 +230,8 @@ When a page is shared on LinkedIn or in a message, the preview uses that page's 
 The home page carries a short description of Kwame for search engines (name, title, city, LinkedIn, and GitHub) in a `<script type="application/ld+json">` line near the top of `index.html`. If the title or the links change, change them there too. The services page builds its own description from the `services` list in `content.js`, so it needs nothing.
 
 The words on Services, Projects, and Design come from `content.js`, and a reader that runs no scripts (some search engines, link preview readers, a visitor whose script fails to load) would see none of them. So `tests/static.js` writes the same lists into those pages as plain HTML, along with the home page's portrait, services, counts, and design thumbnails and the About page's portrait and bookmarks, between pairs of comments like `<!--static:rows-->` and `<!--/static:rows-->`. `node tests/check.js --stamp` rewrites those parts from `content.js`, and `node tests/check.js` fails when one is out of date, so after any edit to `content.js` the stamp is all it takes. Never edit between the comments by hand. `site.js` builds the same thing in the browser, so a change to how a service row, a project, or a gallery tile is drawn goes in both `site.js` and `tests/static.js`.
+
+**Without scripts.** Every page's first script, the one line in the `<head>`, puts the class `js` on the `<html>` element. When it has not run, the styles under "Without scripts" in `site.css` put away what only a script can work (the terminal, the taskbar, the theme button, the minimize buttons), and a phone keeps a row of links in its bar, because its Menu button, home screen, and tab bar are all drawn by script. Something new that needs a script to work should be hidden the same way.
 
 ## Snow
 

@@ -34,6 +34,7 @@ The terminal and the desktop toys give the site its personality, and they are al
 - Kwame uses they/them. Write "Kwame" or they/them everywhere.
 - In an unsupervised run, keep working to the stated end. Decide what you can decide, record each call, and end with one list of everything drafted or decided for Kwame to revise. Stop early only for something that cannot be undone or that only Kwame can supply and nothing else can proceed without.
 - Answer a direct question first, in plain words, before building.
+- When Kwame says a session showed or said something, take it as seen. Find it in the session's record before answering. Never say from memory alone that it did not happen or did not come from the session.
 - When Kwame corrects something, fix it and run the `retro` skill the same turn, so the correction becomes a check or a rule instead of a repeat.
 - Name things as a visitor would see them. A window title, status line, heading, or button says what the thing is, never what idea it came from.
 

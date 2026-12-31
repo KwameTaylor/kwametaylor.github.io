@@ -148,7 +148,7 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 ## Technical work
 
 - Add a GitHub Action that runs an HTML validator and a link checker on every push and opens an issue on failure. (Links to files inside the site are checked now by `tests/check.js`. Links to other sites are not. An HTML validator, html-validate, was run by hand on December 24, 2026 and found one real problem, now fixed: the taskbar's row of minimized windows had a label screen readers could not use. Its other complaints were about parts the script fills in after the page loads, so running it on every push would mostly raise false alarms. Run by hand again late on December 24 after the Achievements window, the example buttons, and the Contact bubbles went in: nothing new, only its preference that every `<input>` name its type.)
-- Split `site.js` (61 KB) into a few files by concern (desktop, terminal, phone, eggs), loaded with `defer`. Or keep one file but lazy-load the eggs module on first terminal use. Faster first paint on phones.
+- Split `site.js` (171 KB) into a few files by concern (desktop, terminal, phone, eggs), loaded with `defer`. Or keep one file but lazy-load the eggs module on first terminal use. Faster first paint on phones.
 - Similarly, the Trogdor flames and other heavy eggs could be loaded only when invoked.
 - A Content Security Policy via meta tag, now that the site is mostly self-contained. The rickroll and YouTube embeds need allowances.
 - Track nothing by default. If analytics are wanted, use a privacy-friendly option (Plausible, GoatCounter) and note it in the colophon. GoatCounter has a free tier for personal sites.
