@@ -721,7 +721,7 @@ check("services: how a project works is a map with a lane for each side, and the
   await s.close(); await p.close();
 });
 
-check("search: services, projects, and design carry their words before any script runs", async function (t) {
+check("search: every page carries its words and its links before any script runs", async function (t) {
   /* tests/static.js writes these parts into the pages. With scripts off they must all be there to read,
      and with scripts on the page must build over them, never beside them. */
   var count = function (page) { return page.evaluate(function () { var n = function (q) { return document.querySelectorAll(q).length; }; return { ld: n('script[type="application/ld+json"]'), rows: n("#rows > li"), list: n("#plist button"), heads: n("#plist h2"), all: n(".printall"), arts: n(".printall article"), tiles: n("#gal .tile"), chips: n("#chips"), words: document.body.innerText.split(/\s+/).length }; }); };
@@ -747,7 +747,7 @@ check("search: services, projects, and design carry their words before any scrip
   /* What tests/static.js writes and what site.js builds must be the same markup, or the page would change under a visitor as the script runs */
   /* A part written inside an element the page already has (">" in front) is compared by what is inside it; the others whole */
   var part = function (page, q) { var inside = q.charAt(0) === ">"; return page.locator(inside ? q.slice(1) : q).first().evaluate(function (e, inside) { return (inside ? e.innerHTML : e.outerHTML).replace(/<!--[\s\S]*?-->/g, "").replace(/>\s+</g, "><").replace(/\s+/g, " ").trim(); }, inside); };
-  var pages = [["index.html", [">#pcount", ">#dfiles", ">#dcount"]], ["services.html", [">#rows"]], ["projects.html", [">#plist", ">.view", ".printall", ">#ppath"]], ["design.html", ["#chips", "#gal", ">#gcount"]]];
+  var pages = [["index.html", [">#pcount", ">#dfiles", ">#dcount", ">#svc", ">#folder", ".photo"]], ["about.html", [">#bm", ".photo"]], ["services.html", [">#rows"]], ["projects.html", [">#plist", ">.view", ".printall", ">#ppath"]], ["design.html", ["#chips", "#gal", ">#gcount"]]];
   for (var i = 0; i < pages.length; i++) {
     await off.go(pages[i][0]); await on.go(pages[i][0]);
     for (var j = 0; j < pages[i][1].length; j++) {
@@ -756,6 +756,39 @@ check("search: services, projects, and design carry their words before any scrip
       t.ok(written === built, pages[i][0] + " " + q + ": the page as written and as built differ. Written: " + written.slice(Math.max(0, at - 40), at + 80) + " | Built: " + built.slice(Math.max(0, at - 40), at + 80) + ". Change tests/static.js or site.js so they match, then run: node tests/check.js --stamp");
     }
   }
+  /* Scripts off, Projects: the plain list shows the pictures too */
+  await off.go("projects.html");
+  var pics = await off.page.evaluate(function () { return { want: document.querySelectorAll(".printall .ppic img").length, alts: [].every.call(document.querySelectorAll(".printall .ppic img"), function (i) { return i.alt.length > 20; }) }; });
+  t.ok(pics.want >= 6 && pics.alts, "with scripts off, the plain list of projects should show their pictures, each with a description: " + JSON.stringify(pics));
+  /* Scripts off, home and About: the portrait, the services, and the bookmarks are in the page, and nothing that needs a script is shown */
+  await off.go("index.html");
+  var home = await off.page.evaluate(function () {
+    var seen = function (q) { var e = document.querySelector(q); return !!e && e.getClientRects().length > 0; }, i = document.querySelector(".photo img");
+    return { portrait: !!i && i.complete && i.naturalWidth > 0 && /Portrait of Kwame/.test(i.alt), svc: document.querySelectorAll("#svc a").length, folder: document.querySelectorAll("#folder a").length, dead: ["#ti", ".taskbar", "#theme", ".tb .x"].filter(seen), text: document.body.innerText };
+  });
+  t.ok(home.portrait && home.svc === 4 && home.folder >= 6 && /12 items/.test(home.text) && /Automation tools and workflows/.test(home.text), "with scripts off, the home page should show the portrait, four services, and the counts: " + JSON.stringify({ portrait: home.portrait, svc: home.svc, folder: home.folder }));
+  t.ok(!home.dead.length, "with scripts off, the home page should not show controls that only a script can work: " + home.dead.join(", "));
+  await off.go("about.html");
+  var ab = await off.page.evaluate(function () { var i = document.querySelector(".photo img"); return { portrait: !!i && i.complete && i.naturalWidth > 0, marks: document.querySelectorAll("#bm a").length }; });
+  var marks = await on.page.evaluate(function () { return window.SITE.champions.length; });
+  t.ok(ab.portrait && ab.marks === marks && marks > 0, "with scripts off, About should show the portrait and every bookmark: " + JSON.stringify(ab) + " of " + marks);
+  /* Scripts off on a phone: there is no Menu button, home screen, or tab bar, so the links must be in the bar, and the home page shows its windows */
+  var np = await open("phone", { noScript: true });
+  var names = ["index.html", "projects.html", "contact.html"];
+  for (var k = 0; k < names.length; k++) {
+    await np.go(names[k]);
+    var nav = await np.page.evaluate(function () {
+      return { links: [].filter.call(document.querySelectorAll(".bar nav a"), function (a) { var b = a.getBoundingClientRect(); return b.width > 0 && b.height >= 44; }).map(function (a) { return a.getAttribute("href"); }), fits: document.documentElement.scrollWidth <= innerWidth, wins: [].filter.call(document.querySelectorAll(".desk .win"), function (w) { return w.getClientRects().length; }).map(function (w) { return w.getAttribute("aria-label"); }) };
+    });
+    t.ok(nav.fits && ["services.html", "projects.html", "design.html", "about.html", "contact.html"].every(function (h) { return nav.links.indexOf(h) !== -1; }), names[k] + ": on a phone with scripts off, the bar should hold a link to every page, each tall enough to tap: " + JSON.stringify(nav.links));
+    if (!k) t.ok(["Portrait", "Services", "Kwame V. Taylor / Site", "Message"].every(function (w) { return nav.wins.indexOf(w) !== -1; }) && nav.wins.indexOf("Terminal") === -1, "on a phone with scripts off, the home page should show its plain windows and not the terminal: " + JSON.stringify(nav.wins));
+  }
+  await np.close();
+  /* With scripts on, a phone keeps its Menu button and hides the bar's links */
+  var yp = await open("phone"); await yp.go("about.html");
+  var bar = await yp.page.evaluate(function () { return { links: [].filter.call(document.querySelectorAll(".bar nav a:not(.me)"), function (a) { return a.getClientRects().length; }).length, menu: !!document.querySelector(".menubtn") && document.querySelector(".menubtn").getClientRects().length > 0 }; });
+  t.ok(bar.links === 0 && bar.menu, "with scripts on, a phone should show the Menu button and not the row of links: " + JSON.stringify(bar));
+  await yp.close();
   /* On a phone a project ends with its place in the list and the next one, written into the page as well */
   var po = await open("phone", { noScript: true }), pn = await open("phone");
   await po.go("projects.html"); await pn.go("projects.html");

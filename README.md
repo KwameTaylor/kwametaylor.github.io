@@ -25,7 +25,7 @@ Plain HTML, CSS, and JavaScript. There is no build step: edit a file, commit, pu
 | `tests/check.js` | Checks the site against the rules in this file, and sets the `?v=` codes. See "Checks" below. |
 | `tests/browser/run.js` | Opens the site in a real browser and uses it like a visitor would. See "Checks" below. |
 | `.well-known/security.txt` | Tells anyone who finds a security problem to use the contact page. Its `Expires` date needs moving ahead about once a year; the checks say when. |
-| `tests/static.js` | Writes the services, projects, and design pieces from `content.js` into their pages as plain HTML, and the counts of projects and design pieces into the home page. `tests/check.js --stamp` runs it. See "Search engines" below. |
+| `tests/static.js` | Writes what comes from `content.js` into the pages as plain HTML: the services, projects, and design pieces, the portrait, the home page's lists and counts, and the About page's bookmarks. `tests/check.js --stamp` runs it. See "Search engines" below. |
 | `tests/share.js` | Draws the six link preview pictures. See "Link previews" below. |
 | `tests/scores.js` | Scores five pages with Lighthouse. It only reports. See "Checks" below. |
 | `.github/workflows/check.yml` | Tells GitHub to run the checks on every push. |
@@ -229,7 +229,7 @@ When a page is shared on LinkedIn or in a message, the preview uses that page's 
 
 The home page carries a short description of Kwame for search engines (name, title, city, LinkedIn, and GitHub) in a `<script type="application/ld+json">` line near the top of `index.html`. If the title or the links change, change them there too. The services page builds its own description from the `services` list in `content.js`, so it needs nothing.
 
-The words on Services, Projects, and Design come from `content.js`, and a reader that runs no scripts (some search engines, link preview readers, a visitor whose script fails to load) would see none of them. So `tests/static.js` writes the same lists into the three pages as plain HTML, between pairs of comments like `<!--static:rows-->` and `<!--/static:rows-->`. `node tests/check.js --stamp` rewrites those parts from `content.js`, and `node tests/check.js` fails when one is out of date, so after any edit to `content.js` the stamp is all it takes. Never edit between the comments by hand. `site.js` builds the same thing in the browser, so a change to how a service row, a project, or a gallery tile is drawn goes in both `site.js` and `tests/static.js`.
+The words on Services, Projects, and Design come from `content.js`, and a reader that runs no scripts (some search engines, link preview readers, a visitor whose script fails to load) would see none of them. So `tests/static.js` writes the same lists into those pages as plain HTML, along with the home page's portrait, services, counts, and design thumbnails and the About page's portrait and bookmarks, between pairs of comments like `<!--static:rows-->` and `<!--/static:rows-->`. `node tests/check.js --stamp` rewrites those parts from `content.js`, and `node tests/check.js` fails when one is out of date, so after any edit to `content.js` the stamp is all it takes. Never edit between the comments by hand. `site.js` builds the same thing in the browser, so a change to how a service row, a project, or a gallery tile is drawn goes in both `site.js` and `tests/static.js`.
 
 ## Snow
 

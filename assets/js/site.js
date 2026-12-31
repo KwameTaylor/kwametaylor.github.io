@@ -122,6 +122,7 @@
   };
   if (S.portrait) {
     $$(".photo").forEach(function (p) {
+      if (p.querySelector("img")) return; /* written into the page already (tests/static.js) */
       p.insertAdjacentHTML("beforeend", portraitTag(page === "about" ? "(max-width: 900px) 100vw, 380px" : "(max-width: 700px) 130px, (max-width: 900px) 320px, (min-width: 1600px) 290px, 200px", 'alt="Portrait of Kwame V. Taylor"'));
       p.classList.add("has");
       p.removeAttribute("role"); p.removeAttribute("aria-label");
@@ -2002,6 +2003,7 @@
     $(".panes").insertAdjacentHTML("afterend", '<div class="printall">' + P.map(function (p) {
       var words = (p.text || "").replace(/[^.!?]*will go here[.!?]?/gi, "").trim(), facts = [p.status, p.year, p.stack].filter(Boolean).join(" \u00b7 ");
       return "<article>" + (facts ? '<p class="meta">' + esc(facts) + "</p>" : "") + '<h2 class="h">' + esc(p.name) + "</h2>" + (words ? '<p class="t">' + esc(words) + "</p>" : "") +
+        (p.image ? '<figure class="ppic"><img src="' + esc(p.image) + '" alt="' + esc(p.alt || "Screenshot of " + p.name) + '" loading="lazy">' + (p.credit ? "<figcaption>" + esc(p.credit) + "</figcaption>" : "") + "</figure>" : "") +
         (p.fig ? figure(p.fig) : "") +
         (p.link ? '<p class="lk"><a href="' + esc(p.link) + '">' + esc(p.linkLabel || linkName(p.link)) + "</a></p>" : "") + "</article>";
     }).join("") + "</div>");

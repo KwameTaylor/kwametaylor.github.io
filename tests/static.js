@@ -1,4 +1,4 @@
-/* Writes the parts of index.html, services.html, projects.html, and design.html that come from content.js into the
+/* Writes the parts of index.html, about.html, services.html, projects.html, and design.html that come from content.js into the
    pages themselves, as plain HTML. A visitor's browser builds the same thing from content.js a moment
    later (assets/js/site.js), so nothing looks different. What changes is that the words are in the page
    before any script runs: for search engines and other readers that do not run scripts, and for a
@@ -78,6 +78,7 @@ function projects(S) {
       '        <div class="go" id="pgo">' + go + (P.length > 1 ? '<p class="pnext"><span>1 of ' + P.length + '</span><button type="button" data-k="1">Next: ' + esc(P[1].name) + " <b>" + AR + "</b></button></p>" : "") + "</div>\n      ",
     all: '\n    <div class="printall">' + P.map(function (x) {
       return "\n      <article>" + (facts(x) ? '<p class="meta">' + esc(facts(x)) + "</p>" : "") + '<h2 class="h">' + esc(x.name) + "</h2>" + (words(x) ? '<p class="t">' + esc(words(x)) + "</p>" : "") +
+        (x.image ? '<figure class="ppic"><img src="' + esc(x.image) + '" alt="' + esc(x.alt || "Screenshot of " + x.name) + '" loading="lazy">' + (x.credit ? "<figcaption>" + esc(x.credit) + "</figcaption>" : "") + "</figure>" : "") +
         (x.fig ? figure(x.fig) : "") +
         (x.link ? '<p class="lk"><a href="' + esc(x.link) + '">' + esc(x.linkLabel || linkName(x.link)) + "</a></p>" : "") + "</article>";
     }).join("") + "\n    </div>\n    "
@@ -102,8 +103,31 @@ function design(S) {
   };
 }
 
-function home(S) {
+/* The portrait: the small copies listed in content.js first, the original as the fallback. sizes says how wide it shows. */
+function portrait(S, sizes) {
+  if (!S.portrait) return "";
+  var copies = (S.portraitCopies || []).map(function (c) { return esc(c.file) + " " + c.width + "w"; }).join(", ");
+  var img = '<img src="' + esc(S.portrait) + '" alt="Portrait of Kwame V. Taylor">';
+  return copies ? '<picture><source type="image/webp" srcset="' + copies + '" sizes="' + sizes + '">' + img + "</picture>" : img;
+}
+function about(S) {
   return {
+    portrait: portrait(S, "(max-width: 900px) 100vw, 380px"),
+    bm: (S.champions || []).map(function (c) {
+      return '<li><a href="' + esc(c.url) + '" target="_blank" rel="noopener"><span>' + esc(c.name) + '</span><span aria-hidden="true">' + UP + "</span></a></li>";
+    }).join("") + '<li class="mute">More to come</li>'
+  };
+}
+function home(S) {
+  var all = (S.services || []).filter(function (s) { return s && s.name; });
+  var pick = (S.homeServices || []).map(function (n) { return all.filter(function (s) { return s.name === n; })[0]; }).filter(Boolean);
+  return {
+    portrait: portrait(S, "(max-width: 700px) 130px, (max-width: 900px) 320px, (min-width: 1600px) 290px, 200px"),
+    svc: (pick.length ? pick : all).slice(0, 4).map(function (s) { return '<li><a href="services.html#' + slug(s.name) + '">' + esc(s.name) + "</a></li>"; }).join(""),
+    folder: (S.design || []).slice(0, 6).map(function (d) {
+      return '<a href="design.html">' + (d.image ? '<i class="pic"><img src="' + esc(d.image) + '" alt="" loading="lazy"' + (d.w && d.h ? ' width="' + d.w + '" height="' + d.h + '"' : "") + "></i>"
+        : '<i class="' + (d.tone === "k" ? "k" : "") + '" aria-hidden="true">' + esc(d.glyph || "") + "</i>") + esc(d.title.split(":")[0]) + "</a>";
+    }).join(""),
     /* The counts in the Site window's list and in the Design work window */
     pcount: (S.projects || []).length + " items",
     dfiles: pieces(S),
@@ -112,7 +136,7 @@ function home(S) {
 }
 function pieces(S) { var n = (S.design || []).length; return n + (n === 1 ? " piece" : " pieces"); }
 
-var PAGES = { "index.html": home, "services.html": services, "projects.html": projects, "design.html": design };
+var PAGES = { "index.html": home, "about.html": about, "services.html": services, "projects.html": projects, "design.html": design };
 
 /* The page's text with every part rebuilt from content.js. missing lists parts whose two comments are not both in the page. */
 exports.apply = function (name, text, S) {

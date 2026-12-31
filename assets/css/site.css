@@ -657,6 +657,11 @@ body:not(.locked) .lockscr .flakes { display: none; }
 #fstatus.err { color: var(--win-ink); font-weight: 600; }
 .thanks .ghost:hover, .thanks .ghost:focus-visible { background: var(--sel); color: var(--on-sel); }
 
+/* ===================== Without scripts ===================== */
+/* Every page's first script puts class "js" on <html>. Without it, the parts that only scripts can work are put away. */
+html:not(.js) .termwin, html:not(.js) .taskbar, html:not(.js) #theme, html:not(.js) .tb .x, html:not(.js) .st .keys { display: none; }
+html:not(.js) body[data-page="home"] .desk { margin-bottom: 0; }
+
 /* ===================== Phones ===================== */
 /* Parts that only exist on phones. Hidden everywhere else. */
 .menubtn, .msheet, .phome, .phdock, .phdim, .lockscr, .lockbtn, .tb .back, .hphoto, .asks, .phnote, .osk, .tline, .kbsw, .thread, .skin { display: none; }
@@ -666,6 +671,11 @@ body:not(.locked) .lockscr .flakes { display: none; }
   .bar { align-items: center; padding-block: 8px; }
   .bar nav a:not(.me) { display: none; }
   .bar .r { display: none; }
+  /* Without scripts there is no Menu button, home screen, or tab bar: the links stay in the bar, and the home page shows its plain windows in a stack */
+  html:not(.js) .bar { flex-wrap: wrap; }
+  html:not(.js) .bar nav { gap: 2px 4px; }
+  html:not(.js) .bar nav a:not(.me) { display: inline-block; padding: 12px 8px; }
+  html:not(.js) .bar nav a.me { flex-basis: 100%; }
   .menubtn { display: flex; align-items: center; gap: 7px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); font: italic 16px/1 var(--serif); padding: 6px 10px; cursor: pointer; }
   .menubtn i { width: 14px; height: 10px; background: linear-gradient(currentColor, currentColor) 0 0 / 100% 1.5px no-repeat, linear-gradient(currentColor, currentColor) 0 50% / 100% 1.5px no-repeat, linear-gradient(currentColor, currentColor) 0 100% / 100% 1.5px no-repeat; }
   .menubtn[aria-expanded="true"] { background: var(--sel); color: var(--on-sel); border-color: var(--on-sel); }
@@ -779,6 +789,8 @@ body:not(.locked) .lockscr .flakes { display: none; }
   body[data-page="home"] .desk { display: block; padding: 12px var(--gut) 124px; margin-bottom: 0; min-height: 0; }
   body[data-page="home"] .taskbar { display: none; }
   .desk .win { display: none; }
+  html:not(.js) .desk .win:not([data-start="min"]):not(.termwin) { display: block; margin-top: 16px; }
+  html:not(.js) body[data-page="home"] .desk { padding-bottom: 28px; }
 
   /* Name widget (the hero, restyled) */
   .hero { position: static; border: 1.5px solid var(--line); border-radius: 22px; box-shadow: 4px 4px 0 var(--shadow); background: var(--win); color: var(--win-ink); padding: 12px 14px 14px; }
@@ -1077,6 +1089,9 @@ body:not(.locked) .lockscr .flakes { display: none; }
 }
 
 .printall { display: none; }
+.printall .ppic { margin: 12px 0 0; max-width: 520px; }
+.printall .ppic img { display: block; max-width: 100%; max-height: 440px; height: auto; border: 1.5px solid var(--line); }
+.printall .ppic figcaption { margin-top: 5px; font-size: 14px; color: var(--win-mute); }
 
 /* ===== Print =====
    Printing a page, or saving it as a PDF, gives a plain document: the words and pictures, always on
