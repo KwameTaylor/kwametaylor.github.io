@@ -55,6 +55,8 @@ if (process.argv.indexOf("--stamp") !== -1) {
     if (after !== before) { fs.writeFileSync(p, after); rebuilt++; }
   });
   if (rebuilt) console.log("Rebuilt the parts of " + rebuilt + " page" + (rebuilt === 1 ? "" : "s") + " that come from content.js.");
+  /* Then each page's content security policy (see tests/static.js) */
+  if (data) pages.forEach(function (p) { var was = read(p), now = statics.withPolicy(was, data); if (now !== was) fs.writeFileSync(p, now); });
   var changed = 0;
   pages.forEach(function (p) {
     var before = read(p), after = before.replace(versioned, function (m, a, file, code, z) {
@@ -356,6 +358,14 @@ pages.forEach(function (p) {
     fresh.missing.forEach(function (key) { bad(name, 0, "The page has lost the two comments that hold its \"" + key + "\" part: <!--static:" + key + "--> and <!--/static:" + key + "-->. See tests/static.js."); });
     if (fresh.text !== text) bad(name, 0, "The words in this page no longer match content.js. Run: node tests/check.js --stamp");
   }
+  /* The content security policy: present, current, and nothing in the page that it would refuse */
+  if (S) {
+    if (!/<meta http-equiv="Content-Security-Policy"/.test(text) || statics.withPolicy(text, S) !== text) bad(name, 0, "The page's content security policy is missing or out of date (the script in its head, or the form's address, has changed). Run: node tests/check.js --stamp");
+    if (text.indexOf("Content-Security-Policy") > text.indexOf("<script")) bad(name, 0, "The content security policy has to come before the page's first script, or it does not cover it.");
+    var handler = /<[^>]+\son[a-z]+="/.exec(text);
+    if (handler) bad(name, lineOf(text, handler.index), "A tag has a script written into it (onclick=\"...\" or the like). The content security policy refuses those. Add a listener in site.js.");
+    if ((text.match(/<script>/g) || []).length > 1) bad(name, 0, "The page has more than one script written into it. The content security policy names one, the short script in the head.");
+  }
   /* On an inner page, the one window with no aria-label is the window that grows into the next page (site.css gives it
      the name the page transition uses). A second one breaks that transition, so every other window needs an aria-label. */
   if (/<main[^>]*class="page/.test(text)) {
@@ -389,7 +399,9 @@ pages.forEach(function (p) {
     }
   }
   /* It also marks the page as one where scripts run (class "js" on <html>), which the styles for a page without scripts rely on */
-  var boot = /<script>(document\.documentElement\.className="js";try\{var t=localStorage[\s\S]*?)<\/script>/.exec(text);
+  var boot = /<script>(document\.documentElement\.className="js";[\s\S]*?try\{var t=localStorage[\s\S]*?)<\/script>/.exec(text);
+  /* It also puts the page back in its plain form when one of the site's scripts fails to load */
+  if (boot && !/addEventListener\("error"/.test(boot[1])) bad(name, 0, "The script in the <head> no longer listens for a script that fails to load, so a failed script would leave the page half built.");
   if (!boot) bad(name, 0, "The small script in the <head> that marks the page as scripted and sets the theme before the page draws is missing.");
   else (boots[boot[1]] = boots[boot[1]] || []).push(name);
 });

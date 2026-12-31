@@ -183,3 +183,26 @@ exports.apply = function (name, text, S) {
   return { text: text, missing: missing };
 };
 exports.pages = Object.keys(PAGES);
+
+/* The content security policy each page carries in its head. It tells the browser what the page may load and
+   where it may send things, so a script slipped in from anywhere else is refused.
+   - Scripts: this site's own files, and the one short script written into each page's head, named by its
+     fingerprint. Nothing else, so no onclick="..." in a page and no eval.
+   - Styles: this site's stylesheet, and style="..." on an element (windows carry their place that way).
+   - Pictures and fonts: this site's own, and pictures written into the stylesheet as data.
+   - Sending: only to this site and to the contact form's service, taken from formEndpoint in content.js.
+   - Frames: only the one video player the terminal can open.
+   node tests/check.js --stamp writes it; node tests/check.js fails when a page's copy is out of date. */
+var crypto = require("crypto");
+var META = /<meta http-equiv="Content-Security-Policy" content="[^"]*">\n/;
+exports.policy = function (text, S) {
+  var inline = /<script>([\s\S]*?)<\/script>/.exec(text);
+  var hash = inline ? " 'sha256-" + crypto.createHash("sha256").update(inline[1], "utf8").digest("base64") + "'" : "";
+  var form = ""; try { form = " " + new URL(S.formEndpoint).origin; } catch (e) {}
+  return ["default-src 'self'", "script-src 'self'" + hash, "style-src 'self' 'unsafe-inline'", "img-src 'self' data:", "font-src 'self'",
+    "connect-src 'self'" + form, "form-action 'self'" + form, "frame-src https://www.youtube-nocookie.com", "base-uri 'self'", "object-src 'none'"].join("; ");
+};
+exports.withPolicy = function (text, S) {
+  var tag = '<meta http-equiv="Content-Security-Policy" content="' + exports.policy(text, S) + '">\n';
+  return META.test(text) ? text.replace(META, tag) : text.replace(/(<meta charset="utf-8">\n)/, "$1" + tag);
+};
