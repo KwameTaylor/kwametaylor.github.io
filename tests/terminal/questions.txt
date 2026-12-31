@@ -588,7 +588,7 @@ services | what file formats do i get my logo in
 svc-automation-tools-and-workflows | automaton tools?
 svc-process-mapping-and-sops | what is included in process mapping
 svc-data-consolidation | can you merge a bunch of excel files into one
-needfromme | i need a logo for my startup what do you need from me
+services | i need a logo for my startup what do you need from me
 contact | how do i get started
 ai-prompts | Could you please explain what a custom AI prompt library is and what I would receive at the end of the engagement?
 privacy | is my data kept confidential
@@ -795,7 +795,7 @@ clientdata | Is my data kept private?
 anywhere | Do you work with clients outside Los Angeles?
 notlisted | What if what I need is not on the list?
 howitworks | how does a project work
-howitworks | what are the steps
+howitworks | what are the steps of a project
 howitworks | what happens after i send a message
 howitworks | do i get a written scope
 timeline | how fast can you turn this around
@@ -813,3 +813,18 @@ remote | are you open to remote work
 engine | how does this terminal work
 miss | how long do i boil an egg
 pmp | how long did the PMP take to get
+# Found in review: job questions that the new answers must not take
+availability | how soon can you start
+rescue | how do you turn around a failing project
+remote | can you relocate to another state
+remote | would you move out of state for a job
+methods | what are the steps in change management
+pmp | what are the steps of the pmp
+roles | what happens after the interview
+roles | what do you need to start a new role
+resume | is there anything not listed on your resume
+skills | what file types can you work with in python
+miss | what do you need from a manager
+miss | how many rounds of layoffs
+svc-smart-home-automation-setup | can you come to my house to set up smart lights
+svc-smart-home-automation-setup | do you do on-site work for smart home

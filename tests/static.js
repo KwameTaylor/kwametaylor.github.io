@@ -139,8 +139,9 @@ function home(S) {
       return '<a href="design.html">' + (d.image ? '<i class="pic"><img src="' + esc(d.image) + '" alt="" loading="lazy"' + (d.w && d.h ? ' width="' + d.w + '" height="' + d.h + '"' : "") + "></i>"
         : '<i class="' + (d.tone === "k" ? "k" : "") + '" aria-hidden="true">' + esc(d.glyph || "") + "</i>") + esc(d.title.split(":")[0]) + "</a>";
     }).join(""),
-    /* The first of the rotating phrases, the one the script also starts on, so the line does not change as the script runs */
-    phrase: esc((S.phrases || [])[0] || ""),
+    /* The rotating phrases as the script first writes them: every phrase unseen, to hold the yellow band at the width of
+       the longest, and the first one showing. The line then neither changes nor moves as the script runs. */
+    phrase: (S.phrases || []).map(function (p) { return '<span class="sz" aria-hidden="true">' + esc(p) + "</span>"; }).join("") + '<span class="on">' + esc((S.phrases || [])[0] || "") + "</span>",
     /* The counts in the Site window's list and in the Design work window */
     pcount: (S.projects || []).length + " items",
     dfiles: pieces(S),

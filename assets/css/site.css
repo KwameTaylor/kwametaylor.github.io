@@ -921,10 +921,11 @@ html:not(.js) .nojs { display: block; }
   .hero::after { content: ""; position: absolute; left: calc(var(--sx, 83%) - 14px); top: 0; bottom: 0; width: 28px; background: var(--sel); -webkit-mask: no-repeat 50% 50% / 28px 28px var(--star); mask: no-repeat 50% 50% / 28px 28px var(--star); --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-.5 -.5 17 17'%3E%3Cpath d='M8 0c.6 4.6 3.4 7.4 8 8-4.6.6-7.4 3.4-8 8-.6-4.6-3.4-7.4-8-8 4.6-.6 7.4-3.4 8-8z'/%3E%3C/svg%3E"); }
   /* A first visit on a phone opens on the lock screen, which the script draws. Until it has, the page shows the lock
      screen's ground, so the name card does not flash by first. The small script in the <head> sets this and takes it
-     off again after three seconds, in case the main script never does. */
-  html.prelock body[data-page="home"]::before { content: ""; position: fixed; inset: 0; z-index: 94; background: #ffe24a radial-gradient(rgba(17, 17, 17, .14) 1px, transparent 1.2px) 0 0 / 14px 14px; }
-  html.prelock[data-theme="dark"] body[data-page="home"]::before { background-color: #151515; background-image: radial-gradient(rgba(255, 255, 255, .12) 1px, transparent 1.2px); }
-  @media (prefers-color-scheme: dark) { html.prelock:not([data-theme="light"]) body[data-page="home"]::before { background-color: #151515; background-image: radial-gradient(rgba(255, 255, 255, .12) 1px, transparent 1.2px); } }
+     off again after three seconds, in case the main script never does. The ground also stands only while the page has
+     no lock screen in it, so an older copy of the main script, which does not know the mark, cannot leave it up. */
+  html.prelock body[data-page="home"]:not(:has(.lockscr))::before { content: ""; position: fixed; inset: 0; z-index: 94; background: #ffe24a radial-gradient(rgba(17, 17, 17, .14) 1px, transparent 1.2px) 0 0 / 14px 14px; }
+  html.prelock[data-theme="dark"] body[data-page="home"]:not(:has(.lockscr))::before { background-color: #151515; background-image: radial-gradient(rgba(255, 255, 255, .12) 1px, transparent 1.2px); }
+  @media (prefers-color-scheme: dark) { html.prelock:not([data-theme="light"]) body[data-page="home"]:not(:has(.lockscr))::before { background-color: #151515; background-image: radial-gradient(rgba(255, 255, 255, .12) 1px, transparent 1.2px); } }
   .lockscr.dk { background-color: #151515; background-image: radial-gradient(rgba(255, 255, 255, .12) 1px, transparent 1.2px); color: #ffe24a; }
   .lockscr.dk .lk-unlock { color: #efede7; } .lockscr.dk .lk-unlock::after { background: #efede7; }
   html { overflow-x: clip; }
@@ -1204,12 +1205,12 @@ html:not(.js) .nojs { display: block; }
   .foot { border-top: 1.5px solid #111111; padding-left: 0; padding-right: 0; break-inside: avoid; }
 }
 
-/* ===================== Forced colors ===================== */
 /* Words that differ by device: on a phone nobody clicks, and there is no desktop to go back to.
    Both wordings are in the page, and the layout shows one, so the words never change as the script runs. */
 .on-ph { display: none; }
 @media (max-width: 700px) { .on-pc { display: none; } .on-ph { display: inline; } }
 
+/* ===================== Forced colors ===================== */
 /* A contrast theme (Windows) replaces every background, so "this one is current" or "this one is on", which the site shows
    with its accent color, would vanish. These states take the system's own highlight colors there. Nothing else changes.
    The colors are marked important because hover rules elsewhere are more specific than these. */

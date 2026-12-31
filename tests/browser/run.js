@@ -770,6 +770,8 @@ check("search: every page carries its words and its links before any script runs
   await off.go("index.html"); await on.go("index.html");
   var said = [(await off.page.locator(".hero .swap").innerText()).trim(), (await on.page.locator(".hero .swap .on").innerText()).trim()];
   t.ok(said[0] && said[0] === said[1], "the home page's line should start on the same phrase as written and as built, and was: " + said.join(" | "));
+  var band = [await off.page.locator(".hero .swap").evaluate(function (e) { return Math.round(e.getBoundingClientRect().width); }), await on.page.locator(".hero .swap").evaluate(function (e) { return Math.round(e.getBoundingClientRect().width); })];
+  t.ok(Math.abs(band[0] - band[1]) <= 1, "the yellow band under the name should be as wide written as built, and was " + band.join(" and ") + " pixels");
   var pages = [["index.html", [">#pcount", ">#dfiles", ">#dcount", ">#svc", ">#folder", ".photo"]], ["about.html", [">#bm", ".photo"]], ["services.html", [">#rows"]], ["projects.html", [">#plist", ">.view", ".printall", ">#ppath"]], ["design.html", ["#chips", "#gal", ">#gcount"]]];
   for (var i = 0; i < pages.length; i++) {
     await off.go(pages[i][0]); await on.go(pages[i][0]);

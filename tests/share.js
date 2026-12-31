@@ -22,7 +22,7 @@ var portrait = '<div class="win side photo"><header><i></i><span>Portrait</span>
 /* file: the picture's name. nav: the word lit in the top bar. title and line: the large words and the sentence under them.
    strip: the words on the yellow band, or "" for none. side: the small window on the right. Only line may hold HTML. */
 var CARDS = [
-  { file: "home", nav: "", title: 'Kwame <em>V.</em><br>Taylor<sup>PMP</sup>', line: "Technical program manager and designer. I build <mark>programs.</mark>", strip: "", side: portrait, big: true },
+  { file: "home", nav: "", title: 'Kwame <em>V.</em><br>Taylor<sup>PMP</sup>', line: "Technical program manager and designer. I build <mark>" + esc((S.phrases || [])[0] || "") + "</mark>", strip: "", side: portrait, big: true },
   { file: "services", nav: "Services", title: "Services", line: "Data, process, and design work.", strip: "What I can do for you",
     side: '<div class="win side"><header><i></i><span>Services</span><b></b></header><ul>' + rows(S.services || [], 4) + "</ul></div>" },
   { file: "projects", nav: "Projects", title: "Projects", line: "Programs, data, and tools.", strip: (S.projects || []).length + " projects",
@@ -79,7 +79,11 @@ var server = http.createServer(function (req, res) {
    content.js. It is saved beside this script each time the pictures are drawn, and tests/check.js compares it,
    so a picture that no longer matches the site (a new service, a renamed project) is caught. */
 var DRAWN = path.join(__dirname, "share.drawn");
-exports.code = function () { return require("crypto").createHash("sha1").update(CARDS.map(page).join("\n")).digest("hex").slice(0, 12); };
+exports.code = function () {
+  var h = require("crypto").createHash("sha1").update(CARDS.map(page).join("\n"));
+  try { h.update(fs.readFileSync(path.join(ROOT, S.portrait || "assets/img/portrait.jpg"))); } catch (e) {}
+  return h.digest("hex").slice(0, 12);
+};
 exports.drawn = function () { try { return fs.readFileSync(DRAWN, "utf8").trim(); } catch (e) { return ""; } };
 
 if (require.main === module) server.listen(0, async function () {
