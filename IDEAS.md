@@ -222,6 +222,7 @@ December 17, 2026:
 
 December 31, 2026:
 
+- The About page prints, or saves as a PDF, as one document the width of the sheet: three sheets in place of five, the portrait beside the opening words, no button. It had printed its jobs in a narrow column beside an empty one.
 - An HTML validator reads every page on every push, and once a week GitHub asks every outside link whether it is still there (`tests/links.js`). Both found nothing wrong on the day they were added: nine pages valid, eleven links alive. (A dead link to the Queue Tip app had been found by hand earlier the same day, which is why.)
 - Tried and taken out the same day, at Kwame's word: a row of three project numbers under the name on the computer home page. Kwame found it too busy. The name and the one line under it stay as they are, and a browser check holds that. How the home page shows the program work is Kwame's call.
 - A script that fails to load no longer leaves a phone with a name and nothing else: the page falls back to its plain form, the same one a visitor with scripts off gets. That plain form puts away the slider demonstrations, the 404 page's terminal, and every hint that names a click. The contact form carries its own address, so it sends by itself when no script is there to send it. A printed Projects page puts each picture beside its words.

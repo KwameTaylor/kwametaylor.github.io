@@ -1293,6 +1293,16 @@ check("print: a plain document on white, even from dark mode", async function (t
   await s.go("about.html");
   var photo = await s.page.locator(".photo img").boundingBox();
   t.ok(photo && photo.height < 400, "the portrait should print at a size that fits beside the words");
+  /* About prints as one document the width of the sheet: the jobs are not squeezed beside an empty column, and no button prints */
+  var doc = await s.page.evaluate(function () {
+    var w = function (q) { return document.querySelector(q).getBoundingClientRect(); }, main = w("main"), job = w(".xp > li"), first = w(".win.doc .body > p"), pic = w(".photo img");
+    return { job: Math.round(job.width / main.width * 100), beside: pic.left >= first.right - 1 && pic.top < first.bottom, cta: getComputedStyle(document.querySelector(".page .cta")).display, breaks: getComputedStyle(document.querySelector(".xp > li")).breakInside };
+  });
+  t.ok(doc.job >= 95 && doc.beside && doc.cta === "none" && doc.breaks === "auto", "About should print its jobs across the full width, with the portrait beside the opening words and no button: " + JSON.stringify(doc));
+  await s.go("projects.html");
+  var beside = await s.page.evaluate(function () { var a = document.querySelector(".printall article:has(.ppic)"), p = a.querySelector(".ppic").getBoundingClientRect(), t = a.querySelector(".t").getBoundingClientRect(); return p.left >= t.right - 1 && p.top < t.bottom; });
+  t.ok(beside, "a printed project should have its picture beside its words, not under them");
+  await s.go("about.html");
   t.ok(/linkedin\.com/.test(await s.page.evaluate(function () { return getComputedStyle(document.querySelector('.foot a[href^="http"]'), "::after").content; })), "links to other sites should print their address");
   await s.close();
 });

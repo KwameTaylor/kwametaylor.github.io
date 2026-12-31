@@ -1129,7 +1129,8 @@ html:not(.js) .nojs { display: block; }
   /* what stays on the screen */
   .bar nav a:not(.me), .bar .r, .menubtn, .lockbtn, .taskbar, .dock, .phdock, .phome, .lockscr, .flakes, .drift, .cc, .msheet, .phdim, .phnote,
   .skip, .tb .x, .tb .back, dialog, .wipe, .termwin, .miniterm, .win.phapp, .desk .win[aria-label="Message"], .desk .win[data-start="min"],
-  .svcpage .sidecol, .svcpage .st, .chips, #retry, .st .keys, .hphoto span { display: none !important; }
+  .svcpage .sidecol, .svcpage .st, .chips, #retry, .st .keys, .st .tip, .hphoto span,
+  .win[aria-label="Specimen"], .win[aria-label="Tracking"] { display: none !important; }
 
   /* the page as a document */
   .bar { position: static; border-bottom: 1.5px solid #111111; padding-left: 0; padding-right: 0; }
@@ -1139,15 +1140,31 @@ html:not(.js) .nojs { display: block; }
   .sidecol .win, .desk .win { break-inside: avoid; }
   .win > *, .body { overflow: visible !important; max-height: none !important; }
   h1, h2, h3, .tb { break-after: avoid; }
-  li, .rows li, .job, tr { break-inside: avoid; }
+  li, .rows li, .job, tr, .tile { break-inside: avoid; }
   a { text-decoration: none; }
   a[href^="http"]::after { content: " (" attr(href) ")"; font: 400 12px/1.3 var(--serif); font-style: normal; color: #555555; word-break: break-all; }
   .sidecol a[href^="http"]::after { display: block; content: attr(href); }
 
   /* About: the portrait beside the words, at a size that fits a page */
   .page .cols { grid-template-columns: minmax(0, 2.3fr) minmax(0, 1fr) !important; gap: 20px; }
-  .page.svcpage .cols { grid-template-columns: minmax(0, 1fr) !important; }
+  .page.svcpage .cols, body[data-page="design"] .page .cols { grid-template-columns: minmax(0, 1fr) !important; }
   .photo img { max-height: 90mm; object-fit: cover; }
+  /* About is the page most likely to be printed, so it reads as one document the width of the sheet: the portrait small at the
+     top right beside the opening words, the jobs across the full width, the bookmarks after them. A button means nothing on paper. */
+  body[data-page="about"] .page .cols { display: block !important; position: relative; }
+  body[data-page="about"] .win.doc { border: 0; }
+  body[data-page="about"] .win.doc > .tb, body[data-page="about"] .sidecol .win[aria-label="Portrait"] > .tb { display: none; }
+  body[data-page="about"] .win.doc .body { padding: 0; }
+  body[data-page="about"] .win.doc .body > h1, body[data-page="about"] .win.doc .body > h1 ~ p:not(:has(.cta)) { margin-right: 46mm; max-width: none; }
+  body[data-page="about"] .win.doc .body > h2 { clear: both; }
+  body[data-page="about"] .sidecol .win[aria-label="Portrait"] { position: absolute !important; top: 0; right: 0; width: 38mm !important; margin: 0; }
+  body[data-page="about"] .sidecol .win[aria-label="Portrait"] .photo img { max-height: 48mm; }
+  body[data-page="about"] .sidecol { display: block; margin-top: 14px; }
+  body[data-page="about"] .xp p, body[data-page="about"] .xp .did, body[data-page="about"] .plain li { max-width: none; }
+  /* a job may run onto the next sheet between two of its results, so the sheets fill */
+  body[data-page="about"] .xp > li { break-inside: auto; }
+  body[data-page="about"] .xp > li > b, body[data-page="about"] .xp > li > span, body[data-page="about"] .xp > li > p { break-after: avoid; }
+  .page .cta { display: none; }
 
   /* Services: every service prints with what it includes */
   .rows .inc { display: block !important; }

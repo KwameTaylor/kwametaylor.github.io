@@ -127,7 +127,7 @@ The order of the list is the order on the page, and the first project is the one
 
 **More contrast.** When a visitor's device is set to increase contrast, the gray text and thin lines get stronger by themselves. The rules are near the end of `assets/css/site.css` under "More contrast". A Windows contrast theme (forced colors) is a separate case: it replaces every background, so the states the site marks with its accent color (the current page, project, service, tab, and filter) take the system's highlight colors instead. Those rules are the last block in the file, "Forced colors", and must stay last.
 
-**Printing.** Any page can be printed or saved as a PDF and comes out as a plain document on white: the words and pictures without the menus, the toys, or the terminal. The rules are at the end of `assets/css/site.css` under "Print".
+**Printing.** Any page can be printed or saved as a PDF and comes out as a plain document on white: the words and pictures without the menus, the toys, or the terminal. About, the page most likely to be printed, comes out as three sheets across the full width with the portrait beside the opening words, and Projects sets each picture beside its words. The rules are at the end of `assets/css/site.css` under "Print".
 
 **The phone's App Library.** On the phone home screen, "All apps" beside the Extras label opens a list of everything: the pages, the extras, and the hidden terminal commands a visitor has found during this visit. The hidden ones come from `secrets` in `content.js`, so adding a command there adds it here. Ones not found yet show only as a count.
 
