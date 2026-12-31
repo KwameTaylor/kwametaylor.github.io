@@ -62,5 +62,5 @@ The skills are adapted from open-source projects. Sources and licenses: `.claude
 
 - After any edit to `site.css`, `site.js`, or `content.js`: `node tests/check.js --stamp`.
 - Before every commit: `node tests/check.js && node tests/terminal/run.js`.
-- Before the last push of a session, and after any change to layout or behavior: `node tests/browser/run.js` (about six minutes; pass a name to run one check).
+- Before the last push of a session, and after any change to layout or behavior: `node tests/browser/run.js` (about six minutes, or a little over two with `--jobs 3`; pass a name to run one check).
 - Work is done when its list in `.claude/skills/_shared/definition-of-done.md` is met with evidence.

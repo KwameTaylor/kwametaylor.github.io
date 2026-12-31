@@ -11,6 +11,7 @@
      node tests/browser/run.js contact    run only the checks with "contact" in their name
      BROWSER=webkit node tests/browser/run.js   run in Safari's engine instead of Chrome's (after
                                           npx playwright install webkit). GitHub does this on every push.
+     node tests/browser/run.js --jobs 3   run three checks at a time (about 140 seconds in place of 400)
      node tests/browser/run.js --shots    also save a picture of every page at every size, light and
                                           dark, into tests/browser/shots/ (about 100 pictures)
 
@@ -1495,16 +1496,31 @@ check("offline: the site opens with no signal", async function (t) {
   if (ENGINE !== "chromium") console.log("Running in " + ENGINE + ".\n");
   var only = process.argv.slice(2).filter(function (a) { return a.indexOf("--") !== 0; })[0], ran = 0, began = Date.now();
   if (SHOTS) { fs.rmSync(SHOTS, { recursive: true, force: true }); fs.mkdirSync(SHOTS, { recursive: true }); }
-  for (var i = 0; i < checks.length; i++) {
-    var c = checks[i], mine = [];
-    if (only && c.name.toLowerCase().indexOf(only.toLowerCase()) === -1) continue;
-    ran++;
-    var skipped = "";
-    try { skipped = await c.fn({ ok: function (pass, msg) { if (!pass) mine.push(msg); } }); } catch (e) { mine.push("the check itself stopped: " + String(e.message).split("\n")[0]); }
-    if (typeof skipped === "string" && skipped && !mine.length) { console.log("skip  " + c.name + " (" + skipped + ")"); continue; }
-    console.log((mine.length ? "FAIL  " : "ok    ") + c.name);
-    mine.forEach(function (m) { console.log("      " + m); failures.push(c.name + ": " + m); });
-  }
+  /* --jobs N runs N checks at a time, each in its own browser context. The results are still printed in the
+     order the checks are written. One at a time is the default, and what GitHub runs: a check that measures
+     time (an animation, a first paint) is only trusted alone, so a failure seen with --jobs is run again without it. */
+  var jobsAt = process.argv.indexOf("--jobs"), JOBS = jobsAt > -1 ? Math.max(1, parseInt(process.argv[jobsAt + 1], 10) || 1) : 1;
+  if (jobsAt > -1 && only === process.argv[jobsAt + 1]) only = process.argv.slice(2).filter(function (a, k, all) { return a.indexOf("--") !== 0 && all[k - 1] !== "--jobs"; })[0];
+  var todo = checks.filter(function (c) { return !only || c.name.toLowerCase().indexOf(only.toLowerCase()) > -1; }), next = 0, shown = 0, done = [];
+  var show = function () {
+    for (; shown < todo.length && done[shown]; shown++) {
+      var d = done[shown], name = todo[shown].name;
+      if (d.skipped) { console.log("skip  " + name + " (" + d.skipped + ")"); continue; }
+      console.log((d.mine.length ? "FAIL  " : "ok    ") + name);
+      d.mine.forEach(function (m) { console.log("      " + m); failures.push(name + ": " + m); });
+    }
+  };
+  var worker = async function () {
+    while (next < todo.length) {
+      var k = next++, c = todo[k], mine = [], skipped = "";
+      try { skipped = await c.fn({ ok: function (pass, msg) { if (!pass) mine.push(msg); } }); } catch (e) { mine.push("the check itself stopped: " + String(e.message).split("\n")[0]); }
+      done[k] = { mine: mine, skipped: typeof skipped === "string" && skipped && !mine.length ? skipped : "" };
+      show();
+    }
+  };
+  ran = todo.length;
+  var pool = []; for (var w = 0; w < Math.min(JOBS, todo.length || 1); w++) pool.push(worker());
+  await Promise.all(pool);
   await browser.close(); server.close();
   if (SHOTS) console.log("\nPictures saved in tests/browser/shots/ (" + fs.readdirSync(SHOTS).length + ").");
   console.log("\n" + ran + " checks in " + Math.round((Date.now() - began) / 1000) + " seconds. " + (failures.length ? failures.length + " problem" + (failures.length === 1 ? "" : "s") + " to fix." : "Everything passes."));
