@@ -589,6 +589,35 @@ check("computer: one window on each page is marked to grow into the next page", 
   t.ok(await marked(s) === 0, "reduced motion should not use the growing window");
   await s.close();
 });
+check("projects: every project shows a real picture or a figure, and no link leads to a wall", async function (t) {
+  var s = await open("computer"); await s.go("projects.html");
+  t.ok(await s.page.textContent("#pname") === "One million households", "the first project a visitor sees should be One million households, not " + await s.page.textContent("#pname"));
+  t.ok((await s.page.locator("#plist h2").allInnerTexts()).join("|").toUpperCase() === "WORK|BUILDING NOW|DATA SCIENCE", "the list should have three headings: " + (await s.page.locator("#plist h2").allInnerTexts()).join("|"));
+  var n = await s.page.locator("#plist button").count(), kinds = { pic: 0, fig: 0 };
+  for (var i = 0; i < n; i++) {
+    await s.page.locator("#plist button").nth(i).click(); await s.page.waitForTimeout(150);
+    var name = await s.page.textContent("#pname");
+    var seen = await s.page.evaluate(function () {
+      var shot = document.querySelector("#pshot"), img = shot.querySelector("img"), box = shot.getBoundingClientRect();
+      return { cls: shot.className, text: shot.innerText, alt: img ? img.alt : null, loaded: img ? img.complete && img.naturalWidth > 0 : null, wide: box.width, tall: box.height,
+        fits: document.documentElement.scrollWidth <= innerWidth, link: (document.querySelector("#pgo a") || {}).href || "" };
+    });
+    t.ok(!/Preview to come/.test(seen.text) && /\b(pic|fig)\b/.test(seen.cls), name + " should show a picture or a figure, not a stand-in: " + seen.cls);
+    if (/\bpic\b/.test(seen.cls)) { kinds.pic++; t.ok(seen.loaded && seen.alt && seen.alt.length > 40 && !/^Screenshot of/.test(seen.alt), name + ": its picture should load and say what it shows: " + JSON.stringify(seen.alt)); }
+    else { kinds.fig++; t.ok(seen.text.trim().length > 20 && seen.tall > 80, name + ": its figure should have words and some height: " + JSON.stringify(seen.text)); }
+    t.ok(seen.fits, name + " should not make the page scroll sideways");
+    t.ok(!/streamlit\.app/.test(seen.link), name + " links to an app that asks visitors to sign in: " + seen.link);
+  }
+  t.ok(kinds.pic >= 5 && kinds.fig >= 5, "there should be at least five pictures and five figures: " + JSON.stringify(kinds));
+  await s.page.locator("#plist button", { hasText: "Case transfer smart form" }).click(); await s.page.waitForTimeout(150);
+  var bars = await s.page.evaluate(function () { return [].map.call(document.querySelectorAll("#pshot .fill"), function (f) { return Math.round(f.getBoundingClientRect().width); }); });
+  t.ok(bars.length === 2 && bars[0] > bars[1] && Math.abs(bars[1] / bars[0] - 8 / 13) < 0.06, "the before and after bars should be drawn to scale, 13 to 8: " + bars.join(", "));
+  var p = await open("phone"); await p.go("projects.html");
+  await p.page.locator("#plist button", { hasText: "Payment automation rollout" }).tap(); await p.page.waitForTimeout(200);
+  var ph = await p.page.evaluate(function () { var b = document.querySelector("#pshot").getBoundingClientRect(); return { left: b.left, right: b.right, w: innerWidth, fits: document.documentElement.scrollWidth <= innerWidth, heads: [].filter.call(document.querySelectorAll("#plist h2"), function (h) { return h.offsetParent; }).length }; });
+  t.ok(ph.fits && ph.left >= 0 && ph.right <= ph.w && ph.heads === 0, "on a phone the figure should fit the screen and the list stays one row of buttons: " + JSON.stringify(ph));
+});
+
 check("computer: services, projects, and design pages respond", async function (t) {
   var s = await open("computer");
   await s.go("services.html");

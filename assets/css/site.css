@@ -292,6 +292,7 @@ input[type="range"] { width: 100%; accent-color: var(--ink); margin: 0; }
 body[data-page="projects"] .page > .h { font-size: clamp(36px, 4.2vw, 64px); }
 body[data-page="projects"] .view .h { font-size: clamp(30px, 4vw, 60px); }
 body[data-page="projects"] .view .t { font-size: 18px; }
+@media (min-width: 901px) { body[data-page="projects"] .view { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(20px, 2.6vw, 40px); } }
 body[data-page="projects"] .side button { font-size: clamp(15px, 1.3vw, 19px); }
 body[data-page="projects"] .meta { font-size: 12px; }
 body[data-page="projects"] .cta { font-size: clamp(20px, 2vw, 32px); }
@@ -301,6 +302,31 @@ body[data-page="projects"] .cta { font-size: clamp(20px, 2vw, 32px); }
 .shot i:last-of-type { background: var(--sel); outline: 1.5px solid var(--ink); outline-offset: -1.5px; }
 .shot span { position: absolute; left: 14px; bottom: 7px; font-size: 13px; color: var(--mute); }
 .shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* A project's real picture: shown whole on white, whatever its shape, with one line under it saying what it is */
+.shot.pic, .shot.fig { aspect-ratio: auto; display: block; padding: 0; overflow: visible; }
+.shot.pic a { display: block; background: #fff; }
+.shot.pic img { position: static; height: auto; object-fit: contain; display: block; }
+.shot .cap { padding: 7px 12px 8px; font-size: 13px; line-height: 1.3; color: var(--win-mute); border-top: 1.5px solid var(--line); }
+/* A project's drawn figure: up to three numbers, a before and an after, or a few steps */
+.pfig { margin: 0; padding: 16px 16px 18px; display: grid; gap: 12px; }
+.pfig figcaption { font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--win-mute); line-height: 1.35; }
+.pfig .stat { display: grid; gap: 4px; }
+.pfig .stat + .stat { border-top: 1px solid var(--win-rule); padding-top: 12px; }
+.pfig .stat b { font: 400 clamp(34px, 3.3vw, 50px)/1 var(--serif); letter-spacing: -.02em; }
+.pfig .stat.long b { font-size: clamp(26px, 2.5vw, 36px); }
+.pfig .stat small { font-size: 15px; line-height: 1.3; color: var(--win-mute); }
+.pfig .row { display: grid; grid-template-columns: 3.6em minmax(0, 1fr); gap: 10px; align-items: center; font-size: 15px; }
+.pfig .fill { width: calc(var(--w) * 1%); min-width: 2.6em; background: var(--win-ink); color: var(--win); padding: 7px 10px; text-align: right; font-size: 20px; line-height: 1; }
+.pfig .row.now .fill { background: var(--sel); color: var(--on-sel); outline: 1.5px solid var(--line); outline-offset: -1.5px; }
+.pfig .fill b { font-weight: 600; }
+.pfig .unit { font-size: 13px; color: var(--win-mute); padding-left: calc(3.6em + 10px); }
+.pfig ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; counter-reset: step; }
+.pfig li { counter-increment: step; position: relative; border: 1.5px solid var(--line); padding: 10px 12px 11px 40px; font-size: 16px; line-height: 1.3; }
+.pfig li::before { content: counter(step); position: absolute; left: 0; top: 0; bottom: 0; width: 28px; display: grid; place-items: center; border-right: 1.5px solid var(--line); font-weight: 600; }
+.pfig li:last-child { background: var(--sel); color: var(--on-sel); }
+.pfig li + li::after { content: ""; position: absolute; left: 50%; top: -17px; width: 1.5px; height: 11px; background: var(--line); }
+.side h2 + button { margin-top: 0; }
+.side button + h2 { margin-top: 14px; }
 
 /* Design work */
 .ghead { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; margin-bottom: 24px; }

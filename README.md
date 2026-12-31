@@ -60,10 +60,16 @@ Each side is up to four lines of 36 characters or fewer, so nothing is cut off o
 
 ```js
 { name: "Project name", status: "In progress", year: "2026", stack: "Python",
-  text: "One or two sentences.", link: "https://github.com/...", image: "assets/img/project.png" },
+  text: "One or two sentences.", link: "https://github.com/...", group: "Building now",
+  image: "assets/img/projects/project-name.webp", alt: "What the picture shows.", credit: "One line under the picture." },
 ```
 
-Only `name` and `text` are required. Without `link` the page says a link is coming. For work that will never have a public link, add `note: "Internal work, so there is nothing public to link."` and the page shows that instead. Without `image` it shows a drawn stand-in.
+`name` and `text` are required, and so is something to look at: a picture or a figure. The checks fail without one, so the page never shows an empty box.
+
+- A picture: put a `.webp` in `assets/img/projects/`, name it in `image`, and describe it in `alt` for people who cannot see it. `credit` is an optional line under it. Use a real screen grab or a chart the project made. The picture opens at full size when clicked.
+- A figure, for work with nothing to photograph: leave `image` as `""` and add `fig`. Three kinds are drawn from plain numbers and words: `{ kind: "stats", items: [{ value: "12", label: "tested prompts" }] }` (up to three numbers), `{ kind: "change", label: "Median time to transfer a case", unit: "business days", before: 13, after: 8 }` (two bars drawn to scale), and `{ kind: "steps", label: "How it works", items: ["First", "Then", "Last"] }` (two to four steps).
+
+The order of the list is the order on the page, and the first project is the one a visitor sees on arrival. `group` puts a project under a heading in the list: "Work", "Building now", or "Data science". Without `link` the page says a link is coming. For work that will never have a public link, add `note: "Internal work, so there is nothing public to link."` and the page shows that instead. Only link to something a stranger can open: an app behind a login gets a `note`, not a `link`.
 
 **Add a design piece.** Put the image in `assets/img/`, then add an entry to `design`:
 

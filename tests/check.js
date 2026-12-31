@@ -242,6 +242,18 @@ if (S) {
     if (!p || !str(p.text)) bad(C, 0, who + ": needs text.");
     if (p && p.link && !web(p.link)) bad(C, 0, who + ": link should be a full https:// address.");
     if (p) image(who, p.image);
+    if (!p) return;
+    /* Every project shows something: a real picture with words for people who cannot see it, or a drawn figure */
+    if (p.image && !str(p.alt)) bad(C, 0, who + ": has an image, so it needs alt, a sentence on what the picture shows.");
+    if (!p.image && !p.fig) bad(C, 0, who + ": needs an image or a fig, so the page never shows an empty box.");
+    if (p.group !== undefined && ["Work", "Building now", "Data science"].indexOf(p.group) === -1) bad(C, 0, who + ": group should be Work, Building now, or Data science.");
+    var f = p.fig;
+    if (f) {
+      if (f.kind === "stats") { if (!Array.isArray(f.items) || !f.items.length || f.items.length > 3 || !f.items.every(function (x) { return x && str(x.value) && str(x.label); })) bad(C, 0, who + ": a stats fig needs one to three items, each with a value and a label."); }
+      else if (f.kind === "change") { if (!str(f.label) || !str(f.unit) || typeof f.before !== "number" || typeof f.after !== "number" || f.before <= 0 || f.after <= 0) bad(C, 0, who + ": a change fig needs a label, a unit, and before and after as numbers above zero."); }
+      else if (f.kind === "steps") { if (!str(f.label) || !Array.isArray(f.items) || f.items.length < 2 || f.items.length > 4 || !f.items.every(str)) bad(C, 0, who + ": a steps fig needs a label and two to four steps."); }
+      else bad(C, 0, who + ": fig kind should be stats, change, or steps.");
+    }
   });
   list("design").forEach(function (d, i) {
     looked();

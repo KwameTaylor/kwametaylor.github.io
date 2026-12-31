@@ -26,12 +26,24 @@
    @property {string} name
    @property {string} text         The description. Leave it "" to show nothing yet.
    @property {string} link         A full address, or "" for none.
-   @property {string} image        A path such as "assets/img/project.png", or "" for the drawn stand-in.
+   @property {string} image        A path such as "assets/img/projects/name.webp", or "" for none.
+   @property {string} [alt]        What the picture shows, for people who cannot see it. Needed with image.
+   @property {string} [credit]     One line under the picture saying what it is and where it came from.
+   @property {ProjectFigure} [fig] A drawn figure, shown when there is no picture. Every project needs an image or a fig.
+   @property {string} [group]      The heading it sits under in the list: "Work", "Building now", or "Data science".
    @property {string} [status]     A short label such as "In progress".
    @property {string} [linkLabel]  The words on the link button.
    @property {string} [stack]      The tools used, separated by commas.
    @property {string} [note]       Shown where the link would go when there will never be one, such as internal work.
    @property {string} [year]
+
+   @typedef {Object} ProjectFigure
+   @property {string} kind     "stats" (up to three numbers), "change" (a before and an after), or "steps" (up to four steps).
+   @property {string} [label]  A short heading. Needed for "change" and "steps".
+   @property {{value: string, label: string}[]} [items]  For "stats". For "steps", a list of plain sentences.
+   @property {number} [before] For "change".
+   @property {number} [after]  For "change".
+   @property {string} [unit]   For "change": what the numbers count, such as "business days".
 
    @typedef {Object} DesignPiece
    @property {string} title
@@ -243,37 +255,60 @@ var SITE = window.SITE = {
      image is optional: a screenshot path such as "assets/img/queue-tip.png". */
   /* A sentence that says a description "will go here" is left off the page, so a placeholder never shows. */
   projects: [
-    { name: "Queue Tip", status: "Python, Spotify API, Streamlit, Postgres",
-      text: "Queue Tip is a personal web application I built to help me clear the 10,000 podcast episode backlog I have saved in my Spotify library. By automating this, I avoid decision fatigue and save time. I tell it what time of day it is, how much time I have, how I’m feeling, and what’s on my mind. It picks episodes that fit those preferences and generates a playlist automatically pushed to my Spotify for my morning and night listening routines. It prioritizes episodes I’ve had saved the longest or shows I’ve neglected, in addition to prioritizing new episodes for categories such as News or Stocks. A free local embedded model matches my plain-language requests to episode descriptions. Built in Python with Streamlit, the Spotify Web API, and Postgres with pgvector.", link: "https://queue-tip.streamlit.app/", linkLabel: "View on Streamlit", image: "" },
-    { name: "Duel Magician", status: "In progress", year: "2026", stack: "Python, scikit-learn, Claude Code",
-      text: "A web app that helps Yu-Gi-Oh! Duel Links players build and tune decks by mapping card synergies and calculating draw odds. It runs on a hand-verified, rulings-checked database that tags every card by how it interacts with others, plus a machine learning model, trained on the verified cards, that suggests tags for new releases and flags gaps in existing ones. I built it to avoid the card-interpretation errors common in LLM answers and search results.", link: "", image: "" },
-    { name: "One million households", status: "GiveDirectly", year: "2021",
-      text: "GiveDirectly sent a cash transfer to its one millionth household in 2021. I wrote the rule-based deduplication that isolated unique households across a 15-year, 8M+ record dataset with conflicting names, birthdates, locations, and currencies, and built the data model behind the public visualization.",
-      link: "https://www.givedirectly.org/1-million-households", image: "" },
-    /* Work projects, written from Kwame's resume. note is shown where a link would go. */
-    { name: "AI prompt library", status: "NLACRC", stack: "Claude Projects, prompt engineering",
-      text: "A reusable prompt library, built in a Claude Project, that turns workgroup transcripts and notes into change management deliverables: project charters, session plans, recap emails, SOPs, and training materials. I modeled it on past initiatives' deliverables and on house style rules drawn from their revision history, ingested hundreds of initiative files, and produced 12 tested prompts. A blind test of the charter prompt on a live initiative surfaced 3 input gaps and led to 6 prompt fixes. The library cut the time to produce a project's materials by about 85%: a week's work in under a day.",
-      link: "", note: "Internal work, so there is nothing public to link.", image: "" },
-    { name: "Case transfer smart form", status: "NLACRC",
-      text: "Transferring a case between offices took a median of 13 business days. I proposed, designed, coded, tested, and shipped a combined smart form and data validation checklist, working around the document management platform's macro constraints. Median transfer time fell to 8 business days, which improved service continuity for the people whose cases were moving.",
-      link: "", note: "Internal work, so there is nothing public to link.", image: "" },
-    { name: "Payment automation rollout", status: "GiveDirectly", stack: "Python, Apex, Salesforce API, AWS",
+    /* The order here is the order on the page. The first one is what a visitor sees on arrival.
+       Work projects are written from Kwame's resume. note is shown where a link would go. */
+    { name: "One million households", group: "Work", status: "GiveDirectly", year: "2021", stack: "Python, pandas",
+      text: "GiveDirectly sent a cash transfer to its one millionth household in 2021. I stepped in after outside contractors could not deliver the dataset. I wrote the rule-based deduplication that isolated unique households across a 15-year, 8M+ record dataset with conflicting names, birthdates, locations, and currencies, and built the anonymized data model behind the public visualization. The visualization helped secure a $50M donation.",
+      link: "https://www.givedirectly.org/1-million-households", image: "assets/img/projects/one-million-households.webp",
+      alt: "A world map titled One Million Households Paid, with dots across the United States and Africa, a count of 1,071,261 households reached, and a line of households over time from 2016 to 2022.",
+      credit: "The public visualization, published by GiveDirectly." },
+    { name: "Payment automation rollout", group: "Work", status: "GiveDirectly", stack: "Python, Apex, Salesforce API, AWS",
       text: "GiveDirectly's payments went from manual to automated while I was there. I was the technical bridge between the programs in 8 countries and the engineering team as it grew from its first hire. I co-owned the auto-pay roadmap with the engineers, wrote Python and Apex automations (some connected through the Salesforce API) that they integrated into AWS, configured programs to run on the new payment system, and built its QC and QA processes. The change helped programs reach more recipients faster.",
-      link: "", note: "Internal work, so there is nothing public to link.", image: "" },
-    { name: "USAID Morocco compliance recovery", status: "GiveDirectly",
+      link: "", note: "Internal work, so there is nothing public to link.", image: "",
+      fig: { kind: "stats", items: [{ value: "8", label: "countries with programs moved onto automated payments" }, { value: "$60M+", label: "cash transfer portfolio" }, { value: "$300K to $500K", label: "sent in each mobile-money payment cycle" }] } },
+    { name: "USAID Morocco compliance recovery", group: "Work", status: "GiveDirectly", stack: "Salesforce, dashboards, root cause analysis",
       text: "Manual records kept in parallel conflicted with Salesforce and put a $12M USAID drought relief program in Morocco out of compliance. I ran a root cause analysis with input from every role on the project and presented solutions to leadership and USAID. Then I led the fixes: reconciling the records, moving spreadsheet-only tracking into Salesforce, building pipeline and QC dashboards that flag data problems on a schedule, and getting the field team trained in French and Arabic. The program met USAID's funding conditions for its next two phases.",
-      link: "", note: "Internal work, so there is nothing public to link.", image: "" },
-    { name: "SpotiScry", status: "Data science capstone", year: "2021", stack: "Python, pandas, scikit-learn, Spotify API",
+      link: "", note: "Internal work, so there is nothing public to link.", image: "",
+      fig: { kind: "stats", items: [{ value: "$12M", label: "USAID drought relief program brought back into compliance" }, { value: "2", label: "funding phases whose conditions the program went on to meet" }] } },
+    { name: "AI prompt library", group: "Work", status: "NLACRC", stack: "Claude Projects, prompt engineering",
+      text: "A reusable prompt library, built in a Claude Project, that turns workgroup transcripts and notes into change management deliverables: project charters, session plans, recap emails, SOPs, and training materials. I modeled it on past initiatives' deliverables and on house style rules drawn from their revision history, ingested hundreds of initiative files, and produced 12 tested prompts. A blind test of the charter prompt on a live initiative surfaced 3 input gaps and led to 6 prompt fixes. The library cut the time to produce a project's materials by about 85%: a week's work in under a day.",
+      link: "", note: "Internal work, so there is nothing public to link.", image: "",
+      fig: { kind: "stats", items: [{ value: "~85%", label: "less time to produce a project's materials" }, { value: "12", label: "tested prompts" }, { value: "6", label: "prompt fixes from one blind test on a live initiative" }] } },
+    { name: "Case transfer smart form", group: "Work", status: "NLACRC", stack: "Smart forms, data validation",
+      text: "Transferring a case between offices took a median of 13 business days. I proposed, designed, coded, tested, and shipped a combined smart form and data validation checklist, working around the document management platform's macro constraints. Median transfer time fell to 8 business days, which improved service continuity for the people whose cases were moving.",
+      link: "", note: "Internal work, so there is nothing public to link.", image: "",
+      fig: { kind: "change", label: "Median time to transfer a case between offices", unit: "business days", before: 13, after: 8 } },
+    { name: "Resume Tailoring Pipeline", group: "Building now", status: "In progress", year: "2026", stack: "Python, pytest, Claude Code",
+      text: "A Python pipeline that tailors my master resume to each job posting. I designed it and direct the AI agent that writes the code, under a written spec and test-driven development. So far, 334 working rules have become requirements the pipeline enforces.",
+      link: "", note: "In progress. The code is private.", image: "",
+      fig: { kind: "steps", label: "How it works", items: ["A master resume and a job posting go in", "An AI agent tailors the resume under a written spec", "Automated checks enforce 334 working rules"] } },
+    { name: "Queue Tip", group: "Building now", status: "In progress", year: "2026", stack: "Python, Streamlit, Postgres, Spotify API",
+      text: "Queue Tip is a personal web application I built to help me clear the 10,000 podcast episode backlog I have saved in my Spotify library. By automating this, I avoid decision fatigue and save time. I tell it what time of day it is, how much time I have, how I’m feeling, and what’s on my mind. It picks episodes that fit those preferences and generates a playlist automatically pushed to my Spotify for my morning and night listening routines. It prioritizes episodes I’ve had saved the longest or shows I’ve neglected, in addition to prioritizing new episodes for categories such as News or Stocks. A free local embedded model matches my plain-language requests to episode descriptions. Built in Python with Streamlit, the Spotify Web API, and Postgres with pgvector. I defined a 130-item feature inventory across 16 areas and a staged roadmap, and set up continuous integration that runs 130 automated tests on every push.",
+      link: "", note: "In progress. The app runs behind a login.", image: "",
+      fig: { kind: "stats", items: [{ value: "130", label: "automated tests run on every push" }, { value: "130", label: "features in the inventory, across 16 areas" }] } },
+    { name: "Duel Magician", group: "Building now", status: "In progress", year: "2026", stack: "Python, scikit-learn, Claude Code",
+      text: "A web app that helps Yu-Gi-Oh! Duel Links players build and tune decks by mapping card synergies and calculating draw odds. It runs on a hand-verified, rulings-checked database that tags every card by how it interacts with others, plus a machine learning model, trained on the verified cards, that suggests tags for new releases and flags gaps in existing ones. I built it to avoid the card-interpretation errors common in LLM answers and search results.", link: "", image: "",
+      fig: { kind: "steps", label: "How it works", items: ["A hand-verified, rulings-checked card database", "Tags for how each card interacts with others", "A synergy map and draw odds for a deck"] } },
+    { name: "SpotiScry", group: "Data science", status: "Data science capstone", year: "2021", stack: "Python, pandas, scikit-learn, Spotify API",
       text: "My data science capstone project: a model that predicts popularity on Spotify. I built a dataset of 6,000+ songs from the Spotify API and led feature engineering for a polynomial regression model that predicts streaming popularity, 6% over baseline. The findings became recommendations for artists and record labels, presented live. I also served as Scrum Master on an agile team.",
-      link: "https://github.com/SpotiScryers/SpotiScry", image: "" },
-    { name: "Bachelorette Predictor", year: "2020", stack: "Python, scikit-learn",
-      text: "A random forest model that predicts how many weeks a contestant will last on The Bachelorette, using only data from the first three episodes. On held-out seasons it cut prediction error by more than half against the baseline (an RMSE of 2.25 weeks against 4.75).",
-      link: "https://github.com/KwameTaylor/bachelorette-predictor", image: "" },
-    { name: "GitHub Language Classifier", status: "Two-person team", year: "2020", stack: "Python, NLTK, scikit-learn, GitHub API",
-      text: "We scraped about 1,200 GitHub READMEs through the API and built a KNN text classifier that identifies a repository's primary language from its README. It was right 60% of the time across 20+ languages, double the 30% baseline.", link: "", image: "" },
-    { name: "Zillow Zestimate Error Analysis", year: "2020", stack: "Python, scikit-learn",
+      link: "https://github.com/SpotiScryers/SpotiScry", image: "assets/img/projects/spotiscry.webp",
+      alt: "Two bar charts titled Top Model Drivers. Energy, track number, and danceability with speechiness push a song's predicted popularity up. Being a single pulls it down the most.",
+      credit: "The model's strongest drivers, from the project's slides." },
+    { name: "Zillow Zestimate Error Analysis", group: "Data science", year: "2020", stack: "Python, scikit-learn",
       text: "I cleaned 77,000+ property records down to 52,000 single-family homes, removed outliers with an isolation forest, and used k-means clustering and hypothesis testing to pinpoint where Zillow's price estimates err most, with recommendations for targeted quality control.",
-      link: "https://github.com/KwameTaylor/kwames-zillow-zestimates-error-control", image: "" }
+      link: "https://github.com/KwameTaylor/kwames-zillow-zestimates-error-control", image: "assets/img/projects/zillow-zestimate-error-analysis.webp",
+      alt: "Four small maps of homes in the Los Angeles area, each colored by k-means cluster, for 3, 4, 5, and 6 clusters.",
+      credit: "Homes grouped by location with k-means, from the project notebook." },
+    { name: "Bachelorette Predictor", group: "Data science", year: "2020", stack: "Python, scikit-learn",
+      text: "A random forest model that predicts how many weeks a contestant will last on The Bachelorette, using only data from the first three episodes. On held-out seasons it cut prediction error by more than half against the baseline (an RMSE of 2.25 weeks against 4.75).",
+      link: "https://github.com/KwameTaylor/bachelorette-predictor", image: "assets/img/projects/bachelorette-predictor.webp",
+      alt: "A heat map titled Which contestants lasted more weeks, by season and age. Contestants aged 28 to 37 lasted longest in most seasons.",
+      credit: "Weeks lasted by season and age, from the project notebook." },
+    { name: "GitHub Language Classifier", group: "Data science", status: "Two-person team", year: "2020", stack: "Python, NLTK, scikit-learn, GitHub API",
+      text: "We scraped about 1,200 GitHub READMEs through the API and built a KNN text classifier that identifies a repository's primary language from its README. It was right 60% of the time across 20+ languages, double the 30% baseline.",
+      link: "https://github.com/NLP-404-Not-Found/nlp-project", image: "assets/img/projects/github-language-classifier.webp",
+      alt: "A stacked bar chart of the 20 most common words in the READMEs, split by programming language. Python makes up most of each bar.",
+      credit: "Each language's share of the 20 most common words, from the project notebook." }
   ],
 
   /* Design gallery. type is the filter it appears under. shape is "square", "wide" or "tall".

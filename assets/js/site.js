@@ -1938,9 +1938,23 @@
   /* Projects */
   if (page === "projects" && S.projects) {
     var list = $("#plist"), P = S.projects;
+    /* Projects that name a group sit under a heading for it. The page's own "Projects" heading goes when they do. */
+    if (P.some(function (p) { return p.group; })) { var lead = $("h2", list); if (lead) lead.parentNode.removeChild(lead); }
     list.insertAdjacentHTML("beforeend", P.map(function (p, k) {
-      return '<button data-k="' + k + '">' + esc(p.name) + "</button>";
+      return (p.group && (!k || P[k - 1].group !== p.group) ? "<h2>" + esc(p.group) + "</h2>" : "") + '<button data-k="' + k + '">' + esc(p.name) + "</button>";
     }).join(""));
+    /* A drawn figure for a project with nothing to photograph: numbers, a before and after, or steps. Real text, so it can be read aloud and searched. */
+    var figure = function (f) {
+      var cap = f.label ? "<figcaption>" + esc(f.label) + "</figcaption>" : "";
+      if (f.kind === "change") {
+        var top = Math.max(f.before, f.after);
+        return '<figure class="pfig change">' + cap + [["Before", f.before, ""], ["After", f.after, " now"]].map(function (r) {
+          return '<div class="row' + r[2] + '"><div class="who">' + r[0] + '</div><div class="track"><div class="fill" style="--w:' + Math.round(r[1] / top * 100) + '"><b>' + esc(String(r[1])) + "</b></div></div></div>";
+        }).join("") + '<p class="unit">' + esc(f.unit) + "</p></figure>";
+      }
+      if (f.kind === "steps") return '<figure class="pfig steps">' + cap + "<ol>" + f.items.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ol></figure>";
+      return '<figure class="pfig stats">' + cap + (f.items || []).map(function (x) { return '<div class="stat' + (x.value.length > 8 ? " long" : "") + '"><b>' + esc(x.value) + "</b><small>" + esc(x.label) + "</small></div>"; }).join("") + "</figure>";
+    };
     var btns = $$("button", list);
     var show = function (c) {
       var p = P[c];
@@ -1954,10 +1968,11 @@
         ? '<a class="cta" href="' + esc(p.link) + '" target="_blank" rel="noopener">' + esc(p.linkLabel || linkName(p.link)) + ' <b>↗︎</b></a>'
         : '<span class="mute">' + (p.note ? esc(p.note) : p.status === "In progress" ? "In progress. No link yet." : "Link to come.") + "</span>";
       var shot = $("#pshot");
-      shot.classList.toggle("none", !p.image);
+      shot.className = "shot" + (p.image ? " pic" : p.fig ? " fig" : " none");
       /* On a phone the list is a row of chips: keep the chosen one in view */
       var row = btns[c].parentNode; if (row.scrollWidth > row.clientWidth) row.scrollLeft = Math.max(0, btns[c].offsetLeft - 14);
-      if (p.image) shot.innerHTML = '<img src="' + esc(p.image) + '" alt="Screenshot of ' + esc(p.name) + '">';
+      if (p.image) shot.innerHTML = '<a href="' + esc(p.image) + '" target="_blank" rel="noopener" aria-label="Open the picture at full size"><img src="' + esc(p.image) + '" alt="' + esc(p.alt || "Screenshot of " + p.name) + '"></a>' + (p.credit ? '<p class="cap">' + esc(p.credit) + "</p>" : "");
+      else if (p.fig) shot.innerHTML = figure(p.fig);
       else {
         if (!$("i", shot)) shot.innerHTML = "<i></i><i></i><i></i><i></i><i></i><span>Preview to come</span>";
         $$("i", shot).forEach(function (b, j) { b.style.setProperty("--h", 25 + ((c * 37 + j * 53) % 70)); });
@@ -1968,6 +1983,7 @@
     $(".panes").insertAdjacentHTML("afterend", '<div class="printall">' + P.map(function (p) {
       var words = (p.text || "").replace(/[^.!?]*will go here[.!?]?/gi, "").trim(), facts = [p.status, p.year, p.stack].filter(Boolean).join(" \u00b7 ");
       return "<article>" + (facts ? '<p class="meta">' + esc(facts) + "</p>" : "") + '<h2 class="h">' + esc(p.name) + "</h2>" + (words ? '<p class="t">' + esc(words) + "</p>" : "") +
+        (p.fig ? figure(p.fig) : "") +
         (p.link ? '<p class="lk"><a href="' + esc(p.link) + '">' + esc(p.linkLabel || linkName(p.link)) + "</a></p>" : "") + "</article>";
     }).join("") + "</div>");
     var pl = arrowList(P.length, function (c, byKey) { show(c); if (byKey) btns[c].focus(); });
