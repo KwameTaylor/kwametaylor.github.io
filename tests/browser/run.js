@@ -159,7 +159,7 @@ check("computer: the terminal's clock, files, settings, and small eggs", async f
   t.ok(await say(s.page, "theme dark") === "Dark mode." && await s.page.evaluate(function () { return document.documentElement.getAttribute("data-theme"); }) === "dark", "theme dark should switch to dark mode");
   t.ok(await say(s.page, "theme dark") === "Already dark." && await say(s.page, "light mode") === "Light mode.", "theme should say when nothing changed, and switch back");
   var list = await say(s.page, "ls projects");
-  t.ok(/^queue-tip  duel-magician/.test(list) && /cat projects\/queue-tip$/.test(list), "ls projects should list the projects: " + list);
+  t.ok(/^one-million-households  payment-automation-rollout/.test(list) && /queue-tip/.test(list) && /cat projects\/one-million-households$/.test(list), "ls projects should list the projects: " + list);
   t.ok(/^Queue Tip\n[\s\S]*podcast[\s\S]*open projects/.test(await say(s.page, "cat projects/queue-tip")) && /projects\.html/.test(await html()), "cat projects/queue-tip should print the project with a link");
   t.ok(/KNN text classifier/.test(await say(s.page, "less projects/github-language-classifier")), "less should print a project's description, like cat");
   t.ok(/No such project/.test(await say(s.page, "cat projects/nope")), "an unknown project should say so");
@@ -616,6 +616,16 @@ check("projects: every project shows a real picture or a figure, and no link lea
   await p.page.locator("#plist button", { hasText: "Payment automation rollout" }).tap(); await p.page.waitForTimeout(200);
   var ph = await p.page.evaluate(function () { var b = document.querySelector("#pshot").getBoundingClientRect(); return { left: b.left, right: b.right, w: innerWidth, fits: document.documentElement.scrollWidth <= innerWidth, heads: [].filter.call(document.querySelectorAll("#plist h2"), function (h) { return h.offsetParent; }).length }; });
   t.ok(ph.fits && ph.left >= 0 && ph.right <= ph.w && ph.heads === 0, "on a phone the figure should fit the screen and the list stays one row of buttons: " + JSON.stringify(ph));
+  /* On a phone the list scrolls sideways, so the picture leads and each project ends with a way to the next */
+  var lay = await p.page.evaluate(function () { var y = function (q) { return document.querySelector(q).getBoundingClientRect().top; }; return { name: y("#pname"), shot: y("#pshot"), text: y("#ptext"), count: document.querySelector(".pnext span").innerText, next: document.querySelector(".pnext button").innerText.replace(/\s+/g, " ").trim(), tall: document.querySelector(".pnext button").getBoundingClientRect().height }; });
+  t.ok(lay.name < lay.shot && lay.shot < lay.text, "on a phone the figure should come after the project's name and before its text: " + JSON.stringify(lay));
+  t.ok(lay.count === "2 of 12" && /^Next: USAID Morocco compliance recovery/.test(lay.next) && lay.tall >= 44, "the second project should say 2 of 12 and offer the third: " + JSON.stringify(lay));
+  await p.page.locator(".pnext button").tap(); await p.page.waitForTimeout(300);
+  var after = await p.page.evaluate(function () { var c = document.querySelector("#plist .cur"), r = c.getBoundingClientRect(); return { name: document.querySelector("#pname").innerText, top: Math.round(document.querySelector(".panes").getBoundingClientRect().top), chip: c.innerText, chipSeen: r.left >= 0 && r.left < innerWidth, focus: document.activeElement.id }; });
+  t.ok(after.name === "USAID Morocco compliance recovery" && after.chip === after.name && after.chipSeen && after.top > 0 && after.top < 200 && after.focus === "pname", "Next should show the third project from its top, with its button in the row in view: " + JSON.stringify(after));
+  await p.page.locator("#plist button").last().tap(); await p.page.waitForTimeout(200);
+  t.ok(/^Back to the first: One million households/.test((await p.page.locator(".pnext button").innerText()).replace(/\s+/g, " ")), "the last project should lead back to the first: " + await p.page.locator(".pnext button").innerText());
+  t.ok(!(await s.page.locator(".pnext").isVisible()), "on a computer the list is always in view, so there is no Next button");
 });
 
 check("computer: services, projects, and design pages respond", async function (t) {

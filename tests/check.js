@@ -338,6 +338,12 @@ pages.forEach(function (p) {
   }
   var plain = /(?:href|src)="(\/?assets\/(?:css|js)\/[^"?]+)"/g;
   while ((m = plain.exec(text))) bad(name, lineOf(text, m.index), m[1] + " has no ?v= code, so browsers may keep showing an old copy. Add ?v=1 and run: node tests/check.js --stamp");
+  /* On an inner page, the one window with no aria-label is the window that grows into the next page (site.css gives it
+     the name the page transition uses). A second one breaks that transition, so every other window needs an aria-label. */
+  if (/<main[^>]*class="page/.test(text)) {
+    var bare = (text.match(/<section class="win[^"]*"(?![^>]*aria-label=)[^>]*>/g) || []).length;
+    if (bare > 1) bad(name, 0, bare + " windows have no aria-label. Only the page's main window goes without one: give the others an aria-label, or the move between pages breaks.");
+  }
   /* every local file a page points to */
   var ref = /(?:href|src|poster)="([^"]*)"|srcset="([^"]*)"/g;
   while ((m = ref.exec(text))) {

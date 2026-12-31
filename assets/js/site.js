@@ -1967,6 +1967,9 @@
       $("#pgo").innerHTML = p.link
         ? '<a class="cta" href="' + esc(p.link) + '" target="_blank" rel="noopener">' + esc(p.linkLabel || linkName(p.link)) + ' <b>↗︎</b></a>'
         : '<span class="mute">' + (p.note ? esc(p.note) : p.status === "In progress" ? "In progress. No link yet." : "Link to come.") + "</span>";
+      /* On a phone the list is a row that scrolls sideways, so each project ends with a way on to the next and says where it sits */
+      var nx = (c + 1) % P.length;
+      $("#pgo").insertAdjacentHTML("beforeend", '<p class="pnext"><span>' + (c + 1) + " of " + P.length + '</span><button type="button" data-k="' + nx + '">' + (nx ? "Next: " : "Back to the first: ") + esc(P[nx].name) + " <b>→︎</b></button></p>");
       var shot = $("#pshot");
       shot.className = "shot" + (p.image ? " pic" : p.fig ? " fig" : " none");
       /* On a phone the list is a row of chips: keep the chosen one in view */
@@ -1988,6 +1991,13 @@
     }).join("") + "</div>");
     var pl = arrowList(P.length, function (c, byKey) { show(c); if (byKey) btns[c].focus(); });
     btns.forEach(function (b, j) { b.addEventListener("click", function () { pl.go(j); }); });
+    $("#pgo").addEventListener("click", function (e) {
+      var b = e.target.closest(".pnext button"); if (!b) return;
+      pl.go(+b.dataset.k);
+      /* start the next project at its top, with focus on its name for people using a keyboard or a screen reader */
+      var name = $("#pname"); name.tabIndex = -1; name.focus({ preventScroll: true });
+      var top = $(".panes").getBoundingClientRect().top + window.pageYOffset - 56; window.scrollTo(0, Math.max(0, top));
+    });
     var pat = P.findIndex(function (p) { return "#" + slug(p.name) === location.hash; });
     pl.go(pat > -1 ? pat : 0);
   }
