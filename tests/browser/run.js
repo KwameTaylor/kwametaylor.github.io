@@ -159,7 +159,9 @@ check("computer: the terminal's clock, files, settings, and small eggs", async f
   t.ok(await say(s.page, "theme dark") === "Dark mode." && await s.page.evaluate(function () { return document.documentElement.getAttribute("data-theme"); }) === "dark", "theme dark should switch to dark mode");
   t.ok(await say(s.page, "theme dark") === "Already dark." && await say(s.page, "light mode") === "Light mode.", "theme should say when nothing changed, and switch back");
   var list = await say(s.page, "ls projects");
-  t.ok(/^one-million-households  payment-automation-rollout/.test(list) && /queue-tip/.test(list) && /cat projects\/one-million-households$/.test(list), "ls projects should list the projects: " + list);
+  /* Read the order from content.js, so moving a project never breaks this check */
+  var slugs = await s.page.evaluate(function () { return window.SITE.projects.map(function (p) { return p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }); });
+  t.ok(list.indexOf(slugs.join("  ")) === 0 && list.slice(-("cat projects/" + slugs[0]).length) === "cat projects/" + slugs[0], "ls projects should list every project in the site's order and end with an example: " + list);
   t.ok(/^Queue Tip\n[\s\S]*podcast[\s\S]*open projects/.test(await say(s.page, "cat projects/queue-tip")) && /projects\.html/.test(await html()), "cat projects/queue-tip should print the project with a link");
   t.ok(/KNN text classifier/.test(await say(s.page, "less projects/github-language-classifier")), "less should print a project's description, like cat");
   t.ok(/No such project/.test(await say(s.page, "cat projects/nope")), "an unknown project should say so");

@@ -16,6 +16,6 @@ For each slice: build the smallest complete piece, run the checks, look at it in
 - **Scope.** Touch only what the slice needs. Write unrelated problems down for the report or the handoff instead of fixing them in the same commit.
 - **One change per commit.** A refactor and a feature are two commits. The same commit carries the change, its check, the README or `IDEAS.md` lines it makes untrue, and the refreshed version stamp (`node tests/check.js --stamp`).
 - **Every layout, both themes.** A slice a visitor sees is looked at on a computer, a phone, and a tablet, light and dark, before it is committed (`visual-check`).
-- **Run one check while iterating** (`node tests/browser/run.js <name>`), and the full set before the last push.
+- **Run one check while iterating** (`node tests/browser/run.js <name>`), and the full set before pushing any slice that changes a page's markup, `site.js`, or the order or names of things in `content.js`. GitHub runs the full set on every push, and a check for another part of the site can depend on what the slice moved, so a slice pushed on one passing check can still turn the branch red.
 
 Adapted from Addy Osmani's `incremental-implementation` and `test-driven-development` skills (MIT). See `../README.md`.
