@@ -203,6 +203,7 @@ It looks for:
 - Location or device data inside any image, and a business card image or portrait whose small `.webp` copy was made from an older version of it.
 - Mistakes in `content.js`: a project with no name or text, a service on the home page that does not match a service, a fact with no answer, an image that is not in the repo.
 - Pages with out-of-date `?v=` codes, links to files that do not exist, a theme script that differs from the other pages, or a page missing from `sw.js`.
+- A rule in `site.css` that opens inside another rule, or a brace that never closes. (An edit dropped into the middle of a rule breaks it without any other sign.)
 - A script, stylesheet, page, or picture larger than its limit in `tests/limits.json`, and a layout breakpoint asked for in more than one place in `site.js`. Each limit has its reason in that file. Raise one only in a commit of its own that says why.
 - Skills in `.claude/skills/` with no name or description, a skill the `workflows` router or the folder's list never mentions, a router row that names a skill that does not exist, and a `CLAUDE.md` longer than 90 lines.
 

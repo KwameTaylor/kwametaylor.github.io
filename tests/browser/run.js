@@ -1245,6 +1245,30 @@ check("not found: with reduced motion, each link still sits on its ring once the
   await s.close();
 });
 
+check("taskbar: at tablet and small laptop widths no button is cut off", async function (t) {
+  var sizes = [[820, 1180], [901, 700], [960, 600], [1024, 768]];
+  for (var i = 0; i < sizes.length; i++) {
+    var s = await open(sizes[i][0] < 901 ? "tablet" : "computer"); await s.page.setViewportSize({ width: sizes[i][0], height: sizes[i][1] }); await s.go("index.html"); await s.page.waitForTimeout(1200);
+    var cut = await s.page.evaluate(function () {
+      var d = document.querySelector(".dock"), r = d.getBoundingClientRect();
+      return [].filter.call(d.querySelectorAll("button"), function (b) { return b.getBoundingClientRect().right > r.right + 1; }).map(function (b) { return b.innerText.trim(); });
+    });
+    t.ok(!cut.length, "at " + sizes[i].join(" by ") + " these taskbar buttons are cut off: " + cut.join(", "));
+    await s.close();
+  }
+});
+
+check("projects: one with no public link offers a way to ask about it, and that fills the subject", async function (t) {
+  var s = await open("computer"); await s.go("projects.html#payment-automation-rollout"); await s.page.waitForTimeout(800);
+  var go = s.page.locator("#pgo a.cta");
+  t.ok(/^Ask about this project/.test(await go.innerText()) && /Internal work/.test(await s.page.locator("#pgo .mute").innerText()), "a project with no link should offer Ask about this project above its note: " + await s.page.locator("#pgo").innerText());
+  await go.click(); await s.page.waitForTimeout(900);
+  t.ok(/contact\.html/.test(s.page.url()) && (await s.page.locator("#subject").inputValue()) === "Payment automation rollout", "it should open Contact with the project as the subject: " + s.page.url());
+  await s.go("projects.html#spotiscry"); await s.page.waitForTimeout(800);
+  t.ok(/^http/.test(await s.page.locator("#pgo a.cta").getAttribute("href")), "a project with a public link should still lead to it");
+  await s.close();
+});
+
 check("phone: lock screen", async function (t) {
   var s = await open("phone", { locked: true }); await s.go("index.html");
   var locked = function () { return s.page.evaluate(function () { return document.body.classList.contains("locked"); }); };

@@ -220,6 +220,7 @@ December 17, 2026:
 
 December 31, 2026:
 
+- Projects: one with no public link (the four from work and the three being built) now offers "Ask about this project", which opens Contact with the project as the subject, above its note. The four work projects show the years of the job they come from. The taskbar no longer cuts off its last button on a tablet or a small laptop.
 - Each push's pictures are compared with the push before it. GitHub's "pictures" job lists the pages that look different on the run's summary page and keeps each one before and after, side by side. It reports and never fails a push. Building it found a fault on the Not found page: for a visitor who asks for reduced motion, the orbiting links were placed before the page had settled and could sit a little off their rings.
 - Cleanup: 28 style rules nothing used, and four bits of script written twice or never called.
 - Three fixes from a walk through the site as a recruiter and as a client. On a phone, the note about computers waits six seconds after the first unlock, so a first visitor reads the name before a note covers it. The phone's message bubble grows with the message (it showed four lines and scrolled the first out of sight). On the Projects page, a link to another project followed while the page is open now shows that project.

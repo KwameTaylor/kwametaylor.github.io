@@ -442,6 +442,24 @@ if (fs.existsSync(sitemap)) {
 /* The numbers in tests/limits.json: how large the scripts, styles, pages, and pictures may grow, and where
    the script may ask which layout it is in. Each has its reason beside it in that file. */
 start("Limits");
+/* The stylesheet's shape: every brace closes, and no rule opens inside a plain rule. An edit dropped into the
+   middle of a rule breaks both rules silently, and a browser shows nothing wrong but a missing style. */
+(function () {
+  var css = fs.readFileSync(path.join(ROOT, "assets/css/site.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, function (c) { return c.replace(/[^\n]/g, " "); });
+  var stack = [], from = 0;
+  for (var i = 0; i < css.length; i++) {
+    var ch = css[i];
+    if (ch === '"' || ch === "'") { var e = css.indexOf(ch, i + 1); if (e === -1) break; i = e; continue; }
+    if (ch === ";") from = i + 1;
+    if (ch === "{") {
+      var head = css.slice(from, i).trim();
+      if (stack.length && stack[stack.length - 1].charAt(0) !== "@") bad("assets/css/site.css", lineOf(css, i), "The rule \"" + head.slice(0, 50) + "\" opens inside the rule \"" + stack[stack.length - 1].slice(0, 50) + "\". Move it outside.");
+      stack.push(head); from = i + 1;
+    }
+    if (ch === "}") { if (!stack.length) bad("assets/css/site.css", lineOf(css, i), "A closing brace with no rule open."); stack.pop(); from = i + 1; }
+  }
+  if (stack.length) bad("assets/css/site.css", 1, "The rule \"" + stack[stack.length - 1].slice(0, 50) + "\" is never closed.");
+})();
 (function () {
   var L = "tests/limits.json", limits;
   try { limits = JSON.parse(read(path.join(ROOT, L))); } catch (e) { bad(L, 0, "This file is missing or is not valid JSON: " + e.message); return; }

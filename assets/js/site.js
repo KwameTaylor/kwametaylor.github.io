@@ -2036,7 +2036,8 @@
       $("#ppath").innerHTML = 'Projects<span class="sub"> / ' + esc(p.name) + "</span>";
       $("#pgo").innerHTML = p.link
         ? '<a class="cta" href="' + esc(p.link) + '" target="_blank" rel="noopener">' + esc(p.linkLabel || linkName(p.link)) + ' <b>↗︎</b></a>'
-        : '<span class="mute">' + (p.note ? esc(p.note) : p.status === "In progress" ? "In progress. No link yet." : "Link to come.") + "</span>";
+        : '<a class="cta" href="contact.html?about=' + encodeURIComponent(p.name) + '">Ask about this project <b>→︎</b></a>' +
+          '<span class="mute">' + (p.note ? esc(p.note) : p.status === "In progress" ? "In progress. No link yet." : "Link to come.") + "</span>";
       /* On a phone the list is a row that scrolls sideways, so each project ends with a way on to the next and says where it sits */
       var nx = (c + 1) % P.length;
       $("#pgo").insertAdjacentHTML("beforeend", '<p class="pnext"><span>' + (c + 1) + " of " + P.length + '</span><button type="button" data-k="' + nx + '">' + (nx ? "Next: " : "Back to the first: ") + esc(P[nx].name) + " <b>→︎</b></button></p>");

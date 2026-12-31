@@ -71,7 +71,8 @@ function projects(S) {
     : p.fig ? figure(p.fig) : "";
   var go = p.link
     ? '<a class="cta" href="' + esc(p.link) + '" target="_blank" rel="noopener">' + esc(p.linkLabel || linkName(p.link)) + " <b>" + UP + "</b></a>"
-    : '<span class="mute">' + (p.note ? esc(p.note) : p.status === "In progress" ? "In progress. No link yet." : "Link to come.") + "</span>";
+    : '<a class="cta" href="contact.html?about=' + encodeURIComponent(p.name) + '">Ask about this project <b>' + AR + "</b></a>" +
+      '<span class="mute">' + (p.note ? esc(p.note) : p.status === "In progress" ? "In progress. No link yet." : "Link to come.") + "</span>";
   return {
     path: 'Projects<span class="sub"> / ' + esc(p.name) + "</span>",
     list: (grouped ? "" : "<h2>Projects</h2>") + P.map(function (x, k) {
