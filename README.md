@@ -112,7 +112,7 @@ The order of the list is the order on the page, and the first project is the one
 { id: "hobbies", keys: ["hobby", "weekend"], a: "Kwame draws and bakes." },
 ```
 
-**Test the terminal's answers.** `tests/terminal/questions.txt` lists visitor questions and the `id` of the fact that should answer each one. Run `node tests/terminal/run.js` to see which ones miss or get the wrong answer, or `node tests/terminal/run.js "your question"` to try one.
+**Test the terminal's answers.** `tests/terminal/questions.txt` lists visitor questions and the `id` of the fact that should answer each one. Run `node tests/terminal/run.js` to see which ones miss or get the wrong answer, or `node tests/terminal/run.js "your question"` to try one. The eight questions the Services page answers under "Questions" are hand-written in `services.html`, and the terminal answers the same eight from `facts`, in its own voice. Change an answer in both places. `node tests/check.js` fails when the page asks a question that the list does not hold.
 
 **Change the terminal's question buttons.** On phones the terminal shows a row of questions to tap, so nobody has to type on a small keyboard. Tablets and computers do not show it. Edit `asks`. Each one must get a real answer; the test script checks.
 
@@ -228,7 +228,7 @@ git config core.hooksPath .githooks
 
 ## Link previews
 
-When a page is shared on LinkedIn or in a message, the preview uses that page's title and description and its own picture from `assets/img/share/`: `home.jpg`, `services.jpg`, `projects.jpg`, `design.jpg`, `about.jpg`, and `contact.jpg`, each 1200 by 630. The pictures are drawn by a script, `node tests/share.js`, from `content.js` (the first few services and projects, and the portrait). Run it again after changing those, then commit the new pictures. The words on each card are in the `CARDS` list at the top of that script. Sites that show previews keep their own copy for days, so a new picture takes a while to appear; LinkedIn's Post Inspector fetches a fresh one on request. `sitemap.xml` lists the pages for search engines: add a line there when a page is added.
+When a page is shared on LinkedIn or in a message, the preview uses that page's title and description and its own picture from `assets/img/share/`: `home.jpg`, `services.jpg`, `projects.jpg`, `design.jpg`, `about.jpg`, and `contact.jpg`, each 1200 by 630. The pictures are drawn by a script, `node tests/share.js`, from `content.js` (the first few services and projects, and the portrait). Run it again after changing those, then commit the new pictures; `node tests/check.js` fails until the pictures match the site. The words on each card are in the `CARDS` list at the top of that script. Sites that show previews keep their own copy for days, so a new picture takes a while to appear; LinkedIn's Post Inspector fetches a fresh one on request. `sitemap.xml` lists the pages for search engines: add a line there when a page is added.
 
 ## Search engines
 

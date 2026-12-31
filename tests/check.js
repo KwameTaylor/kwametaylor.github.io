@@ -391,6 +391,19 @@ pages.forEach(function (p) {
   if (!boot) bad(name, 0, "The small script in the <head> that marks the page as scripted and sets the theme before the page draws is missing.");
   else (boots[boot[1]] = boots[boot[1]] || []).push(name);
 });
+/* Every question the Services page answers is one the terminal is expected to answer: it is in the terminal's question
+   list, word for word, with an answer and not the dead end. A question added to the page without one is caught here. */
+(function () {
+  var svc = path.join(ROOT, "services.html"), list = path.join(ROOT, "tests", "terminal", "questions.txt");
+  if (!fs.existsSync(svc) || !fs.existsSync(list)) return;
+  var want = {};
+  read(list).split("\n").forEach(function (line) { var i = line.indexOf("|"); if (i > 0 && line.charAt(0) !== "#") want[line.slice(i + 1).trim()] = line.slice(0, i).trim(); });
+  var text = read(svc), re = /<dt>([^<]+)<\/dt>/g, m;
+  while ((m = re.exec(text))) {
+    var q = m[1].replace(/&amp;/g, "&");
+    if (!want[q] || want[q] === "miss" || want[q] === "gap") bad("services.html", lineOf(text, m.index), "The page answers \"" + q + "\" and the terminal's question list does not. Add the answer to facts in assets/js/content.js and the question to tests/terminal/questions.txt.");
+  }
+})();
 var kinds = Object.keys(boots);
 if (kinds.length > 1) {
   kinds.sort(function (a, b) { return boots[b].length - boots[a].length; });
