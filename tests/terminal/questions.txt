@@ -154,7 +154,7 @@ inclusive | how does he balance tech and equity in program design
 speaking | could kwame speak at our conference about data in social services
 site | are you kwame or a bot
 contact | kwame taylor portfolio contact form not working??
-miss | how fast can you turn around a project
+timeline | how fast can you turn around a project
 miss | i am bored talk to me
 miss | what is the smallest country in the world
 miss | how long do i boil an egg
@@ -346,7 +346,7 @@ services | my spreadsheet is a mess can you help
 rates | how much do you charge
 contact | how do we start
 contact | how do i hire you
-contact | what do you need from me to get started
+needfromme | what do you need from me to get started
 design | do you do logos
 design | can you design a logo for my nonprofit
 services/svc-business-cards-with-data-viz | do you make business cards
@@ -588,7 +588,7 @@ services | what file formats do i get my logo in
 svc-automation-tools-and-workflows | automaton tools?
 svc-process-mapping-and-sops | what is included in process mapping
 svc-data-consolidation | can you merge a bunch of excel files into one
-services | i need a logo for my startup what do you need from me
+needfromme | i need a logo for my startup what do you need from me
 contact | how do i get started
 ai-prompts | Could you please explain what a custom AI prompt library is and what I would receive at the end of the engagement?
 privacy | is my data kept confidential
@@ -614,7 +614,7 @@ svc-business-cards-with-data-viz | busines card design how does it work
 svc-automation-tools-and-workflows | can you connect quickbooks to my spreadsheet
 svc-graphic-design-and-visual-identity | formal inquiry: what are your rates for a full visual identity package for a small nonprofit?
 svc-spreadsheet-cleanup | my spredsheet has like 20000 rows and its a mess
-contact | what do you need from me to start
+needfromme | what do you need from me to start
 privacy | can you do this for a small clinic with hipaa stuff
 services | whats the difference between cleanup and consolidation
 svc-process-mapping-and-sops | can you document how we process orders
@@ -630,7 +630,7 @@ services | do you work with small businesses only
 projects | can i see examples of your work
 svc-record-deduplication-and-matching | i have two lists of customers and want to find the ones that appear in both, can you do that
 svc-automation-tools-and-workflows | email alerts when a form is submitted?
-privacy | how do i know my data is safe with you
+clientdata | how do i know my data is safe with you
 contact | Good afternoon. I would like to understand whether your services are suitable for a three-person nonprofit with limited budget.
 ai-prompts | whats a prompt library
 svc-custom-ai-prompt-libraries | can you write prompts in our brand voice
@@ -639,7 +639,7 @@ contact | i dont know what i need, can we talk
 rates | is it a flat fee or hourly
 svc-spreadsheet-cleanup | do you clean data in csv files
 svc-spreadsheet-cleanup | can you fix dates that are all in different formats
-contact | what happens after i fill out the contact form
+howitworks | what happens after i fill out the contact form
 svc-graphic-design-and-visual-identity | how many logo concepts do i get
 svc-process-mapping-and-sops | my manager wants flowcharts of our onboarding process, can you do that
 remote | can the work be done over zoom or email
@@ -706,7 +706,7 @@ gap | has he ever had to kill a project, what happened
 gap | How does he get things done with teams that do not report to him?
 gap | How many programs does he usually run at the same time?
 gap | What does he do in the first 90 days on a new program?
-gap | how many revisions do i get
+rounds | how many revisions do i get
 gap | do you sign nda
 gap | how do i send you my files securely
 gap | is there a rush option
@@ -739,7 +739,7 @@ ai-coding | do you use claude code
 ai-coding | experience with ai coding agents
 ai-coding | does he do agentic development
 fierce | what was the broken windows campaign
-gap | how long does a typical project take
+timeline | how long does a typical project take
 gap | how do i say your name
 gap | is kwame your real name
 gap | what is your biggest weakness
@@ -783,3 +783,33 @@ svc-smart-home-automation-setup | do you do home automation
 svc-smart-home-automation-setup | my smart lights and smart lock dont talk to each other
 svc-smart-home-automation-setup | help with homekit
 svc-automation-tools-and-workflows | automation service
+
+## The questions the Services page answers, December 31, 2026
+# The terminal gives the same answers as the Questions and How a project works sections of services.html.
+timeline | How long does a project take?
+rates | What does it cost?
+needfromme | What do you need from me?
+formats | What file formats do you work with?
+rounds | How many rounds of changes are included?
+clientdata | Is my data kept private?
+anywhere | Do you work with clients outside Los Angeles?
+notlisted | What if what I need is not on the list?
+howitworks | how does a project work
+howitworks | what are the steps
+howitworks | what happens after i send a message
+howitworks | do i get a written scope
+timeline | how fast can you turn this around
+timeline | whats your turnaround time
+clientdata | will you share my files with anyone
+anywhere | do you only work locally
+anywhere | im in another state, is that ok
+needfromme | what should i send you
+formats | can you work with csv or excel
+rounds | how many revisions are included
+notlisted | i dont see what i need on your services page
+# These still belong to the answers they had
+privacy | how do you handle pii
+remote | are you open to remote work
+engine | how does this terminal work
+miss | how long do i boil an egg
+pmp | how long did the PMP take to get
