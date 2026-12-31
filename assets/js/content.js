@@ -325,9 +325,6 @@ var SITE = window.SITE = {
      A piece with an image needs alt (what it shows), w and h (the picture's size in pixels), and note (shown when it is opened).
      A piece with no image shows its glyph: shape is "square", "wide" or "tall", and tone is "", "k" (dark) or "y" (highlight). */
   design: [
-    { title: "Ometeotl", type: "Poster", image: "assets/img/design/ometeotl.webp", w: 612, h: 936,
-      alt: "Poster titled Ometeotl: a stepped pyramid under a full moon wrapped in swirling cloud, beside a large blue skull in flames, drawn in flat blue and tan shapes.",
-      note: "A poster in flat blues and tan: a stepped pyramid under a clouded moon, and a skull in flames. The title sits top right in a heavy condensed serif." },
     { title: "Business card, front", type: "Business card", image: "assets/img/card/front.webp", w: 852, h: 480,
       alt: "Front of the business card: Kwame V. Taylor, PMP. Technical Program Management, Data Science, Social Impact. Los Angeles, CA.",
       note: "The front of my business card. One serif face, centered, with a small ornament under the name. The email line is covered on this site." },

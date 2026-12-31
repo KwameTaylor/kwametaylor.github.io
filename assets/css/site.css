@@ -369,13 +369,6 @@ body[data-page="projects"] .cta { font-size: clamp(20px, 2vw, 32px); }
 .tile.pic img { position: static; display: block; height: auto; aspect-ratio: var(--r, 16 / 9); object-fit: contain; background: #fff; }
 .tile.pic .cap { position: static; display: block; opacity: 1; padding: 6px 10px 7px; border-top: 1.5px solid var(--line); font-size: 15px; line-height: 1.25; }
 .chips[hidden] { display: none; }
-/* A piece taller than it is wide (a poster) takes two rows and is shown whole inside them. Its picture adds no height of its own,
-   so the rows keep the height of the pieces beside it; the least height is for a row that holds only tall pieces. */
-@media (min-width: 601px) {
-  .gal.pics .tile.tall { grid-row: span 2; }
-  .gal.pics .tile.tall img { aspect-ratio: auto; height: 0; flex: 1 1 0; min-height: 300px; }
-}
-dialog.tallv { width: min(92vw, max(380px, calc(min(64vh, 680px) * var(--vr, .66)))); }
 dialog .big.pic { cursor: default; border-width: 0 0 1.5px; display: grid; }
 dialog .big.pic img { position: absolute; height: 100%; }
 dialog .big.pic:hover { transform: none; box-shadow: none; }

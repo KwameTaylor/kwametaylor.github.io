@@ -41,6 +41,7 @@ The terminal and the desktop toys give the site its personality, and they are al
 
 - Kwame's resume is the source of truth for every fact about Kwame: employers, titles, dates, numbers, skills. It is not in this repository and never goes in it. If a session does not have it, ask Kwame for the file before writing a new fact.
 - A claim the resume does not support stays off the site, or goes in the review list marked unverified.
+- Only Kwame chooses which design pieces go in the gallery. When a session finds or recovers a piece, show Kwame a picture of it and keep the file out of the repository until Kwame names it.
 - The only names for Kwame on the site are "Kwame V. Taylor" and "Kwame".
 - Never commit an email address, phone number, home address, key, token, or password. Strip location and device data from every photo.
 - Tests never send anything to the real contact form endpoint.
