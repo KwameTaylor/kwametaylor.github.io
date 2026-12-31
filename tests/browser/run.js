@@ -651,6 +651,31 @@ check("computer: services, projects, and design pages respond", async function (
   t.ok(!s.errors.length, s.errors.join("; "));
   await s.close();
 });
+check("services: how a project works is a map with a lane for each side, and the questions have answers", async function (t) {
+  var s = await open("computer"); await s.go("services.html"); await s.page.waitForTimeout(300);
+  var map = function (page) { return page.evaluate(function () {
+    var steps = [].filter.call(document.querySelectorAll(".pmap li"), function (l) { return !l.classList.contains("lane"); });
+    return { fits: document.documentElement.scrollWidth <= innerWidth, steps: steps.map(function (l) { var b = l.getBoundingClientRect(), tag = l.querySelector("em");
+      return { who: l.classList.contains("you") ? "you" : "kw", name: l.querySelector("b").innerText, words: l.querySelector("span").innerText.length, left: Math.round(b.left), top: Math.round(b.top), bottom: Math.round(b.bottom), right: Math.round(b.right), n: getComputedStyle(l, "::before").content, tag: tag && tag.offsetParent ? tag.innerText : "" }; }),
+      heads: [].filter.call(document.querySelectorAll(".pmap li.lane"), function (l) { return l.offsetParent; }).map(function (l) { return l.innerText.trim().toUpperCase(); }) };
+  }); };
+  var m = await map(s.page), st = m.steps;
+  t.ok(st.length === 8 && st[0].who === "you" && st[0].name === "Send a message" && st[7].name === "Handoff", "the map should run from Send a message to Handoff in eight steps: " + st.map(function (x) { return x.name; }).join(", "));
+  t.ok(st.every(function (x, i) { return /counter\(/.test(x.n) && x.words > 30 && (!i || x.top >= st[i - 1].bottom); }), "each step should be numbered, explained, and below the one before it: " + JSON.stringify(st.map(function (x) { return [x.n, x.words, x.top, x.bottom]; })));
+  var yours = st.filter(function (x) { return x.who === "you"; }), mine = st.filter(function (x) { return x.who === "kw"; });
+  t.ok(yours.length === 4 && mine.length === 4 && Math.max.apply(null, yours.map(function (x) { return x.right; })) < Math.min.apply(null, mine.map(function (x) { return x.left; })) && m.heads.join("|") === "YOU|KWAME", "on a computer the visitor's steps should sit in a lane left of Kwame's, under the headings You and Kwame: " + JSON.stringify(m.heads));
+  var qa = await s.page.evaluate(function () { var d = document.querySelector(".faq"); return { q: d.querySelectorAll("dt").length, a: [].map.call(d.querySelectorAll("dd"), function (x) { return x.innerText.length; }), text: document.querySelector("#process").innerText, count: document.querySelectorAll("#process .st span")[1].innerText }; });
+  t.ok(qa.q >= 6 && qa.a.length === qa.q && qa.a.every(function (n) { return n > 20; }) && qa.count === qa.q + " answers", "every question should have an answer, and the status line should count them: " + JSON.stringify(qa.a) + " " + qa.count);
+  t.ok(!/\$\s?\d/.test(qa.text), "the Services page should not quote a price");
+  await s.page.locator(".next a").click(); await s.page.waitForTimeout(700);
+  var top = await s.page.evaluate(function () { return document.querySelector("#process").getBoundingClientRect().top; });
+  t.ok(/#process$/.test(s.page.url()) && top < 200 && top > -20, "How a project works, under Say hello, should bring the map into view: " + Math.round(top));
+  t.ok(!s.errors.length, s.errors.join("; "));
+  var p = await open("phone"); await p.go("services.html"); await p.page.waitForTimeout(300);
+  var pm = await map(p.page), ps = pm.steps;
+  t.ok(pm.fits && pm.heads.length === 0 && ps.every(function (x) { return x.left === ps[0].left && x.right <= 390 && x.tag === (x.who === "you" ? "YOU" : "KWAME"); }), "on a phone the steps should be one lane that fits the screen, each saying whose it is: " + JSON.stringify(ps.map(function (x) { return [x.left, x.right, x.tag]; })));
+});
+
 check("design: the gallery shows real work, each piece whole, with a note when opened", async function (t) {
   var s = await open("computer"); await s.go("design.html"); await s.page.waitForTimeout(300);
   await s.page.evaluate(function () { [].forEach.call(document.querySelectorAll("#gal img"), function (i) { i.loading = "eager"; }); }); await s.page.waitForTimeout(600);

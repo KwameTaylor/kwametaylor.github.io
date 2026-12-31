@@ -56,6 +56,8 @@ Each side is up to four lines of 36 characters or fewer, so nothing is cut off o
 
 **Achievements.** The home page has an Achievements window (minimized in the taskbar on a computer; under "All apps" on a phone) with thirteen badges for things a visitor can do: open every page, switch the theme, type `trogdor`, and so on. Earning one shows a notice in the corner, and the save file's Slot 2 counts them. They last until the tab closes. The names and one-line descriptions are in `badges` in `content.js`. Each badge's `id` says what earns it and has to stay as it is, and its small picture is drawn in `site.js` (`PIX`), eight rows of eight squares.
 
+**Change how a project works, or a question.** Both are plain HTML in `services.html`, so they are on the page before any script runs. Each step is an `<li>` in the list with the class `pmap`: the class `you` or `kw` puts it in a lane, `<em>` holds the lane's name (shown on phones, where there is one lane), and `style="--n:3"` is its row, counting from 2 because the lane headings take row 1. Each question is a `<dt>` with its answer in the `<dd>` after it. The two status lines ("8 steps", "8 answers") are typed by hand; the checks fail if the second is wrong. No prices go on this page.
+
 **Add a project.** Add an entry to `projects`:
 
 ```js
