@@ -55,6 +55,46 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
+  # A picture of every page at every size, compared with the push before this one (or with main, for a
+  # branch's first push). Report only: a changed picture is a thing to look at, not a failure. The list is on
+  # the run's summary page, and the changed pictures, before and after side by side, are kept for 14 days.
+  pictures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install the browser
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Get the earlier copy of the site
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          mkdir -p /tmp/earlier
+          if [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ] && git fetch --depth 1 origin "$BEFORE"; then
+            echo "COMPARED_WITH=the push before this one" >> "$GITHUB_ENV"
+          else
+            git fetch --depth 1 origin main
+            echo "COMPARED_WITH=main" >> "$GITHUB_ENV"
+          fi
+          git archive FETCH_HEAD | tar -x -C /tmp/earlier
+      - name: Take a picture of every page, earlier and now
+        run: |
+          SITE_ROOT=/tmp/earlier node tests/browser/run.js --jobs 2 --pictures /tmp/pictures-earlier || true
+          node tests/browser/run.js --jobs 2 --pictures /tmp/pictures-now || true
+      - name: Compare them
+        run: node tests/compare.js /tmp/pictures-earlier /tmp/pictures-now /tmp/pictures-changed
+      - name: Keep the pictures that changed
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pictures-that-changed
+          path: /tmp/pictures-changed/
+          retention-days: 14
+          if-no-files-found: ignore
+
   # The same checks in Safari's engine. Report only for now.
   safari:
     runs-on: ubuntu-latest

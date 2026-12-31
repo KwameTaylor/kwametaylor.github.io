@@ -152,7 +152,6 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - A Content Security Policy via meta tag, now that the site is mostly self-contained. The rickroll and YouTube embeds need allowances.
 - Track nothing by default. If analytics are wanted, use a privacy-friendly option (Plausible, GoatCounter) and note it in the colophon. GoatCounter has a free tier for personal sites.
 - Unit tests for the pure functions in `site.js` (slug, esc, fuzzy match if added) with a zero-dependency test page or Node's built-in test runner.
-- Compare each push's pictures with the last push's and flag pages that changed. (The pictures themselves are saved on every push now, see Built. Comparing them automatically is not built.)
 - Adapt more skills for Claude Code sessions from the GitHub repositories Kwame has starred, as in Kwame's other coding projects, to raise the quality of the code and the work. (Two passes are in `.claude/skills/`, see Built. Still open: a session cannot read Kwame's starred list, so only the projects Kwame's other repositories already draw from were used. Name other starred repositories worth mining, measure whether each skill changes what a session does, and switch on the git hooks for sessions, which a session is not allowed to do for itself.)
 - A `CONTRIBUTING.md` or expand the README for future collaborators (or future Kwame).
 - Check the `localStorage.removeItem("accent")` and `removeItem("save2")` cleanup lines in the head script: they look like migration code from older versions and could be removed after enough time has passed.
@@ -221,6 +220,8 @@ December 17, 2026:
 
 December 31, 2026:
 
+- Each push's pictures are compared with the push before it. GitHub's "pictures" job lists the pages that look different on the run's summary page and keeps each one before and after, side by side. It reports and never fails a push. Building it found a fault on the Not found page: for a visitor who asks for reduced motion, the orbiting links were placed before the page had settled and could sit a little off their rings.
+- Cleanup: 28 style rules nothing used, and four bits of script written twice or never called.
 - Three fixes from a walk through the site as a recruiter and as a client. On a phone, the note about computers waits six seconds after the first unlock, so a first visitor reads the name before a note covers it. The phone's message bubble grows with the message (it showed four lines and scrolled the first out of sight). On the Projects page, a link to another project followed while the page is open now shows that project.
 - Keyboard fixes from a code audit: the closed menu and the closed Control Center take no Tab stops on a phone, the arrow keys scroll a stacked page, and Enter on an empty desktop opens nothing when the Site window is minimized.
 - Services point to their proof: five services name the project that shows the same kind of work ("Related work: Payment automation rollout, $60M+ portfolio"), linked to its place on the Projects page. Set with `proof` on a service. A walk through the site as a small-business owner found the evidence was one page away from every service and never linked.

@@ -2189,7 +2189,8 @@
       if (!reduce) requestAnimationFrame(frame);
     };
     requestAnimationFrame(frame);
-    if (reduce) addEventListener("resize", function () { frame(performance.now()); });
+    /* Standing still, the links are placed once; place them again whenever the space changes size (the window, a late font, the terminal arriving) */
+    if (reduce) { if (window.ResizeObserver) new ResizeObserver(function () { frame(performance.now()); }).observe(sky); else addEventListener("resize", function () { frame(performance.now()); }); }
   }
 
   /* The small terminal on the Not found and No signal pages: questions, ls, and open. The tricks and

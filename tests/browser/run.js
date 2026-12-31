@@ -12,6 +12,8 @@
      BROWSER=webkit node tests/browser/run.js   run in Safari's engine instead of Chrome's (after
                                           npx playwright install webkit). GitHub does this on every push.
      node tests/browser/run.js --jobs 3   run three checks at a time (about 140 seconds in place of 400)
+     node tests/browser/run.js --pictures <folder>   only take a picture of every page, the same way every time,
+                                          for tests/compare.js. SITE_ROOT=<path> takes them of another copy of the site.
      node tests/browser/run.js --shots    also save a picture of every page at every size, light and
                                           dark, into tests/browser/shots/ (about 100 pictures)
 
@@ -25,7 +27,8 @@ try { pw = require("playwright"); } catch (e) {
   console.error("Playwright is not installed. Run these two lines once, then try again:\n\n  npm install --no-save playwright\n  npx playwright install chromium\n");
   process.exit(2);
 }
-var ROOT = path.join(__dirname, "..", ".."), BASE = "";
+/* SITE_ROOT points the checks at another copy of the site, such as a checkout of main to take its pictures */
+var ROOT = process.env.SITE_ROOT ? path.resolve(process.env.SITE_ROOT) : path.join(__dirname, "..", ".."), BASE = "";
 var ENGINE = { webkit: "webkit", firefox: "firefox" }[process.env.BROWSER] || "chromium";
 var TYPES = { html: "text/html; charset=utf-8", css: "text/css", js: "text/javascript", json: "application/json", webmanifest: "application/manifest+json", svg: "image/svg+xml", png: "image/png", jpg: "image/jpeg", webp: "image/webp", woff2: "font/woff2", xml: "application/xml", txt: "text/plain" };
 
@@ -55,8 +58,18 @@ var SIZES = {
 var browser, checks = [], failures = [];
 /* With --shots, checks save pictures as they go. The folder is emptied first, and git ignores it. */
 var SHOTS = process.argv.indexOf("--shots") > -1 ? path.join(__dirname, "shots") : null;
+/* --pictures <folder> takes only the picture of every page at every size, the same way each time (chance is
+   seeded, and the page is asked for reduced motion, so nothing is caught mid-move), so two copies of the site can be compared: tests/compare.js. */
+var PICTURES = process.argv.indexOf("--pictures") > -1 ? path.resolve(process.argv[process.argv.indexOf("--pictures") + 1] || "pictures") : null;
+if (PICTURES) SHOTS = PICTURES;
 var shot = async function (page, name) {
-  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, name.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase() + ".png") });
+  if (!SHOTS) return;
+  /* Windows arrive one after another; wait for every animation that ends (three seconds at most), so the picture is of the settled page */
+  await page.evaluate(function () {
+    var ends = document.getAnimations().filter(function (a) { return a.effect && a.effect.getComputedTiming().iterations !== Infinity; }).map(function (a) { return a.finished.catch(function () {}); });
+    return Promise.race([Promise.all(ends), new Promise(function (r) { setTimeout(r, 3000); })]);
+  }).catch(function () {});
+  await page.screenshot({ path: path.join(SHOTS, name.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase() + ".png"), animations: PICTURES ? "disabled" : "allow" });
 };
 var check = function (name, fn) { checks.push({ name: name, fn: fn }); };
 
@@ -65,9 +78,10 @@ var check = function (name, fn) { checks.push({ name: name, fn: fn }); };
    forced (a contrast theme), drop (part of a file name: that file of the site's never arrives). */
 var open = async function (size, o) {
   o = o || {};
-  var ctx = await browser.newContext(Object.assign({}, SIZES[size], { javaScriptEnabled: !o.noScript, forcedColors: o.forced ? "active" : "none", colorScheme: o.scheme || "light", reducedMotion: o.still ? "reduce" : "no-preference" }));
+  var ctx = await browser.newContext(Object.assign({}, SIZES[size], { javaScriptEnabled: !o.noScript, forcedColors: o.forced ? "active" : "none", colorScheme: o.scheme || "light", reducedMotion: o.still || PICTURES ? "reduce" : "no-preference" }));
   await ctx.clock.install({ time: new Date(o.date || NO_SNOW) });
   if (!o.locked) await ctx.addInitScript(function () { try { sessionStorage.setItem("unlocked", "1"); sessionStorage.setItem("deskNote", "1"); } catch (e) {} });
+  if (PICTURES) await ctx.addInitScript(function () { var seed = 7; Math.random = function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; });
   var form = { posts: 0, answer: "ok" };
   await ctx.route(function (url) { return url.origin !== BASE; }, function (route) {
     if (route.request().method() !== "POST") return route.abort();
@@ -1215,6 +1229,22 @@ check("projects: changing the address to another project shows it without a relo
   await s.close();
 });
 
+check("not found: with reduced motion, each link still sits on its ring once the page has settled", async function (t) {
+  var s = await open("computer", { still: true }); await s.go("404.html"); await s.page.waitForTimeout(1500);
+  var off = await s.page.evaluate(function () {
+    var sky = document.querySelector(".orbit").getBoundingClientRect(), rings = document.querySelectorAll(".ring"), out = [];
+    [].forEach.call(document.querySelectorAll(".planet"), function (a, k) {
+      var d = a.querySelector("u").getBoundingClientRect(), r = rings[k].getBoundingClientRect();
+      var x = (d.left + d.width / 2 - (r.left + r.width / 2)) / (r.width / 2), y = (d.top + d.height / 2 - (r.top + r.height / 2)) / (r.height / 2);
+      var on = Math.sqrt(x * x + y * y);
+      if (Math.abs(on - 1) > .03 || Math.abs(r.top + r.height / 2 - (sky.top + sky.height * .48)) > 2) out.push(a.textContent + " " + on.toFixed(3));
+    });
+    return out;
+  });
+  t.ok(!off.length, "these links are off their rings: " + off.join(", "));
+  await s.close();
+});
+
 check("phone: lock screen", async function (t) {
   var s = await open("phone", { locked: true }); await s.go("index.html");
   var locked = function () { return s.page.evaluate(function () { return document.body.classList.contains("locked"); }); };
@@ -1578,7 +1608,8 @@ check("offline: the site opens with no signal", async function (t) {
   /* Chrome's engine unless told otherwise. BROWSER=webkit runs the same checks in the engine Safari and every iPhone browser use. */
   browser = await pw[ENGINE].launch();
   if (ENGINE !== "chromium") console.log("Running in " + ENGINE + ".\n");
-  var only = process.argv.slice(2).filter(function (a) { return a.indexOf("--") !== 0; })[0], ran = 0, began = Date.now();
+  var only = process.argv.slice(2).filter(function (a, k, all) { return a.indexOf("--") !== 0 && all[k - 1] !== "--pictures"; })[0], ran = 0, began = Date.now();
+  if (PICTURES) only = "every page loads";
   if (SHOTS) { fs.rmSync(SHOTS, { recursive: true, force: true }); fs.mkdirSync(SHOTS, { recursive: true }); }
   /* --jobs N runs N checks at a time, each in its own browser context. The results are still printed in the
      order the checks are written. One at a time is the default, and what GitHub runs: a check that measures
