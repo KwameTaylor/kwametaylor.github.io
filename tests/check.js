@@ -436,6 +436,30 @@ if (fs.existsSync(sitemap)) {
   while ((hit = loc.exec(sm))) { looked(); if (hit[1] && !fs.existsSync(path.join(ROOT, hit[1]))) bad("sitemap.xml", lineOf(sm, hit.index), "This lists " + hit[1] + ", which is not in the repo."); }
 }
 
+/* ---------- Limits ---------- */
+/* The numbers in tests/limits.json: how large the scripts, styles, pages, and pictures may grow, and where
+   the script may ask which layout it is in. Each has its reason beside it in that file. */
+start("Limits");
+(function () {
+  var L = "tests/limits.json", limits;
+  try { limits = JSON.parse(read(path.join(ROOT, L))); } catch (e) { bad(L, 0, "This file is missing or is not valid JSON: " + e.message); return; }
+  var over = function (file, max) { looked(); var n = fs.statSync(path.join(ROOT, file)).size; if (n > max) bad(file, 0, "It is " + n + " bytes, over the limit of " + max + " in " + L + ". Make it smaller. Raising the limit needs its reason in the commit message and a line for Kwame."); };
+  Object.keys(limits.files || {}).forEach(function (f) { if (!fs.existsSync(path.join(ROOT, f))) bad(L, 0, "It names " + f + ", which is not in the repository."); else over(f, limits.files[f].bytes); });
+  if (limits.eachPage) fs.readdirSync(ROOT).filter(function (f) { return /\.html$/.test(f); }).forEach(function (f) { over(f, limits.eachPage.bytes); });
+  if (limits.eachPicture) (function walk(dir) {
+    fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).forEach(function (e) {
+      if (e.isDirectory()) walk(dir + "/" + e.name); else if (/\.(jpe?g|png|webp|avif|gif|svg)$/i.test(e.name)) over(dir + "/" + e.name, limits.eachPicture.bytes);
+    });
+  })("assets/img");
+  var script = read(path.join(ROOT, "assets/js/site.js"));
+  ((limits.layoutQueries || {}).queries || []).forEach(function (q) {
+    looked(); var n = script.split('matchMedia("' + q + '")').length - 1;
+    if (n !== 1) bad("assets/js/site.js", 0, 'It should ask matchMedia("' + q + '") in exactly one place, and asks it in ' + n + ". Use phone.matches or stacked() where the answer is needed.");
+  });
+  looked(); var copied = /\b(?:innerWidth|clientWidth)\s*[<>]=?\s*(?:700|701|900|901)\b/.exec(script);
+  if (copied) bad("assets/js/site.js", lineOf(script, copied.index), "It compares a width with a layout breakpoint by number (" + copied[0] + "). Use phone.matches or stacked().");
+})();
+
 /* ---------- Skills ---------- */
 /* The instructions Claude Code sessions load from .claude/skills. Each skill is a folder with a SKILL.md
    that opens with its name and a description, and the router (workflows) and the folder's README must

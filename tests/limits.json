@@ -1,0 +1,14 @@
+{
+  "about": "Every number the checks hold the site to, with its reason. tests/check.js reads this file. Making a number stricter needs nothing. Making one looser goes in the commit message with the reason, and in the list for Kwame. See the limits skill.",
+  "files": {
+    "assets/js/site.js": { "bytes": 190000, "why": "Every page loads all of it before anything works, and a phone pays for each kilobyte. At this size, split it (IDEAS.md, Technical work) before adding more." },
+    "assets/css/site.css": { "bytes": 120000, "why": "It blocks the first paint of every page." },
+    "assets/js/content.js": { "bytes": 90000, "why": "Every page loads all of it, and most of it is terminal answers only the home page uses." }
+  },
+  "eachPage": { "bytes": 30000, "why": "A page is words and links. Past this, something generated or pasted has been written into it." },
+  "eachPicture": { "bytes": 160000, "why": "The portrait at full size is the largest picture a page needs. Anything larger wants a smaller copy or a better format." },
+  "layoutQueries": {
+    "queries": ["(max-width: 700px)", "(max-width: 900px), (max-height: 500px) and (pointer: coarse)"],
+    "why": "site.js asks each layout question in one place (phone, stacked). A second copy of the numbers is how the script and the styles come to disagree."
+  }
+}
