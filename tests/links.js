@@ -3,7 +3,8 @@
 
      node tests/links.js
 
-   It reads the links a visitor can follow: every href in the pages, and every address in content.js.
+   It reads the links a visitor can follow: every href in the pages, every address in content.js, and
+   every link site.js writes into a page.
    It never touches the contact form's address, and it skips this site's own pages, which
    tests/check.js already checks without the network.
 
@@ -27,6 +28,10 @@ fs.readdirSync(ROOT).filter(function (f) { return /\.html$/.test(f); }).forEach(
   var m, re = /<a\b[^>]*\bhref="(https?:\/\/[^"]+)"/g, text = read(f);
   while ((m = re.exec(text))) add(m[1], f);
 });
+(function () {
+  var m, re = /href=\\?"(https?:\/\/[^"\\\s]+)/g, text = read("assets/js/site.js");
+  while ((m = re.exec(text))) add(m[1], "site.js");
+})();
 (function walk(v) {
   if (typeof v === "string") { if (/^https?:\/\/\S+$/.test(v)) add(v, "content.js"); }
   else if (v && typeof v === "object") Object.keys(v).forEach(function (k) { walk(v[k]); });
