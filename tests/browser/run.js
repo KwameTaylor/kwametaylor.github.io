@@ -766,6 +766,10 @@ check("search: every page carries its words and its links before any script runs
   /* What tests/static.js writes and what site.js builds must be the same markup, or the page would change under a visitor as the script runs */
   /* A part written inside an element the page already has (">" in front) is compared by what is inside it; the others whole */
   var part = function (page, q) { var inside = q.charAt(0) === ">"; return page.locator(inside ? q.slice(1) : q).first().evaluate(function (e, inside) { return (inside ? e.innerHTML : e.outerHTML).replace(/<!--[\s\S]*?-->/g, "").replace(/>\s+</g, "><").replace(/\s+/g, " ").trim(); }, inside); };
+  /* The line under the name starts on the same phrase with and without scripts, so it does not change as the script runs */
+  await off.go("index.html"); await on.go("index.html");
+  var said = [(await off.page.locator(".hero .swap").innerText()).trim(), (await on.page.locator(".hero .swap .on").innerText()).trim()];
+  t.ok(said[0] && said[0] === said[1], "the home page's line should start on the same phrase as written and as built, and was: " + said.join(" | "));
   var pages = [["index.html", [">#pcount", ">#dfiles", ">#dcount", ">#svc", ">#folder", ".photo"]], ["about.html", [">#bm", ".photo"]], ["services.html", [">#rows"]], ["projects.html", [">#plist", ">.view", ".printall", ">#ppath"]], ["design.html", ["#chips", "#gal", ">#gcount"]]];
   for (var i = 0; i < pages.length; i++) {
     await off.go(pages[i][0]); await on.go(pages[i][0]);
