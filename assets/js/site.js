@@ -153,11 +153,14 @@
   }
 
   /* Up and down arrows move through a list; Enter opens the current item. */
-  function arrowList(count, set, open) {
+  /* box is the list's element. The keys are the list's only while it is on show, and only in the computer layout:
+     where the page is a stacked column, the arrow keys scroll it. */
+  function arrowList(count, set, open, box) {
     var cur = 0;
     function go(i, byKey) { cur = (i + count) % count; set(cur, !!byKey); }
     addEventListener("keydown", function (e) {
       if (e.target.matches("input, textarea, select") || document.body.classList.contains("sheetopen")) return;
+      if (stacked() || (box && !box.offsetParent)) return;
       if (e.key === "ArrowDown") { go(cur + 1, true); e.preventDefault(); }
       else if (e.key === "ArrowUp") { go(cur - 1, true); e.preventDefault(); }
       else if (e.key === "Enter" && document.activeElement === document.body && open) open(cur);
@@ -460,7 +463,7 @@
     var files = $$("#files a");
     var fl = arrowList(files.length, function (c) {
       files.forEach(function (a, j) { a.classList.toggle("cur", j === c); });
-    }, function (c) { files[c].click(); });
+    }, function (c) { files[c].click(); }, $("#files"));
     files.forEach(function (a, j) {
       a.addEventListener("mouseenter", function () { fl.go(j); });
       a.addEventListener("focus", function () { fl.go(j); });
@@ -873,7 +876,8 @@
       if (w.id === "rick" && afterVideo) { var go = afterVideo; afterVideo = null; setTimeout(go, 260); }
       w.classList.remove("kb");
       w.classList.add("closing");
-      setTimeout(function () { w.classList.remove("sheet", "closing"); w.style.zIndex = ""; w.style.transform = ""; }, reduce ? 0 : 200);
+      /* the video is made new each time it opens: closing its sheet takes it away, so it cannot play on out of sight */
+      setTimeout(function () { w.classList.remove("sheet", "closing"); w.style.zIndex = ""; w.style.transform = ""; if (w.id === "rick") w.remove(); }, reduce ? 0 : 200);
       if (!sheets.length) { dim.classList.remove("on"); document.body.classList.remove("sheetopen"); if (noteWaiting) deskNote(); }
       /* Hand the keyboard back to whatever opened the sheet */
       var from = w.sheetFrom; w.sheetFrom = null;
@@ -1043,7 +1047,15 @@
     tick2(); setInterval(tick2, 15000);
     var unlocked = false; try { unlocked = sessionStorage.getItem("unlocked") === "1"; } catch (e) {}
     /* While locked, nothing behind the lock screen takes the keyboard or a screen reader */
-    var behind = function (on) { [].forEach.call(document.body.children, function (c) { if (c !== lk && c.tagName !== "SCRIPT") c.inert = on; }); };
+    /* Put the page out of reach while the lock screen is up, and give back only what this took: the closed menu and
+       the closed Control Center are out of reach for their own reasons and stay that way. */
+    var behind = function (on) {
+      [].forEach.call(document.body.children, function (c) {
+        if (c === lk || c.tagName === "SCRIPT") return;
+        if (on) { if (!c.inert) { c.inert = true; c.setAttribute("data-behind", ""); } }
+        else if (c.hasAttribute("data-behind")) { c.inert = false; c.removeAttribute("data-behind"); }
+      });
+    };
     var unlock = function () {
       /* a short buzz where the phone can make one (Android; iPhones stay silent) */
       if (navigator.vibrate && document.body.classList.contains("locked")) try { navigator.vibrate(12); } catch (e) {}
@@ -1846,7 +1858,7 @@
       '<button type="button" class="cct" id="cclock">' + ccIcon('<rect x="4" y="9" width="12" height="9" rx="1.5"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/>') + "<span>Lock</span></button>" +
       '<button type="button" class="cct" id="ccterm"><i aria-hidden="true" class="mono">&gt;_</i><span>Terminal</span></button>' +
       '<div class="ccsw" role="group" aria-label="Accent color">' + colors.map(function (c) { return '<button type="button" style="--c:' + c[0] + '" data-c="' + c[0] + '" aria-label="' + c[1] + '"></button>'; }).join("") + "</div></div>";
-    document.body.appendChild(cc);
+    document.body.appendChild(cc); cc.inert = true; /* closed: only faded out, so keep the keyboard and screen readers out of it */
     var ccBack = null;
     var ccSync = function () {
       $("#ccdark").setAttribute("aria-pressed", isDark()); $("#ccsnow").setAttribute("aria-pressed", snowOn);
@@ -1855,7 +1867,7 @@
     var ccSet = function (on) {
       if (on === cc.classList.contains("on")) return;
       if (on && (!phone.matches || document.body.classList.contains("locked"))) return;
-      cc.classList.toggle("on", on);
+      cc.classList.toggle("on", on); cc.inert = !on;
       if (on) { ccBack = document.activeElement; ccSync(); $("#ccdark").focus(); }
       else if (ccBack && ccBack.focus) ccBack.focus();
     };
@@ -1961,7 +1973,7 @@
     var sl = arrowList(lis.length, function (c, byKey) {
       lis.forEach(function (li, j) { li.classList.toggle("cur", j === c); });
       if (byKey) $("button", lis[c]).focus();
-    }, function (c) { toggle(c); });
+    }, function (c) { toggle(c); }, lis[0]);
     lis.forEach(function (li, j) {
       var b = $("button", li);
       b.addEventListener("click", function () { sl.go(j); toggle(j); });
@@ -2045,7 +2057,7 @@
         (p.fig ? figure(p.fig) : "") +
         (p.link ? '<p class="lk"><a href="' + esc(p.link) + '">' + esc(p.linkLabel || linkName(p.link)) + "</a></p>" : "") + "</article>";
     }).join("") + "</div>");
-    var pl = arrowList(P.length, function (c, byKey) { show(c); if (byKey) btns[c].focus(); });
+    var pl = arrowList(P.length, function (c, byKey) { show(c); if (byKey) btns[c].focus(); }, null, btns[0]);
     btns.forEach(function (b, j) { b.addEventListener("click", function () { pl.go(j); }); });
     $("#pgo").addEventListener("click", function (e) {
       var b = e.target.closest(".pnext button"); if (!b) return;

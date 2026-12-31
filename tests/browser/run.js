@@ -1131,6 +1131,47 @@ check("phone: a taller home screen shows projects with their numbers, and a shor
   await c.close();
 });
 
+check("keyboard: what is hidden takes no keys, and the arrow keys still scroll a stacked page", async function (t) {
+  /* Found by an audit, December 31, 2026. Unlocking the phone made every part of the page reachable again, the closed
+     menu included; the closed Control Center was never out of reach; and the home page's file list took the arrow
+     keys and Enter even where it was not on show. */
+  var s = await open("phone", { locked: true }); await s.go("index.html"); await s.page.waitForTimeout(600);
+  await s.page.locator("#lkopen").tap(); await s.page.waitForTimeout(900);
+  var shut = await s.page.evaluate(function () { return { locked: document.body.classList.contains("locked"), menu: document.querySelector("#msheet").inert, cc: document.querySelector("#cc").inert }; });
+  t.ok(!shut.locked && shut.menu && shut.cc, "after unlocking, the closed menu and the closed Control Center should both be out of reach: " + JSON.stringify(shut));
+  var lost = [];
+  for (var i = 0; i < 40; i++) {
+    await s.page.keyboard.press("Tab");
+    var at = await s.page.evaluate(function () { var a = document.activeElement; if (!a || a === document.body) return ""; var r = a.getBoundingClientRect(), hid = a.closest("#msheet, #cc") || getComputedStyle(a).visibility === "hidden" || !r.width; return hid ? (a.id || a.className || a.tagName) + " " + (a.innerText || a.getAttribute("aria-label") || "").slice(0, 20) : ""; });
+    if (at) lost.push(at);
+  }
+  t.ok(!lost.length, "Tab should never land on something a visitor cannot see: " + lost.slice(0, 5).join(" | "));
+  /* opening and closing each still works, and closes it to the keyboard again */
+  await s.page.evaluate(function () { document.querySelector(".menubtn").click(); }); await s.page.waitForTimeout(400);
+  await s.page.keyboard.press("Escape"); await s.page.waitForTimeout(400);
+  t.ok(await s.page.evaluate(function () { return document.querySelector("#msheet").inert && document.querySelector("#cc").inert; }), "after the menu closes, both should be out of reach again");
+  await s.close();
+
+  var b = await open("tablet"); await b.page.setViewportSize({ width: 820, height: 700 }); await b.go("index.html"); await b.page.waitForTimeout(700);
+  var room = await b.page.evaluate(function () { return document.documentElement.scrollHeight - innerHeight; });
+  for (var k = 0; k < 6; k++) await b.page.keyboard.press("ArrowDown");
+  await b.page.waitForTimeout(500);
+  var y = await b.page.evaluate(function () { return scrollY; });
+  t.ok(room < 100 || y > 50, "on a stacked home page the Down arrow should scroll the page (" + room + " pixels to scroll, moved " + y + ")");
+  await b.close();
+
+  var c = await open("computer"); await c.go("index.html"); await c.page.waitForTimeout(900);
+  await c.page.click('.desk .win[aria-label="Kwame V. Taylor / Site"] .x'); await c.page.waitForTimeout(300);
+  await c.page.evaluate(function () { document.activeElement.blur(); });
+  await c.page.keyboard.press("Enter"); await c.page.waitForTimeout(600);
+  t.ok(/index\.html$/.test(c.page.url()), "with the Site window minimized, Enter on the empty desktop should open nothing: " + c.page.url());
+  await c.go("index.html"); await c.page.waitForTimeout(900);
+  await c.page.evaluate(function () { if (document.activeElement) document.activeElement.blur(); });
+  await c.page.keyboard.press("ArrowDown"); await c.page.keyboard.press("Enter"); await c.page.waitForTimeout(700);
+  t.ok(/projects\.html/.test(c.page.url()), "with the Site window on show, Down then Enter should still open the second page: " + c.page.url());
+  await c.close();
+});
+
 check("phone: lock screen", async function (t) {
   var s = await open("phone", { locked: true }); await s.go("index.html");
   var locked = function () { return s.page.evaluate(function () { return document.body.classList.contains("locked"); }); };
