@@ -854,6 +854,11 @@ check("search: a script that fails to load leaves the plain page, and nothing de
   await off.go("services.html"); var sv = await shown(off.page);
   t.ok(sv.wins.indexOf("Before / After") === -1 && ["Services", "Card preview", "How a project works", "Questions"].every(function (w) { return sv.wins.indexOf(w) !== -1; }) && !sv.dead, "Services with scripts off should keep its words and put away the slider demonstration and the hints: " + JSON.stringify(sv));
   t.ok(await off.page.evaluate(function () { return [].every.call(document.querySelectorAll("#rows .inc"), function (e) { return e.getClientRects().length; }); }), "Services with scripts off should show what every service includes");
+  /* The rows and the card's flip do nothing without scripts, so the keyboard should not stop on them, and their words should still show */
+  var stops = [];
+  for (var k = 0; k < 60; k++) { await off.page.keyboard.press("Tab"); var at = await off.page.evaluate(function () { var e = document.activeElement; return e === document.body ? "" : e.tagName + (e.closest("#rows") ? " in the list" : "") + (e.classList.contains("flip") ? " flip" : ""); }); if (!at) break; stops.push(at); }
+  t.ok(stops.length > 5 && !stops.some(function (s) { return /^BUTTON/.test(s); }), "Services with scripts off should have no button the keyboard can stop on: " + stops.filter(function (s) { return /^BUTTON/.test(s); }).join(", "));
+  t.ok(await off.page.evaluate(function () { return [].every.call(document.querySelectorAll("#rows > li > button b"), function (e) { return getComputedStyle(e).visibility === "visible" && e.getClientRects().length; }) && getComputedStyle(document.querySelector(".flip img, .flip > *")).visibility === "visible"; }), "Services with scripts off should still show every service's name and the card");
   await off.go("design.html"); var dz = await shown(off.page);
   t.ok(dz.wins.join() === "Design work" && !dz.dead && await off.page.evaluate(function () { return document.querySelectorAll(".plain.nojs li").length > 0 && document.querySelector(".plain.nojs").getClientRects().length > 0; }), "Design with scripts off should show the gallery and the note on each piece, without the two slider windows: " + JSON.stringify(dz));
   await off.go("not-a-page-at-all.html"); var nf = await shown(off.page);
