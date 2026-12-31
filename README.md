@@ -25,7 +25,7 @@ Plain HTML, CSS, and JavaScript. There is no build step: edit a file, commit, pu
 | `tests/check.js` | Checks the site against the rules in this file, and sets the `?v=` codes. See "Checks" below. |
 | `tests/browser/run.js` | Opens the site in a real browser and uses it like a visitor would. See "Checks" below. |
 | `.well-known/security.txt` | Tells anyone who finds a security problem to use the contact page. Its `Expires` date needs moving ahead about once a year; the checks say when. |
-| `tests/static.js` | Writes what comes from `content.js` into the pages as plain HTML: the services, projects, and design pieces, the portrait, the home page's lists and counts, the phrase under the name, and the About page's bookmarks. `tests/check.js --stamp` runs it. See "Search engines" below. |
+| `tests/static.js` | Writes what comes from `content.js` into the pages as plain HTML: the services, projects, and design pieces, the portrait, the home page's lists and counts, the rotating phrase on the home and thank-you pages, and the About page's bookmarks. `tests/check.js --stamp` runs it. See "Search engines" below. |
 | `tests/share.js` | Draws the six link preview pictures. See "Link previews" below. |
 | `tests/share.drawn` | A short code for what the pictures were last drawn from. `tests/share.js` writes it; `tests/check.js` fails when the site has moved on. |
 | `tests/scores.js` | Scores five pages with Lighthouse. It only reports. See "Checks" below. |

@@ -141,7 +141,7 @@ function home(S) {
     }).join(""),
     /* The rotating phrases as the script first writes them: every phrase unseen, to hold the yellow band at the width of
        the longest, and the first one showing. The line then neither changes nor moves as the script runs. */
-    phrase: (S.phrases || []).map(function (p) { return '<span class="sz" aria-hidden="true">' + esc(p) + "</span>"; }).join("") + '<span class="on">' + esc((S.phrases || [])[0] || "") + "</span>",
+    phrase: phrase(S),
     /* The counts in the Site window's list and in the Design work window */
     pcount: (S.projects || []).length + " items",
     dfiles: pieces(S),
@@ -154,9 +154,13 @@ function contact(S) {
   return { form: '<form id="form" method="post"' + (S.formEndpoint ? ' action="' + esc(S.formEndpoint) + '"' : "") + ">" };
 }
 
+function phrase(S) { return (S.phrases || []).map(function (p) { return '<span class="sz" aria-hidden="true">' + esc(p) + "</span>"; }).join("") + '<span class="on">' + esc((S.phrases || [])[0] || "") + "</span>"; }
+/* The thank-you page ends on the same rotating phrase as the home page */
+function thanks(S) { return { phrase: phrase(S) }; }
+
 function pieces(S) { var n = (S.design || []).length; return n + (n === 1 ? " piece" : " pieces"); }
 
-var PAGES = { "index.html": home, "about.html": about, "services.html": services, "projects.html": projects, "design.html": design, "contact.html": contact };
+var PAGES = { "index.html": home, "about.html": about, "services.html": services, "projects.html": projects, "design.html": design, "contact.html": contact, "thanks.html": thanks };
 
 /* The page's text with every part rebuilt from content.js. missing lists parts whose two comments are not both in the page. */
 exports.apply = function (name, text, S) {

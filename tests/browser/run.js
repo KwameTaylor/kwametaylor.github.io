@@ -772,6 +772,9 @@ check("search: every page carries its words and its links before any script runs
   t.ok(said[0] && said[0] === said[1], "the home page's line should start on the same phrase as written and as built, and was: " + said.join(" | "));
   var band = [await off.page.locator(".hero .swap").evaluate(function (e) { return Math.round(e.getBoundingClientRect().width); }), await on.page.locator(".hero .swap").evaluate(function (e) { return Math.round(e.getBoundingClientRect().width); })];
   t.ok(Math.abs(band[0] - band[1]) <= 1, "the yellow band under the name should be as wide written as built, and was " + band.join(" and ") + " pixels");
+  await off.go("thanks.html"); await on.go("thanks.html");
+  var ty = [await off.page.locator(".swap").evaluate(function (e) { return e.innerText.trim() + ", " + Math.round(e.getBoundingClientRect().width); }), await on.page.locator(".swap").evaluate(function (e) { return e.querySelector(".on").innerText.trim() + ", " + Math.round(e.getBoundingClientRect().width); })];
+  t.ok(ty[0] === ty[1], "the thank-you page's phrase and its band should be the same written as built, and were: " + ty.join(" | "));
   var pages = [["index.html", [">#pcount", ">#dfiles", ">#dcount", ">#svc", ">#folder", ".photo"]], ["about.html", [">#bm", ".photo"]], ["services.html", [">#rows"]], ["projects.html", [">#plist", ">.view", ".printall", ">#ppath"]], ["design.html", ["#chips", "#gal", ">#gcount"]]];
   for (var i = 0; i < pages.length; i++) {
     await off.go(pages[i][0]); await on.go(pages[i][0]);
