@@ -60,7 +60,7 @@ var check = function (name, fn) { checks.push({ name: name, fn: fn }); };
    phone's lock screen up), still (the visitor asked for reduced motion). */
 var open = async function (size, o) {
   o = o || {};
-  var ctx = await browser.newContext(Object.assign({}, SIZES[size], { javaScriptEnabled: !o.noScript, colorScheme: o.scheme || "light", reducedMotion: o.still ? "reduce" : "no-preference" }));
+  var ctx = await browser.newContext(Object.assign({}, SIZES[size], { javaScriptEnabled: !o.noScript, forcedColors: o.forced ? "active" : "none", colorScheme: o.scheme || "light", reducedMotion: o.still ? "reduce" : "no-preference" }));
   await ctx.clock.install({ time: new Date(o.date || NO_SNOW) });
   if (!o.locked) await ctx.addInitScript(function () { try { sessionStorage.setItem("unlocked", "1"); sessionStorage.setItem("deskNote", "1"); } catch (e) {} });
   var form = { posts: 0, answer: "ok" };
@@ -801,6 +801,39 @@ check("search: every page carries its words and its links before any script runs
   t.ok(w2 === b2 && /class="pnext"/.test(w2), "on a phone the first project should be the same as written and as built, Next button included");
   await po.close(); await pn.close();
   await off.close(); await on.close();
+});
+
+check("forced colors: what is current keeps a highlight that can be read", async function (t) {
+  /* A contrast theme replaces every background. The current page, project, and step must still stand out, in the system's own colors. */
+  var look = function (page, cur, other) {
+    return page.evaluate(function (q) {
+      var c = getComputedStyle(document.querySelector(q[0])), o = getComputedStyle(document.querySelector(q[1]));
+      var kids = [].map.call(document.querySelectorAll(q[0] + " *"), function (e) { return getComputedStyle(e).color; });
+      /* The accent as the page would paint it, to tell the system's highlight from the site's own color. A contrast theme paints over
+         the site's color, which the page cannot see from inside, so the check asks instead: has the element opted out and taken a system color? */
+      var probe = document.createElement("i"); probe.style.cssText = "background: var(--sel); forced-color-adjust: none"; document.body.appendChild(probe);
+      var accent = getComputedStyle(probe).backgroundColor; probe.remove();
+      return { bg: c.backgroundColor, otherBg: o.backgroundColor, text: c.color, own: c.forcedColorAdjust, accent: accent, kids: kids.filter(function (k, i, a) { return a.indexOf(k) === i; }) };
+    }, [cur, other]);
+  };
+  var good = function (x) { return x.own === "none" && x.bg !== x.accent && x.bg !== x.otherBg && x.bg !== x.text && x.bg !== "rgba(0, 0, 0, 0)" && x.kids.every(function (k) { return k === x.text; }); };
+  var s = await open("computer", { forced: true });
+  await s.go("projects.html#payment-automation-rollout"); await s.page.waitForTimeout(400);
+  var a = await look(s.page, "#plist .cur", "#plist button:not(.cur)");
+  t.ok(good(a), "the current project should have its own background and text that shows on it: " + JSON.stringify(a));
+  var n = await look(s.page, '.bar nav a[aria-current="page"]', '.bar nav a:not([aria-current]):not(.me)');
+  t.ok(good(n), "the current page in the bar should have its own background: " + JSON.stringify(n));
+  await s.go("services.html"); await s.page.waitForTimeout(400);
+  var r = await look(s.page, "#rows li.cur > button", "#rows li:not(.cur) > button"), m = await look(s.page, ".pmap li.you:not(.lane)", ".pmap li.kw:not(.lane)");
+  t.ok(good(r), "the current service should have its own background, with every word on it readable: " + JSON.stringify(r));
+  t.ok(good(m), "the visitor's steps in the map should still be the highlighted ones: " + JSON.stringify(m));
+  await s.go("index.html"); await s.page.waitForTimeout(900);
+  var f = await look(s.page, "#files a.cur", "#files a:not(.cur)");
+  t.ok(good(f), "the current row in the home page's list should have its own background, small text included: " + JSON.stringify(f));
+  var p = await open("phone", { forced: true }); await p.go("projects.html"); await p.page.waitForTimeout(400);
+  var tab = await look(p.page, '.phdock.tabs .ic[aria-current="page"]', '.phdock.tabs .ic:not([aria-current])'), chip = await look(p.page, "#plist .cur", "#plist button:not(.cur)");
+  t.ok(good(tab) && good(chip), "on a phone the current tab and the current project should each have their own background: " + JSON.stringify({ tab: tab, chip: chip }));
+  await s.close(); await p.close();
 });
 
 check("home: the name and the line under it stand alone", async function (t) {
