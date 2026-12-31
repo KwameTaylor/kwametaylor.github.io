@@ -10,6 +10,11 @@
    is used. This script only reports. It never fails a build, because the performance number moves a
    few points from run to run. Accessibility, best practices, and search should stay at 100.
 
+   Each page is scored three times and the middle performance score is the one reported, because one run on a
+   shared machine can be 20 points off (the home page read 74 and 99 on the same day with no change between).
+   SCORE_RUNS=1 scores each page once, which is quicker when the other three numbers are all you want.
+   When a page's performance is under 90, the timings behind it are listed, so the cause is in the report.
+
    From December 22 through 29 the home page is scored with the snow falling, which costs a point or two. */
 "use strict";
 var fs = require("fs"), path = require("path"), http = require("http"), os = require("os"), cp = require("child_process"), zlib = require("zlib");
@@ -42,9 +47,10 @@ if (!env.CHROME_PATH) { try { env.CHROME_PATH = require("playwright").chromium.e
 var KINDS = [["performance", "Performance"], ["accessibility", "Accessibility"], ["best-practices", "Best practices"], ["seo", "Search"]];
 
 /* One page at a time. Lighthouse runs beside this script, not inside it, so the server above stays free to answer it. */
-var score = function (base, tmp, p) {
+var RUNS = Math.max(1, parseInt(process.env.SCORE_RUNS, 10) || 3);
+var score = function (base, tmp, p, n) {
   return new Promise(function (done) {
-    var out = path.join(tmp, p + ".json"), err = "";
+    var out = path.join(tmp, p + "-" + n + ".json"), err = "";
     var run = cp.spawn("npx", ["-y", "lighthouse", base + "/" + p + ".html", "--quiet", "--chrome-flags=--headless=new --no-sandbox", "--output=json", "--output-path=" + out], { env: env });
     var timer = setTimeout(function () { err = "it took longer than four minutes"; run.kill(); }, 240000);
     run.stderr.on("data", function (d) { err += d; });
@@ -61,8 +67,18 @@ server.listen(0, "127.0.0.1", async function () {
   var base = "http://localhost:" + server.address().port, rows = [], notes = [];
   var tmp = fs.mkdtempSync(path.join(os.tmpdir(), "scores-"));
   for (var i = 0; i < pages.length; i++) {
-    var got = await score(base, tmp, pages[i]), p = got.page, report = got.report;
+    /* Several runs; the one with the middle performance score stands for the page */
+    var tries = [];
+    for (var n = 0; n < RUNS; n++) { var one = await score(base, tmp, pages[i], n); if (one.report) tries.push(one); else if (n === RUNS - 1 && !tries.length) tries.push(one); }
+    tries.sort(function (a, b) { return (a.report ? a.report.categories.performance.score : 0) - (b.report ? b.report.categories.performance.score : 0); });
+    var got = tries[Math.floor((tries.length - 1) / 2)], p = got.page, report = got.report;
     if (!report) { notes.push(p + ".html could not be scored: " + got.why); continue; }
+    var perfs = tries.map(function (t) { return Math.round(t.report.categories.performance.score * 100); });
+    if (perfs[0] < 90) {
+      var a = report.audits, ms = function (k) { return a[k] && a[k].numericValue != null ? Math.round(a[k].numericValue) + " ms" : "?"; };
+      notes.push(p + ".html, performance: runs scored " + perfs.join(", ") + ". In the middle run: first paint " + ms("first-contentful-paint") + ", largest paint " + ms("largest-contentful-paint") +
+        ", time the page was too busy to respond " + ms("total-blocking-time") + ", layout shift " + (a["cumulative-layout-shift"] && a["cumulative-layout-shift"].numericValue != null ? a["cumulative-layout-shift"].numericValue.toFixed(3) : "?") + ".");
+    }
     rows.push([p + ".html"].concat(KINDS.map(function (k) { var c = report.categories[k[0]]; return c && c.score !== null ? String(Math.round(c.score * 100)) : "?"; })));
     KINDS.slice(1).forEach(function (k) {
       var c = report.categories[k[0]]; if (!c || c.score === 1 || c.score === null) return;

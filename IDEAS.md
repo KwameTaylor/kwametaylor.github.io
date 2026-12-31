@@ -218,6 +218,7 @@ December 17, 2026:
 
 December 31, 2026:
 
+- Lighthouse scores are the middle of three runs a page, with the timings listed when a page is under 90. The home page had read 74 and 99 on the same day with nothing changed between; one run was never a number to act on. On the home page, the clock's first reading no longer happens inside startup (about a seventh less time too busy to respond on a slowed phone, measured five runs each way), and a phone is told to fetch the portrait first.
 - Unit tests for the small functions in `site.js` (`tests/unit.js`, run by `node tests/check.js`): 35 tests of `slug`, `esc`, `num`, the edit distance the terminal uses to forgive a typo, and the content security policy builder. The two copies of the edit distance in `site.js` became one.
 - A content security policy on every page, written and kept current by `node tests/check.js --stamp`. Scripts load only from the site's own files, requests go only to the site and the contact form's service, and the only outside frame is the video player. The browser checks fail if the browser refuses anything the site asks for, and one check tries five ways in and sees each refused. See the README, "The content security policy".
 - Design page: the viewer steps to the piece before or after without closing, by its two arrow buttons or the arrow keys, and says where it is ("2 of 8"). It counts only the pieces the filter is showing.

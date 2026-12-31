@@ -129,7 +129,9 @@
     var tick = function () {
       clock.textContent = "Los Angeles " + new Date().toLocaleTimeString("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", minute: "2-digit" });
     };
-    tick(); setInterval(tick, 30000);
+    /* The first reading waits until the page is built. Asking for a time in a named zone is slow the first time,
+       and at startup that delay is one the visitor waits through. */
+    setTimeout(tick, 0); setInterval(tick, 30000);
   }
 
   /* Portrait: use the image from content.js when there is one. */
