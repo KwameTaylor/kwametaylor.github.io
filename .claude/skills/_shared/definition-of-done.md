@@ -18,6 +18,7 @@ The standing bar every change clears before it counts as done. It is the same ev
 - [ ] Looked at on a computer, a phone, and a tablet, in both themes (`visual-check`), with pictures.
 - [ ] Works with the keyboard alone, and the automated accessibility pass is clean for what changed (`accessibility`).
 - [ ] The full browser set passes: `node tests/browser/run.js`.
+- [ ] With scripts off, and with `site.js` failing to load, the plain page shows it or puts it away. Nothing is left on show that only a script can work.
 - [ ] A new page is in `sitemap.xml`, has a title, a description, and a link preview picture, and is reachable from the navigation on every layout.
 - [ ] `site-review` ran, and every hard finding is fixed.
 
@@ -39,7 +40,7 @@ The standing bar every change clears before it counts as done. It is the same ev
 
 - [ ] Worked to the stated end without stopping for answers.
 - [ ] Each piece of work names the goal it serves and its `IDEAS.md` item.
-- [ ] The full check set passes on the last commit, and GitHub Actions is green for it.
+- [ ] The full check set passes on the last commit, and GitHub Actions is green for it. The `safari` and `markup` jobs only report, so a green run can hide a failure in them: read those two jobs by name.
 - [ ] One review list for Kwame: every drafted claim, every decision made for them, everything not tested.
 - [ ] `handoff` written and pushed.
 

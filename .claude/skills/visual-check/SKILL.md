@@ -31,6 +31,7 @@ Passing checks say the page works. They do not say it looks right. Take pictures
 - The terminal's own keyboard is already open when the terminal opens on a phone, so the phone's keyboard never appears.
 - The terminal's tappable questions are for phones only, in the terminal's own typeface.
 - Before designing a seasonal or playful effect, look at how well-known sites and apps draw the same thing.
+- The home page's first screen stays spare: the name and one line under it. Show Kwame an addition to it as a picture and wait for a yes before it goes in the repository.
 
 ## Finish
 
