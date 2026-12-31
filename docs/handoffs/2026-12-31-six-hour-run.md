@@ -2,9 +2,9 @@
 
 ## Where things stand
 
-- Branch `claude/festive-archimedes-hr152e`. The last commit before this note is `481e4e2`. About 134 commits ahead of `main`; 31 are from this run (after `bbf18bc`). No pull request: Kwame opens it.
+- Branch `claude/festive-archimedes-hr152e`. The last commit before this note's final edit is `e4e340b`. 141 commits ahead of `main` with this note; 38 are from this run (after `bbf18bc`). No pull request: Kwame opens it.
 - `node tests/check.js`, `node tests/terminal/run.js` (712 pass), and `node tests/browser/run.js` (61 checks) pass. GitHub's "Check the site" is green, and its two report-only jobs (`safari`, `markup`) pass too.
-- Lighthouse on a slow phone: speed 92 to 100, and 100 for accessibility, best practices, and search on all five pages scored.
+- Lighthouse on a slow phone: speed 99 to 100, and 100 for accessibility, best practices, and search on all five pages scored.
 
 ## Done this session
 
@@ -18,8 +18,9 @@ Each is its own commit. `IDEAS.md`, "Built", December 31, 2026 has the detail.
 - Phone: About as lists, Projects with the picture first and a Next button, the home Projects widget with numbers.
 - Every page carries its words in the HTML and works with scripts off or when a script fails to load (IDEAS: "Plain mode", in part).
 - Contrast themes keep what is current highlighted. The home taskbar is a landmark. axe finds nothing on any page.
-- About prints as three full-width sheets; Projects prints each picture beside its words.
+- About prints as three full-width sheets, on Letter and on A4; Projects prints each picture beside its words.
 - GitHub also runs the browser checks in Safari's engine, validates the HTML, and checks outside links weekly (IDEAS: Technical work).
+- Search: About describes itself as a profile page about Kwame, and three pages have fuller titles.
 
 ## For Kwame to review
 
@@ -38,6 +39,7 @@ Drafted from the resume and the site. Each is on the branch and none is confirme
 11. Phone home screen: the Projects widget shows four projects with a number each. Kwame turned down a row of numbers on the computer home page the same day, so look at this one closely.
 12. `contact.html`: the form's address is now in the page, so the form sends without scripts. It may draw more spam.
 13. With scripts off, a phone shows a row of page links in the bar in place of the Menu button.
+14. Page titles (the line a search result shows): "Freelance services: automation, data, and design", "Projects: programs, data, and tools", and "About Kwame V. Taylor, PMP · Technical program manager and designer".
 
 ## Decisions made
 
@@ -51,7 +53,7 @@ Drafted from the resume and the site. Each is on the branch and none is confirme
 ## Open items and next steps
 
 1. The gallery holds one piece of work. More pieces, chosen by Kwame, would do the most to show Kwame can design.
-2. The computer home page shows services and nothing from the program work. How to show it is Kwame's call.
+2. The computer home page shows services and nothing from the program work. Kwame was sent a picture of one option, a Projects window under the name listing four work projects. It is not built. Build it only on Kwame's yes.
 3. A real iPhone, an Android phone, VoiceOver, and TalkBack are untested. WebKit on Linux is close to Safari and is not Safari.
 4. Whether Google and Bing have indexed the pages is unknown. Search Console needs Kwame's account.
 5. With scripts off, the Services rows and gallery tiles are still buttons a keyboard can reach and that do nothing.
@@ -64,6 +66,7 @@ Drafted from the resume and the site. Each is on the branch and none is confirme
 - The "Forced colors" block stays last in `site.css`.
 - The resume is not in the repository. Ask Kwame for the file before writing a new fact.
 - The full browser run takes about six and a half minutes. Do not edit files while it runs.
+- A red `safari` job is not always the site: one failure this run was a check racing the end of Trogdor's flames. Read the job's log before changing the page.
 
 ## Suggested skills
 
