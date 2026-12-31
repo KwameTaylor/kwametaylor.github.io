@@ -125,6 +125,9 @@ dialog.keysdlg { width: min(92vw, 560px); }
 .dock button:hover, .dock button:focus-visible { background: var(--sel); color: var(--on-sel); outline: 0; }
 .tclock { flex: none; color: var(--mute); font-size: 15px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .st a:hover { background: var(--sel); color: var(--on-sel); }
+/* A link that keeps to the right end of a status line that also carries a key hint */
+.st .end { margin-left: auto; }
+.st .end + .keys { margin-left: 12px; }
 .st { border-top: 1.5px solid var(--line); padding: 5px 12px; font-size: 14px; color: var(--mute); display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .photo { aspect-ratio: 4 / 5; background: var(--photo); position: relative; overflow: hidden; }
 .photo::before { content: ""; position: absolute; left: 28%; right: 28%; top: 18%; height: 40%; border: 1px solid var(--photo-line); border-radius: 50%; }

@@ -646,6 +646,11 @@ check("projects: every project shows a real picture or a figure, and no link lea
   await tb.close();
   var tall = await p.page.evaluate(function () { return [].map.call(document.querySelectorAll("#plist button"), function (b) { return b.getBoundingClientRect().height; }).filter(function (h) { return h < 44; }).length; });
   t.ok(tall === 0, "on a phone every button in the row of project names should be at least 44 pixels tall");
+  /* The window ends with a way to write to Kwame, at the right end of its status line */
+  var hello = await s.page.evaluate(function () { var a = document.querySelector(".page .win .st a[href='contact.html']"), st = a && a.closest(".st").getBoundingClientRect(), b = a && a.getBoundingClientRect(), k = document.querySelector(".page .win .st .keys").getBoundingClientRect(); return a ? { text: a.innerText.trim(), right: Math.round(st.right - b.right), beforeKeys: b.right <= k.left } : null; });
+  t.ok(hello && /^Say hello/.test(hello.text) && hello.beforeKeys && hello.right < 120, "on a computer the Projects window's status line should end with Say hello and the key hint: " + JSON.stringify(hello));
+  var helloP = await p.page.evaluate(function () { var a = document.querySelector(".page .win .st a[href='contact.html']"), b = a.getBoundingClientRect(); return { h: Math.round(b.height), right: Math.round(innerWidth - b.right) }; });
+  t.ok(helloP.h >= 44 && helloP.right < 60, "on a phone Say hello should sit at the right of the status line, tall enough to tap: " + JSON.stringify(helloP));
   /* A picture opens at full size, is named by its own description, and says where it came from */
   await s.go("projects.html"); await s.page.waitForTimeout(300);
   var pic = await s.page.evaluate(function () { var a = document.querySelector("#pshot a"), i = a && a.querySelector("img"), c = document.querySelector("#pshot .cap"); return { href: a && a.getAttribute("href"), src: i && i.getAttribute("src"), label: a && a.getAttribute("aria-label"), alt: i && i.alt, credit: c ? c.innerText : "" }; });
