@@ -18,7 +18,10 @@ Plain HTML, CSS, and JavaScript. There is no build step: edit a file, commit, pu
 | `sw.js` | Saves a copy of the site on each visitor's device so it opens with no signal. See "Offline" below. |
 | `thanks.html` | Shown after the contact form sends. |
 | `assets/css/site.css` | All styles. Colors and the typeface are the variables at the top. |
-| `assets/js/site.js` | Behavior: dragging windows, arrow keys, the theme switch, the form. |
+| `assets/js/site.js` | Behavior every page shares (the theme switch, the phone's menu and dock, the question matcher) and the inner pages' own (the lists, the design viewer, the form). Every page loads it. |
+| `assets/js/home.js` | The home page's behavior: the desktop and its windows, the terminal's commands, and the phone's lock screen and home screen. Only the home page loads it. |
+| `assets/js/answers.js` | What the terminal says: its answers, tips, and the words behind its commands. The home, Not found, and No signal pages load it. |
+| `tests/site-data.js` | Reads `content.js` and `answers.js` for the tests and scripts. |
 | `assets/img/` | Images. `projects/` holds the project pictures. `card/` holds the business card: the front and seven backs, each as a `.png` and a smaller `.webp` copy. The front also has `front-icon.webp`, 240 pixels wide, for the Card icon on the phone's home screen. The portrait has two `.webp` copies as well (see "Change the portrait"). To change a card image, replace the `.png`, make a new `.webp` from it (any converter works, such as squoosh.app), and run `node tests/check.js --copies`. The checks fail until the copy matches. |
 | `assets/fonts/` | The Newsreader typeface and its license. The site loads it from here, not from Google. |
 | `tests/terminal/` | Visitor questions for the terminal and the script that checks its answers. |
@@ -34,7 +37,7 @@ Plain HTML, CSS, and JavaScript. There is no build step: edit a file, commit, pu
 | `tests/htmlvalidate.json` | Settings for the HTML validator GitHub runs on every push. |
 | `tests/eslint.config.js` | Rules for the JavaScript linter GitHub runs on every push. |
 | `tests/compare.js` | Compares two folders of pictures of the site and lists the pages that look different. GitHub runs it on every push. |
-| `tests/unit.js` | Tests for the small functions at the top of `site.js` for the content security policy builder, and for what the weekly link check does with its issue. `tests/check.js` runs them. |
+| `tests/unit.js` | Tests for the small functions at the top of `site.js`, for the content security policy builder, and for what the weekly link check does with its issue. `tests/check.js` runs them. |
 | `tests/limits.json` | How large the script, the styles, a page, and a picture may grow, each with its reason. `tests/check.js` holds the site to them. |
 | `.github/workflows/check.yml` | Tells GitHub to run the checks on every push. |
 | `.githooks/` | An optional step that runs the checks before each commit on your computer. |
@@ -45,7 +48,7 @@ Plain HTML, CSS, and JavaScript. There is no build step: edit a file, commit, pu
 
 ## Common edits
 
-All of these are in `assets/js/content.js`. Each list is a set of `{ ... }` entries separated by commas. Copy an existing entry, paste it where you want it to appear, and change the text.
+All of these are in `assets/js/content.js`, apart from what the terminal says, which is in `assets/js/answers.js`. Each list is a set of `{ ... }` entries separated by commas. Copy an existing entry, paste it where you want it to appear, and change the text.
 
 **Add an example to the Before / After window.** On the Services page that window has a button per example. The first is written in `services.html`. The others come from a `demo` on a service in `content.js`:
 
@@ -59,11 +62,11 @@ Each side is up to four lines of 36 characters or fewer, so nothing is cut off o
 
 **Keyboard shortcuts.** On a computer, "Keyboard shortcuts" in the Start menu, or the ? key, opens a list of them. The rows are in `site.js` (search for `showKeys`); add one when a shortcut is added.
 
-**The terminal's data commands.** `select * from services` reads the real `services` and `projects` lists from `content.js` as if they were database tables, so the rows change when the lists do. `grep` searches the same lists plus the terminal's answers. `git log` prints the few commits listed under `gitlog` in `content.js`; swap in newer ones now and then.
+**The terminal's data commands.** `select * from services` reads the real `services` and `projects` lists from `content.js` as if they were database tables, so the rows change when the lists do. `grep` searches the same lists plus the terminal's answers. `git log` prints the few commits listed under `gitlog` in `answers.js`; swap in newer ones now and then.
 
-**The save file.** Typing `save` fills Slot 2 with the visitor's play time, achievements, and a class worked out from the visit: Speedrunner for reaching Contact within 30 seconds, Explorer for opening every page, Hacker for ten or more terminal commands, and Visitor otherwise. The rules are in `site.js` (search for `visitorClass`). "New game" in Slot 2, or `new game` in the terminal, clears the visit and reloads. Light or dark mode stays.
+**The save file.** Typing `save` fills Slot 2 with the visitor's play time, achievements, and a class worked out from the visit: Speedrunner for reaching Contact within 30 seconds, Explorer for opening every page, Hacker for ten or more terminal commands, and Visitor otherwise. The rules are in `home.js` (search for `visitorClass`). "New game" in Slot 2, or `new game` in the terminal, clears the visit and reloads. Light or dark mode stays.
 
-**Achievements.** The home page has an Achievements window (minimized in the taskbar on a computer; under "All apps" on a phone) with thirteen badges for things a visitor can do: open every page, switch the theme, type `trogdor`, and so on. Earning one shows a notice in the corner, and the save file's Slot 2 counts them. They last until the tab closes. The names and one-line descriptions are in `badges` in `content.js`. Each badge's `id` says what earns it and has to stay as it is, and its small picture is drawn in `site.js` (`PIX`), eight rows of eight squares.
+**Achievements.** The home page has an Achievements window (minimized in the taskbar on a computer; under "All apps" on a phone) with thirteen badges for things a visitor can do: open every page, switch the theme, type `trogdor`, and so on. Earning one shows a notice in the corner, and the save file's Slot 2 counts them. They last until the tab closes. The names and one-line descriptions are in `badges` in `content.js`. Each badge's `id` says what earns it and has to stay as it is, and its small picture is drawn in `home.js` (`PIX`), eight rows of eight squares.
 
 **Give a project a headline number.** The phone home screen has a Projects widget. On a taller phone it shows the first projects that have a `stat`: one number and its unit, such as `stat: ["$60M+", "portfolio"]`, each 12 characters or fewer. Take the number from the resume, like every other fact.
 
@@ -109,11 +112,11 @@ The order of the list is the order on the page, and the first project is the one
 
 **Pick the four home-page services.** Edit `homeServices` with the exact names from `services`, in order. If a name doesn't match, the first four services show instead.
 
-**Change the swatch colors.** Edit `var colors` in `assets/js/site.js`. Each entry is `["#hexcode", "Name"]`.
+**Change the swatch colors.** Edit `var colors` in `assets/js/home.js`. Each entry is `["#hexcode", "Name"]`.
 
 **Change the portrait.** Replace `assets/img/portrait.jpg` with a new photo of the same name, with location data removed. Then remake its two small copies, which are what visitors download: `assets/img/portrait.webp` at the photo's full size and `assets/img/portrait-480.webp` at 480 pixels wide. Any converter works, such as squoosh.app, at a quality near 80. If the full size is no longer 938 pixels wide, update the `width` beside it in `portraitCopies` in `content.js`. Then run `node tests/check.js --copies`. The checks fail until the copies match, so an old photo cannot stay up by accident. If you rename the small copy, change the `preload` line for it near the top of `index.html` too (the checks say so if you forget). Visitors see the new photo within about ten minutes, which is how long GitHub lets browsers keep an image.
 
-**Add a terminal answer.** Add an entry to `facts`. When a visitor's question matches the `keys`, the terminal prints `a`. The comment above `facts` in `content.js` explains scoring, weak keys (`~now`), and `topic`, the phrase the dead-end reply suggests:
+**Add a terminal answer.** Add an entry to `facts`. When a visitor's question matches the `keys`, the terminal prints `a`. The comment above `facts` in `answers.js` explains scoring, weak keys (`~now`), and `topic`, the phrase the dead-end reply suggests:
 
 ```js
 { id: "hobbies", keys: ["hobby", "weekend"], a: "Kwame draws and bakes." },
@@ -123,9 +126,9 @@ The order of the list is the order on the page, and the first project is the one
 
 **Change the terminal's question buttons.** On phones the terminal shows a row of questions to tap, so nobody has to type on a small keyboard. Tablets and computers do not show it. Edit `asks`. Each one must get a real answer; the test script checks.
 
-**The terminal's keyboard on phones.** On a phone the terminal draws its own keyboard inside its sheet, so the phone's keyboard never slides up over the page. The keyboard is already open when the terminal opens, so there is nothing to tap first and the sheet does not change height afterward. Its bottom row has an up arrow (the last command, then the one before) and a tab key (finish the word). The question mark is on the numbers layer. The keyboard button at the end of the prompt line switches to the phone's keyboard for anyone who prefers it. The keys are the `layers` list in `assets/js/site.js`.
+**The terminal's keyboard on phones.** On a phone the terminal draws its own keyboard inside its sheet, so the phone's keyboard never slides up over the page. The keyboard is already open when the terminal opens, so there is nothing to tap first and the sheet does not change height afterward. Its bottom row has an up arrow (the last command, then the one before) and a tab key (finish the word). The question mark is on the numbers layer. The keyboard button at the end of the prompt line switches to the phone's keyboard for anyone who prefers it. The keys are the `layers` list in `assets/js/home.js`.
 
-**The phone's Control Center.** On the phone home screen, pulling down from the top right corner opens a small panel: dark mode, snow, lock, the terminal, and the accent colors. Everything in it can also be reached another way (the Menu, the lock button, Swatches, the terminal), so nobody needs to know the gesture. To add or remove a tile, search `assets/js/site.js` for `Control Center`.
+**The phone's Control Center.** On the phone home screen, pulling down from the top right corner opens a small panel: dark mode, snow, lock, the terminal, and the accent colors. Everything in it can also be reached another way (the Menu, the lock button, Swatches, the terminal), so nobody needs to know the gesture. To add or remove a tile, search `assets/js/home.js` for `Control Center`.
 
 **Moving between pages.** In browsers that support it (Chrome, Edge, and Safari), pages fade into each other instead of flashing. On a computer, the Site window on the home page grows into the main window of the page being opened, and shrinks back on the way home. For that to work, each inner page needs exactly one window without an `aria-label`: its main one. The checks count them.
 
@@ -137,15 +140,15 @@ The order of the list is the order on the page, and the first project is the one
 
 **Printing.** Any page can be printed or saved as a PDF and comes out as a plain document on white: the words and pictures without the menus, the toys, or the terminal. About, the page most likely to be printed, comes out as three sheets (on Letter and on A4) across the full width with the portrait beside the opening words, and Projects sets each picture beside its words. The rules are at the end of `assets/css/site.css` under "Print".
 
-**The phone's App Library.** On the phone home screen, "All apps" beside the Extras label opens a list of everything: the pages, the extras, and the hidden terminal commands a visitor has found during this visit. The hidden ones come from `secrets` in `content.js`, so adding a command there adds it here. Ones not found yet show only as a count.
+**The phone's App Library.** On the phone home screen, "All apps" beside the Extras label opens a list of everything: the pages, the extras, and the hidden terminal commands a visitor has found during this visit. The hidden ones come from `secrets` in `answers.js`, so adding a command there adds it here. Ones not found yet show only as a count.
 
-**The phone's Maps app.** Listed in the App Library. It shows a sketch of the Los Angeles coast, the time there, and the answer about remote work from `facts` in `content.js` (the entry with `id: "remote"`). Edit that answer and Maps changes with it.
+**The phone's Maps app.** Listed in the App Library. It shows a sketch of the Los Angeles coast, the time there, and the answer about remote work from `facts` in `answers.js` (the entry with `id: "remote"`). Edit that answer and Maps changes with it.
 
 **The phone's lock screen.** A first visit on a phone starts locked. Tapping a notification opens it, swiping one sideways clears it, and swiping up from the bottom unlocks. Cleared notifications return the next time the phone locks. The notifications are built from `content.js`: the portrait, the services, and the projects.
 
 **Add a terminal hint.** Edit `tips` (lines like "Try: fig") or `secrets` (what `cat .secrets` lists).
 
-**Add a terminal command.** New commands are code, in `assets/js/site.js`. Search for `if (v === "exit"` and add a line above it:
+**Add a terminal command.** New commands are code, in `assets/js/home.js`. Search for `if (v === "exit"` and add a line above it:
 
 ```js
 if (v === "hello") { say("Hi there."); return true; }
@@ -202,14 +205,14 @@ node tests/check.js
 
 It looks for:
 
-- Em dashes, emojis, and arrows missing `&#xFE0E;` in the pages, `content.js`, and `site.js`.
+- Em dashes, emojis, and arrows missing `&#xFE0E;` in the pages and the scripts.
 - Email addresses, phone numbers, street addresses, keys, and tokens anywhere in the repo.
 - Location or device data inside any image, and a business card image or portrait whose small `.webp` copy was made from an older version of it.
-- Mistakes in `content.js`: a project with no name or text, a service on the home page that does not match a service, a fact with no answer, an image that is not in the repo.
+- Mistakes in `content.js` and `answers.js`: a project with no name or text, a service on the home page that does not match a service, a fact with no answer, an image that is not in the repo.
 - Pages with out-of-date `?v=` codes, links to files that do not exist, a theme script that differs from the other pages, or a page missing from `sw.js`.
 - A small function at the top of `site.js` (`slug`, `esc`, `num`, `edits`, `openLinks`) that gives a different answer than `tests/unit.js` expects, a value written into a single-quoted attribute (which `esc` does not protect), and a content security policy that allows more than it should.
 - A rule in `site.css` that opens inside another rule, or a brace that never closes. (An edit dropped into the middle of a rule breaks it without any other sign.)
-- A script, stylesheet, page, or picture larger than its limit in `tests/limits.json`, and a layout breakpoint asked for in more than one place in `site.js`. Each limit has its reason in that file. Raise one only in a commit of its own that says why.
+- A script, stylesheet, page, or picture larger than its limit in `tests/limits.json`, and a layout breakpoint asked for in more than one place in `site.js` or at all in `home.js`, a page that loads a script it does not use, and a shared piece `home.js` uses that `site.js` does not hand over (`HOME_KIT`, at the end of `site.js`). Each limit has its reason in that file. Raise one only in a commit of its own that says why.
 - Skills in `.claude/skills/` with no name or description, a skill the `workflows` router or the folder's list never mentions, a router row that names a skill that does not exist, and a `CLAUDE.md` longer than 90 lines.
 
 Each problem is listed with its file and line and what to do about it. The address and phone checks are pattern matches, so they can miss an unusual format: still read what you are adding.
@@ -262,17 +265,17 @@ The home page carries a short description of Kwame for search engines (name, tit
 
 The words on Services, Projects, and Design come from `content.js`, and a reader that runs no scripts (some search engines, link preview readers, a visitor whose script fails to load) would see none of them. So `tests/static.js` writes the same lists into those pages as plain HTML, along with the home page's portrait, services, counts, and design thumbnails and the About page's portrait and bookmarks, between pairs of comments like `<!--static:rows-->` and `<!--/static:rows-->`. `node tests/check.js --stamp` rewrites those parts from `content.js`, and `node tests/check.js` fails when one is out of date, so after any edit to `content.js` the stamp is all it takes. Never edit between the comments by hand. `site.js` builds the same thing in the browser, so a change to how a service row, a project, or a gallery tile is drawn goes in both `site.js` and `tests/static.js`.
 
-**Without scripts.** Every page's first script, the one line in the `<head>`, puts the class `js` on the `<html>` element. When it has not run, the styles under "Without scripts" in `site.css` put away what only a script can work (the terminal, the taskbar, the theme button, the minimize buttons), and a phone keeps a row of links in its bar, because its Menu button, home screen, and tab bar are all drawn by script. That same first script listens for either of the site's two script files failing to load and takes the class off again, and `site.js` does the same if the content is missing, so a visitor on a bad connection gets the same plain page. The styles that show the plain page (every service with what it includes, every project, the note on each design piece) are in that same section, not in `<noscript>` tags, which a failed script would not reach. The contact form's address is written into `contact.html` from `formEndpoint`, so the form sends by itself when no script is there; with scripts, `site.js` sends it and stays on the site. Something new that needs a script to work should be hidden the same way. A button that must stay on show for its words or its picture (a Services row, the card's flip, a gallery tile) is made unseen and its contents seen again, which takes it out of the keyboard's path.
+**Without scripts.** Every page's first script, the one line in the `<head>`, puts the class `js` on the `<html>` element. When it has not run, the styles under "Without scripts" in `site.css` put away what only a script can work (the terminal, the taskbar, the theme button, the minimize buttons), and a phone keeps a row of links in its bar, because its Menu button, home screen, and tab bar are all drawn by script. That same first script listens for any of the site's script files failing to load and takes the class off again, and `site.js` does the same if the content is missing, so a visitor on a bad connection gets the same plain page. The styles that show the plain page (every service with what it includes, every project, the note on each design piece) are in that same section, not in `<noscript>` tags, which a failed script would not reach. The contact form's address is written into `contact.html` from `formEndpoint`, so the form sends by itself when no script is there; with scripts, `site.js` sends it and stays on the site. Something new that needs a script to work should be hidden the same way. A button that must stay on show for its words or its picture (a Services row, the card's flip, a gallery tile) is made unseen and its contents seen again, which takes it out of the keyboard's path.
 
-**A first visit on a phone.** The same line in the `<head>` adds the class `prelock` on a phone that has not been unlocked this visit. It does so on every page, since the line is the same everywhere, and only the home page's styles use it: they show the lock screen's plain ground until `site.js` has drawn the lock screen and taken the class off, so the name card does not flash by first. The line takes the class off by itself after three seconds, in case `site.js` never runs. The line is the same on all nine pages, and `node tests/check.js` holds it so.
+**A first visit on a phone.** The same line in the `<head>` adds the class `prelock` on a phone that has not been unlocked this visit. It does so on every page, since the line is the same everywhere, and only the home page's styles use it: they show the lock screen's plain ground until `home.js` has drawn the lock screen and taken the class off, so the name card does not flash by first. The line takes the class off by itself after three seconds, in case `home.js` never runs. The line is the same on all nine pages, and `node tests/check.js` holds it so.
 
 ## Snow
 
-From December 22 through 29, Los Angeles time, it snows on the home page. The background turns the pale blue of a winter sky (deep blue in dark mode) so the snow shows up as white, flakes of different sizes fall in front of the page, and a mound of snow builds on top of each window and along the taskbar. On a phone the mounds sit on the widgets, the dock, and the lock screen's notifications. The flakes never block a click or a tap. Visitors who ask for reduced motion get the mounds and flakes that hang still. The other pages stay clear so they are easy to read. To see it on any other day, type `snow` in the terminal, and `snow off` to stop it. The dates are near the end of `assets/js/site.js`: search for `snow(true)`. The colors are in `assets/css/site.css`: search for `body.snowing`.
+From December 22 through 29, Los Angeles time, it snows on the home page. The background turns the pale blue of a winter sky (deep blue in dark mode) so the snow shows up as white, flakes of different sizes fall in front of the page, and a mound of snow builds on top of each window and along the taskbar. On a phone the mounds sit on the widgets, the dock, and the lock screen's notifications. The flakes never block a click or a tap. Visitors who ask for reduced motion get the mounds and flakes that hang still. The other pages stay clear so they are easy to read. To see it on any other day, type `snow` in the terminal, and `snow off` to stop it. The dates are in `assets/js/home.js`: search for `snow(true)`. The colors are in `assets/css/site.css`: search for `body.snowing`.
 
 ## Confetti
 
-On December 31 and January 1, Los Angeles time, the home page throws confetti once per visit: paper in the six accent colors plus black, falling from the top for about eight seconds, then gone. It never blocks a click or a tap. Visitors who ask for reduced motion get none. To see it on any other day, type `confetti` in the terminal. The dates are near the end of `assets/js/site.js`: search for `newYear`.
+On December 31 and January 1, Los Angeles time, the home page throws confetti once per visit: paper in the six accent colors plus black, falling from the top for about eight seconds, then gone. It never blocks a click or a tap. Visitors who ask for reduced motion get none. To see it on any other day, type `confetti` in the terminal. The dates are in `assets/js/home.js`: search for `newYear`.
 
 ## Offline
 
@@ -304,7 +307,7 @@ Open `index.html` in a browser, or run `python3 -m http.server` in this folder a
 
 Each page loads its stylesheet and scripts with `?v=` and a short code on the end, for example `assets/css/site.css?v=3f9a1c2e`. Browsers cache files by their full address, so a new code makes every visitor fetch the new version instead of an old copy.
 
-After editing `site.css`, `site.js`, or `content.js`, run this once and commit the pages it changes:
+After editing the stylesheet or any file in `assets/js/`, run this once and commit the pages it changes:
 
 ```
 node tests/check.js --stamp

@@ -46,7 +46,8 @@ var pages = files.filter(function (f) { return /\.html$/.test(f) && path.dirname
 var codeFor = function (file) { return crypto.createHash("sha1").update(fs.readFileSync(file)).digest("hex").slice(0, 8); };
 var versioned = /((?:href|src)=")(\/?assets\/[^"?]+)\?v=([^"]*)(")/g;
 var statics = require("./static.js");
-var siteData = function () { try { var box = { window: {} }; require("vm").runInNewContext(read(path.join(ROOT, "assets/js/content.js")), box); return box.window.SITE || null; } catch (e) { return null; } };
+var source = require("./site-data.js");
+var siteData = function () { try { return source.load() || null; } catch (e) { return null; } };
 if (process.argv.indexOf("--stamp") !== -1) {
   /* First the parts of pages that come from content.js (see tests/static.js), then the ?v= codes */
   var data = siteData(), rebuilt = 0;
@@ -70,7 +71,7 @@ if (process.argv.indexOf("--stamp") !== -1) {
 
 /* ---------- 1. Writing ---------- */
 start("Writing");
-var copyFiles = files.filter(function (f) { return /\.html$/.test(f) || /assets\/js\/(content|site)\.js$/.test(rel(f)) || /\.webmanifest$/.test(f); });
+var copyFiles = files.filter(function (f) { return /\.html$/.test(f) || /^assets\/js\/[^/]+\.js$/.test(rel(f)) || /\.webmanifest$/.test(f); });
 var ARROW = /[\u2190-\u21FF\u27F0-\u27FF\u2900-\u297F\u2B00-\u2B0F]|&(?:[lrud]arr|[lrud]Arr|harr|nearr|searr|swarr|nwarr);/g;
 var TEXT_MARK = /^(?:\uFE0E|&#xFE0E;|&#65038;|\\uFE0E)/i;
 var PICTURE = /\p{Extended_Pictographic}/gu;
@@ -196,21 +197,20 @@ if (fs.existsSync(copiesFile)) {
   });
 }
 
-/* ---------- 4. content.js ---------- */
-start("content.js");
+/* ---------- 4. content.js and answers.js ---------- */
+start("content.js and answers.js");
 var S = null;
 try {
-  var box = { window: {} };
-  require("vm").runInNewContext(read(path.join(ROOT, "assets/js/content.js")), box);
-  S = box.window.SITE;
+  S = source.load();
   if (!S) bad("assets/js/content.js", 0, "The file ran, but it did not set window.SITE.");
 } catch (e) {
-  bad("assets/js/content.js", e.stack && /content\.js:(\d+)/.test(e.stack) ? +RegExp.$1 : 0, "The file has a mistake and will not load: " + e.message);
+  var where = /(assets\/js\/(?:content|answers)\.js):(\d+)/.exec(e.stack || "") || [0, "assets/js/content.js", 0];
+  bad(where[1], +where[2], "The file has a mistake and will not load: " + e.message);
 }
 if (S) {
-  var C = "assets/js/content.js";
+  var C = "assets/js/content.js", A = "assets/js/answers.js";
   var str = function (v) { return typeof v === "string" && v.trim() !== ""; };
-  var list = function (name) { if (!Array.isArray(S[name])) { bad(C, 0, name + " should be a list."); return []; } return S[name]; };
+  var list = function (name) { if (!Array.isArray(S[name])) { bad(/^(facts|tips|asks|secrets|cards|gitlog)$/.test(name) ? "assets/js/answers.js" : C, 0, name + " should be a list."); return []; } return S[name]; };
   var exists = function (p) { return fs.existsSync(path.join(ROOT, String(p).split(/[?#]/)[0])); };
   var web = function (v) { return /^https:\/\/[^\s]+$/.test(v); };
   var image = function (owner, p) { if (p && !/^https?:/.test(p) && !exists(p)) bad(C, 0, owner + ": the image " + p + " is not in the repo."); };
@@ -285,17 +285,17 @@ if (S) {
   list("facts").forEach(function (f, i) {
     looked();
     var who = "facts, item " + (i + 1) + (f && f.id ? " (" + f.id + ")" : "");
-    if (!f || !str(f.id)) { bad(C, 0, who + ": needs an id."); return; }
-    if (ids[f.id]) bad(C, 0, who + ": two facts share this id.");
+    if (!f || !str(f.id)) { bad(A, 0, who + ": needs an id."); return; }
+    if (ids[f.id]) bad(A, 0, who + ": two facts share this id.");
     ids[f.id] = true;
-    if (!Array.isArray(f.keys) || !f.keys.length || !f.keys.every(str)) bad(C, 0, who + ": keys should be a list with at least one phrase.");
-    if (!str(f.a) && !str(f.use)) bad(C, 0, who + ": needs an answer (a).");
+    if (!Array.isArray(f.keys) || !f.keys.length || !f.keys.every(str)) bad(A, 0, who + ": keys should be a list with at least one phrase.");
+    if (!str(f.a) && !str(f.use)) bad(A, 0, who + ": needs an answer (a).");
   });
   /* use borrows its answer from elsewhere in the file, written as a path such as afrofuturism.intro */
   list("facts").forEach(function (f) {
     if (!f || !f.use) return;
     var at = String(f.use).split(".").reduce(function (o, k) { return o && o[k]; }, S);
-    if (!str(at)) bad(C, 0, "facts (" + f.id + "): use points to \"" + f.use + "\", and there is no text there.");
+    if (!str(at)) bad(A, 0, "facts (" + f.id + "): use points to \"" + f.use + "\", and there is no text there.");
   });
   if (S.badges !== undefined) {
     var badgeIds = ["pages", "theme", "accent", "card", "windows", "five", "typed25", "trogdor", "konami", "dysentery", "lost", "phone", "message"], badgeSeen = {};
@@ -312,12 +312,12 @@ if (S) {
   /* git log in the terminal prints these: a short hash, then a subject that fits a phone */
   if (S.gitlog !== undefined) list("gitlog").forEach(function (c, i) {
     looked();
-    if (!Array.isArray(c) || !/^[0-9a-f]{7}$/.test(c[0] || "")) bad(C, 0, "gitlog, item " + (i + 1) + ": needs a seven-character commit hash first.");
-    else if (!str(c[1]) || c[1].length > 60) bad(C, 0, "gitlog, " + c[0] + ": needs a subject of 60 characters or fewer.");
+    if (!Array.isArray(c) || !/^[0-9a-f]{7}$/.test(c[0] || "")) bad(A, 0, "gitlog, item " + (i + 1) + ": needs a seven-character commit hash first.");
+    else if (!str(c[1]) || c[1].length > 60) bad(A, 0, "gitlog, " + c[0] + ": needs a subject of 60 characters or fewer.");
   });
   ["phrases", "tips", "asks", "secrets", "cards"].forEach(function (name) {
     if (S[name] === undefined) return;
-    list(name).forEach(function (v, i) { looked(); if (!str(v)) bad(C, 0, name + ", item " + (i + 1) + ": should be a line of text."); });
+    list(name).forEach(function (v, i) { looked(); if (!str(v)) bad(name === "phrases" ? C : A, 0, name + ", item " + (i + 1) + ": should be a line of text."); });
   });
   if (S.champions) list("champions").forEach(function (c, i) { looked(); if (!c || !str(c.name) || !web(c.url || "")) bad(C, 0, "champions, item " + (i + 1) + ": needs a name and a full https:// address."); });
 }
@@ -491,13 +491,29 @@ start("Limits");
       if (e.isDirectory()) walk(dir + "/" + e.name); else if (/\.(jpe?g|png|webp|avif|gif|svg)$/i.test(e.name)) over(dir + "/" + e.name, limits.eachPicture.bytes);
     });
   })("assets/img");
-  var script = read(path.join(ROOT, "assets/js/site.js"));
+  /* site.js asks each layout question once; home.js is handed the answers and never asks */
+  var script = read(path.join(ROOT, source.scripts[0])), home = read(path.join(ROOT, source.scripts[1]));
   ((limits.layoutQueries || {}).queries || []).forEach(function (q) {
-    looked(); var n = script.split('matchMedia("' + q + '")').length - 1;
-    if (n !== 1) bad("assets/js/site.js", 0, 'It should ask matchMedia("' + q + '") in exactly one place, and asks it in ' + n + ". Use phone.matches or stacked() where the answer is needed.");
+    looked(); var n = script.split('matchMedia("' + q + '")').length - 1, again = home.indexOf('matchMedia("' + q + '")');
+    if (n !== 1) bad(source.scripts[0], 0, 'It should ask matchMedia("' + q + '") in exactly one place, and asks it in ' + n + ". Use phone.matches or stacked() where the answer is needed.");
+    if (again > -1) bad(source.scripts[1], lineOf(home, again), "It asks for the layout itself. Use phone.matches or stacked(), which site.js hands over.");
   });
-  looked(); var copied = /\b(?:innerWidth|clientWidth)\s*[<>]=?\s*(?:700|701|900|901)\b/.exec(script);
-  if (copied) bad("assets/js/site.js", lineOf(script, copied.index), "It compares a width with a layout breakpoint by number (" + copied[0] + "). Use phone.matches or stacked().");
+  source.scripts.forEach(function (f) {
+    looked(); var text = read(path.join(ROOT, f)), copied = /\b(?:innerWidth|clientWidth)\s*[<>]=?\s*(?:700|701|900|901)\b/.exec(text);
+    if (copied) bad(f, lineOf(text, copied.index), "It compares a width with a layout breakpoint by number (" + copied[0] + "). Use phone.matches or stacked().");
+  });
+  /* Each page loads the scripts it uses, in order, and no others: a page that quietly loaded the home page's scripts would be slow and still work */
+  fs.readdirSync(ROOT).filter(function (f) { return /\.html$/.test(f); }).forEach(function (f) {
+    looked();
+    var got = (read(path.join(ROOT, f)).match(/<script src="\/?assets\/js\/[^"?]+/g) || []).map(function (x) { return x.replace(/.*\//, ""); }).join(", ");
+    var want = f === "index.html" ? "content.js, answers.js, site.js, home.js" : f === "404.html" || f === "offline.html" ? "content.js, answers.js, site.js" : "content.js, site.js";
+    if (got !== want) bad(f, 0, "It loads " + (got || "no scripts") + ". It should load " + want + ".");
+  });
+  /* home.js takes from HOME_KIT only what site.js puts there, and site.js puts nothing there that home.js leaves */
+  looked(); var given = ((/window\.HOME_KIT = \{([\s\S]*?)\n  \};/.exec(script) || [])[1] || "").match(/[\w$]+(?=:)/g) || [], taken = {};
+  (home.match(/\bK\.[\w$]+/g) || []).forEach(function (x) { taken[x.slice(2)] = 1; });
+  Object.keys(taken).forEach(function (n) { if (given.indexOf(n) < 0) bad(source.scripts[1], 0, "It uses K." + n + ", which site.js does not put in HOME_KIT."); });
+  given.forEach(function (n) { if (!taken[n]) bad(source.scripts[0], 0, "It puts " + n + " in HOME_KIT, and home.js never takes it."); });
 })();
 
 /* ---------- Skills ---------- */

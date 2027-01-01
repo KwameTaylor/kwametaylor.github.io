@@ -5,13 +5,11 @@
    Each picture is 1200 by 630, the size LinkedIn, Messages, and Slack ask for. They are drawn from
    content.js (service names, project names, the portrait), so run this again after those change.
    The words and layout of each card are in CARDS and page() below. */
-var fs = require("fs"), path = require("path"), http = require("http"), vm = require("vm");
+var fs = require("fs"), path = require("path"), http = require("http");
 var ROOT = path.join(__dirname, ".."), OUT = path.join(ROOT, "assets", "img", "share");
 var TYPES = { html: "text/html", css: "text/css", js: "text/javascript", webp: "image/webp", jpg: "image/jpeg", png: "image/png", woff2: "font/woff2" };
 
-var box = { window: {} };
-vm.runInNewContext(fs.readFileSync(path.join(ROOT, "assets/js/content.js"), "utf8"), box);
-var S = box.window.SITE;
+var S = require("./site-data.js").load();
 var esc = function (t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); };
 var rows = function (list, n) {
   return list.slice(0, n).map(function (x) { return "<li>" + esc(x.name) + "</li>"; }).join("") +

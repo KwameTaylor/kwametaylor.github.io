@@ -6,7 +6,7 @@ The standing bar every change clears before it counts as done. It is the same ev
 
 - [ ] It does what was asked, checked in a real browser and not only by reading the code.
 - [ ] `node tests/check.js` and `node tests/terminal/run.js` pass.
-- [ ] After an edit to `site.css`, `site.js`, or `content.js`, the version stamp is refreshed.
+- [ ] After an edit to `site.css` or a file in `assets/js/`, the version stamp is refreshed.
 - [ ] The change is scoped to the task. Other problems found are written down, not fixed in the same commit.
 - [ ] README, `IDEAS.md`, and `CLAUDE.md` describe the site as it now is.
 - [ ] No contact details, keys, or photo location data were added.
@@ -18,7 +18,7 @@ The standing bar every change clears before it counts as done. It is the same ev
 - [ ] Looked at on a computer, a phone, and a tablet, in both themes (`visual-check`), with pictures.
 - [ ] Works with the keyboard alone, and the automated accessibility pass is clean for what changed (`accessibility`).
 - [ ] The full browser set passes: `node tests/browser/run.js`.
-- [ ] With scripts off, and with `site.js` failing to load, the plain page shows it or puts it away. Nothing is left on show that only a script can work.
+- [ ] With scripts off, and with any one script failing to load, the plain page shows it or puts it away. Nothing is left on show that only a script can work.
 - [ ] A new page is in `sitemap.xml`, has a title, a description, and a link preview picture, and is reachable from the navigation on every layout.
 - [ ] `site-review` ran, and every hard finding is fixed.
 
@@ -55,7 +55,7 @@ The standing bar every change clears before it counts as done. It is the same ev
 
 - "Done" said before the page was opened in a browser.
 - "The checks pass" standing in for looking at it.
-- An edit to `site.css` or `site.js` made by matching text with a script, not looked at afterward. (One landed inside the yellow button's rule and broke it on every page with every check passing.)
+- An edit to `site.css` or a script made by matching text with a script, not looked at afterward. (One landed inside the yellow button's rule and broke it on every page with every check passing.)
 - A different bar because time was short.
 - A question left for Kwame that the resume, the site, or a search could have answered.
 

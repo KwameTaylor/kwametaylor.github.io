@@ -15,7 +15,7 @@ Find the row for the incoming work. Say the chain in one line, then run it in or
 | Bug, or something Kwame says came back | `debugging` (a failing check first), then the fix, then `site-review`, then `retro` |
 | Visual or design feedback from Kwame | `visual-check` before and after the change, then `retro` if it repeats earlier feedback |
 | A browser feature, an HTML or ARIA pattern, or a service the site has not used before | `research` before writing code |
-| Splitting `site.js`, moving code, or a new module | `codebase-design`, then `incremental`, then `site-review` |
+| Splitting a script, moving code between files, or a new module | `codebase-design`, then `incremental`, then `site-review` |
 | Cleaning up code that works: a tangle, a linter finding, dead code | `code-simplification`, then `site-review` |
 | A file hits a size limit, a number in `tests/limits.json` is questioned, or a check is in the way of a change | `limits` |
 | Accessibility audit or a reported barrier | `accessibility` |

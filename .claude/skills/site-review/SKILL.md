@@ -18,15 +18,15 @@ Look for:
 - A fact about Kwame with no line in the resume behind it.
 - An email address, phone number, home address, key, or a photo with location data.
 - Copy that breaks the style rules, or a title or label that reads as a description.
-- A change to `site.css`, `site.js`, or `content.js` without a refreshed version stamp.
+- A change to `site.css` or a file in `assets/js/` without a refreshed version stamp.
 - New behavior with no check, or a new terminal command missing from the README's list.
 - README or `IDEAS.md` lines the change made untrue.
-- Code that does not match the file around it (`site.js` is one ES5-style function with small helpers; new code uses them).
+- Code that does not match the file around it (`site.js` and `home.js` are each one ES5-style function with small helpers; new code uses them).
 - A check that was deleted, skipped, or loosened, or a number in `tests/limits.json` raised, with no reason in the commit message (`limits`).
 - Baseline smells, each a judgment call and never a hard violation:
   - a name that hides what the thing does, or one name used for two things;
   - the same logic written twice;
-  - a value hardcoded in `site.js` that belongs in `content.js`;
+  - a value hardcoded in a script that belongs in `content.js` or `answers.js`;
   - an abstraction nothing needs yet, or a function that only passes its arguments on;
   - a function that does several jobs, or nests three levels deep;
   - a flag argument that switches a function between two behaviors;

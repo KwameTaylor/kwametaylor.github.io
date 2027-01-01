@@ -39,8 +39,8 @@ var run = function () {
   same("esc leaves plain words alone", esc("Kwame V. Taylor, PMP"), "Kwame V. Taylor, PMP");
   /* esc does not escape a single quote, so the script must never put a value inside a single-quoted attribute */
   var single = [], at, re = /=(?:'"|\\'') *\+ *esc\(/g;
-  while ((at = re.exec(src))) single.push(src.slice(0, at.index).split("\n").length);
-  count++; if (single.length) problems.push("site.js puts an escaped value inside a single-quoted attribute on line " + single.join(", ") + ". esc does not escape single quotes; use double quotes for the attribute.");
+  require("./site-data.js").scripts.forEach(function (f) { var code = fs.readFileSync(path.join(ROOT, f), "utf8"); while ((at = re.exec(code))) single.push(f.replace(/.*\//, "") + " line " + code.slice(0, at.index).split("\n").length); });
+  count++; if (single.length) problems.push("An escaped value is put inside a single-quoted attribute: " + single.join(", ") + ". esc does not escape single quotes; use double quotes for the attribute.");
 
   /* num: the count beside a row */
   same("num(0)", num(0), "01"); same("num(8)", num(8), "09"); same("num(9)", num(9), "10"); same("num(11)", num(11), "12");

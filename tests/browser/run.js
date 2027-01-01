@@ -861,18 +861,24 @@ check("search: a script that fails to load leaves the plain page, and nothing de
   var every = ["services.html", "projects.html", "design.html", "about.html", "contact.html"];
   var sizes = ["phone", "computer"];
   for (var i = 0; i < sizes.length; i++) {
-    var a = await open(sizes[i], { drop: "/site.js" }); await a.go("index.html");
-    var h = await shown(a.page);
-    t.ok(h.cls === "" && every.every(function (l) { return h.links.indexOf(l) !== -1; }) && ["Portrait", "Services", "Message"].every(function (w) { return h.wins.indexOf(w) !== -1; }) && !h.dead && h.fits,
-      sizes[i] + ": when site.js does not arrive, the home page should show its plain windows and a link to every page, and nothing that needs the script: " + JSON.stringify(h));
-    await a.close();
+    for (var missing of ["site.js", "home.js", "answers.js"]) {
+      var a = await open(sizes[i], { drop: "/" + missing }); await a.go("index.html");
+      var h = await shown(a.page);
+      t.ok(h.cls === "" && every.every(function (l) { return h.links.indexOf(l) !== -1; }) && ["Portrait", "Services", "Message"].every(function (w) { return h.wins.indexOf(w) !== -1; }) && !h.dead && h.fits,
+        sizes[i] + ": when " + missing + " does not arrive, the home page should show its plain windows and a link to every page, and nothing that needs the script: " + JSON.stringify(h));
+      t.ok(!a.errors.filter(function (e) { return /script error/.test(e); }).length, "the other scripts should stop quietly when " + missing + " is missing: " + a.errors.join("; "));
+      await a.close();
+    }
     var b = await open(sizes[i], { drop: "/content.js" }); await b.go("projects.html");
-    var p = await shown(b.page), total = require("vm").runInNewContext("var window = {};" + fs.readFileSync(path.join(ROOT, "assets/js/content.js"), "utf8") + ";window.SITE.projects.length");
+    var p = await shown(b.page), total = require("../site-data.js").load().projects.length;
     t.ok(p.cls === "" && p.projects === total && every.every(function (l) { return p.links.indexOf(l) !== -1; }) && !p.dead,
       sizes[i] + ": when content.js does not arrive, Projects should show all " + total + " projects from the page itself: " + JSON.stringify(p));
     t.ok(!b.errors.filter(function (e) { return /script error/.test(e); }).length, "site.js should stop quietly when the content is missing: " + b.errors.join("; "));
     await b.close();
   }
+  /* The Not found page without its answers keeps its links and puts the small terminal away */
+  var lost = await open("computer", { drop: "/answers.js" }); await lost.go("404.html"); var nf = await shown(lost.page);
+  t.ok(nf.cls === "" && !nf.dead && !lost.errors.filter(function (e) { return /script error/.test(e); }).length, "the Not found page should be its plain self when answers.js does not arrive: " + JSON.stringify([nf, lost.errors])); await lost.close();
   /* Scripts off: the demonstrations that are nothing without their sliders are put away, and so is every hint that names a click */
   var off = await open("phone", { noScript: true });
   await off.go("services.html"); var sv = await shown(off.page);
@@ -889,11 +895,11 @@ check("search: a script that fails to load leaves the plain page, and nothing de
   for (var k2 = 0; k2 < 40; k2++) { await off.page.keyboard.press("Tab"); var at2 = await off.page.evaluate(function () { var e = document.activeElement; return e === document.body ? "" : e.tagName; }); if (!at2) break; dstops.push(at2); }
   t.ok(dstops.length > 5 && dstops.indexOf("BUTTON") === -1, "Design with scripts off should have no button the keyboard can stop on, and had " + dstops.filter(function (s) { return s === "BUTTON"; }).length);
   t.ok(await off.page.evaluate(function () { return [].every.call(document.querySelectorAll(".tile.pic"), function (b) { var i = b.querySelector("img"), c = b.querySelector(".cap"); return getComputedStyle(i).visibility === "visible" && getComputedStyle(c).visibility === "visible" && getComputedStyle(i).boxShadow !== "none"; }); }), "Design with scripts off should still show every picture, its caption, and its frame");
-  await off.go("not-a-page-at-all.html"); var nf = await shown(off.page);
-  t.ok(!nf.dead, "the 404 page with scripts off should not show a terminal nobody can type in");
+  await off.go("not-a-page-at-all.html"); var bare = await shown(off.page);
+  t.ok(!bare.dead, "the 404 page with scripts off should not show a terminal nobody can type in");
   /* The contact form has its own address, so it still sends, and the browser checks the fields */
   await off.go("contact.html");
-  var real = require("vm").runInNewContext("var window = {};" + fs.readFileSync(path.join(ROOT, "assets/js/content.js"), "utf8") + ";window.SITE.formEndpoint");
+  var real = require("../site-data.js").load().formEndpoint;
   var f = await off.page.evaluate(function () { var f = document.querySelector("#form"); return { action: f.getAttribute("action"), method: f.method, checks: !f.noValidate, required: f.querySelectorAll("[required]").length }; });
   t.ok(f.action === real && f.method === "post" && f.checks && f.required >= 3, "with scripts off the contact form should post to the form service by itself, with the browser checking the fields: " + JSON.stringify(f));
   await off.close();

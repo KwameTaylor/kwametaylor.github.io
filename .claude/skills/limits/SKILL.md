@@ -5,11 +5,11 @@ description: Keep the numbers the checks enforce true, and stop them being loose
 
 # Limits
 
-`tests/limits.json` is the one list of numbers the checks hold the site to: how large the script, the styles, a page, and a picture may be, and where `site.js` may ask which layout it is in. Each has its reason beside it. `node tests/check.js` enforces them under "Limits".
+`tests/limits.json` is the one list of numbers the checks hold the site to: how large each script, the styles, a page, and a picture may be, and where `site.js` may ask which layout it is in. Each has its reason beside it. `node tests/check.js` enforces them under "Limits".
 
 ## When a change hits a limit
 
-1. Make the thing smaller. A picture gets a smaller copy or a better format. `site.js` at its limit is the signal to split it (`codebase-design`), not to raise the number.
+1. Make the thing smaller. A picture gets a smaller copy or a better format. A script at its limit is the signal to move or split something (`codebase-design`), not to raise the number.
 2. If the limit itself is wrong, change it in its own commit. The commit message says the old number, the new one, and why. Put the same line in the list for Kwame.
 3. Never raise a limit in the same commit as the change that needed it.
 

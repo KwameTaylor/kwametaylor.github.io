@@ -1,6 +1,6 @@
 /* Writes the parts of index.html, about.html, services.html, projects.html, and design.html that come from content.js into the
    pages themselves, as plain HTML. A visitor's browser builds the same thing from content.js a moment
-   later (assets/js/site.js), so nothing looks different. What changes is that the words are in the page
+   later (assets/js/site.js, and home.js on the home page), so nothing looks different. What changes is that the words are in the page
    before any script runs: for search engines and other readers that do not run scripts, and for a
    visitor whose script fails to load.
 
@@ -8,7 +8,7 @@
    "node tests/check.js --stamp" rewrites what is between them, and "node tests/check.js" fails when a
    part no longer matches content.js. Do not edit between the comments by hand.
 
-   The templates here repeat the ones in site.js on purpose. When one changes, change the other. */
+   The templates here repeat the ones in site.js and home.js on purpose. When one changes, change the other. */
 "use strict";
 
 var AR = "\u2192\ufe0e", UP = "\u2197\ufe0e";

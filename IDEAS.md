@@ -146,8 +146,7 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 
 ## Technical work
 
-- Split `site.js` (171 KB) into a few files by concern (desktop, terminal, phone, eggs), loaded with `defer`. Or keep one file but lazy-load the eggs module on first terminal use. Faster first paint on phones.
-- Similarly, the Trogdor flames and other heavy eggs could be loaded only when invoked.
+- Load the heavy eggs (Trogdor's flames, snow, confetti, the phone's Maps) only when they are asked for. (`site.js` is split, see Built, so this is now about the home page alone: `home.js` is 38 KB compressed.)
 - Track nothing by default. If analytics are wanted, use a privacy-friendly option (Plausible, GoatCounter) and note it in the colophon. GoatCounter has a free tier for personal sites.
 - Adapt more skills for Claude Code sessions from the GitHub repositories Kwame has starred, as in Kwame's other coding projects, to raise the quality of the code and the work. (Two passes are in `.claude/skills/`, see Built. Still open: a session cannot read Kwame's starred list, so only the projects Kwame's other repositories already draw from were used. Name other starred repositories worth mining, measure whether each skill changes what a session does, and switch on the git hooks for sessions, which a session is not allowed to do for itself.)
 - A `CONTRIBUTING.md` or expand the README for future collaborators (or future Kwame).
@@ -217,6 +216,7 @@ December 17, 2026:
 
 December 31, 2026:
 
+- `site.js` is split by what each page needs. `home.js` holds the desktop, the terminal, and the phone's home screen, and only the home page loads it; `answers.js` holds what the terminal says, for the three pages that have one. Services, Projects, Design, About, Contact, and the thank-you page now load 30 KB of script in place of 83 (compressed). The home page is the same size as before. `HOME_KIT` at the end of `site.js` lists the 32 things the two files share, and checks fail when a page loads a script it does not use, when the list and its use differ, or when any one file failing to load leaves something dead on show.
 - Six smaller fixes from a review of the day's work. The design viewer's arrow keys keep working after the first or last piece. A question about a project is acknowledged on Contact, as one about a service is. The taskbar fits from 701 pixels wide, so Achievements is whole on an iPad mini. The two NLACRC projects say 2025 to now, like About. The policy check now fails if an outside script could load, and a browser run that matches no check says so.
 - The weekly link check closes its issue only when every link the issue lists answers again or has left the site. Before, a run that stopped early, or a week when every site was busy, would have closed it with the words "every outside link in place". Seven tests run the script against a stand-in for GitHub. The pictures job now compares with the last push that was checked to the end, since a newer push cancels the run before it.
 - The phone's note about computers waits for the lock screen and the Menu as well as for open sheets, and a visitor who leaves the home page before it comes gets it when they return.

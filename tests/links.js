@@ -3,8 +3,8 @@
 
      node tests/links.js
 
-   It reads the links a visitor can follow: every href in the pages, every address in content.js, and
-   every link site.js writes into a page.
+   It reads the links a visitor can follow: every href in the pages, every address in content.js and
+   answers.js, and every link the scripts write into a page.
    It never touches the contact form's address, and it skips this site's own pages, which
    tests/check.js already checks without the network.
 
@@ -25,7 +25,7 @@ var fs = require("fs"), path = require("path");
 var ROOT = path.join(__dirname, "..");
 var read = function (f) { return fs.readFileSync(path.join(ROOT, f), "utf8"); };
 
-var S = (function () { var box = { window: {} }; require("vm").runInNewContext(read("assets/js/content.js"), box); return box.window.SITE || {}; })();
+var S = require("./site-data.js").load() || {};
 var own = /^https:\/\/kwametaylor\.github\.io(\/|$)/, form = String(S.formEndpoint || "");
 var found = {};
 var add = function (url, where) {
@@ -37,10 +37,10 @@ fs.readdirSync(ROOT).filter(function (f) { return /\.html$/.test(f); }).forEach(
   var m, re = /<a\b[^>]*\bhref="(https?:\/\/[^"]+)"/g, text = read(f);
   while ((m = re.exec(text))) add(m[1], f);
 });
-(function () {
-  var m, re = /href=\\?"(https?:\/\/[^"\\\s]+)/g, text = read("assets/js/site.js");
-  while ((m = re.exec(text))) add(m[1], "site.js");
-})();
+require("./site-data.js").scripts.forEach(function (f) {
+  var m, re = /href=\\?"(https?:\/\/[^"\\\s]+)/g, text = read(f);
+  while ((m = re.exec(text))) add(m[1], path.basename(f));
+});
 (function walk(v) {
   if (typeof v === "string") { if (/^https?:\/\/\S+$/.test(v)) add(v, "content.js"); }
   else if (v && typeof v === "object") Object.keys(v).forEach(function (k) { walk(v[k]); });

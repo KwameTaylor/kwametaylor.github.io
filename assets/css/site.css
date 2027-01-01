@@ -673,7 +673,7 @@ body:not(.locked) .lockscr .flakes { display: none; }
 
 /* ===================== Without scripts ===================== */
 /* Every page's first script puts class "js" on <html>. Without it, the parts that only scripts can work are put away. */
-html:not(.js) .termwin, html:not(.js) .taskbar, html:not(.js) #theme, html:not(.js) .tb .x, html:not(.js) .st .keys { display: none; }
+html:not(.js) .termwin, html:not(.js) .menubtn, html:not(.js) .msheet, html:not(.js) .taskbar, html:not(.js) #theme, html:not(.js) .tb .x, html:not(.js) .st .keys { display: none; }
 html:not(.js) body[data-page="home"] .desk { margin-bottom: 0; }
 /* On a short laptop screen the script fits Projects and Message together. Without it, Projects keeps the column; the bar still links to Contact. */
 @media (min-width: 901px) and (min-height: 501px) and (max-height: 770px) {

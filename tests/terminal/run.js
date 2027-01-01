@@ -4,9 +4,7 @@
      node tests/terminal/run.js --all    every question with the id it got
      node tests/terminal/run.js "some question"   one question, with its full answer */
 var fs = require("fs"), path = require("path"), root = path.join(__dirname, "..", "..");
-global.window = {};
-eval(fs.readFileSync(path.join(root, "assets/js/content.js"), "utf8"));
-var S = window.SITE, src = fs.readFileSync(path.join(root, "assets/js/site.js"), "utf8");
+var S = require("../site-data.js").load(), src = fs.readFileSync(path.join(root, "assets/js/site.js"), "utf8");
 var m = src.match(/var stop = [\s\S]*?var answer = function[\s\S]*?\n    };/);
 if (!m) { console.error("Couldn't find the matcher in site.js (var stop ... var answer)."); process.exit(1); }
 var small = src.match(/\/\* ===== Small functions[\s\S]*?\/\* ===== End of the small functions ===== \*\//);

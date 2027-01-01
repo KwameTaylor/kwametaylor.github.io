@@ -17,7 +17,7 @@ The terminal and the desktop toys give the site its personality, and they are al
 
 - `README.md`: how the site is built, the rules for copy and commits, every terminal command, how to run the checks. Read it before the first change of a session.
 - `IDEAS.md`: Kwame's reviewed and approved backlog, with a "Built" section at the end.
-- `assets/js/content.js`: nearly all of the site's words and data (`window.SITE`). `assets/js/site.js`: all behavior. `assets/css/site.css`: all styles.
+- `assets/js/content.js`: nearly all of the site's words and data (`window.SITE`). `assets/js/answers.js`: what the terminal says. `assets/js/site.js`: behavior every page loads. `assets/js/home.js`: the home page's desktop, terminal, and phone. `assets/css/site.css`: all styles.
 - `tests/`: `check.js` (writing, privacy, content, pages), `terminal/run.js` (the terminal's answers), `browser/run.js` (the site in a real browser), `scores.js` (Lighthouse, report only), `share.js` (redraws link preview pictures).
 - `docs/handoffs/`: where a session leaves notes for the next one (the `handoff` skill).
 
@@ -60,7 +60,7 @@ The skills are adapted from open-source projects. Sources and licenses: `.claude
 
 ## Checks
 
-- After any edit to `site.css`, `site.js`, or `content.js`: `node tests/check.js --stamp`.
+- After any edit to `site.css` or a file in `assets/js/`: `node tests/check.js --stamp`.
 - Before every commit: `node tests/check.js && node tests/terminal/run.js`.
 - Before the last push of a session, and after any change to layout or behavior: `node tests/browser/run.js` (about six minutes, or a little over two with `--jobs 3`; pass a name to run one check).
 - Work is done when its list in `.claude/skills/_shared/definition-of-done.md` is met with evidence.

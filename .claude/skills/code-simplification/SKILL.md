@@ -1,6 +1,6 @@
 ---
 name: code-simplification
-description: Make working code on this site easier to read without changing what it does. Use when site.js, site.css, or a test file has grown hard to follow, when a review or the linter flags a tangle, before splitting site.js, and when Kwame asks for a cleanup.
+description: Make working code on this site easier to read without changing what it does. Use when site.js, home.js, site.css, or a test file has grown hard to follow, when a review or the linter flags a tangle, before splitting a file, and when Kwame asks for a cleanup.
 ---
 
 # Code simplification
@@ -33,7 +33,7 @@ Leave these alone: code that is already clear, code about to be replaced, and an
 - The checks pass unchanged. A simplification that needs a test edited has changed behavior and is a different kind of work.
 - A cleanup is its own commit, never mixed with a feature or a fix.
 - For a change to styles or layout code, take `node tests/browser/run.js --shots` before and after and compare the pictures.
-- Match the file: `site.js` is one function in ES5 style with the helpers `$`, `$$`, `slug`, and `esc`. See `../_shared/coding-standards.md`.
+- Match the file: `site.js` and `home.js` are each one function in ES5 style with the helpers `$`, `$$`, `slug`, and `esc`. See `../_shared/coding-standards.md`.
 - Run the full browser set before pushing.
 
 ## Stop when
