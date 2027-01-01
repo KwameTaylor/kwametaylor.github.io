@@ -6,7 +6,7 @@
      node tests/compare.js /tmp/main /tmp/now /tmp/changed
 
    The third folder gets one picture for each page that changed: before, after, and the changed area marked.
-   On GitHub this is the "pictures" job of "Check the site": it compares every push with the push before it
+   On GitHub this is the "pictures" job of "Check the site": it compares every push with the last one checked to the end
    (or with main, for a branch's first push) and writes the list on the run's summary page. It only reports. A changed picture is not a mistake; it is a thing to look at.
 
    It uses the browser the other checks use to read the pictures, so it needs nothing more installed.

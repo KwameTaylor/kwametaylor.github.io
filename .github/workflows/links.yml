@@ -1,8 +1,8 @@
 # Once a week, asks every outside address the site links to whether it is still there.
 # A link rots without anyone pushing a change, so this runs on a schedule and not on every push.
 # If a link is gone, the run fails and an issue named "A link on the site is gone" is opened in this repository
-# with the list (or the open one gets the new list as a comment). When a later run finds nothing gone, it closes
-# the issue. Nothing here changes the site or its files.
+# with the list (or the open one gets the new list as a comment). When a later run finds that every link in the
+# issue answers again, it closes the issue. Nothing here changes the site or its files.
 # To run the same check on a computer: node tests/links.js
 name: Check outside links
 
@@ -23,11 +23,12 @@ jobs:
       - uses: actions/checkout@v5
       - name: Ask each outside link whether it is still there
         id: ask
-        run: node tests/links.js --report "$RUNNER_TEMP/gone.md"
+        run: node tests/links.js --report "$RUNNER_TEMP/gone.md" --checked "$RUNNER_TEMP/checked.txt"
       - name: Open, add to, or close the issue
         if: always() && (steps.ask.outcome == 'success' || steps.ask.outcome == 'failure')
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           GONE: ${{ runner.temp }}/gone.md
+          CHECKED: ${{ runner.temp }}/checked.txt
         run: sh tests/links-issue.sh

@@ -14,7 +14,12 @@
 
      node tests/links.js --report gone.md
 
-   also writes the gone links to a file as a list, for the issue GitHub opens. With none gone, no file is written. */
+   also writes the gone links to a file as a list, for the issue GitHub opens. With none gone, no file is written.
+
+     node tests/links.js --checked checked.txt
+
+   writes every link at the end of the run, one to a line, with ok, gone, or unsure in front. A run that stops early
+   writes nothing, so the issue is never closed on the word of a run that did not finish. */
 "use strict";
 var fs = require("fs"), path = require("path");
 var ROOT = path.join(__dirname, "..");
@@ -51,16 +56,18 @@ var ask = async function (url) {
 };
 
 (async function () {
-  var urls = Object.keys(found).sort(), gone = [], unsure = [];
+  var urls = Object.keys(found).sort(), gone = [], unsure = [], all = [];
   for (var i = 0; i < urls.length; i++) {
     var u = urls[i], a = await ask(u);
     if (a.error && !/ENOTFOUND/.test(a.error)) a = await ask(u);   /* one more try for a slow or busy site */
     var line = u + "  (" + found[u].join(", ") + ")";
-    if (a.status === 404 || a.status === 410 || /ENOTFOUND/.test(a.error || "")) { gone.push(line + ": " + (a.status || "no such site")); console.log("GONE  " + line); }
-    else if (a.status && a.status < 400) console.log("ok    " + line);
-    else { unsure.push(line + ": " + (a.status || a.error)); console.log("?     " + line + ": " + (a.status || a.error)); }
+    if (a.status === 404 || a.status === 410 || /ENOTFOUND/.test(a.error || "")) { gone.push(line + ": " + (a.status || "no such site")); all.push("gone " + u); console.log("GONE  " + line); }
+    else if (a.status && a.status < 400) { all.push("ok " + u); console.log("ok    " + line); }
+    else { all.push("unsure " + u); unsure.push(line + ": " + (a.status || a.error)); console.log("?     " + line + ": " + (a.status || a.error)); }
   }
   console.log("\n" + urls.length + " outside links. " + (gone.length ? gone.length + " gone." : "None gone.") + (unsure.length ? " " + unsure.length + " could not be told (the site refused or did not answer)." : ""));
+  var to = process.argv.indexOf("--checked");
+  if (to > -1 && process.argv[to + 1]) fs.writeFileSync(process.argv[to + 1], all.join("\n") + "\n");
   var at = process.argv.indexOf("--report");
   if (at > -1 && process.argv[at + 1] && gone.length) {
     fs.writeFileSync(process.argv[at + 1], "The weekly check found " + (gone.length === 1 ? "a link that is" : gone.length + " links that are") + " gone. Each line gives the address, where the site uses it, and what came back.\n\n" +

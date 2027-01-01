@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-/* Tests for the small functions at the top of assets/js/site.js (slug, esc, num, edits) and for the content
-   security policy builder in tests/static.js. Each is given a value and its answer is compared with the one
+/* Tests for the small functions at the top of assets/js/site.js (slug, esc, num, edits, openLinks), for the content
+   security policy builder in tests/static.js, and for what the weekly link check does with its issue. Each is given a value and its answer is compared with the one
    written here. No browser and nothing to install.
 
      node tests/unit.js
@@ -78,6 +78,27 @@ var run = function () {
   var stamped = statics.withPolicy(page, S);
   same("the policy is written right after the charset line", stamped.indexOf('<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy"'), 7);
   same("writing the policy twice changes nothing", statics.withPolicy(stamped, S), stamped);
+
+  /* links-issue.sh: when the weekly link check opens, adds to, and closes its issue. A stand-in for gh writes down what it was asked. */
+  if (process.platform !== "win32") {
+    var os = require("os"), dir = fs.mkdtempSync(path.join(os.tmpdir(), "links-issue-")), at2 = function (f) { return path.join(dir, f); };
+    fs.writeFileSync(at2("gh"), '#!/bin/sh\ncase "$2" in\nlist) printf "%s" "$OPEN" ;;\nview) printf "%s\\n" "- https://one.example/a  (content.js): 404" "Words." "- https://two.example/  (about.html): 410" ;;\n*) echo "$2 $3" >> "$DIR/asked" ;;\nesac\n', { mode: 493 });
+    var asked = function (open, gone, checked) {
+      ["asked", "gone.md", "checked.txt"].forEach(function (f) { fs.rmSync(at2(f), { force: true }); });
+      if (gone) fs.writeFileSync(at2("gone.md"), gone);
+      if (checked) fs.writeFileSync(at2("checked.txt"), checked);
+      var r = require("child_process").spawnSync("sh", [path.join(__dirname, "links-issue.sh")], { encoding: "utf8", env: { PATH: dir + ":" + process.env.PATH, OPEN: open, DIR: dir, GONE: at2("gone.md"), CHECKED: at2("checked.txt") } });
+      return r.status + " " + (fs.existsSync(at2("asked")) ? fs.readFileSync(at2("asked"), "utf8").trim() : "nothing");
+    };
+    same("links: one is gone, no issue open", asked("", "- https://one.example/a", "gone https://one.example/a\n"), "0 create --title");
+    same("links: one is gone, issue open", asked("7", "- https://one.example/a", "gone https://one.example/a\n"), "0 comment 7");
+    same("links: both are back", asked("7", "", "ok https://one.example/a\nok https://two.example/\n"), "0 close 7");
+    same("links: one is back, the other left the site", asked("7", "", "ok https://one.example/a\n"), "0 close 7");
+    same("links: one is back, the other would not say", asked("7", "", "ok https://one.example/a\nunsure https://two.example/\n"), "0 nothing");
+    same("links: the run stopped before the end", asked("7", "", ""), "0 nothing");
+    same("links: nothing gone, no issue open", asked("", "", "ok https://one.example/a\n"), "0 nothing");
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 
   return { problems: problems, count: count };
 };

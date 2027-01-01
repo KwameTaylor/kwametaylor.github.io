@@ -3,11 +3,13 @@
 # To run the same checks on a computer: node tests/check.js && node tests/terminal/run.js
 # The second job opens the site in a real browser. See "Checks" in the README for how to run it yourself.
 # It also saves a picture of every page at every size. To see them: open the run on the Actions tab and
-# download "pictures-of-every-page" at the bottom ("pictures-in-safaris-engine" is the same set from the third job).
+# download "pictures-of-every-page" at the bottom ("pictures-in-safaris-engine" is the same set from the "safari" job).
 # GitHub keeps each set for 14 days.
-# The third job runs the same browser checks in WebKit, the engine Safari and every iPhone browser use. It only reports:
+# The "pictures" job compares every page's picture with the last push that was checked to the end. It only reports:
+# a changed picture is a thing to look at.
+# The "safari" job runs the same browser checks in WebKit, the engine Safari and every iPhone browser use. It only reports:
 # a failure there shows in the run's list of jobs, and never marks the commit as failed, until its results are trusted.
-# The fourth job reads every page with an HTML validator. It only reports too.
+# The "markup" job reads every page with an HTML validator. It only reports too.
 # The "lint" job reads the scripts and the tests with a JavaScript linter. It only reports too.
 # The last job scores the site with Lighthouse and writes the scores on the same page.
 name: Check the site
@@ -18,6 +20,7 @@ on:
 
 permissions:
   contents: read
+  actions: read   # the pictures job asks which earlier run finished
 
 # A newer push to the same branch stops the run for the older one: only the latest commit's result matters.
 concurrency:
@@ -55,7 +58,7 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
-  # A picture of every page at every size, compared with the push before this one (or with main, for a
+  # A picture of every page at every size, compared with the last push that was checked to the end (or with main, for a
   # branch's first push). Report only: a changed picture is a thing to look at, not a failure. The list is on
   # the run's summary page, and the changed pictures, before and after side by side, are kept for 14 days.
   pictures:
@@ -70,11 +73,15 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Get the earlier copy of the site
         env:
-          BEFORE: ${{ github.event.before }}
+          GH_TOKEN: ${{ github.token }}
+          RUNS: repos/${{ github.repository }}/actions/workflows/check.yml/runs?branch=${{ github.ref_name }}&status=success&per_page=1
         run: |
+          # The last commit on this branch whose run finished. A newer push cancels the run before it, so the push just
+          # before this one may never have been compared with anything.
+          BEFORE=$(gh api "$RUNS" --jq '.workflow_runs[0].head_sha // ""' || true)
           mkdir -p /tmp/earlier
-          if [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ] && git fetch --depth 1 origin "$BEFORE"; then
-            echo "COMPARED_WITH=the push before this one" >> "$GITHUB_ENV"
+          if [ -n "$BEFORE" ] && git fetch --depth 1 origin "$BEFORE"; then
+            echo "COMPARED_WITH=$(echo "$BEFORE" | cut -c1-7), the last push checked to the end" >> "$GITHUB_ENV"
           else
             git fetch --depth 1 origin main
             echo "COMPARED_WITH=main" >> "$GITHUB_ENV"
