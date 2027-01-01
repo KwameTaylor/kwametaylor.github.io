@@ -47,6 +47,14 @@
   /* A terminal answer made safe, with each "open services" in it turned into a link to that page.
      from is "" on a page at the site's root and "/" on the Not found page, which can show at any depth. */
   function openLinks(t, from) { return esc(t).replace(new RegExp("\\bopen (" + PAGES.concat(STUDIES).join("|") + ")\\b", "g"), '<a href="' + from + '$1.html">open $1</a>'); }
+  /* The portrait. The small copies listed in content.js load first; the original is the fallback. sizes tells the browser how wide the
+     picture will show, so a phone avatar fetches the small copy and a full-width portrait the large one. */
+  function portraitHtml(S, sizes, attrs) {
+    var copies = (S.portraitCopies || []).map(function (c) { return esc(c.file) + " " + c.width + "w"; }).join(", "), img = '<img src="' + esc(S.portrait) + '" ' + attrs + ">";
+    return copies ? '<picture><source type="image/webp" srcset="' + copies + '" sizes="' + sizes + '">' + img + "</picture>" : img;
+  }
+  /* The rotating phrase as it starts: every phrase unseen, to hold the yellow band at the width of the longest, and the first one showing */
+  function phraseHtml(list) { return list.map(function (p) { return '<span class="sz" aria-hidden="true">' + esc(p) + "</span>"; }).join("") + '<span class="on">' + esc(list[0] || "") + "</span>"; }
   /* ===== End of the small functions ===== */
 
   /* A small notice in the corner that goes away by itself. With stay it waits to be removed or dismissed. */
@@ -158,14 +166,7 @@
   }
 
   /* Portrait: use the image from content.js when there is one. */
-  /* The small copies listed in content.js load first; the original is the fallback. "sizes" tells the
-     browser how wide the picture will show, so a phone avatar fetches the small copy and a full-width
-     portrait the large one. */
-  var portraitTag = function (sizes, attrs) {
-    var copies = (S.portraitCopies || []).map(function (c) { return esc(c.file) + " " + c.width + "w"; }).join(", ");
-    var img = '<img src="' + esc(S.portrait) + '" ' + attrs + ">";
-    return copies ? '<picture><source type="image/webp" srcset="' + copies + '" sizes="' + sizes + '">' + img + "</picture>" : img;
-  };
+  var portraitTag = function (sizes, attrs) { return portraitHtml(S, sizes, attrs); };
   if (S.portrait) {
     $$(".photo").forEach(function (p) {
       if (p.querySelector("img")) return; /* written into the page already (tests/static.js) */
@@ -178,8 +179,7 @@
   /* Rotating phrase. */
   var sw = $(".swap");
   if (sw && S.phrases && S.phrases.length) {
-    sw.innerHTML = S.phrases.map(function (p) { return '<span class="sz" aria-hidden="true">' + esc(p) + "</span>"; }).join("") +
-      '<span class="on">' + esc(S.phrases[0]) + "</span>";
+    sw.innerHTML = phraseHtml(S.phrases);
     var on = $(".on", sw), k = 0;
     if (S.phrases.length > 1 ) {
       setInterval(function () {

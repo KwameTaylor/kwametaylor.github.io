@@ -10,28 +10,27 @@
     toast = K.toast, releaseToasts = K.releaseToasts, award = K.award, badgeList = K.badgeList, isDark = K.isDark, tint = K.tint, themeBtn = K.themeBtn, accentNow = K.accentNow, setAccent = K.setAccent,
     portraitTag = K.portraitTag, arrowList = K.arrowList, cards = K.cards, fsEnter = K.fsEnter, fsOn = K.fsOn, fsToggle = K.fsToggle, phone = K.phone, stacked = K.stacked, bar = K.bar, dockIcons = K.dockIcons, makeDock = K.makeDock, behind = K.behind;
 
-  /* The services picked for the home page, falling back to the first four */
-  var homeSvc = (function () {
-    var all = S.services || [], pick = (S.homeServices || []).map(function (n) { return all.filter(function (s) { return s.name === n; })[0]; }).filter(Boolean);
-    return pick.length ? pick.slice(0, 4) : all.slice(0, 4);
-  })();
-
-  /* The projects picked for the home page's Projects window, falling back to the first four */
-  var homeProj = (function () {
-    var all = S.projects || [], pick = (S.homeProjects || []).map(function (n) { return all.filter(function (p) { return p.name === n; })[0]; }).filter(Boolean);
-    return pick.length ? pick.slice(0, 4) : all.slice(0, 4);
-  })();
-
-  var svc = $("#svc");
-  if (svc && S.services) svc.innerHTML = homeSvc.map(function (s) {
-    return '<li><a href="services.html#' + slug(s.name) + '">' + esc(s.name) + "</a></li>";
-  }).join("");
-  var hproj = $("#hproj");
-  if (hproj && S.projects) hproj.innerHTML = homeProj.map(function (p) {
-    return '<li><a href="' + projectPage(p) + '">' + esc(p.name) + "</a></li>";
-  }).join("");
+  /* ===== Page parts: the home page's lists as HTML, made only from what they are given. tests/static.js runs these same functions
+     to write them into index.html, so there is one of each. ===== */
+  /* The services and the projects picked for the home page in content.js, falling back to the first four */
+  function picked(all, names) {
+    var named = (names || []).map(function (n) { return (all || []).filter(function (x) { return x.name === n; })[0]; }).filter(Boolean);
+    return (named.length ? named : all || []).slice(0, 4);
+  }
+  function serviceLinks(list) { return list.map(function (s) { return '<li><a href="services.html#' + slug(s.name) + '">' + esc(s.name) + "</a></li>"; }).join(""); }
+  function projectLinks(list) { return list.map(function (p) { return '<li><a href="' + projectPage(p) + '">' + esc(p.name) + "</a></li>"; }).join(""); }
+  /* The first six design pieces, each a small picture under its short name ("Fig. 1" from "Fig. 1: Searches for ...") */
+  function folderLinks(D) {
+    return D.slice(0, 6).map(function (d) {
+      return '<a href="design.html">' + (d.image ? '<i class="pic"><img src="' + esc(d.image) + '" alt="" loading="lazy"' + (d.w && d.h ? ' width="' + d.w + '" height="' + d.h + '"' : "") + "></i>"
+        : '<i class="' + (d.tone === "k" ? "k" : "") + '" aria-hidden="true">' + esc(d.glyph || "") + "</i>") + esc(d.title.split(":")[0]) + "</a>";
+    }).join("");
+  }
+  /* ===== End of the page parts ===== */
+  var homeSvc = picked(S.services, S.homeServices), svc = $("#svc"), hproj = $("#hproj");
+  if (svc && S.services) svc.innerHTML = serviceLinks(homeSvc);
+  if (hproj && S.projects) hproj.innerHTML = projectLinks(picked(S.projects, S.homeProjects));
   if (S.projects) $("#pcount").textContent = S.projects.length + " items";
-
 
   /* Site window: arrow keys */
   var files = $$("#files a");
@@ -44,13 +43,8 @@
   });
 
   /* Design folder */
-  /* The first six design pieces, each a small picture under its short name ("Fig. 1" from "Fig. 1: Searches for ...") */
   if (S.design) {
-    $("#folder").innerHTML = S.design.slice(0, 6).map(function (d) {
-      var name = d.title.split(":")[0];
-      return '<a href="design.html">' + (d.image ? '<i class="pic"><img src="' + esc(d.image) + '" alt="" loading="lazy"' + (d.w && d.h ? ' width="' + d.w + '" height="' + d.h + '"' : "") + "></i>"
-        : '<i class="' + (d.tone === "k" ? "k" : "") + '" aria-hidden="true">' + esc(d.glyph || "") + "</i>") + esc(name) + "</a>";
-    }).join("");
+    $("#folder").innerHTML = folderLinks(S.design);
     var pieces = S.design.length + (S.design.length === 1 ? " piece" : " pieces");
     ["#dcount", "#dfiles"].forEach(function (q) { var e = $(q); if (e) e.textContent = pieces; });
   }

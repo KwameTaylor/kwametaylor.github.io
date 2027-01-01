@@ -864,7 +864,7 @@ check("search: every page carries its words and its links before any script runs
   t.ok(a.tiles === pieces && await seen("#gal .tile img") && /Source: Google Trends/.test(await off.page.locator("main").innerText()) && (await off.page.locator("#gcount").innerText()) === pieces + " pieces", "with scripts off, Design should show every piece and its note: " + JSON.stringify(a));
   t.ok(b.tiles === pieces && b.chips === 1, "with scripts on, Design should still have every piece once and one filter row: " + JSON.stringify(b));
   t.ok(!on.errors.length, on.errors.join("; "));
-  /* What tests/static.js writes and what site.js builds must be the same markup, or the page would change under a visitor as the script runs */
+  /* What tests/static.js writes and what the scripts build must be the same markup, or the page would change under a visitor as the script runs */
   /* A part written inside an element the page already has (">" in front) is compared by what is inside it; the others whole */
   var part = function (page, q) { var inside = q.charAt(0) === ">"; return page.locator(inside ? q.slice(1) : q).first().evaluate(function (e, inside) { return (inside ? e.innerHTML : e.outerHTML).replace(/<!--[\s\S]*?-->/g, "").replace(/>\s+</g, "><").replace(/\s+/g, " ").trim(); }, inside); };
   /* The line under the name starts on the same phrase with and without scripts, so it does not change as the script runs */
@@ -882,7 +882,7 @@ check("search: every page carries its words and its links before any script runs
     for (var j = 0; j < pages[i][1].length; j++) {
       var q = pages[i][1][j], written = await part(off.page, q), built = await part(on.page, q), at = 0;
       while (at < written.length && written[at] === built[at]) at++;
-      t.ok(written === built, pages[i][0] + " " + q + ": the page as written and as built differ. Written: " + written.slice(Math.max(0, at - 40), at + 80) + " | Built: " + built.slice(Math.max(0, at - 40), at + 80) + ". Change tests/static.js or site.js so they match, then run: node tests/check.js --stamp");
+      t.ok(written === built, pages[i][0] + " " + q + ": the page as written and as built differ. Written: " + written.slice(Math.max(0, at - 40), at + 80) + " | Built: " + built.slice(Math.max(0, at - 40), at + 80) + ". Both use the functions in the scripts' \"Page parts\", so look at what the page does with them, then run: node tests/check.js --stamp");
     }
   }
   /* Scripts off, Projects: the plain list shows the pictures too */

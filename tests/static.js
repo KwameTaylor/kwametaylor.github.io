@@ -8,34 +8,21 @@
    "node tests/check.js --stamp" rewrites what is between them, and "node tests/check.js" fails when a
    part no longer matches content.js. Do not edit between the comments by hand.
 
-   The templates here repeat the ones in home.js and inner.js on purpose. When one changes, change the other. */
+   The HTML of a list is made by one function, in the script that also builds it in the browser. This file reads those functions
+   out of the scripts and runs them as written: "Small functions" in site.js, and "Page parts" in home.js and inner.js. */
 "use strict";
 
-var AR = "\u2192\ufe0e", UP = "\u2197\ufe0e";
-function slug(s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
-function projectPage(p) { return p.study ? slug(p.name) + ".html" : "projects.html#" + slug(p.name); }
-function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-function num(k) { return (k < 9 ? "0" : "") + (k + 1); }
-function linkName(url) {
-  var host = ""; try { host = new URL(url).hostname.replace(/^www\./, ""); } catch (e) {}
-  var known = { "github.com": "GitHub", "streamlit.app": "Streamlit", "givedirectly.org": "GiveDirectly" };
-  for (var k in known) if (host === k || host.slice(-k.length - 1) === "." + k) return "View on " + known[k];
-  return host ? "View on " + host : "Visit";
+var fs = require("fs"), path = require("path"), vm = require("vm");
+var AR = "\u2192\ufe0e";
+/* The functions between the two marked comments of a script */
+function block(file, name) {
+  var text = fs.readFileSync(path.join(__dirname, "..", "assets/js", file), "utf8"), a = text.indexOf("/* ===== " + name), b = text.indexOf("/* ===== End of the " + name.toLowerCase() + " ===== */");
+  if (a < 0 || b < a) throw new Error('assets/js/' + file + ' has lost the comments around its "' + name + '" part, which tests/static.js reads.');
+  return text.slice(a, b);
 }
-function words(p) { return (p.text || "").replace(/[^.!?]*will go here[.!?]?/gi, "").trim(); }
-function facts(p) { return [p.status, p.year, p.stack].filter(Boolean).join(" \u00b7 "); }
-
-function figure(f) {
-  var cap = f.label ? "<figcaption>" + esc(f.label) + "</figcaption>" : "";
-  if (f.kind === "change") {
-    var top = Math.max(f.before, f.after);
-    return '<figure class="pfig change">' + cap + [["Before", f.before, ""], ["After", f.after, " now"]].map(function (r) {
-      return '<div class="row' + r[2] + '"><div class="who">' + r[0] + '</div><div class="track"><div class="fill" style="--w:' + Math.round(r[1] / top * 100) + '"><b>' + esc(String(r[1])) + "</b></div></div></div>";
-    }).join("") + '<p class="unit">' + esc(f.unit) + "</p></figure>";
-  }
-  if (f.kind === "steps") return '<figure class="pfig steps">' + cap + "<ol>" + f.items.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ol></figure>";
-  return '<figure class="pfig stats">' + cap + (f.items || []).map(function (x) { return '<div class="stat' + (x.value.length > 8 ? " long" : "") + '"><b>' + esc(x.value) + "</b><small>" + esc(x.label) + "</small></div>"; }).join("") + "</figure>";
-}
+var H = vm.createContext({ URL: URL });
+vm.runInContext(block("site.js", "Small functions") + block("home.js", "Page parts") + block("inner.js", "Page parts"), H, { filename: "the page parts" });
+var slug = H.slug, esc = H.esc;
 
 function services(S, page) {
   var list = (S.services || []).filter(function (s) { return s && s.name; });
@@ -50,80 +37,43 @@ function services(S, page) {
       return { "@type": "Offer", itemOffered: { "@type": "Service", name: s.name, description: s.line || "" } };
     }) }
   };
-  var proofOf = function (s) {
-      var p = s.proof && (S.projects || []).filter(function (x) { return x.name === s.proof; })[0];
-      return p ? '<p class="proof">Related work: <a href="' + projectPage(p) + '">' + esc(p.name) + "</a>" + (p.stat ? ", <span>" + esc(p.stat.join(" ")) + "</span>" : "") + "</p>" : "";
-    };
   return {
     ld: '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, "\\u003c") + "</script>",
-    rows: "\n" + (S.services || []).map(function (s, k) {
-      return '        <li id="' + slug(s.name) + '"' + (k ? "" : ' class="cur"') + '><button aria-expanded="false"><small>' + num(k) + "</small><span><b>" + esc(s.name) +
-        "</b><span>" + esc(s.line) + '</span></span><i aria-hidden="true">' + AR + '</i></button><div class="inc"><ul>' +
-        (s.includes || []).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") +
-        '</ul>' + proofOf(s) + '<a class="link" href="contact.html?about=' + encodeURIComponent(s.name) + '">Ask about this ' + AR + "</a></div></li>";
-    }).join("\n") + "\n      "
+    rows: "\n        " + H.serviceRows(S).join("\n        ") + "\n      "
   };
 }
 
 function projects(S) {
-  var P = S.projects || [], p = P[0] || {}, grouped = P.some(function (x) { return x.group; });
-  var shot = p.image
-    ? '<a href="' + esc(p.image) + '" target="_blank" rel="noopener" title="Open the picture at full size"><img src="' + esc(p.image) + '" alt="' + esc(p.alt || "Screenshot of " + p.name) + '"></a>' + (p.credit ? '<p class="cap">' + esc(p.credit) + "</p>" : "")
-    : p.fig ? figure(p.fig) : "";
-  var go = p.study ? '<a class="cta" href="' + slug(p.name) + '.html">Read the case study <b>' + AR + "</b></a>" +
-      (p.link ? '<a class="link" href="' + esc(p.link) + '" target="_blank" rel="noopener">' + esc(p.linkLabel || linkName(p.link)) + " " + UP + "</a>" : "")
-    : p.link
-    ? '<a class="cta" href="' + esc(p.link) + '" target="_blank" rel="noopener">' + esc(p.linkLabel || linkName(p.link)) + " <b>" + UP + "</b></a>"
-    : '<a class="cta" href="contact.html?about=' + encodeURIComponent(p.name) + '">Ask about this project <b>' + AR + "</b></a>" +
-      '<span class="mute">' + (p.note ? esc(p.note) : p.status === "In progress" ? "In progress. No link yet." : "Link to come.") + "</span>";
+  var P = S.projects || [], p = P[0] || {};
   return {
     path: 'Projects<span class="sub"> / ' + esc(p.name) + "</span>",
     pall: "All " + P.length,
-    list: (grouped ? "" : "<h2>Projects</h2>") + P.map(function (x, k) {
-      return (x.group && (!k || P[k - 1].group !== x.group) ? "<h2>" + esc(x.group) + "</h2>" : "") + '<button data-k="' + k + '"' + (k ? ' aria-current="false"' : ' class="cur" aria-current="true"') + ">" + esc(x.name) + "</button>";
-    }).join(""),
-    view: '\n        <div><p class="meta" id="pmeta">' + esc(facts(p)) + '</p><h2 class="h" id="pname">' + esc(p.name) + '</h2><p class="t" id="ptext">' + esc(words(p)) + "</p></div>\n" +
-      '        <div class="shot' + (p.image ? " pic" : p.fig ? " drawn" : " none") + '" id="pshot">' + shot + "</div>\n" +
-      '        <div class="go" id="pgo">' + go + (P.length > 1 ? '<p class="pnext"><span>1 of ' + P.length + '</span><button type="button" data-k="1">Next: ' + esc(P[1].name) + " <b>" + AR + "</b></button></p>" : "") + "</div>\n      ",
-    all: '\n    <div class="printall">' + P.map(function (x) {
-      return "\n      <article>" + (facts(x) ? '<p class="meta">' + esc(facts(x)) + "</p>" : "") + '<h2 class="h">' + esc(x.name) + "</h2>" + (words(x) ? '<p class="t">' + esc(words(x)) + "</p>" : "") +
-        (x.image ? '<figure class="ppic"><img src="' + esc(x.image) + '" alt="' + esc(x.alt || "Screenshot of " + x.name) + '" loading="lazy">' + (x.credit ? "<figcaption>" + esc(x.credit) + "</figcaption>" : "") + "</figure>" : "") +
-        (x.fig ? figure(x.fig) : "") +
-        (x.study ? '<p class="lk"><a href="' + slug(x.name) + '.html">Read the case study</a></p>' : "") +
-        (x.link ? '<p class="lk"><a href="' + esc(x.link) + '">' + esc(x.linkLabel || linkName(x.link)) + "</a></p>" : "") + "</article>";
-    }).join("") + "\n    </div>\n    "
+    list: H.projectList(P),
+    view: '\n        <div><p class="meta" id="pmeta">' + esc(H.facts(p)) + '</p><h2 class="h" id="pname">' + esc(p.name) + '</h2><p class="t" id="ptext">' + esc(H.words(p)) + "</p></div>\n" +
+      '        <div class="shot' + (p.image ? " pic" : p.fig ? " drawn" : " none") + '" id="pshot">' + H.projectShot(p) + "</div>\n" +
+      '        <div class="go" id="pgo">' + H.projectGo(P, 0) + "</div>\n      ",
+    all: '\n    <div class="printall">\n      ' + H.projectArticles(P).join("\n      ") + "\n    </div>\n    "
   };
 }
 
 function design(S) {
-  var D = S.design || [], types = D.map(function (d) { return d.type; }).filter(function (t, i, a) { return a.indexOf(t) === i; });
+  var D = S.design || [];
   return {
-    chips: '<div class="chips" id="chips" role="group" aria-label="Filter by type"' + (types.length < 2 ? " hidden" : "") + ">" + ["All"].concat(types).map(function (t, i) {
-      return '<button aria-pressed="' + (i === 0) + '">' + esc(t) + "</button>";
-    }).join("") + "</div>",
-    gallery: '<div class="gal' + (D.every(function (d) { return d.image; }) ? " pics" : "") + '" id="gal">' + D.map(function (d, k) {
-      return '\n        <button class="tile ' + (d.image ? "pic" : esc(d.shape || "square") + " " + esc(d.tone || "")) + '" data-k="' + k + '" data-type="' + esc(d.type) + '"' + (d.image && d.w && d.h ? ' style="--r:' + d.w + " / " + d.h + '"' : "") + ">" +
-        (d.image ? '<img src="' + esc(d.image) + '" alt="' + esc(d.alt || d.title) + '"' + (d.w && d.h ? ' width="' + d.w + '" height="' + d.h + '"' : "") + ' loading="lazy"><span class="cap">' + esc(d.title) + "</span>"
-          : '<span class="vh">' + esc(d.title) + '. </span><span aria-hidden="true">' + esc(d.glyph || "") + '</span><span class="cap">' + esc(d.type) + "</span>") + "</button>";
-    }).join("") + "\n      </div>",
+    chips: '<div class="chips" id="chips" role="group" aria-label="Filter by type"' + (H.designTypes(D).length < 2 ? " hidden" : "") + ">" + H.typeButtons(D) + "</div>",
+    gallery: '<div class="gal' + (D.every(function (d) { return d.image; }) ? " pics" : "") + '" id="gal">\n        ' + H.designTiles(D).join("\n        ") + "\n      </div>",
     notes: D.some(function (d) { return d.note; }) ? '<ul class="plain nojs">' + D.filter(function (d) { return d.note; }).map(function (d) {
       return "\n        <li>" + esc(d.title) + ". " + esc(d.note) + "</li>";
     }).join("") + "\n      </ul>" : "",
-    count: D.length + (D.length === 1 ? " piece" : " pieces")
+    count: pieces(S)
   };
 }
 
-/* The portrait: the small copies listed in content.js first, the original as the fallback. sizes says how wide it shows. */
-function portrait(S, sizes) {
-  if (!S.portrait) return "";
-  var copies = (S.portraitCopies || []).map(function (c) { return esc(c.file) + " " + c.width + "w"; }).join(", ");
-  var img = '<img src="' + esc(S.portrait) + '" alt="Portrait of Kwame V. Taylor">';
-  return copies ? '<picture><source type="image/webp" srcset="' + copies + '" sizes="' + sizes + '">' + img + "</picture>" : img;
-}
+/* The portrait at the width it shows */
+function portrait(S, sizes) { return S.portrait ? H.portraitHtml(S, sizes, 'alt="Portrait of Kwame V. Taylor"') : ""; }
 /* The description of Kwame that the home page carries for search engines, read from index.html so the two cannot drift.
    About presents it as a profile page: the page type search engines read for a page about one person. */
 function profile() {
-  var home = require("fs").readFileSync(require("path").join(__dirname, "..", "index.html"), "utf8");
+  var home = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
   var found = /<script type="application\/ld\+json">(\{[^<]*"@type": ?"Person"[^<]*\})<\/script>/.exec(home), person;
   try { person = JSON.parse(found[1]); } catch (e) { return ""; }
   delete person["@context"];
@@ -134,25 +84,16 @@ function about(S) {
   return {
     ld: profile(),
     portrait: portrait(S, "(max-width: 900px) 100vw, 380px"),
-    bm: (S.champions || []).map(function (c) {
-      return '<li><a href="' + esc(c.url) + '" target="_blank" rel="noopener"><span>' + esc(c.name) + '</span><span aria-hidden="true">' + UP + "</span></a></li>";
-    }).join("") + '<li class="mute">More to come</li>'
+    bm: H.bookmarks(S.champions || [])
   };
 }
 function home(S) {
-  var all = (S.services || []).filter(function (s) { return s && s.name; });
-  var pick = (S.homeServices || []).map(function (n) { return all.filter(function (s) { return s.name === n; })[0]; }).filter(Boolean);
-  var projects = (S.projects || []).filter(function (p) { return p && p.name; });
-  var chosen = (S.homeProjects || []).map(function (n) { return projects.filter(function (p) { return p.name === n; })[0]; }).filter(Boolean);
   return {
     /* The Projects window: the four projects picked in homeProjects, each a link to its case study or its place on the Projects page */
-    hproj: (chosen.length ? chosen : projects).slice(0, 4).map(function (p) { return '<li><a href="' + projectPage(p) + '">' + esc(p.name) + "</a></li>"; }).join(""),
+    hproj: H.projectLinks(H.picked(S.projects, S.homeProjects)),
     portrait: portrait(S, "(max-width: 700px) 130px, (max-width: 900px) 320px, (min-width: 1600px) 290px, 200px"),
-    svc: (pick.length ? pick : all).slice(0, 4).map(function (s) { return '<li><a href="services.html#' + slug(s.name) + '">' + esc(s.name) + "</a></li>"; }).join(""),
-    folder: (S.design || []).slice(0, 6).map(function (d) {
-      return '<a href="design.html">' + (d.image ? '<i class="pic"><img src="' + esc(d.image) + '" alt="" loading="lazy"' + (d.w && d.h ? ' width="' + d.w + '" height="' + d.h + '"' : "") + "></i>"
-        : '<i class="' + (d.tone === "k" ? "k" : "") + '" aria-hidden="true">' + esc(d.glyph || "") + "</i>") + esc(d.title.split(":")[0]) + "</a>";
-    }).join(""),
+    svc: H.serviceLinks(H.picked(S.services, S.homeServices)),
+    folder: H.folderLinks(S.design || []),
     /* The rotating phrases as the script first writes them: every phrase unseen, to hold the yellow band at the width of
        the longest, and the first one showing. The line then neither changes nor moves as the script runs. */
     phrase: phrase(S),
@@ -176,7 +117,7 @@ function contact(S) {
   };
 }
 
-function phrase(S) { return (S.phrases || []).map(function (p) { return '<span class="sz" aria-hidden="true">' + esc(p) + "</span>"; }).join("") + '<span class="on">' + esc((S.phrases || [])[0] || "") + "</span>"; }
+function phrase(S) { return H.phraseHtml(S.phrases || []); }
 /* The thank-you page ends on the same rotating phrase as the home page */
 function thanks(S) { return { phrase: phrase(S) }; }
 

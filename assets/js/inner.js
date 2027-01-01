@@ -10,33 +10,95 @@
     answer = K.answer, arrowList = K.arrowList, phone = K.phone;
   var page = document.body.dataset.page;
 
-  /* Services */
-  if (page === "services" && S.services) {
-    /* The same list in the form search engines read (schema.org), so it never has to be kept up by hand */
-    var ld = $('script[type="application/ld+json"]') || document.createElement("script"); ld.type = "application/ld+json";
-    ld.textContent = JSON.stringify({
-      "@context": "https://schema.org", "@type": "ProfessionalService", name: "Kwame V. Taylor, PMP",
-      description: ($('meta[name="description"]') || {}).content || "", url: "https://kwametaylor.github.io/services.html",
-      image: "https://kwametaylor.github.io/assets/img/share/home.jpg",
-      founder: { "@type": "Person", name: "Kwame V. Taylor", url: "https://kwametaylor.github.io/" },
-      address: { "@type": "PostalAddress", addressLocality: "Los Angeles", addressRegion: "CA", addressCountry: "US" },
-      hasOfferCatalog: { "@type": "OfferCatalog", name: "Services", itemListElement: S.services.filter(function (s) { return s.name; }).map(function (s) {
-        return { "@type": "Offer", itemOffered: { "@type": "Service", name: s.name, description: s.line || "" } };
-      }) }
-    });
-    if (!ld.parentNode) document.head.appendChild(ld);
-    var rows = $("#rows");
-    /* A project that shows the same kind of work, named in the service's proof */
-    var proofOf = function (s) {
+  /* ===== Page parts: the lists and figures as HTML, made only from what they are given. This file builds them in the browser, and
+     tests/static.js runs the same functions to write them into the pages, so there is one of each. ===== */
+  /* One row for each service. The first starts as the chosen one. */
+  function serviceRows(S) {
+    return S.services.map(function (s, k) {
+      /* A project that shows the same kind of work, named in the service's proof */
       var p = s.proof && (S.projects || []).filter(function (x) { return x.name === s.proof; })[0];
-      return p ? '<p class="proof">Related work: <a href="' + projectPage(p) + '">' + esc(p.name) + "</a>" + (p.stat ? ", <span>" + esc(p.stat.join(" ")) + "</span>" : "") + "</p>" : "";
-    };
-    rows.innerHTML = S.services.map(function (s, k) {
-      return '<li id="' + slug(s.name) + '"><button aria-expanded="false"><small>' + num(k) + "</small><span><b>" + esc(s.name) +
+      var proof = p ? '<p class="proof">Related work: <a href="' + projectPage(p) + '">' + esc(p.name) + "</a>" + (p.stat ? ", <span>" + esc(p.stat.join(" ")) + "</span>" : "") + "</p>" : "";
+      return '<li id="' + slug(s.name) + '"' + (k ? "" : ' class="cur"') + '><button aria-expanded="false"><small>' + num(k) + "</small><span><b>" + esc(s.name) +
         "</b><span>" + esc(s.line) + '</span></span><i aria-hidden="true">→︎</i></button><div class="inc"><ul>' +
         (s.includes || []).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") +
-        '</ul>' + proofOf(s) + '<a class="link" href="contact.html?about=' + encodeURIComponent(s.name) + '">Ask about this →︎</a></div></li>';
+        "</ul>" + proof + '<a class="link" href="contact.html?about=' + encodeURIComponent(s.name) + '">Ask about this →︎</a></div></li>';
+    });
+  }
+  /* Button text for a project link, from its site: "View on GitHub", "View on Streamlit" */
+  function linkName(url) {
+    var host = ""; try { host = new URL(url).hostname.replace(/^www\./, ""); } catch (e) {}
+    var known = { "github.com": "GitHub", "streamlit.app": "Streamlit", "givedirectly.org": "GiveDirectly" };
+    for (var k in known) if (host === k || host.slice(-k.length - 1) === "." + k) return "View on " + known[k];
+    return host ? "View on " + host : "Visit";
+  }
+  /* A project's words. A placeholder sentence ("A short description will go here.") stays off the page. */
+  function words(p) { return (p.text || "").replace(/[^.!?]*will go here[.!?]?/gi, "").trim(); }
+  /* The line above a project's name: where or how it stands, when, and with what */
+  function facts(p) { return [p.status, p.year, p.stack].filter(Boolean).join(" \u00b7 "); }
+  /* The list of projects. Projects that name a group sit under a heading for it; with no groups there is one heading, "Projects". */
+  function projectList(P) {
+    return (P.some(function (p) { return p.group; }) ? "" : "<h2>Projects</h2>") + P.map(function (p, k) {
+      return (p.group && (!k || P[k - 1].group !== p.group) ? "<h2>" + esc(p.group) + "</h2>" : "") + '<button data-k="' + k + '"' + (k ? ' aria-current="false"' : ' class="cur" aria-current="true"') + ">" + esc(p.name) + "</button>";
     }).join("");
+  }
+  /* A drawn figure for a project with nothing to photograph: numbers, a before and after, or steps. Real text, so it can be read aloud and searched. */
+  function figure(f) {
+    var cap = f.label ? "<figcaption>" + esc(f.label) + "</figcaption>" : "";
+    if (f.kind === "change") {
+      var top = Math.max(f.before, f.after);
+      return '<figure class="pfig change">' + cap + [["Before", f.before, ""], ["After", f.after, " now"]].map(function (r) {
+        return '<div class="row' + r[2] + '"><div class="who">' + r[0] + '</div><div class="track"><div class="fill" style="--w:' + Math.round(r[1] / top * 100) + '"><b>' + esc(String(r[1])) + "</b></div></div></div>";
+      }).join("") + '<p class="unit">' + esc(f.unit) + "</p></figure>";
+    }
+    if (f.kind === "steps") return '<figure class="pfig steps">' + cap + "<ol>" + f.items.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ol></figure>";
+    return '<figure class="pfig stats">' + cap + (f.items || []).map(function (x) { return '<div class="stat' + (x.value.length > 8 ? " long" : "") + '"><b>' + esc(x.value) + "</b><small>" + esc(x.label) + "</small></div>"; }).join("") + "</figure>";
+  }
+  /* A project's picture or figure. Nothing when it has neither. */
+  function projectShot(p) {
+    if (p.image) return '<a href="' + esc(p.image) + '" target="_blank" rel="noopener" title="Open the picture at full size"><img src="' + esc(p.image) + '" alt="' + esc(p.alt || "Screenshot of " + p.name) + '"></a>' + (p.credit ? '<p class="cap">' + esc(p.credit) + "</p>" : "");
+    return p.fig ? figure(p.fig) : "";
+  }
+  /* Where to go from project c: its case study, its link, or a question about it; then the next project.
+     On a phone the list is a row that scrolls sideways, so each project ends with a way on to the next and says where it sits. */
+  function projectGo(P, c) {
+    var p = P[c], nx = (c + 1) % P.length, name = p.link && esc(p.linkLabel || linkName(p.link));
+    return (p.study ? '<a class="cta" href="' + slug(p.name) + '.html">Read the case study <b>→︎</b></a>' +
+        (p.link ? '<a class="link" href="' + esc(p.link) + '" target="_blank" rel="noopener">' + name + " ↗︎</a>" : "")
+      : p.link ? '<a class="cta" href="' + esc(p.link) + '" target="_blank" rel="noopener">' + name + " <b>↗︎</b></a>"
+      : '<a class="cta" href="contact.html?about=' + encodeURIComponent(p.name) + '">Ask about this project <b>→︎</b></a>' +
+        '<span class="mute">' + (p.note ? esc(p.note) : p.status === "In progress" ? "In progress. No link yet." : "Link to come.") + "</span>") +
+      '<p class="pnext"><span>' + (c + 1) + " of " + P.length + '</span><button type="button" data-k="' + nx + '">' + (nx ? "Next: " : "Back to the first: ") + esc(P[nx].name) + " <b>→︎</b></button></p>";
+  }
+  /* Every project written out, for printing and for a page with no scripts */
+  function projectArticles(P) {
+    return P.map(function (p) {
+      return "<article>" + (facts(p) ? '<p class="meta">' + esc(facts(p)) + "</p>" : "") + '<h2 class="h">' + esc(p.name) + "</h2>" + (words(p) ? '<p class="t">' + esc(words(p)) + "</p>" : "") +
+        (p.image ? '<figure class="ppic"><img src="' + esc(p.image) + '" alt="' + esc(p.alt || "Screenshot of " + p.name) + '" loading="lazy">' + (p.credit ? "<figcaption>" + esc(p.credit) + "</figcaption>" : "") + "</figure>" : "") +
+        (p.fig ? figure(p.fig) : "") +
+        (p.study ? '<p class="lk"><a href="' + slug(p.name) + '.html">Read the case study</a></p>' : "") +
+        (p.link ? '<p class="lk"><a href="' + esc(p.link) + '">' + esc(p.linkLabel || linkName(p.link)) + "</a></p>" : "") + "</article>";
+    });
+  }
+  /* The kinds of design piece, in the order they first come, and a button for each */
+  function designTypes(D) { return D.map(function (d) { return d.type; }).filter(function (t, i, a) { return a.indexOf(t) === i; }); }
+  function typeButtons(D) { return ["All"].concat(designTypes(D)).map(function (t, i) { return '<button aria-pressed="' + (i === 0) + '">' + esc(t) + "</button>"; }).join(""); }
+  function designTiles(D) {
+    return D.map(function (d, k) {
+      return '<button class="tile ' + (d.image ? "pic" : esc(d.shape || "square") + " " + esc(d.tone || "")) + '" data-k="' + k + '" data-type="' + esc(d.type) + '"' + (d.image && d.w && d.h ? ' style="--r:' + d.w + " / " + d.h + '"' : "") + ">" +
+        (d.image ? '<img src="' + esc(d.image) + '" alt="' + esc(d.alt || d.title) + '"' + (d.w && d.h ? ' width="' + d.w + '" height="' + d.h + '"' : "") + ' loading="lazy"><span class="cap">' + esc(d.title) + "</span>"
+          : '<span class="vh">' + esc(d.title) + '. </span><span aria-hidden="true">' + esc(d.glyph || "") + '</span><span class="cap">' + esc(d.type) + "</span>") + "</button>";
+    });
+  }
+  /* About: the organizations Kwame supports */
+  function bookmarks(list) {
+    return list.map(function (c) { return '<li><a href="' + esc(c.url) + '" target="_blank" rel="noopener"><span>' + esc(c.name) + '</span><span aria-hidden="true">↗︎</span></a></li>'; }).join("") + '<li class="mute">More to come</li>';
+  }
+  /* ===== End of the page parts ===== */
+
+  /* Services */
+  if (page === "services" && S.services) {
+    var rows = $("#rows");
+    rows.innerHTML = serviceRows(S).join("");
     var lis = $$("#rows > li");
     var toggle = function (c, force) {
       lis.forEach(function (li, j) {
@@ -65,61 +127,28 @@
     });
   }
 
-  /* Button text for a project link, from its site: "View on GitHub", "View on Streamlit" */
-  function linkName(url) {
-    var host = ""; try { host = new URL(url).hostname.replace(/^www\./, ""); } catch (e) {}
-    var known = { "github.com": "GitHub", "streamlit.app": "Streamlit", "givedirectly.org": "GiveDirectly" };
-    for (var k in known) if (host === k || host.slice(-k.length - 1) === "." + k) return "View on " + known[k];
-    return host ? "View on " + host : "Visit";
-  }
-
   /* Projects */
   if (page === "projects" && S.projects) {
     var list = $("#plist"), P = S.projects;
-    /* Projects that name a group sit under a heading for it. With no groups there is one heading, "Projects".
-       The page already holds this list and the first project (tests/static.js writes them in), and this builds over them. */
-    list.innerHTML = (P.some(function (p) { return p.group; }) ? "" : "<h2>Projects</h2>") + P.map(function (p, k) {
-      return (p.group && (!k || P[k - 1].group !== p.group) ? "<h2>" + esc(p.group) + "</h2>" : "") + '<button data-k="' + k + '">' + esc(p.name) + "</button>";
-    }).join("");
+    /* The page already holds this list and the first project (tests/static.js writes them in), and this builds over them. */
+    list.innerHTML = projectList(P);
     /* On a tablet each group is a column (site.css), as tall as the longest group and its heading */
     var longest = 0, streak = 0; P.forEach(function (p, k) { streak = k && P[k - 1].group === p.group ? streak + 1 : 1; longest = Math.max(longest, streak); });
     list.style.setProperty("--rows", longest + 1);
-    /* A drawn figure for a project with nothing to photograph: numbers, a before and after, or steps. Real text, so it can be read aloud and searched. */
-    var figure = function (f) {
-      var cap = f.label ? "<figcaption>" + esc(f.label) + "</figcaption>" : "";
-      if (f.kind === "change") {
-        var top = Math.max(f.before, f.after);
-        return '<figure class="pfig change">' + cap + [["Before", f.before, ""], ["After", f.after, " now"]].map(function (r) {
-          return '<div class="row' + r[2] + '"><div class="who">' + r[0] + '</div><div class="track"><div class="fill" style="--w:' + Math.round(r[1] / top * 100) + '"><b>' + esc(String(r[1])) + "</b></div></div></div>";
-        }).join("") + '<p class="unit">' + esc(f.unit) + "</p></figure>";
-      }
-      if (f.kind === "steps") return '<figure class="pfig steps">' + cap + "<ol>" + f.items.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ol></figure>";
-      return '<figure class="pfig stats">' + cap + (f.items || []).map(function (x) { return '<div class="stat' + (x.value.length > 8 ? " long" : "") + '"><b>' + esc(x.value) + "</b><small>" + esc(x.label) + "</small></div>"; }).join("") + "</figure>";
-    };
     var btns = $$("button", list);
     var show = function (c) {
       var p = P[c];
       btns.forEach(function (b, j) { b.classList.toggle("cur", j === c); b.setAttribute("aria-current", j === c); });
-      $("#pmeta").textContent = [p.status, p.year, p.stack].filter(Boolean).join(" · ");
+      $("#pmeta").textContent = facts(p);
       $("#pname").textContent = p.name;
-      /* A placeholder sentence ("A short description will go here.") stays off the page */
-      $("#ptext").textContent = (p.text || "").replace(/[^.!?]*will go here[.!?]?/gi, "").trim();
+      $("#ptext").textContent = words(p);
       $("#ppath").innerHTML = 'Projects<span class="sub"> / ' + esc(p.name) + "</span>";
-      $("#pgo").innerHTML = p.study ? '<a class="cta" href="' + slug(p.name) + '.html">Read the case study <b>→︎</b></a>' +
-          (p.link ? '<a class="link" href="' + esc(p.link) + '" target="_blank" rel="noopener">' + esc(p.linkLabel || linkName(p.link)) + " ↗︎</a>" : "")
-        : p.link
-        ? '<a class="cta" href="' + esc(p.link) + '" target="_blank" rel="noopener">' + esc(p.linkLabel || linkName(p.link)) + ' <b>↗︎</b></a>'
-        : '<a class="cta" href="contact.html?about=' + encodeURIComponent(p.name) + '">Ask about this project <b>→︎</b></a>' +
-          '<span class="mute">' + (p.note ? esc(p.note) : p.status === "In progress" ? "In progress. No link yet." : "Link to come.") + "</span>";
-      /* On a phone the list is a row that scrolls sideways, so each project ends with a way on to the next and says where it sits */
-      var nx = (c + 1) % P.length;
-      $("#pgo").insertAdjacentHTML("beforeend", '<p class="pnext"><span>' + (c + 1) + " of " + P.length + '</span><button type="button" data-k="' + nx + '">' + (nx ? "Next: " : "Back to the first: ") + esc(P[nx].name) + " <b>→︎</b></button></p>");
+      $("#pgo").innerHTML = projectGo(P, c);
       var shot = $("#pshot");
       shot.className = "shot" + (p.image ? " pic" : p.fig ? " drawn" : " none");
       /* On a phone the list is a row of chips: keep the chosen one in view */
       var row = btns[c].parentNode; if (row.scrollWidth > row.clientWidth) row.scrollLeft = Math.max(0, btns[c].offsetLeft - row.offsetLeft - 8);
-      if (p.image) shot.innerHTML = '<a href="' + esc(p.image) + '" target="_blank" rel="noopener" title="Open the picture at full size"><img src="' + esc(p.image) + '" alt="' + esc(p.alt || "Screenshot of " + p.name) + '"></a>' + (p.credit ? '<p class="cap">' + esc(p.credit) + "</p>" : "");
-      else if (p.fig) shot.innerHTML = figure(p.fig);
+      if (p.image || p.fig) shot.innerHTML = projectShot(p);
       else {
         if (!$("i", shot)) shot.innerHTML = "<i></i><i></i><i></i><i></i><i></i><span>Preview to come</span>";
         $$("i", shot).forEach(function (b, j) { b.style.setProperty("--h", 25 + ((c * 37 + j * 53) % 70)); });
@@ -128,14 +157,7 @@
     };
     /* For printing: every project in one list, since paper cannot click through them. Hidden on screens. */
     var written = $(".printall"); if (written) written.parentNode.removeChild(written);
-    $(".panes").insertAdjacentHTML("afterend", '<div class="printall">' + P.map(function (p) {
-      var words = (p.text || "").replace(/[^.!?]*will go here[.!?]?/gi, "").trim(), facts = [p.status, p.year, p.stack].filter(Boolean).join(" \u00b7 ");
-      return "<article>" + (facts ? '<p class="meta">' + esc(facts) + "</p>" : "") + '<h2 class="h">' + esc(p.name) + "</h2>" + (words ? '<p class="t">' + esc(words) + "</p>" : "") +
-        (p.image ? '<figure class="ppic"><img src="' + esc(p.image) + '" alt="' + esc(p.alt || "Screenshot of " + p.name) + '" loading="lazy">' + (p.credit ? "<figcaption>" + esc(p.credit) + "</figcaption>" : "") + "</figure>" : "") +
-        (p.fig ? figure(p.fig) : "") +
-        (p.study ? '<p class="lk"><a href="' + slug(p.name) + '.html">Read the case study</a></p>' : "") +
-        (p.link ? '<p class="lk"><a href="' + esc(p.link) + '">' + esc(p.linkLabel || linkName(p.link)) + "</a></p>" : "") + "</article>";
-    }).join("") + "</div>");
+    $(".panes").insertAdjacentHTML("afterend", '<div class="printall">' + projectArticles(P).join("") + "</div>");
     var pl = arrowList(P.length, function (c, byKey) { show(c); if (byKey) btns[c].focus(); }, null, btns[0]);
     /* On a phone the list is one row of buttons. "All 16" opens it out into the whole list, under its headings, until a project is chosen. */
     var all = $("#pall"), panes = $(".panes");
@@ -160,18 +182,11 @@
   /* Design work */
   if (page === "design" && S.design) {
     var gal = $("#gal"), chips = $("#chips"), D = S.design;
-    var types = D.map(function (d) { return d.type; }).filter(function (t, i, a) { return a.indexOf(t) === i; });
-    chips.innerHTML = ["All"].concat(types).map(function (t, i) {
-      return '<button aria-pressed="' + (i === 0) + '">' + esc(t) + "</button>";
-    }).join("");
+    chips.innerHTML = typeButtons(D);
     /* One type needs no filter. A gallery of real pictures shows each whole, at its own shape, two across. */
-    chips.hidden = types.length < 2;
+    chips.hidden = designTypes(D).length < 2;
     gal.classList.toggle("pics", D.every(function (d) { return d.image; }));
-    gal.innerHTML = D.map(function (d, k) {
-      return '<button class="tile ' + (d.image ? "pic" : esc(d.shape || "square") + " " + esc(d.tone || "")) + '" data-k="' + k + '" data-type="' + esc(d.type) + '"' + (d.image && d.w && d.h ? ' style="--r:' + d.w + " / " + d.h + '"' : "") + ">" +
-        (d.image ? '<img src="' + esc(d.image) + '" alt="' + esc(d.alt || d.title) + '"' + (d.w && d.h ? ' width="' + d.w + '" height="' + d.h + '"' : "") + ' loading="lazy"><span class="cap">' + esc(d.title) + "</span>"
-          : '<span class="vh">' + esc(d.title) + '. </span><span aria-hidden="true">' + esc(d.glyph || "") + '</span><span class="cap">' + esc(d.type) + "</span>") + "</button>";
-    }).join("");
+    gal.innerHTML = designTiles(D).join("");
     var count = $("#gcount"); if (count) count.textContent = D.length + (D.length === 1 ? " piece" : " pieces");
     /* The chosen filter is kept in the address (design.html?type=logos), so a filtered view can be linked. */
     var showType = function (b) {
@@ -254,9 +269,7 @@
 
   /* About: organizations */
   if (page === "about" && S.champions) {
-    $("#bm").innerHTML = S.champions.map(function (c) {
-      return '<li><a href="' + esc(c.url) + '" target="_blank" rel="noopener"><span>' + esc(c.name) + '</span><span aria-hidden="true">↗︎</span></a></li>';
-    }).join("") + '<li class="mute">More to come</li>';
+    $("#bm").innerHTML = bookmarks(S.champions);
   }
 
   /* Not found: orbiting links */

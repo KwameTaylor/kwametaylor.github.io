@@ -8,7 +8,7 @@ Read when writing code for this site and when reviewing it (`site-review`, `code
 - Words and data go in `content.js`, or in `answers.js` when only the terminal says them. Behavior goes in `site.js` when more than one page uses it, in `home.js` when only the home page does, and in `inner.js` when only the others do. Looks go in `site.css`, through the color variables, never a color written into the script.
 - Every `localStorage` and `sessionStorage` use sits in a `try` with a `catch`, since a browser may refuse storage. The page works without it.
 - Ask the layout in one place. No breakpoint number is copied (`limits`).
-- Markup the script builds and markup written into a page come from the same words: a static part in `tests/static.js` and the matching code in `home.js` or `inner.js` produce the same HTML, and a check compares them.
+- The HTML of a list or figure is made by one function in the "Page parts" block of `home.js` or `inner.js` (or "Small functions" in `site.js`), using only what it is given. The script builds the page with it in the browser, and `tests/static.js` runs the same function to write the page. Never write the markup a second time.
 - A new thing a visitor can do has a check that fails without it. A check waits for a state (`waitForFunction`, a selector) where it can, and otherwise uses `settle(page, ms)`. `waitForTimeout` is for real time only: a notice's five seconds, or a guard that reads the clock. Say which in a comment.
 - A check that reads a command's output checks that the command succeeded first. A crash prints no failures.
 - Comments say why. History goes in the commit message. A comment may credit a decision to Kwame with its date.

@@ -226,6 +226,7 @@ December 31, 2026:
 - A case study of this site (from "More case study pages"): what it has to do, how the phone was designed as a phone, what was tried and taken out, and how a change goes live, with pictures of the home page on a computer and three phone screens. The Projects page shows the picture too. The Design page links to it from a window of its own, beside the gallery and not in it, since only Kwame picks gallery pieces.
 - The Before / After window on Services says which side is which. The cleaned-up side is on the left and nothing said so, under a title that reads the other way around.
 - The terminal's answers about a project end with its case study, as a link and as a command (`open payment-automation-rollout`), and Tab finishes the name.
+- Every list on the site (services, projects, design pieces, bookmarks, the home page's windows) has one template. There were two copies, one in the scripts and one in `tests/static.js`, kept equal by hand. `tests/static.js` now runs the scripts' own functions.
 - The browser checks take about a minute, not two or more. They wait until the page has settled in place of a fixed time, so eight can run at once, and a slow machine gets longer. GitHub's three browser jobs run eight at a time.
 - Projects prints on 8 sheets, not 12: each project's picture or figure sits beside its words. A case study prints on two.
 - A notice (an achievement, a finished sprint) moves to the other side of the screen when it would cover the control the keyboard is on. Safari's engine found it on the Not found page.
