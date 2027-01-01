@@ -595,7 +595,9 @@
     var ph = $(".hphoto", hero); if (ph) inner = ph.getBoundingClientRect().left;
     hero.style.setProperty("--sx", ((right + inner) / 2 - h.left) + "px");
   };
-  placeStar(); addEventListener("resize", placeStar); if (document.fonts) { document.fonts.ready.then(placeStar); document.fonts.addEventListener("loadingdone", placeStar); } /* the italic font comes late on a phone (unveil, below) */
+  placeStar(); addEventListener("resize", placeStar); if (document.fonts) document.fonts.ready.then(placeStar);
+  /* and again when its words change size: the italic font comes late on a phone (unveil, below), and browsers announce it at different moments */
+  if (leadEl && window.ResizeObserver) { var leadSize = new ResizeObserver(placeStar); [].forEach.call(leadEl.children, function (c) { leadSize.observe(c); }); }
   /* Lock screen: shown once per visit; swipe up (or tap) to unlock */
   var lk = document.createElement("section");
   lk.className = "lockscr"; lk.setAttribute("aria-label", "Lock screen");
