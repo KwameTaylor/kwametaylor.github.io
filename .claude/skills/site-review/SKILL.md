@@ -25,7 +25,7 @@ Look for:
 - A fact about Kwame with no line in the resume behind it.
 - An email address, phone number, home address, key, or a photo with location data.
 - Copy that breaks the style rules, or a title or label that reads as a description.
-- A change to `site.css` or a file in `assets/js/` without a refreshed version stamp.
+- A change to a stylesheet or a file in `assets/js/` without a refreshed version stamp.
 - New behavior with no check, or a new terminal command missing from the README's list.
 - README or `IDEAS.md` lines the change made untrue.
 - Code that does not match the file around it (`site.js`, `home.js`, and `inner.js` are each one ES5-style function with small helpers; new code uses them).

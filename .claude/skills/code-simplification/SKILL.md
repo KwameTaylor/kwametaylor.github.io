@@ -1,6 +1,6 @@
 ---
 name: code-simplification
-description: Make working code on this site easier to read without changing what it does. Use when site.js, home.js, inner.js, site.css, or a test file has grown hard to follow, when a review or the linter flags a tangle, before splitting a file, and when Kwame asks for a cleanup.
+description: Make working code on this site easier to read without changing what it does. Use when site.js, home.js, inner.js, a stylesheet, or a test file has grown hard to follow, when a review or the linter flags a tangle, before splitting a file, and when Kwame asks for a cleanup.
 ---
 
 # Code simplification

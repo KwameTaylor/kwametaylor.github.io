@@ -55,7 +55,7 @@ The standing bar every change clears before it counts as done. It is the same ev
 
 - "Done" said before the page was opened in a browser.
 - "The checks pass" standing in for looking at it.
-- An edit to `site.css` or a script made by matching text with a script, not looked at afterward. (One landed inside the yellow button's rule and broke it on every page with every check passing.)
+- An edit to a stylesheet or a script made by matching text with a script, not looked at afterward. (One landed inside the yellow button's rule and broke it on every page with every check passing.)
 - A different bar because time was short.
 - A question left for Kwame that the resume, the site, or a search could have answered.
 
