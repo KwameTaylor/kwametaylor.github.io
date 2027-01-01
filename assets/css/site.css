@@ -674,6 +674,11 @@ body:not(.locked) .lockscr .flakes { display: none; }
 /* Every page's first script puts class "js" on <html>. Without it, the parts that only scripts can work are put away. */
 html:not(.js) .termwin, html:not(.js) .taskbar, html:not(.js) #theme, html:not(.js) .tb .x, html:not(.js) .st .keys { display: none; }
 html:not(.js) body[data-page="home"] .desk { margin-bottom: 0; }
+/* On a short laptop screen the script fits Projects and Message together. Without it, Projects keeps the column; the bar still links to Contact. */
+@media (min-width: 901px) and (min-height: 501px) and (max-height: 770px) {
+  html:not(.js) .desk .win[aria-label="Message"] { display: none; }
+  html:not(.js) .desk .win[aria-label="Projects"] { top: auto; bottom: 20px; }
+}
 /* The demonstrations that are nothing without their sliders, the 404 page's terminal, and the hints that name a click */
 html:not(.js) .win[aria-label="Before / After"], html:not(.js) .win[aria-label="Specimen"], html:not(.js) .win[aria-label="Tracking"],
 html:not(.js) .miniterm, html:not(.js) .st .tip, html:not(.js) .rows button > i, html:not(.js) #ppath .sub { display: none; }

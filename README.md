@@ -105,7 +105,7 @@ The order of the list is the order on the page, and the first project is the one
 
 **Add the portrait.** Put the photo in `assets/img/` and set `portrait: "assets/img/portrait.jpg"`. It appears on the home and About pages. A 4:5 crop at about 1000 by 1250 pixels works well. Then make its two small copies (next paragraph), or set `portraitCopies: []` to use the photo alone.
 
-**Pick the four home-page projects.** On a computer the home page has a Projects window under the name. Edit `homeProjects` with the exact names from `projects`, in order. If a name doesn't match, the first four projects show instead. On a tall screen the window sits above the Message window. On a laptop there is room under the name for one of them, so Message becomes a small window beside the portrait, and on a very short screen Projects shows three rows.
+**Pick the four home-page projects.** On a computer the home page has a Projects window under the name. Edit `homeProjects` with the exact names from `projects`, in order. If a name doesn't match, the first four projects show instead. On a tall screen the window sits above the Message window. On a laptop there is room under the name for one of them, so Message becomes a small window beside the portrait, and Projects shows three rows when four do not fit (about 700 pixels tall and under). Where the screen is also too narrow for the small Message (about 1100 by 620), Projects is put away until Message is minimized.
 
 **Pick the four home-page services.** Edit `homeServices` with the exact names from `services`, in order. If a name doesn't match, the first four services show instead.
 

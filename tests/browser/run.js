@@ -1314,6 +1314,50 @@ check("content security policy: a script slipped into a page, a request to somew
   await s.close();
 });
 
+check("computer: minimizing, dragging, or tucking away one window never hides, covers, or squashes another", async function (t) {
+  var sizes = [[1440, 790], [1366, 657], [1280, 800], [1024, 600]];
+  await Promise.all(sizes.map(async function (size) {
+    var s = await open("computer"), at = size.join(" by ") + ": ";
+    await s.page.setViewportSize({ width: size[0], height: size[1] });
+    var look = function () { return s.page.evaluate(function () {
+      var on = [].filter.call(document.querySelectorAll(".desk .win"), function (w) { return w.getClientRects().length; });
+      var P = document.querySelector('.desk .win[aria-label="Projects"]'), M = document.querySelector('.desk .win[aria-label="Message"]');
+      var box = function (e) { return e.getBoundingClientRect(); }, lead = box(document.querySelector(".hero .lead")).bottom, bar = box(document.querySelector(".taskbar")).top;
+      var hits = []; on.forEach(function (a, i) { on.slice(i + 1).forEach(function (b) { var x = box(a), y = box(b); if (Math.min(x.right, y.right) - Math.max(x.left, y.left) > 1 && Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top) > 1) if (a === P || b === P || a === M || b === M) hits.push(a.getAttribute("aria-label") + " and " + b.getAttribute("aria-label")); }); });
+      return { on: on.map(function (w) { return w.getAttribute("aria-label"); }), projects: P.getClientRects().length > 0, clear: !P.getClientRects().length || (box(P).top >= lead - 1 && box(P).bottom <= bar), where: [lead, box(P).top, box(P).bottom, bar].map(Math.round), hits: hits, message: box(M).height };
+    }); };
+    var fresh = async function () { await s.go("index.html"); await s.page.waitForTimeout(800); return look(); };
+    var min = async function (name) { await s.page.click('.desk .win[aria-label="' + name + '"] .x'); await s.page.waitForTimeout(150); };
+    var first = await fresh();
+    for (var name of ["Portrait", "Services", "Terminal", "Message"]) {
+      await fresh(); await min(name); var f = await look();
+      t.ok(!first.projects || f.projects, at + "minimizing " + name + " should not take the Projects window away: " + f.on.join(", "));
+      t.ok(f.clear && !f.hits.length, at + "with " + name + " minimized, Projects should sit between the line under the name and the taskbar, over nothing: " + JSON.stringify([f.where, f.hits]));
+    }
+    first = await fresh();
+    await s.page.click("#showdesk"); await s.page.waitForTimeout(250); var none = await look();
+    t.ok(!none.on.length, at + "Show desktop should put every window away, and left: " + none.on.join(", "));
+    await s.page.click("#showdesk"); await s.page.waitForTimeout(250); var all = await look();
+    t.ok(all.on.slice().sort().join() === first.on.slice().sort().join() && all.clear && !all.hits.length, at + "a second click should bring the same windows back where they fit: " + JSON.stringify([first.on, all.on, all.hits]));
+    /* A small Message window the visitor has dragged keeps its size when the others move */
+    await fresh(); var tb = await s.page.locator('.desk .win[aria-label="Message"] .tb').boundingBox();
+    await s.page.mouse.move(tb.x + 20, tb.y + 8); await s.page.mouse.down(); await s.page.mouse.move(tb.x + 40, tb.y + 40, { steps: 4 }); await s.page.mouse.up();
+    var before = (await look()).message; await min("Terminal"); var after = (await look()).message;
+    t.ok(Math.abs(before - after) < 1, at + "a Message window that was dragged should keep its size when another is minimized: " + before + " then " + after);
+    await s.close();
+  }));
+});
+
+check("computer: with scripts off, the home page's windows keep clear of each other at every height", async function (t) {
+  await Promise.all([[1366, 657], [1100, 620], [1440, 790], [1280, 800], [1920, 1080]].map(async function (size) {
+    var s = await open("computer", { noScript: true }); await s.page.setViewportSize({ width: size[0], height: size[1] }); await s.go("index.html"); await s.page.waitForTimeout(700);
+    var at = size.join(" by ") + ": ", lead = await s.page.locator(".hero .lead").boundingBox(), P = await s.page.locator('.desk .win[aria-label="Projects"]').boundingBox(), M = await s.page.locator('.desk .win[aria-label="Message"]').boundingBox();
+    t.ok(P && P.y >= lead.y + lead.height && P.y + P.height <= size[1], at + "Projects should sit between the line under the name and the foot of the screen: " + JSON.stringify([lead, P]));
+    t.ok(!M || M.y >= P.y + P.height, at + "Message should sit under Projects or not be there: " + JSON.stringify([P, M]));
+    await s.close();
+  }));
+});
+
 check("phone: nothing jumps when the scripts arrive late", async function (t) {
   var pages = ["index.html", "services.html", "projects.html", "design.html", "about.html", "contact.html", "thanks.html"];
   await Promise.all(pages.map(async function (name) {

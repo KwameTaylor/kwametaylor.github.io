@@ -769,25 +769,33 @@
     var column = function () {
       placed = [];
       if (!colP || !colM) return;
-      var free = function (w) { return w && !w.classList.contains("min") && !w.hasAttribute("data-moved"); };
-      [colP, colM].forEach(function (w) { if (!w.hasAttribute("data-moved")) { w.style.top = ""; w.style.left = ""; w.style.width = ""; } });
-      colP.classList.remove("short", "away"); colM.classList.remove("slim");
-      if (stacked() || !free(colP) || !free(colM)) return;
+      var free = function (w) { return !w.classList.contains("min") && !w.hasAttribute("data-moved"); };
+      if (!colP.hasAttribute("data-moved")) { colP.style.top = ""; colP.classList.remove("short", "away"); }
+      if (!colM.hasAttribute("data-moved")) { colM.style.top = colM.style.left = colM.style.width = ""; colM.classList.remove("slim"); }
+      if (stacked() || !free(colP)) return;
       var dt = desk.getBoundingClientRect().top, bar = $(".taskbar"), room = (bar ? bar.getBoundingClientRect().top : innerHeight) - dt - 28;
-      var from = $(".hero .lead").getBoundingClientRect().bottom - dt + 14;
-      var pt = Math.max(colP.offsetTop, from), mt = Math.max(colM.offsetTop, pt + colP.offsetHeight + 12);
+      var from = $(".hero .lead").getBoundingClientRect().bottom - dt + 14, own = Math.max(colP.offsetTop, from);
+      /* Projects as near as it can be to the height it wants, above the floor: whole, then three rows, then put away */
+      var placeP = function (want, floor) {
+        if (from - 8 + colP.offsetHeight > floor) colP.classList.add("short");
+        if (from - 8 + colP.offsetHeight > floor) { colP.classList.add("away"); return; }
+        colP.style.top = Math.max(from - 8, Math.min(want, floor - colP.offsetHeight)) + "px"; placed.push(colP);
+      };
+      if (!free(colM)) { placeP(own, room); return; }
+      var pt = own, mt = Math.max(colM.offsetTop, pt + colP.offsetHeight + 12);
       if (mt + colM.offsetHeight > room) { mt = room - colM.offsetHeight; pt = Math.min(pt, mt - 12 - colP.offsetHeight); }
       if (pt >= from) { colP.style.top = pt + "px"; colM.style.top = mt + "px"; placed = [colP, colM]; return; }
-      var po = win("Portrait"), sv = win("Services"), left = free(po) && free(sv) ? po.offsetLeft + po.offsetWidth + 14 : 0, width = left ? sv.offsetLeft - 14 - left : 0;
-      if (width >= 130) { colM.classList.add("slim"); colM.style.left = left + "px"; colM.style.width = width + "px"; colM.style.setProperty("--hf", Math.min(34, Math.floor((width - 34) / 4.7)) + "px"); colM.style.top = sv.offsetTop + "px"; placed.push(colM); }
-      else {
+      /* The place for the small Message is measured from where the portrait and Services start out, so it is there whether or not they are */
+      var at = function (w, v) { return parseFloat(w.style.getPropertyValue("--" + v)) / 100; };
+      var po = win("Portrait"), sv = win("Services"), left = (at(po, "x") + at(po, "w")) * desk.clientWidth + 14, width = at(sv, "x") * desk.clientWidth - 14 - left;
+      placed.push(colM);
+      if (width >= 130) {
+        colM.classList.add("slim"); colM.style.left = left + "px"; colM.style.width = width + "px"; colM.style.setProperty("--hf", Math.min(34, Math.floor((width - 34) / 4.7)) + "px"); colM.style.top = at(sv, "y") * desk.clientHeight + "px";
+        placeP(from + 12, room);
+      } else {
         /* No room for the small Message either: it keeps the foot of the column, over three rows of Projects if they fit, alone if not */
-        colP.classList.add("short"); mt = room - colM.offsetHeight; colM.style.top = mt + "px"; placed.push(colM);
-        if (mt - 12 - colP.offsetHeight < from - 8) { colP.classList.add("away"); return; }
-        colP.style.top = (mt - 12 - colP.offsetHeight) + "px"; placed.push(colP); return;
+        colP.classList.add("short"); mt = room - colM.offsetHeight; colM.style.top = mt + "px"; placeP(mt, mt - 12);
       }
-      if (colP.offsetHeight > room - from + 8) colP.classList.add("short");
-      colP.style.top = Math.max(from - 8, Math.min(from + 12, room - colP.offsetHeight)) + "px"; placed.push(colP);
     };
     var fitAll = function () { column(); $$(".desk .win").forEach(fit); };
     var dragify = function (w, handle) {
@@ -844,8 +852,8 @@
         tucked.forEach(function (name) { var tab = $('#dock button[aria-label="Restore ' + name + '"]'); if (tab) tab.click(); });
         tucked = [];
       } else {
-        $$(".desk .win").forEach(function (w) {
-          if (w.classList.contains("min") || !w.offsetParent) return;
+        /* Listed first: putting one window away can make room for another to come back */
+        $$(".desk .win").filter(function (w) { return !w.classList.contains("min") && (w.offsetParent || w.classList.contains("away")); }).forEach(function (w) {
           tucked.push($(".tb span", w).textContent); $(".x", w).click();
         });
       }
@@ -855,7 +863,7 @@
     });
     addEventListener("resize", function () {
       if (stacked()) $$(".desk .win").forEach(function (w) { w.style.left = ""; w.style.top = ""; w.removeAttribute("data-moved"); });
-      else fitAll();
+      fitAll();
     });
     fitAll();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
