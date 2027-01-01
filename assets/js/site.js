@@ -19,6 +19,8 @@
   /* ===== Small functions: no page and no storage, only what they are given. tests/unit.js runs these as written. ===== */
   /* A name as it appears in an address: "AI prompt library" is "ai-prompt-library" */
   function slug(s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+  /* Where a link to a project goes: its case study, or its place on the Projects page */
+  function projectPage(p) { return p.study ? slug(p.name) + ".html" : "projects.html#" + slug(p.name); }
   /* Text made safe to put between tags or inside a double-quoted attribute. Every value written into the page as markup goes through it. */
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   /* The count shown beside a row: 0 is "01", 9 is "10" */
@@ -326,12 +328,12 @@
     mb.className = "menubtn"; mb.type = "button"; mb.setAttribute("aria-expanded", "false"); mb.setAttribute("aria-controls", "msheet");
     mb.innerHTML = "Menu <i aria-hidden=\"true\"></i>";
     bar.appendChild(mb);
-    var here = page === "thanks" ? "contact" : page;
+    var here = page === "thanks" ? "contact" : page === "case" ? "projects" : page;
     var links = [["index", "Home"], ["services", "Services"], ["projects", "Projects"], ["design", "Design work"], ["about", "About"], ["contact", "Contact"]];
     var sh = document.createElement("div");
     sh.className = "msheet"; sh.id = "msheet";
     sh.innerHTML = '<div class="win" role="dialog" aria-label="Menu"><div class="tb">Kwame V. Taylor / Site</div><nav aria-label="Menu">' +
-      links.map(function (l) { var on = l[0] === here || (l[0] === "index" && here === "home"); return '<a href="' + root + l[0] + '.html"' + (on ? ' aria-current="page"' : "") + "><span>" + l[1] + "</span><small>" + (on ? "You are here" : "") + "</small></a>"; }).join("") +
+      links.map(function (l) { var on = l[0] === here || (l[0] === "index" && here === "home"); return '<a href="' + root + l[0] + '.html"' + (on ? ' aria-current="' + (page === "case" ? "true" : "page") + '"' : "") + "><span>" + l[1] + "</span><small>" + (on && page !== "case" ? "You are here" : "") + "</small></a>"; }).join("") +
       '</nav><div class="mfoot"><button type="button" class="mtheme"></button>' + (moving ? '<button type="button" class="mmotion"></button>' : "") + '<span><a href="https://www.linkedin.com/in/kwame-v-taylor" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/KwameTaylor" target="_blank" rel="noopener">GitHub</a></span></div></div>';
     document.body.appendChild(sh);
     sh.inert = true; /* closed: it is only faded out, so keep the keyboard and screen readers out of it */
@@ -363,10 +365,10 @@
     ["design.html", "", "Aa", "Design"],
     ["contact.html", "i-svg", ico('<rect x="4" y="7.5" width="20" height="14" rx="1"/><path d="M4.5 8l9.5 7.5L23.5 8"/>'), "Contact"]];
   var makeDock = function (parent) {
-    var here = (page === "thanks" ? "contact" : page) + ".html";
+    var here = (page === "thanks" ? "contact" : page === "case" ? "projects" : page) + ".html";
     var list = page === "home" ? dockIcons : [["index.html", "i-svg", ico('<path d="M4.5 13.5L14 5l9.5 8.5"/><path d="M7 11.5V23h14V11.5"/><path d="M11.5 23v-6.5h5V23"/>'), "Home"]].concat(dockIcons);
     var pd = document.createElement("nav"); pd.className = "phdock" + (page === "home" ? "" : " tabs"); pd.setAttribute("aria-label", page === "home" ? "Dock" : "Tabs");
-    pd.innerHTML = list.map(function (d) { return '<a class="ic ' + d[1] + '" href="' + root + d[0] + '"' + (d[0] === here ? ' aria-current="page"' : "") + '><i aria-hidden="true">' + d[2] + "</i><span>" + d[3] + "</span></a>"; }).join("");
+    pd.innerHTML = list.map(function (d) { return '<a class="ic ' + d[1] + '" href="' + root + d[0] + '"' + (d[0] === here ? ' aria-current="' + (page === "case" ? "true" : "page") + '"' : "") + '><i aria-hidden="true">' + d[2] + "</i><span>" + d[3] + "</span></a>"; }).join("");
     parent.appendChild(pd);
   };
   if (page !== "home" && bar) makeDock(document.body);
@@ -520,7 +522,7 @@
     /* A project that shows the same kind of work, named in the service's proof */
     var proofOf = function (s) {
       var p = s.proof && (S.projects || []).filter(function (x) { return x.name === s.proof; })[0];
-      return p ? '<p class="proof">Related work: <a href="projects.html#' + slug(p.name) + '">' + esc(p.name) + "</a>" + (p.stat ? ", <span>" + esc(p.stat.join(" ")) + "</span>" : "") + "</p>" : "";
+      return p ? '<p class="proof">Related work: <a href="' + projectPage(p) + '">' + esc(p.name) + "</a>" + (p.stat ? ", <span>" + esc(p.stat.join(" ")) + "</span>" : "") + "</p>" : "";
     };
     rows.innerHTML = S.services.map(function (s, k) {
       return '<li id="' + slug(s.name) + '"><button aria-expanded="false"><small>' + num(k) + "</small><span><b>" + esc(s.name) +
@@ -596,7 +598,9 @@
       /* A placeholder sentence ("A short description will go here.") stays off the page */
       $("#ptext").textContent = (p.text || "").replace(/[^.!?]*will go here[.!?]?/gi, "").trim();
       $("#ppath").innerHTML = 'Projects<span class="sub"> / ' + esc(p.name) + "</span>";
-      $("#pgo").innerHTML = p.link
+      $("#pgo").innerHTML = p.study ? '<a class="cta" href="' + slug(p.name) + '.html">Read the case study <b>→︎</b></a>' +
+          (p.link ? '<a class="link" href="' + esc(p.link) + '" target="_blank" rel="noopener">' + esc(p.linkLabel || linkName(p.link)) + " ↗︎</a>" : "")
+        : p.link
         ? '<a class="cta" href="' + esc(p.link) + '" target="_blank" rel="noopener">' + esc(p.linkLabel || linkName(p.link)) + ' <b>↗︎</b></a>'
         : '<a class="cta" href="contact.html?about=' + encodeURIComponent(p.name) + '">Ask about this project <b>→︎</b></a>' +
           '<span class="mute">' + (p.note ? esc(p.note) : p.status === "In progress" ? "In progress. No link yet." : "Link to come.") + "</span>";
@@ -622,6 +626,7 @@
       return "<article>" + (facts ? '<p class="meta">' + esc(facts) + "</p>" : "") + '<h2 class="h">' + esc(p.name) + "</h2>" + (words ? '<p class="t">' + esc(words) + "</p>" : "") +
         (p.image ? '<figure class="ppic"><img src="' + esc(p.image) + '" alt="' + esc(p.alt || "Screenshot of " + p.name) + '" loading="lazy">' + (p.credit ? "<figcaption>" + esc(p.credit) + "</figcaption>" : "") + "</figure>" : "") +
         (p.fig ? figure(p.fig) : "") +
+        (p.study ? '<p class="lk"><a href="' + slug(p.name) + '.html">Read the case study</a></p>' : "") +
         (p.link ? '<p class="lk"><a href="' + esc(p.link) + '">' + esc(p.linkLabel || linkName(p.link)) + "</a></p>" : "") + "</article>";
     }).join("") + "</div>");
     var pl = arrowList(P.length, function (c, byKey) { show(c); if (byKey) btns[c].focus(); }, null, btns[0]);
@@ -882,7 +887,7 @@
   /* What home.js uses from this file. home.js runs next, on the home page only. Nothing else may reach in here:
      a name home.js needs is added to this list, and a value that changes is handed over as a function. */
   if (page === "home") window.HOME_KIT = {
-    S: S, $: $, $$: $$, still: still, slug: slug, esc: esc, edits: edits, PAGES: PAGES, openLinks: openLinks, answer: answer, text: text,
+    S: S, $: $, $$: $$, still: still, slug: slug, projectPage: projectPage, esc: esc, edits: edits, PAGES: PAGES, openLinks: openLinks, answer: answer, text: text,
     toast: toast, releaseToasts: releaseToasts, award: award, badgeList: badgeList, isDark: isDark, tint: tint, themeBtn: themeBtn, accentNow: accentNow, setAccent: setAccent,
     portraitTag: portraitTag, arrowList: arrowList, cards: cards, fsEnter: fsEnter, fsOn: fsOn, fsToggle: fsToggle, phone: phone, stacked: stacked, bar: bar, dockIcons: dockIcons, makeDock: makeDock, behind: behind,
     onBadge: function (draw) { badgeDraw = draw; }   /* called each time an achievement is earned */

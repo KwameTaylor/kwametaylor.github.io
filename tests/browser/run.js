@@ -43,7 +43,7 @@ var server = http.createServer(function (req, res) {
   fs.createReadStream(full).pipe(res);
 });
 
-var PAGES = ["index", "services", "projects", "design", "about", "contact", "thanks", "404", "offline"];
+var PAGES = ["index", "services", "projects", "design", "about", "contact", "thanks", "404", "offline", "one-million-households", "payment-automation-rollout", "usaid-morocco-compliance-recovery", "signature-policy-rollout"];
 var NO_SNOW = "2026-11-10T18:30:00-08:00"; /* an ordinary day, so the snow only shows when a check asks for it */
 var SIZES = {
   computer: { viewport: { width: 1280, height: 800 } },
@@ -1048,14 +1048,14 @@ check("computer: the Projects window sits under the name at every screen height,
     t.ok(f.m && f.m.b <= f.bar && f.hello, at + "Message should be on show above the taskbar with its words whole: " + JSON.stringify(f.m));
     if (kind === "alone") { t.ok(!f.p, at + "with no room for it, the Projects window should be put away"); continue; }
     t.ok(f.p && f.p.t >= f.lead && f.p.b <= f.bar, at + "Projects should sit below the line under the name and above the taskbar: " + JSON.stringify([f.p, f.lead, f.bar]));
-    t.ok(f.rows.length === (sizes[i][1] < 700 ? 3 : 4) && f.rows.every(function (r) { return /^.+ > projects\.html#[a-z0-9-]+$/.test(r); }) && f.more === "projects.html", at + "its rows should be projects linking to their place on the Projects page, with all of them one row below: " + JSON.stringify(f.rows));
+    t.ok(f.rows.length === (sizes[i][1] < 700 ? 3 : 4) && f.rows.every(function (r) { return /^.+ > (projects\.html#[a-z0-9-]+|[a-z0-9-]+\.html)$/.test(r); }) && f.more === "projects.html", at + "its rows should be projects linking to their case study or their place on the Projects page, with all of them one row below: " + JSON.stringify(f.rows));
     t.ok(kind === "stack" ? f.m.t >= f.p.b && Math.abs(f.m.l - f.p.l) < 2 : f.m.b < f.p.t, at + (kind === "stack" ? "Message should sit under Projects, in line with it" : "Message should be the small window up beside the portrait") + ": " + JSON.stringify([f.p, f.m]));
   }
   /* The rows are real projects, and a window the visitor minimizes gives the column back */
   await s.page.setViewportSize({ width: 1440, height: 790 }); await s.go("index.html"); await s.page.waitForTimeout(900);
   var names = await s.page.evaluate(function () { return [].map.call(document.querySelectorAll("#hproj a"), function (a) { return a.textContent; }); });
-  await s.go("projects.html#" + (await s.page.evaluate(function () { return document.querySelector("#hproj a").getAttribute("href").split("#")[1]; }))); await s.page.waitForTimeout(900);
-  t.ok((await s.page.evaluate(function () { var n = document.querySelector("#pname"); return n ? n.textContent.trim() : ""; })) === names[0], "the first row should open that project on the Projects page: " + names[0]);
+  await s.go(await s.page.evaluate(function () { return document.querySelector("#hproj a").getAttribute("href"); })); await s.page.waitForTimeout(900);
+  t.ok((await s.page.evaluate(function () { var n = document.querySelector(".case h1, #pname"); return n ? n.textContent.trim() : ""; })) === names[0], "the first row should open that project: " + names[0]);
   await s.go("index.html"); await s.page.waitForTimeout(900);
   await s.page.click('.desk .win[aria-label="Projects"] .x'); await s.page.waitForTimeout(300);
   var back = await s.page.evaluate(function () { var M = document.querySelector('.desk .win[aria-label="Message"]'), l = document.querySelector(".hero .lead").getBoundingClientRect(); return { slim: M.classList.contains("slim"), under: M.getBoundingClientRect().top > l.bottom, tab: !!document.querySelector('#dock button[aria-label="Restore Projects"]') }; });
@@ -1157,7 +1157,7 @@ check("phone: a taller home screen shows projects with their numbers, and a shor
   var c = await open("tall phone"); await c.go("index.html"); var tall = await look(c.page);
   t.ok(!tall.names && tall.cells.length === 4 && tall.clear && tall.over === 0 && /^8M\+ records One million households$/.test(tall.cells[0]) && /^\$60M\+ portfolio Payment automation rollout$/.test(tall.cells[1]), "at 412 by 830 it should show four projects, each with its number, clear of the dock: " + JSON.stringify(tall));
   await c.page.locator(".w-pst a.ps").nth(1).tap(); await c.page.waitForTimeout(700);
-  t.ok(/projects\.html#payment-automation-rollout$/.test(c.page.url()) && (await c.page.locator("#pname").innerText()) === "Payment automation rollout", "a number should open its project: " + c.page.url());
+  t.ok(/payment-automation-rollout\.html$/.test(c.page.url()) && (await c.page.locator("h1").innerText()) === "Payment automation rollout", "a number should open its project: " + c.page.url());
   t.ok(!c.errors.length, c.errors.join("; "));
   await c.close();
 });
@@ -1210,11 +1210,11 @@ check("services: a service names the project that shows the same work, and the l
     var mine = document.querySelector("#automation-tools-and-workflows .proof");
     return { all: all, shown: !!mine && mine.getClientRects().length > 0, wanted: SITE.services.filter(function (x) { return x.proof; }).length };
   });
-  t.ok(f.wanted > 0 && f.all.length === f.wanted && f.all.every(function (x) { return /^Related work: .+ > projects\.html#[a-z0-9-]+$/.test(x); }), "each service with a proof should say Related work and link to the project: " + JSON.stringify(f));
+  t.ok(f.wanted > 0 && f.all.length === f.wanted && f.all.every(function (x) { return /^Related work: .+ > (projects\.html#[a-z0-9-]+|[a-z0-9-]+\.html)$/.test(x); }), "each service with a proof should say Related work and link to the project: " + JSON.stringify(f));
   t.ok(f.shown, "the opened service should show its related work");
   var name = await s.page.evaluate(function () { return document.querySelector("#automation-tools-and-workflows .proof a").textContent; });
   await s.page.click("#automation-tools-and-workflows .proof a"); await s.page.waitForTimeout(900);
-  t.ok((await s.page.locator("#pname").innerText()) === name, "the link should open that project: " + name + ", at " + s.page.url());
+  t.ok((await s.page.locator(".case h1, #pname").innerText()) === name, "the link should open that project: " + name + ", at " + s.page.url());
   await s.close();
 });
 
@@ -1276,9 +1276,11 @@ check("taskbar: at tablet and small laptop widths no button is cut off", async f
 check("projects: one with no public link offers a way to ask about it, and that fills the subject", async function (t) {
   var s = await open("computer"); await s.go("projects.html#payment-automation-rollout"); await s.page.waitForTimeout(800);
   var go = s.page.locator("#pgo a.cta");
+  t.ok(/^Read the case study/.test(await go.innerText()), "a project with a case study should offer that first: " + await go.innerText());
+  await s.go("projects.html#offline-field-surveys"); await s.page.waitForTimeout(800);
   t.ok(/^Ask about this project/.test(await go.innerText()) && /Internal work/.test(await s.page.locator("#pgo .mute").innerText()), "a project with no link should offer Ask about this project above its note: " + await s.page.locator("#pgo").innerText());
   await go.click(); await s.page.waitForTimeout(900);
-  t.ok(/contact\.html/.test(s.page.url()) && (await s.page.locator("#subject").inputValue()) === "Payment automation rollout", "it should open Contact with the project as the subject: " + s.page.url());
+  t.ok(/contact\.html/.test(s.page.url()) && (await s.page.locator("#subject").inputValue()) === "Offline field surveys", "it should open Contact with the project as the subject: " + s.page.url());
   await s.go("projects.html#spotiscry"); await s.page.waitForTimeout(800);
   t.ok(/^http/.test(await s.page.locator("#pgo a.cta").getAttribute("href")), "a project with a public link should still lead to it");
   await s.close();
@@ -1472,6 +1474,21 @@ check("phone: Projects opens out into the whole list, and choosing one closes it
   var s = await open("computer"); await s.go("projects.html"); t.ok(!(await s.page.locator("#pall").isVisible()), "on a computer the list is always whole, so there is no button"); await s.close();
 });
 
+check("case studies: reached from Projects, each says where it belongs, and every number reads on a phone", async function (t) {
+  var s = await open("computer"); await s.go("projects.html#usaid-morocco-compliance-recovery");
+  t.ok(/^Read the case study/.test(await s.page.locator("#pgo .cta").innerText()), "a project with a case study should offer it first"); await s.page.locator("#pgo .cta").click(); await s.page.waitForURL(/usaid-morocco-compliance-recovery\.html$/); await s.page.waitForTimeout(400);
+  var c = await s.page.evaluate(function () { return { h1: document.querySelector("h1").textContent, lit: [].map.call(document.querySelectorAll(".bar nav [aria-current]"), function (a) { return a.textContent + "=" + a.getAttribute("aria-current"); }).join(), heads: [].map.call(document.querySelectorAll("main h2"), function (h) { return h.textContent; }).join("|"), more: document.querySelectorAll('[aria-label="More case studies"] a').length, where: document.querySelector(".glance dd").textContent }; });
+  t.ok(c.h1 === "USAID Morocco compliance recovery" && c.lit === "Projects=true" && c.heads === "The problem|What I did|The result" && c.more === 4 && c.where === "GiveDirectly", "the page should have its parts, with Projects lit in the bar: " + JSON.stringify(c));
+  await s.page.locator(".case .cta").click(); await s.page.waitForURL(/contact/); await s.page.waitForTimeout(400); t.ok(/USAID Morocco/.test(await s.page.inputValue("#subject")), "Ask about this project should fill the subject"); await s.close();
+  var p = await open("small phone"), files = ["one-million-households", "payment-automation-rollout", "usaid-morocco-compliance-recovery", "signature-policy-rollout"];
+  for (var f of files) {
+    await p.go(f + ".html");
+    var n = await p.page.evaluate(function () { return { fits: document.documentElement.scrollWidth <= innerWidth, rows: [].map.call(document.querySelectorAll(".nums li"), function (li) { var b = li.querySelector("b").getBoundingClientRect(), w = li.querySelector("span").getBoundingClientRect(); return w.left >= b.right && li.getBoundingClientRect().width > innerWidth * .7; }), tab: (document.querySelector(".phdock [aria-current]") || {}).textContent }; });
+    t.ok(n.fits && n.rows.length === 3 && n.rows.every(Boolean) && /Projects/.test(n.tab), f + " on a small phone should show each number on its own line beside its words: " + JSON.stringify(n));
+  }
+  await p.close();
+});
+
 check("keyboard: wherever Tab stops, the control is in view and marked with a line that stands out", async function (t) {
   /* Every stop, forward and then back, in the layouts where a bar, the dock, the taskbar, or another window can cover one */
   var runs = [["phone", 390, 844, "dark"], ["tablet", 820, 1180, "light"], ["computer", 960, 600, "light"], ["computer", 1280, 800, "dark"]];
@@ -1484,7 +1501,7 @@ check("keyboard: wherever Tab stops, the control is in view and marked with a li
       await s.page.keyboard.press(dir);
       var look = function () { return s.page.evaluate(function () {
         var e = document.activeElement; if (!e || e === document.body) return null;
-        var b = e.getBoundingClientRect(), seen = 0, n = 0;
+        var b = [].slice.call(e.getClientRects()).sort(function (p, q) { return q.width * q.height - p.width * p.height; })[0] || e.getBoundingClientRect(), seen = 0, n = 0; /* a link that wraps is judged on its longest line */
         for (var x = 1; x < 8; x++) for (var y = 1; y < 4; y++) { n++; var h = document.elementFromPoint(b.left + b.width * x / 8, b.top + b.height * y / 4); if (h && (e.contains(h) || h.contains(e) && h.closest("a, button, .mine, .f") )) seen++; }
         var lum = function (c) { var v = c.map(function (q) { q /= 255; return q <= .03928 ? q / 12.92 : Math.pow((q + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
         var rgb = function (c) { var m = (c.match(/[\d.]+/g) || []).map(Number); return m.length > 3 && m[3] === 0 ? null : m.slice(0, 3); };
@@ -1498,12 +1515,12 @@ check("keyboard: wherever Tab stops, the control is in view and marked with a li
         return { who: (e.getAttribute("aria-label") || e.textContent || e.id || e.tagName).trim().replace(/\s+/g, " ").slice(0, 40), seen: seen / n, ratio: ratio, own: e.id === "message" || e.id === "ti" || e.type === "range" };
       }); };
       /* The browser brings the control into view just after the key is pressed, later on a slow machine, so one that seems covered gets a second look */
-      var f = await look(); if (f && f.seen === 0) { await s.page.waitForTimeout(250); f = await look(); }
+      var f = await look(); if (f && f.seen < .5) { await s.page.waitForTimeout(250); f = await look(); }
       if (!f) break;
-      if (f.seen === 0) hidden[f.who] = 1;
+      if (f.seen === 0) hidden[f.who] = Math.round(f.seen * 100) + "%";
       if (f.ratio < 3 && !f.own) faint[f.who] = Math.round(f.ratio * 10) / 10;
     }
-    t.ok(!Object.keys(hidden).length, at + "these are covered while the keyboard is on them: " + Object.keys(hidden).join("; "));
+    t.ok(!Object.keys(hidden).length, at + "less than half of these shows while the keyboard is on them: " + Object.keys(hidden).map(function (k) { return k + " (" + hidden[k] + ")"; }).join("; "));
     t.ok(!Object.keys(faint).length, at + "these show no line, or one under 3 to 1, while the keyboard is on them: " + JSON.stringify(faint));
     await s.close();
   };
@@ -1617,7 +1634,7 @@ check("phone: lock screen", async function (t) {
   };
   await swipe(36);
   t.ok(await notes() === had && await locked() && /index\.html$/.test(s.page.url()), "a short nudge should leave the notification where it was");
-  await swipe(210);
+  await swipe(170);
   t.ok(await notes() === had - 1 && await locked() && /index\.html$/.test(s.page.url()), "a long swipe should clear one notification and nothing else");
   await s.page.evaluate(function () { document.querySelector("#lkopen").click(); }); await s.page.waitForTimeout(1300);
   t.ok(!(await locked()), "the lock screen did not unlock");

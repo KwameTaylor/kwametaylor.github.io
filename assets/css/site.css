@@ -97,7 +97,7 @@ kbd { font: inherit; border: 1px solid; padding: 0 4px; margin-right: 3px; }
 .bar nav { display: flex; gap: 2px clamp(6px, 1.6vw, 22px); flex-wrap: wrap; align-items: baseline; margin-left: -6px; }
 .bar nav a { padding: 0 6px; }
 .bar .me { font-weight: 600; }
-.bar nav a:hover, .bar nav a[aria-current="page"] { background: var(--sel); color: var(--on-sel); }
+.bar nav a:hover, .bar nav a[aria-current] { background: var(--sel); color: var(--on-sel); }
 .bar .r { display: flex; gap: 14px; align-items: baseline; color: var(--mute); white-space: nowrap; }
 .bar button { border: 1px solid var(--mute); background: none; padding: 6px 10px 2px 8px; line-height: 1; cursor: pointer; color: var(--mute); font-size: 14px; align-self: center; }
 .bar button:hover { background: var(--sel); color: var(--on-sel); border-color: var(--on-sel); }
@@ -304,6 +304,32 @@ input[type="range"] { width: 100%; accent-color: var(--ink); margin: 0; }
 .side button:hover, .side button.cur { background: var(--sel); color: var(--on-sel); }
 .view { padding: clamp(18px, 3vw, 40px); display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 4fr); gap: 3vw; align-content: start; }
 .view .h { font-size: clamp(34px, 4.6vw, 72px); }
+/* Case studies */
+.case .h { line-height: .98; } .case .meta { font-size: 13px; margin: 0 0 10px; max-width: none; }
+.case .lede { font-size: clamp(21px, 1.9vw, 27px); line-height: 1.32; margin-top: .6em; }
+.nums { list-style: none; margin: 26px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); border: 1.5px solid var(--line); background: var(--line); gap: 1.5px; }
+.nums li { background: var(--win); padding: 14px 16px 13px; }
+.nums b { display: block; font: 400 clamp(28px, 2.7vw, 42px)/1 var(--serif); letter-spacing: -.02em; }
+.nums span { display: block; margin-top: 6px; font-size: 15px; line-height: 1.3; color: var(--win-mute); }
+.acts { list-style: none; margin: 0; padding: 0; counter-reset: act; }
+.acts li { counter-increment: act; display: grid; grid-template-columns: 2.1em minmax(0, 1fr); padding: 14px 0 15px; border-top: 1px solid var(--win-rule); }
+.acts li::before { content: counter(act); grid-row: 1 / 3; color: var(--win-mute); font-size: 20px; }
+.acts h3 { font-weight: 600; font-size: 20px; line-height: 1.25; margin: 0; }
+.doc .acts p { font-size: 18px; margin-top: .2em; }
+.proof { margin: 24px 0 0; border: 1.5px solid var(--line); } .proof img { display: block; width: 100%; height: auto; }
+.proof figcaption { padding: 9px 14px; border-top: 1.5px solid var(--line); font-size: 15px; color: var(--win-mute); } .proof a { color: var(--win-ink); text-decoration: underline; }
+.view .cta + .link { display: inline-block; margin: 14px 0 0 18px; }
+.case .ask { margin-top: 1.8em; }
+@media (max-width: 700px) { /* the numbers one to a line, each beside what it counts */
+  .view .cta + .link { margin-left: 0; }
+  .nums { grid-template-columns: minmax(0, 1fr); }
+  .nums li { display: grid; grid-template-columns: 7.2em minmax(0, 1fr); gap: 12px; align-items: center; padding: 11px 14px 10px; }
+  .nums b { font-size: 27px; grid-column: 1; } .nums span { margin: 0; }
+  .case .tb > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .acts li { grid-template-columns: 1.6em minmax(0, 1fr); } .doc .acts p { font-size: 17px; }
+}
+.glance { margin: 0; } .glance div { padding: 11px 16px 10px; } .glance div + div { border-top: 1px solid var(--win-rule); }
+.glance dt { font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--win-mute); } .glance dd { margin: 3px 0 0; font-size: 17px; line-height: 1.35; }
 .meta { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); margin-bottom: 12px; }
 .view .t { font-size: 20px; line-height: 1.3; margin-top: 16px; max-width: 18.8em; }
 body[data-page="projects"] .page > .h { font-size: clamp(36px, 4.2vw, 64px); }
@@ -760,8 +786,8 @@ html:not(.js) .nojs { display: block; }
   .msheet.on .win { transform: none; }
   .msheet nav a { display: flex; justify-content: space-between; align-items: baseline; padding: 11px 14px; border-bottom: 1px solid var(--rule); font-size: 24px; }
   .msheet nav a small { font-size: 13px; color: var(--mute); }
-  .msheet nav a[aria-current="page"] { background: var(--sel); color: var(--on-sel); }
-  .msheet nav a[aria-current="page"] small { color: var(--on-sel); }
+  .msheet nav a[aria-current] { background: var(--sel); color: var(--on-sel); }
+  .msheet nav a[aria-current] small { color: var(--on-sel); }
   .msheet .mfoot { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 14px; border-top: 1.5px solid var(--line); margin-top: -1px; font-size: 15px; }
   .msheet .mfoot button { border: 1px solid var(--mute); background: none; color: var(--ink); font: 15px/1 var(--serif); padding: 5px 10px; cursor: pointer; }
   .msheet .mfoot span { display: flex; gap: 14px; }
@@ -954,7 +980,7 @@ html:not(.js) .nojs { display: block; }
   .phdock.tabs .ic > i, .phdock.tabs .ic:active > i { width: auto; height: 26px; border: 0; border-radius: 0; box-shadow: none; background: none; color: inherit; transform: none; font-size: 19px; }
   .phdock.tabs .ic > i svg { width: 24px; height: 24px; }
   .phdock.tabs .ic:active { background: var(--win-rule); }
-  .phdock.tabs .ic[aria-current="page"] { background: var(--sel); color: var(--on-sel); font-weight: 600; }
+  .phdock.tabs .ic[aria-current] { background: var(--sel); color: var(--on-sel); font-weight: 600; }
   .phdock.tabs .ic:focus-visible { outline: 2px solid var(--ink); outline-offset: -3px; }
   .phdock.tabs .ic:focus-visible > i { outline: 0; }
   /* A small phone held sideways: a slim dock, each icon beside its name */
@@ -1271,13 +1297,13 @@ html:not(.js) .nojs { display: block; }
 @media (forced-colors: active) {
   /* A swatch is its color; without it the six are the same white square */
   :is(.sw button, .ccsw button, .ic.i-sw > i) { forced-color-adjust: none; }
-  :is(.bar nav a[aria-current="page"], .msheet nav a[aria-current="page"], .phdock.tabs .ic[aria-current="page"],
+  :is(.bar nav a[aria-current], .msheet nav a[aria-current], .phdock.tabs .ic[aria-current],
       .files a.cur, .side button.cur, .rows li.cur > button, .slot.on,
       .chips button[aria-pressed="true"], .batabs button[aria-pressed="true"], .cct[aria-pressed="true"], .fsbtn[aria-pressed="true"],
       #startbtn[aria-expanded="true"], .menubtn[aria-expanded="true"],
       .pmap li.you:not(.lane), .pfig .row.now .fill) { forced-color-adjust: none; background: Highlight !important; color: HighlightText !important; border-color: HighlightText !important; outline-color: CanvasText; }
   /* forced-color-adjust is inherited, so what is inside takes the highlight's text color too, in place of its own */
-  :is(.bar nav a[aria-current="page"], .msheet nav a[aria-current="page"], .phdock.tabs .ic[aria-current="page"],
+  :is(.bar nav a[aria-current], .msheet nav a[aria-current], .phdock.tabs .ic[aria-current],
       .files a.cur, .side button.cur, .rows li.cur > button, .slot.on,
       .chips button[aria-pressed="true"], .batabs button[aria-pressed="true"], .cct[aria-pressed="true"], .fsbtn[aria-pressed="true"],
       #startbtn[aria-expanded="true"], .menubtn[aria-expanded="true"],

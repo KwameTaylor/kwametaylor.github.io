@@ -32,6 +32,14 @@ var CARDS = [
     side: '<div class="win side msg"><header><i></i><span>Message</span><b></b></header><p>Say hello &rarr;</p></div>' }
 ];
 
+/* One card for each case study: its name, where and when, and the numbers from the row on its page */
+var slug = require("./static.js").slug;
+(S.projects || []).filter(function (p) { return p.study; }).forEach(function (p) {
+  var file = path.join(ROOT, slug(p.name) + ".html"), text = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "", nums = (/<ul class="nums">([\s\S]*?)<\/ul>/.exec(text) || [])[1] || "";
+  CARDS.push({ file: slug(p.name), nav: "Projects", title: p.name.length > 24 ? "<span>" + esc(p.name) + "</span>" : esc(p.name), line: esc([p.status, p.year].join(", ")), strip: "Case study", study: true,
+    side: '<div class="win side nums"><header><i></i><span>Numbers</span><b></b></header><ul>' + nums + "</ul></div>" });
+});
+
 var page = function (c) {
   var nav = ["Services", "Projects", "Design", "About", "Contact"].map(function (n) { return "<span" + (n === c.nav ? ' class="on"' : "") + ">" + n + "</span>"; }).join("");
   return '<!doctype html><meta charset="utf-8"><style>' +
@@ -59,9 +67,11 @@ var page = function (c) {
     ".photo { top: 122px; } .photo img { display: block; width: 100%; height: 392px; object-fit: cover; object-position: 50% 18%; }" +
     ".chips { display: flex; gap: 14px; padding: 22px 22px 0; } .chips u { flex: 1; height: 86px; border: 2px solid #111; } .aa { padding: 6px 22px 14px; font-size: 128px; line-height: 1.1; font-style: italic; }" +
     ".msg { top: 236px; } .msg p { margin: 0; padding: 26px 26px 14px; background: #ffe24a; font-style: italic; font-size: 60px; white-space: nowrap; }" +
+    ".study h1 { font-size: 92px; white-space: normal; text-wrap: balance; } .study h1 span { font-size: 80px; line-height: .95; } .study .line { margin-top: 20px; font-size: 30px; color: #6a6a6a; } .study .in { padding-top: 28px; } .study .strip { bottom: 26px; }" +
+    ".nums { top: 128px; } .nums li b { display: block; font-weight: 400; font-size: 50px; line-height: 1; letter-spacing: -.02em; } .nums li span { display: block; margin-top: 4px; font-size: 21px; color: #6a6a6a; }" +
     "</style>" +
     '<div class="bar"><b>Kwame V. Taylor, PMP</b>' + nav + '<span class="url">kwametaylor.github.io</span></div>' +
-    '<div class="win main' + (c.big ? " big" : "") + '"><header><i></i><span>Kwame V. Taylor' + (c.nav ? " / " + c.nav : "") + '</span><b></b></header><div class="in"><h1>' + c.title + '</h1><p class="line">' + c.line + "</p></div>" + (c.strip ? '<p class="strip">' + esc(c.strip) + "</p>" : "") + "</div>" +
+    '<div class="win main' + (c.big ? " big" : "") + (c.study ? " study" : "") + '"><header><i></i><span>Kwame V. Taylor' + (c.nav ? " / " + c.nav : "") + '</span><b></b></header><div class="in"><h1>' + c.title + '</h1><p class="line">' + c.line + "</p></div>" + (c.strip ? '<p class="strip">' + esc(c.strip) + "</p>" : "") + "</div>" +
     c.side;
 };
 

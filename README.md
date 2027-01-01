@@ -21,6 +21,7 @@ Kwame sets the design, the priorities, and the standards, and directs an AI codi
 | `index.html` | Home page: the name, tagline, and the desktop windows. Each window is a `<section class="win">`; its position is the `--x`, `--y`, and `--w` values on it. |
 | `about.html` | About text, work history, and training, written directly in the page. |
 | `services.html`, `projects.html`, `design.html`, `contact.html` | The other pages. The lists of services, projects, and design pieces come from `content.js`: `tests/check.js --stamp` writes them into the pages, and `site.js` builds the same thing in the browser. See "Search engines" below. |
+| `one-million-households.html`, `payment-automation-rollout.html`, `usaid-morocco-compliance-recovery.html`, `signature-policy-rollout.html` | The case studies: the problem, what Kwame did, and the result, one page a project. See "Add a case study" under "Common edits". |
 | `404.html` | Shown for addresses that do not exist. It has a small terminal: questions about Kwame, `ls`, `open <page>`, `home`, and `clear`. The tricks and games stay on the home page. |
 | `offline.html` | "No signal." Shown when a visitor has no connection and asks for a page their device has not saved. |
 | `humans.txt` | Credits: who made the site and with what. The terminal prints it with `cat humans.txt`. Edit it like any text file. |
@@ -58,6 +59,14 @@ Kwame sets the design, the priorities, and the standards, and directs an AI codi
 ## Common edits
 
 All of these are in `assets/js/content.js`, apart from what the terminal says, which is in `assets/js/answers.js`. Each list is a set of `{ ... }` entries separated by commas. Copy an existing entry, paste it where you want it to appear, and change the text.
+
+**Add a case study.** A project gets its own page when its entry in `projects` has `study: true`. The page is named after the project ("One million households" is `one-million-households.html`), and every link to that project then goes there. To add one:
+
+1. Copy an existing case study, and write its title, description, words, numbers, and steps by hand in the new page. The employer, years, tools, and the links to the other case studies are written in from `content.js`.
+2. Add the page to `sitemap.xml`, to the `PAGES` list in `sw.js`, and to the page list at the top of `tests/browser/run.js`.
+3. Run `node tests/share.js` for its link preview picture, then `node tests/check.js --stamp`.
+
+The checks fail when a marked project has no page, when the page's title is not the project's name, when the project's headline number is missing from it, or when the sitemap leaves it out.
 
 **Add an example to the Before / After window.** On the Services page that window has a button per example. The first is written in `services.html`. The others come from a `demo` on a service in `content.js`:
 
@@ -268,11 +277,11 @@ The browser checks listen for anything the policy refuses, on every page of ever
 
 ## Link previews
 
-When a page is shared on LinkedIn or in a message, the preview uses that page's title and description and its own picture from `assets/img/share/`: `home.jpg`, `services.jpg`, `projects.jpg`, `design.jpg`, `about.jpg`, and `contact.jpg`, each 1200 by 630. The pictures are drawn by a script, `node tests/share.js`, from `content.js` (the first few services and projects, and the portrait). Run it again after changing those, then commit the new pictures; `node tests/check.js` fails until the pictures match the site. The words on each card are in the `CARDS` list at the top of that script. Sites that show previews keep their own copy for days, so a new picture takes a while to appear; LinkedIn's Post Inspector fetches a fresh one on request. `sitemap.xml` lists the pages for search engines: add a line there when a page is added.
+When a page is shared on LinkedIn or in a message, the preview uses that page's title and description and its own picture from `assets/img/share/`: `home.jpg`, `services.jpg`, `projects.jpg`, `design.jpg`, `about.jpg`, `contact.jpg`, and one for each case study, each 1200 by 630. The pictures are drawn by a script, `node tests/share.js`, from `content.js` (the first few services and projects, and the portrait). Run it again after changing those, then commit the new pictures; `node tests/check.js` fails until the pictures match the site. The words on each card are in the `CARDS` list at the top of that script. Sites that show previews keep their own copy for days, so a new picture takes a while to appear; LinkedIn's Post Inspector fetches a fresh one on request. `sitemap.xml` lists the pages for search engines: add a line there when a page is added.
 
 ## Search engines
 
-The home page carries a short description of Kwame for search engines (name, title, city, LinkedIn, and GitHub) in a `<script type="application/ld+json">` line near the top of `index.html`. If the title or the links change, change them there too. The About page carries the same description as a profile page (`ProfilePage`), copied from the home page's line by `node tests/check.js --stamp`, so it needs nothing. The services page builds its own description from the `services` list in `content.js`, so it needs nothing.
+The home page carries a short description of Kwame for search engines (name, title, city, LinkedIn, and GitHub) in a `<script type="application/ld+json">` line near the top of `index.html`. If the title or the links change, change them there too. The About page carries the same description as a profile page (`ProfilePage`), copied from the home page's line by `node tests/check.js --stamp`, so it needs nothing. The services page builds its own description from the `services` list in `content.js`, and each case study is described as an article by Kwame, so they need nothing.
 
 The words on Services, Projects, and Design come from `content.js`, and a reader that runs no scripts (some search engines, link preview readers, a visitor whose script fails to load) would see none of them. So `tests/static.js` writes the same lists into those pages as plain HTML, along with the home page's portrait, services, counts, and design thumbnails and the About page's portrait and bookmarks, between pairs of comments like `<!--static:rows-->` and `<!--/static:rows-->`. `node tests/check.js --stamp` rewrites those parts from `content.js`, and `node tests/check.js` fails when one is out of date, so after any edit to `content.js` the stamp is all it takes. Never edit between the comments by hand. `site.js` builds the same thing in the browser, so a change to how a service row, a project, or a gallery tile is drawn goes in both `site.js` and `tests/static.js`.
 

@@ -13,6 +13,7 @@
 
 var AR = "\u2192\ufe0e", UP = "\u2197\ufe0e";
 function slug(s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+function projectPage(p) { return p.study ? slug(p.name) + ".html" : "projects.html#" + slug(p.name); }
 function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 function num(k) { return (k < 9 ? "0" : "") + (k + 1); }
 function linkName(url) {
@@ -51,7 +52,7 @@ function services(S, page) {
   };
   var proofOf = function (s) {
       var p = s.proof && (S.projects || []).filter(function (x) { return x.name === s.proof; })[0];
-      return p ? '<p class="proof">Related work: <a href="projects.html#' + slug(p.name) + '">' + esc(p.name) + "</a>" + (p.stat ? ", <span>" + esc(p.stat.join(" ")) + "</span>" : "") + "</p>" : "";
+      return p ? '<p class="proof">Related work: <a href="' + projectPage(p) + '">' + esc(p.name) + "</a>" + (p.stat ? ", <span>" + esc(p.stat.join(" ")) + "</span>" : "") + "</p>" : "";
     };
   return {
     ld: '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, "\\u003c") + "</script>",
@@ -69,7 +70,9 @@ function projects(S) {
   var shot = p.image
     ? '<a href="' + esc(p.image) + '" target="_blank" rel="noopener" title="Open the picture at full size"><img src="' + esc(p.image) + '" alt="' + esc(p.alt || "Screenshot of " + p.name) + '"></a>' + (p.credit ? '<p class="cap">' + esc(p.credit) + "</p>" : "")
     : p.fig ? figure(p.fig) : "";
-  var go = p.link
+  var go = p.study ? '<a class="cta" href="' + slug(p.name) + '.html">Read the case study <b>' + AR + "</b></a>" +
+      (p.link ? '<a class="link" href="' + esc(p.link) + '" target="_blank" rel="noopener">' + esc(p.linkLabel || linkName(p.link)) + " " + UP + "</a>" : "")
+    : p.link
     ? '<a class="cta" href="' + esc(p.link) + '" target="_blank" rel="noopener">' + esc(p.linkLabel || linkName(p.link)) + " <b>" + UP + "</b></a>"
     : '<a class="cta" href="contact.html?about=' + encodeURIComponent(p.name) + '">Ask about this project <b>' + AR + "</b></a>" +
       '<span class="mute">' + (p.note ? esc(p.note) : p.status === "In progress" ? "In progress. No link yet." : "Link to come.") + "</span>";
@@ -86,6 +89,7 @@ function projects(S) {
       return "\n      <article>" + (facts(x) ? '<p class="meta">' + esc(facts(x)) + "</p>" : "") + '<h2 class="h">' + esc(x.name) + "</h2>" + (words(x) ? '<p class="t">' + esc(words(x)) + "</p>" : "") +
         (x.image ? '<figure class="ppic"><img src="' + esc(x.image) + '" alt="' + esc(x.alt || "Screenshot of " + x.name) + '" loading="lazy">' + (x.credit ? "<figcaption>" + esc(x.credit) + "</figcaption>" : "") + "</figure>" : "") +
         (x.fig ? figure(x.fig) : "") +
+        (x.study ? '<p class="lk"><a href="' + slug(x.name) + '.html">Read the case study</a></p>' : "") +
         (x.link ? '<p class="lk"><a href="' + esc(x.link) + '">' + esc(x.linkLabel || linkName(x.link)) + "</a></p>" : "") + "</article>";
     }).join("") + "\n    </div>\n    "
   };
@@ -141,8 +145,8 @@ function home(S) {
   var projects = (S.projects || []).filter(function (p) { return p && p.name; });
   var chosen = (S.homeProjects || []).map(function (n) { return projects.filter(function (p) { return p.name === n; })[0]; }).filter(Boolean);
   return {
-    /* The Projects window: the four projects picked in homeProjects, each a link to its place on the Projects page */
-    hproj: (chosen.length ? chosen : projects).slice(0, 4).map(function (p) { return '<li><a href="projects.html#' + slug(p.name) + '">' + esc(p.name) + "</a></li>"; }).join(""),
+    /* The Projects window: the four projects picked in homeProjects, each a link to its case study or its place on the Projects page */
+    hproj: (chosen.length ? chosen : projects).slice(0, 4).map(function (p) { return '<li><a href="' + projectPage(p) + '">' + esc(p.name) + "</a></li>"; }).join(""),
     portrait: portrait(S, "(max-width: 700px) 130px, (max-width: 900px) 320px, (min-width: 1600px) 290px, 200px"),
     svc: (pick.length ? pick : all).slice(0, 4).map(function (s) { return '<li><a href="services.html#' + slug(s.name) + '">' + esc(s.name) + "</a></li>"; }).join(""),
     folder: (S.design || []).slice(0, 6).map(function (d) {
@@ -178,12 +182,30 @@ function thanks(S) { return { phrase: phrase(S) }; }
 
 function pieces(S) { var n = (S.design || []).length; return n + (n === 1 ? " piece" : " pieces"); }
 
+/* A case study page: where, when, and with what, from the project it belongs to; the other case studies; and a description for search engines */
+function study(S, text, name) {
+  var all = (S.projects || []).filter(function (p) { return p.study; }), p = all.filter(function (x) { return slug(x.name) + ".html" === name; })[0];
+  if (!p) return {};
+  var url = "https://kwametaylor.github.io/", tell = (/<meta name="description" content="([^"]*)"/.exec(text) || [])[1] || "";
+  var ld = { "@context": "https://schema.org", "@graph": [
+    { "@type": "Article", headline: p.name, description: tell.replace(/&amp;/g, "&").replace(/&quot;/g, '"'), url: url + name, image: url + "assets/img/share/" + name.replace(/html$/, "jpg"),
+      author: { "@type": "Person", "@id": url + "#kwame", name: "Kwame V. Taylor", url: url } },
+    { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Projects", item: url + "projects.html" }, { "@type": "ListItem", position: 2, name: p.name, item: url + name }] }] };
+  return {
+    ld: '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, "\\u003c") + "</script>",
+    kicker: esc(["Case study", p.status, p.year].filter(Boolean).join(" \u00b7 ")),
+    glance: [["Where", p.status], ["When", p.year], ["Tools", p.stack]].filter(function (r) { return r[1]; }).map(function (r) { return "<div><dt>" + r[0] + "</dt><dd>" + esc(r[1]) + "</dd></div>"; }).join(""),
+    more: all.filter(function (x) { return x !== p; }).map(function (x) { return '<li><a href="' + slug(x.name) + '.html"><span>' + esc(x.name) + '</span><span aria-hidden="true">' + AR + "</span></a></li>"; }).join("") +
+      '<li><a href="projects.html"><span>All projects</span><span aria-hidden="true">' + AR + "</span></a></li>"
+  };
+}
+
 var PAGES = { "index.html": home, "about.html": about, "services.html": services, "projects.html": projects, "design.html": design, "contact.html": contact, "thanks.html": thanks };
 
 /* The page's text with every part rebuilt from content.js. missing lists parts whose two comments are not both in the page. */
 exports.apply = function (name, text, S) {
-  var make = PAGES[name]; if (!make || !S) return { text: text, missing: [] };
-  var parts = make(S, text), missing = [];
+  var make = PAGES[name] || (/<body data-page="case">/.test(text) ? study : null); if (!make || !S) return { text: text, missing: [] };
+  var parts = make(S, text, name), missing = [];
   Object.keys(parts).forEach(function (key) {
     var open = "<!--static:" + key + "-->", close = "<!--/static:" + key + "-->", a = text.indexOf(open), b = text.indexOf(close);
     if (a === -1 || b === -1 || b < a) { missing.push(key); return; }

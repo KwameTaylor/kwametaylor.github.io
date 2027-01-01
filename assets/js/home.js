@@ -6,7 +6,7 @@
   var K = window.HOME_KIT;
   /* One of the scripts before this one did not load: leave the page in its plain form */
   if (!K || !K.S.facts) { document.documentElement.className = ""; return; }
-  var S = K.S, $ = K.$, $$ = K.$$, still = K.still, slug = K.slug, esc = K.esc, edits = K.edits, PAGES = K.PAGES, openLinks = K.openLinks, answer = K.answer, text = K.text,
+  var S = K.S, $ = K.$, $$ = K.$$, still = K.still, slug = K.slug, projectPage = K.projectPage, esc = K.esc, edits = K.edits, PAGES = K.PAGES, openLinks = K.openLinks, answer = K.answer, text = K.text,
     toast = K.toast, releaseToasts = K.releaseToasts, award = K.award, badgeList = K.badgeList, isDark = K.isDark, tint = K.tint, themeBtn = K.themeBtn, accentNow = K.accentNow, setAccent = K.setAccent,
     portraitTag = K.portraitTag, arrowList = K.arrowList, cards = K.cards, fsEnter = K.fsEnter, fsOn = K.fsOn, fsToggle = K.fsToggle, phone = K.phone, stacked = K.stacked, bar = K.bar, dockIcons = K.dockIcons, makeDock = K.makeDock, behind = K.behind;
 
@@ -28,7 +28,7 @@
   }).join("");
   var hproj = $("#hproj");
   if (hproj && S.projects) hproj.innerHTML = homeProj.map(function (p) {
-    return '<li><a href="projects.html#' + slug(p.name) + '">' + esc(p.name) + "</a></li>";
+    return '<li><a href="' + projectPage(p) + '">' + esc(p.name) + "</a></li>";
   }).join("");
   if (S.projects) $("#pcount").textContent = S.projects.length + " items";
 
@@ -565,7 +565,7 @@
     /* The same widget for a taller phone, which has room to spare: the first four projects that have a headline number.
        site.css shows one widget or the other by the screen's height. */
     '<div class="wdg w-pst"><h2><span>Projects</span><a href="projects.html">All ' + P.length + " →︎</a></h2>" + P.filter(function (p) { return p.stat; }).slice(0, 4).map(function (p) {
-      return '<a class="ps" href="projects.html#' + slug(p.name) + '"><b>' + esc(p.stat[0]) + "</b> <small>" + esc(p.stat[1]) + "</small><span>" + esc(p.name) + "</span></a>";
+      return '<a class="ps" href="' + projectPage(p) + '"><b>' + esc(p.stat[0]) + "</b> <small>" + esc(p.stat[1]) + "</small><span>" + esc(p.name) + "</span></a>";
     }).join("") + "</div>" +
     '<span class="plabel"><span>Extras</span><button type="button" id="allapps">All apps →︎</button></span>';
   var TOYS = [["Terminal", "i-term", "&gt;_"], ["Business card", "i-card", '<picture><source srcset="assets/img/card/front-icon.webp" type="image/webp"><img src="assets/img/card/front.png" width="852" height="480" alt=""></picture>'], ["Swatches", "i-sw", ""], ["Save file", "i-svg", '<svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h15l3 3v15H5z"/><path d="M9 5v6h9V5"/><rect x="8.5" y="15" width="11" height="8"/></svg>']];
@@ -608,7 +608,7 @@
     '<div class="lk-time"><small id="lkdate"></small><b id="lktime"></b></div><div class="lk-notes">' +
     '<div class="nt"><button type="button" class="nt-top" aria-expanded="false"><header><i>' + (S.portrait ? portraitTag("40px", 'width="40" height="50" alt=""') : "K") + "</i>Kwame V. Taylor<em>now</em></header><b>Hi, I'm Kwame.</b><p>Technical program manager and designer." + '</p></button><div class="more"><div class="tb">About</div><div class="bio">' + (S.portrait ? portraitTag("64px", 'alt=""') : "") + "<span>Technical program manager, PMP, in Los Angeles. I build programs, data systems, and tools, and I design logos and identities.</span></div><a class=\"go\" href=\"about.html\">About Kwame →︎</a></div></div>" +
     '<div class="nt"><button type="button" class="nt-top" aria-expanded="false"><header><i class="svg">' + dockIcons[0][2] + '</i>Services<em>' + SV.length + "</em></header><b>Freelance data and design work</b><p>" + homeSvc.slice(0, 3).map(function (s, i) { return esc(i ? s.name.charAt(0).toLowerCase() + s.name.slice(1) : s.name); }).join(", ") + (SV.length > 3 ? ", and " + (SV.length - 3) + " more" : "") + '.</p></button><div class="more"><div class="tb">Services</div>' + SV.map(function (s) { return '<a class="row" href="services.html#' + slug(s.name) + '"><span>' + esc(s.name) + "</span><span>→︎</span></a>"; }).join("") + '<a class="go" href="services.html">Open Services →︎</a></div></div>' +
-    '<div class="nt"><button type="button" class="nt-top" aria-expanded="false"><header><i class="svg">' + dockIcons[1][2] + '</i>Projects<em>' + P.length + "</em></header><b>" + esc((P[0] || {}).name || "Projects") + "</b><p>Plus " + Math.max(0, P.length - 1) + ' more.</p></button><div class="more"><div class="tb">Projects</div>' + P.slice(0, 4).map(function (p) { return '<a class="row" href="projects.html#' + slug(p.name) + '"><span>' + esc(p.name) + "</span><span>→︎</span></a>"; }).join("") + '<a class="go" href="projects.html">Open Projects →︎</a></div></div>' +
+    '<div class="nt"><button type="button" class="nt-top" aria-expanded="false"><header><i class="svg">' + dockIcons[1][2] + '</i>Projects<em>' + P.length + "</em></header><b>" + esc((P[0] || {}).name || "Projects") + "</b><p>Plus " + Math.max(0, P.length - 1) + ' more.</p></button><div class="more"><div class="tb">Projects</div>' + P.slice(0, 4).map(function (p) { return '<a class="row" href="' + projectPage(p) + '"><span>' + esc(p.name) + "</span><span>→︎</span></a>"; }).join("") + '<a class="go" href="projects.html">Open Projects →︎</a></div></div>' +
     '<a class="nt" href="contact.html" draggable="false"><header><i class="svg">' + dockIcons[3][2] + '</i>Message</header><b>Say hello</b><p>Tap to write to Kwame.</p></a>' +
     '<p class="lk-none" hidden>No notifications</p>' +
     '</div><div class="lk-foot"><button type="button" class="lk-circ" id="lkterm" aria-label="Unlock and open the terminal">&gt;_</button>' +
@@ -1189,7 +1189,7 @@
       if (!pat) { say("usage: grep &lt;word&gt;\nIt searches the services, the projects, and this terminal's answers. Try: grep python"); return true; }
       var has = function (t) { return String(t || "").toLowerCase().indexOf(pat) > -1; }, hits = [], more = 0;
       (S.services || []).forEach(function (x) { if (has(x.name) || has(x.line) || (x.includes || []).some(has)) hits.push('services: <a href="services.html#' + slug(x.name) + '">' + esc(x.name) + "</a>"); });
-      (S.projects || []).forEach(function (x) { if (has(x.name) || has(x.status) || has(x.text)) hits.push('projects: <a href="projects.html#' + slug(x.name) + '">' + esc(x.name) + "</a>"); });
+      (S.projects || []).forEach(function (x) { if (has(x.name) || has(x.status) || has(x.text)) hits.push('projects: <a href="' + projectPage(x) + '">' + esc(x.name) + "</a>"); });
       (S.facts || []).forEach(function (f) {
         var at = String(f.a || "").toLowerCase().indexOf(pat);
         if (at < 0) return;

@@ -441,6 +441,21 @@ if (kinds.length > 1) {
   kinds.sort(function (a, b) { return boots[b].length - boots[a].length; });
   kinds.slice(1).forEach(function (k) { boots[k].forEach(function (name) { bad(name, 0, "The small theme script in the <head> differs from the one on " + boots[kinds[0]][0] + ". Copy that one over it."); }); });
 }
+/* Case studies: every project marked study in content.js has a page named after it, with the same name at its top and its headline
+   number in its words, and sitemap.xml lists it. No such page is left behind when its project loses the mark. */
+var caseData = siteData(), caseMap = fs.existsSync(path.join(ROOT, "sitemap.xml")) ? read(path.join(ROOT, "sitemap.xml")) : "";
+if (caseData) {
+  var studies = (caseData.projects || []).filter(function (p) { return p.study; }).map(function (p) { return { p: p, file: statics.slug(p.name) + ".html" }; });
+  studies.forEach(function (c) {
+    looked(); var at = path.join(ROOT, c.file);
+    if (!fs.existsSync(at)) { bad("assets/js/content.js", 0, "\"" + c.p.name + "\" is marked study, and there is no " + c.file + "."); return; }
+    var body = read(at);
+    if (body.indexOf('<h1 class="h">' + c.p.name + "</h1>") < 0) bad(c.file, 0, "Its title is not the project's name, \"" + c.p.name + "\".");
+    if (c.p.stat && body.indexOf(c.p.stat[0]) < 0) bad(c.file, 0, "The project's number, " + c.p.stat[0] + ", is not on the page.");
+    if (caseMap.indexOf("/" + c.file + "<") < 0) bad("sitemap.xml", 0, c.file + " is not listed, so search engines may not find it.");
+  });
+  pages.forEach(function (p) { if (/<body data-page="case">/.test(read(p)) && !studies.some(function (c) { return c.file === path.basename(p); })) bad(rel(p), 0, "No project in content.js is marked study for this page."); });
+}
 /* sw.js keeps a copy of the site for visitors with no signal. It has to know about every page. */
 var swFile = path.join(ROOT, "sw.js");
 if (fs.existsSync(swFile)) {

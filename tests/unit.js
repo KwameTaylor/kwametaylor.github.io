@@ -14,14 +14,16 @@ var run = function () {
   var src = fs.readFileSync(path.join(ROOT, "assets/js/site.js"), "utf8");
   var block = src.match(/\/\* ===== Small functions[\s\S]*?\/\* ===== End of the small functions ===== \*\//);
   if (!block) return { problems: ["The block of small functions is missing from assets/js/site.js (it starts \"===== Small functions\")."], count: 0 };
-  var slug, esc, num, edits, openLinks, PAGES;
-  try { eval(block[0] + "\nslug = slug; esc = esc; num = num; edits = edits; openLinks = openLinks; PAGES = PAGES;"); }
+  var slug, esc, num, edits, openLinks, projectPage, PAGES;
+  try { eval(block[0] + "\nslug = slug; esc = esc; num = num; edits = edits; openLinks = openLinks; projectPage = projectPage; PAGES = PAGES;"); }
   catch (e) { return { problems: ["The small functions in assets/js/site.js do not run: " + e.message], count: 1 }; }
   var problems = [], count = 0;
   var same = function (name, got, want) { count++; if (got !== want) problems.push(name + " gave " + JSON.stringify(got) + ", not " + JSON.stringify(want)); };
 
   /* slug: a name as it appears in an address. Links between pages depend on both ends agreeing. */
   same('slug("AI prompt library")', slug("AI prompt library"), "ai-prompt-library");
+  same("projectPage, with a case study", projectPage({ name: "One million households", study: true }), "one-million-households.html");
+  same("projectPage, without one", projectPage({ name: "Queue Tip" }), "projects.html#queue-tip");
   same('slug("USAID Morocco compliance recovery")', slug("USAID Morocco compliance recovery"), "usaid-morocco-compliance-recovery");
   same("slug drops marks at the ends", slug("  Process mapping & SOPs!  "), "process-mapping-sops");
   same("slug joins a run of marks with one hyphen", slug("Data -- consolidation"), "data-consolidation");
