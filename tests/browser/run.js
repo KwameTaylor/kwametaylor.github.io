@@ -1358,6 +1358,27 @@ check("computer: with scripts off, the home page's windows keep clear of each ot
   }));
 });
 
+check("phone: the note about computers waits for the lock screen and the Menu, and still comes after a trip to another page", async function (t) {
+  var note = ".phnote";
+  await Promise.all([async function () {
+    var s = await open("phone", { locked: true }); await s.go("index.html"); await s.page.waitForTimeout(500);
+    await s.page.evaluate(function () { document.querySelector("#lkopen").click(); });
+    await s.page.waitForFunction(function () { return !document.body.classList.contains("locked"); }, null, { timeout: 4000 });
+    await s.page.locator(".lockbtn").tap(); await s.page.waitForTimeout(6800);
+    t.ok(await s.page.locator(note).count() === 0, "a phone locked again within six seconds should not get the note behind its lock screen");
+    await s.close();
+  }, async function () {
+    var s = await open("phone"); await s.ctx.addInitScript(function () { try { sessionStorage.removeItem("deskNote"); } catch (e) {} });
+    await s.go("index.html"); await s.page.waitForTimeout(3000);
+    await s.page.locator(".menubtn").tap(); await s.page.waitForTimeout(4500);
+    t.ok(await s.page.locator(note).count() === 0, "the note should not cover the open Menu");
+    await s.page.locator('.msheet a[href$="services.html"]').tap(); await s.page.waitForTimeout(900);
+    await s.go("index.html"); await s.page.waitForSelector(note, { timeout: 8000 }).catch(function () {});
+    t.ok(await s.page.locator(note).count() === 1, "a visitor who left before the note came should get it when they return to the home page");
+    await s.close();
+  }].map(function (f) { return f(); }));
+});
+
 check("phone: nothing jumps when the scripts arrive late", async function (t) {
   var pages = ["index.html", "services.html", "projects.html", "design.html", "about.html", "contact.html", "thanks.html"];
   await Promise.all(pages.map(async function (name) {

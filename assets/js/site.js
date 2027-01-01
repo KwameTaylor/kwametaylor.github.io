@@ -891,19 +891,18 @@
       w.classList.add("closing");
       /* the video is made new each time it opens: closing its sheet takes it away, so it cannot play on out of sight */
       setTimeout(function () { w.classList.remove("sheet", "closing"); w.style.zIndex = ""; w.style.transform = ""; if (w.id === "rick") w.remove(); }, reduce ? 0 : 200);
-      if (!sheets.length) { dim.classList.remove("on"); document.body.classList.remove("sheetopen"); if (noteWaiting) deskNote(); }
+      if (!sheets.length) { dim.classList.remove("on"); document.body.classList.remove("sheetopen"); }
       /* Hand the keyboard back to whatever opened the sheet */
       var from = w.sheetFrom; w.sheetFrom = null;
       if (from && from !== document.body && document.contains(from) && w.contains(document.activeElement)) { try { from.focus({ preventScroll: true }); } catch (e) {} }
     };
     /* Once per visit, after the first unlock: a banner saying the site is a full desktop on a computer.
-       It waits for any open sheet to close, leaves on its own after a while, and can be swiped away. */
-    var noteWaiting = false;
+       It waits until nothing else is open, leaves on its own after a while, and can be swiped away. */
+    var noteTimer, noteIn = function (ms) { clearTimeout(noteTimer); noteTimer = setTimeout(deskNote, ms); };
     var deskNote = function () {
       var seen = false; try { seen = sessionStorage.getItem("deskNote") === "1"; } catch (e) {}
       if (seen || !phone.matches || $(".phnote")) return;
-      if (sheets.length) { noteWaiting = true; return; }
-      noteWaiting = false;
+      if (sheets.length || $(".msheet.on, .cc.on") || document.body.classList.contains("locked")) { noteIn(1000); return; }
       try { sessionStorage.setItem("deskNote", "1"); } catch (e) {}
       var n = document.createElement("section"); n.className = "phnote nt"; n.setAttribute("role", "status"); n.setAttribute("aria-label", "A note about this site");
       n.innerHTML = "<header role=\"none\"><i>" + (S.portrait ? portraitTag("40px", 'width="40" height="50" alt=""') : "K") + "</i>Kwame V. Taylor<em>now</em></header><b>Best on a computer</b>" +
@@ -1080,10 +1079,10 @@
          The note waits six seconds: it covers the name, and a first visitor should read the name first. */
       var noteDue = false; try { noteDue = phone.matches && sessionStorage.getItem("deskNote") !== "1"; } catch (e) {}
       if (!noteDue) releaseToasts();
-      setTimeout(deskNote, 6000);
+      noteIn(6000);
     };
     if (phone.matches && !unlocked) { document.body.classList.add("locked"); tint(); behind(true); }
-    else { lk.setAttribute("aria-hidden", "true"); lk.inert = true; }
+    else { lk.setAttribute("aria-hidden", "true"); lk.inert = true; noteIn(6000); } /* back from another page before the note had its turn */
     /* The lock screen is drawn, so the plain ground that stood in for it (set by the small script in the <head>) can go */
     document.documentElement.classList.remove("prelock");
     $$(".nt", lk).forEach(function (n) {

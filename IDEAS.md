@@ -217,6 +217,7 @@ December 17, 2026:
 
 December 31, 2026:
 
+- The phone's note about computers waits for the lock screen and the Menu as well as for open sheets, and a visitor who leaves the home page before it comes gets it when they return.
 - The home page's windows leave each other alone. On laptop sizes, minimizing Portrait or Services took the new Projects window away with no button to bring it back, Show desktop left Projects open, and minimizing Message slid Projects over the line under the name. The small Message window now has one fixed place, Projects fits itself to the room that is left, and a dragged window keeps its size. With scripts off on a short screen, Projects keeps the column. Two checks hold this, at four and five screen sizes.
 - Pages no longer jump as they load on a phone. Contact moved most (a layout shift of 0.16, or 0.28 coming from a service; Google's limit for good is 0.1) because a script added the message thread; the thread is now in the page. Services moved 0.18 when Newsreader arrived; until it does, the page is drawn in Georgia, Times, or Noto Serif scaled to the room Newsreader takes. The home page's bar holds its height from the start. All three are now under 0.03, and a check loads seven pages with late scripts to keep them there.
 - The weekly link check opens an issue when a link is gone, adds to it while it stays gone, and closes it when everything is back. Tried in all four cases against a stand-in for GitHub's command; its first real run is the Monday after this reaches `main`.
