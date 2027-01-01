@@ -2,7 +2,7 @@
 /* Scores the site with Lighthouse, Google's page audit, the way a slow phone on a slow connection would
    see it: performance, accessibility, best practices, and search (SEO), each out of 100.
 
-     node tests/scores.js              score the home page and four inner pages
+     node tests/scores.js              score the home page, the five inner pages, and a case study
      node tests/scores.js about        score only about.html
 
    It serves the site itself on a spare port and fetches Lighthouse with npx the first time, so it needs
@@ -37,7 +37,7 @@ var server = http.createServer(function (req, res) {
   fs.createReadStream(full).pipe(res);
 });
 
-var pages = ["index", "services", "projects", "about", "contact"];
+var pages = ["index", "services", "projects", "design", "about", "contact", "one-million-households"];
 var only = process.argv[2];
 if (only) pages = pages.filter(function (p) { return p.indexOf(only.replace(/\.html$/, "")) > -1; });
 if (!pages.length) { console.error("No page matches \"" + only + "\". Try: index, services, projects, about, or contact."); process.exit(2); }

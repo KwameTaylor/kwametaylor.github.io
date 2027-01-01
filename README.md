@@ -48,7 +48,7 @@ Kwame sets the design, the priorities, and the standards, and directs an AI codi
 | `tests/htmlvalidate.json` | Settings for the HTML validator GitHub runs on every push. |
 | `tests/eslint.config.js` | Rules for the JavaScript linter GitHub runs on every push. |
 | `tests/compare.js` | Compares two folders of pictures of the site and lists the pages that look different. GitHub runs it on every push. |
-| `tests/unit.js` | Tests for the small functions at the top of `site.js`, for the content security policy builder, and for what the weekly link check does with its issue. `tests/check.js` runs them. |
+| `tests/unit.js` | Tests for the small functions at the top of `site.js`, for the page parts in `home.js` and `inner.js`, for the content security policy builder, and for what the weekly link check does with its issue. `tests/check.js` runs them. |
 | `tests/limits.json` | How large the script, the styles, a page, and a picture may grow, each with its reason. `tests/check.js` holds the site to them. |
 | `.github/workflows/check.yml` | Tells GitHub to run the checks on every push. |
 | `.githooks/` | An optional step that runs the checks before each commit on your computer. |
@@ -235,6 +235,7 @@ It looks for:
 - Pages with out-of-date `?v=` codes, links to files that do not exist, a theme script that differs from the other pages, or a page missing from `sw.js`.
 - A small function at the top of `site.js` (`slug`, `esc`, `num`, `edits`, `openLinks`) that gives a different answer than `tests/unit.js` expects, a value written into a single-quoted attribute (which `esc` does not protect), and a content security policy that allows more than it should.
 - A rule in `site.css` that opens inside another rule, or a brace that never closes. (An edit dropped into the middle of a rule breaks it without any other sign.)
+- A class or id styled in `site.css` that no page or script uses.
 - A script, stylesheet, page, or picture larger than its limit in `tests/limits.json`, and a layout breakpoint asked for in more than one place in `site.js` or at all in `home.js` or `inner.js`, a page that loads a script it does not use, and a shared piece either of those uses that `site.js` does not hand over (`PAGE_KIT`, at the end of `site.js`). Each limit has its reason in that file. Raise one only in a commit of its own that says why.
 - Skills in `.claude/skills/` with no name or description, a skill the `workflows` router or the folder's list never mentions, a router row that names a skill that does not exist, and a `CLAUDE.md` longer than 90 lines.
 

@@ -499,6 +499,21 @@ start("Small functions");
 /* ---------- Limits ---------- */
 /* The numbers in tests/limits.json: how large the scripts, styles, pages, and pictures may grow, and where
    the script may ask which layout it is in. Each has its reason beside it in that file. */
+start("Styles");
+(function () {
+  /* Every class and id site.css styles is used by a page or a script. What is left over after something is removed is
+     downloaded by every visitor and misleads the next person to read it. */
+  var F = "assets/css/site.css", css = read(path.join(ROOT, F)), plain = css.replace(/\/\*[\s\S]*?\*\//g, function (m) { return m.replace(/[^\n]/g, " "); });
+  var used = pages.map(read).join("") + source.scripts.map(function (f) { return read(path.join(ROOT, f)); }).join("");
+  /* Put together in home.js: the terminal keyboard's rows (r1) and wide keys (k-space), and the snow by depth (d0) */
+  var made = /^(k-(return|space|up)|[dr]\d)$/, seen = {};
+  plain.replace(/\{[^{}]*\}/g, function (m) { return m.replace(/[^\n]/g, " "); }).replace(/url\([^)]*\)/g, "").replace(/[.#]([A-Za-z][\w-]*)/g, function (m, name, at) {
+    if (seen[name] || made.test(name)) return m; seen[name] = 1; looked();
+    if (!new RegExp("(^|[^\\w-])" + name + "(?![\\w-])").test(used)) bad(F, 0, "It styles " + m + ", and no page or script uses that name. Take the rule out.");
+    return m;
+  });
+})();
+
 start("Limits");
 /* The stylesheet's shape: every brace closes, and no rule opens inside a plain rule. An edit dropped into the
    middle of a rule breaks both rules silently, and a browser shows nothing wrong but a missing style. */

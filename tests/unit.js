@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Tests for the small functions at the top of assets/js/site.js (slug, esc, num, edits, openLinks), for the content
+/* Tests for the small functions at the top of assets/js/site.js (slug, esc, num, edits, openLinks), for the page parts in home.js and inner.js, for the content
    security policy builder in tests/static.js, and for what the weekly link check does with its issue. Each is given a value and its answer is compared with the one
    written here. No browser and nothing to install.
 
@@ -68,8 +68,33 @@ var run = function () {
   same("openLinks knows every inner page", PAGES.map(function (p) { return openLinks("open " + p, "").indexOf('href="' + p + '.html"') > -1; }).join(), "true,true,true,true,true");
   count++; PAGES.forEach(function (p) { if (!fs.existsSync(path.join(ROOT, p + ".html"))) problems.push("PAGES in site.js names " + p + ", and there is no " + p + ".html."); });
 
+  /* Page parts (home.js and inner.js): the lists and figures as HTML, each made from the content it is given */
+  var statics = require("./static.js"), part = statics.parts;
+  var has = function (name, html, wants) { count++; var gone = [].concat(wants).filter(function (w) { return html.indexOf(w) < 0; }); if (gone.length) problems.push(name + " should contain " + gone.join(" and ") + ", and is " + html); };
+  var ones = [{ name: "A" }, { name: "B" }, { name: "C" }, { name: "D" }, { name: "E" }], called = function (l) { return Array.from(l, function (x) { return x.name; }).join(""); };
+  same("picked takes the names chosen, in their order", called(part.picked(ones, ["D", "B"])), "DB");
+  same("picked skips a name that is not there", called(part.picked(ones, ["D", "Zzz"])), "D");
+  same("picked falls back to the first four", called(part.picked(ones, [])) + called(part.picked(ones, ["Zzz"])), "ABCDABCD");
+  same("picked of nothing", part.picked(undefined, undefined).length, 0);
+  same("words leaves out a placeholder sentence", part.words({ text: "It works. A short description will go here. It is done." }), "It works. It is done.");
+  same("facts leaves out what a project does not have", part.facts({ status: "Live", stack: "Python" }), "Live \u00b7 Python");
+  same("linkName knows a site", part.linkName("https://github.com/a/b") + ", " + part.linkName("https://x.streamlit.app/"), "View on GitHub, View on Streamlit");
+  same("linkName names a site it does not know", part.linkName("https://www.example.org/a"), "View on example.org");
+  same("linkName of something that is not an address", part.linkName("nope"), "Visit");
+  var P = [{ name: "Has <both>", study: true, link: "https://github.com/a/b" }, { name: "Linked", link: "https://example.org/" }, { name: "Neither", status: "In progress" }];
+  has("projectGo with a case study and a link", part.projectGo(P, 0), ['<a class="cta" href="has-both.html">Read the case study', '<a class="link" href="https://github.com/a/b"', "1 of 3", "Next: Linked"]);
+  has("projectGo with a link alone", part.projectGo(P, 1), ['<a class="cta" href="https://example.org/"', "View on example.org", "2 of 3"]);
+  has("projectGo with neither", part.projectGo(P, 2), ["Ask about this project", "contact.html?about=Neither", "In progress. No link yet.", "Back to the first: Has &lt;both&gt;"]);
+  has("projectList with groups", part.projectList([{ name: "A", group: "Work" }, { name: "B", group: "Work" }, { name: "C", group: "Personal" }]), ['<h2>Work</h2><button data-k="0" class="cur" aria-current="true">A</button><button data-k="1"', "<h2>Personal</h2><button data-k=\"2\""]);
+  has("projectList with no groups", part.projectList([{ name: "A" }]), "<h2>Projects</h2>");
+  has("figure: a change is drawn to scale", part.figure({ kind: "change", before: 20, after: 5, unit: "days" }), ["--w:100", "--w:25", "days"]);
+  has("figure: steps", part.figure({ kind: "steps", items: ["One & two"] }), "<li>One &amp; two</li>");
+  same("projectShot of a project with no picture or figure", part.projectShot({ name: "A" }), "");
+  has("serviceRows names related work", part.serviceRows({ services: [{ name: "Data cleanup", line: "L", proof: "Has <both>" }], projects: P })[0], ['<li id="data-cleanup" class="cur">', "Related work: <a href=\"has-both.html\">Has &lt;both&gt;</a>", "contact.html?about=Data%20cleanup"]);
+  count++; if (/class="proof"/.test(part.serviceRows({ services: [{ name: "X", line: "L", proof: "Gone" }], projects: P })[0])) problems.push("serviceRows should say nothing about related work that is not on the site.");
+  same("designTypes keeps the order they come in", Array.from(part.designTypes([{ type: "B" }, { type: "A" }, { type: "B" }])).join(), "B,A");
+
   /* The content security policy: what it must say and must never say */
-  var statics = require("./static.js");
   var page = '<head>\n<meta charset="utf-8">\n<script>var a = 1;</script>\n</head>';
   var S = { formEndpoint: "https://forms.example/f/abc" };
   var policy = statics.policy(page, S);

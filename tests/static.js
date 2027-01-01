@@ -156,6 +156,7 @@ exports.apply = function (name, text, S) {
 };
 exports.pages = Object.keys(PAGES);
 exports.slug = slug;
+exports.parts = H; /* for tests/unit.js */
 
 /* The content security policy each page carries in its head. It tells the browser what the page may load and
    where it may send things, so a script slipped in from anywhere else is refused.
