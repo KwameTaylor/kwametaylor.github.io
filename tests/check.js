@@ -639,6 +639,21 @@ start("Search results");
   });
 })();
 
+/* ---------- robots.txt ---------- */
+/* GitHub Pages serves every file in the repository, and search results for Kwame's name should be Kwame's pages. Everything at
+   the top level is either something a page needs or is kept from crawlers, so a new folder has to be put on one side. */
+start("robots.txt");
+(function () {
+  var rules = (read(path.join(ROOT, "robots.txt")).match(/^Disallow: .+$/gm) || []).map(function (x) { return x.slice(10); }), SERVED = ["assets", ".well-known"];
+  if (rules.indexOf("/*.md$") < 0) bad("robots.txt", 0, "It should keep crawlers out of the Markdown files: Disallow: /*.md$");
+  fs.readdirSync(ROOT, { withFileTypes: true }).forEach(function (e) {
+    if (!e.isDirectory() || e.name === ".git" || e.name === "node_modules") return; looked();
+    var kept = rules.indexOf("/" + e.name + "/") >= 0, served = SERVED.indexOf(e.name) >= 0;
+    if (kept && served) bad("robots.txt", 0, "It keeps crawlers out of " + e.name + "/, which the pages need.");
+    if (!kept && !served) bad("robots.txt", 0, "It says nothing about " + e.name + "/. Add Disallow: /" + e.name + "/, or add the folder to SERVED in tests/check.js if the pages use it.");
+  });
+})();
+
 /* ---------- Documents ---------- */
 /* A file named in the README, CLAUDE.md, a skill, a workflow, or a comment is there, and a list said to be "in content.js" or
    "in answers.js" is in that one. Handoffs and IDEAS.md record what was true on their day, so they are left out. Names that

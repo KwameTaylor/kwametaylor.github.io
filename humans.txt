@@ -1,5 +1,5 @@
 /* TEAM */
-Design and code: Kwame V. Taylor, PMP
+Design and direction: Kwame V. Taylor, PMP
 Role: Technical program manager and designer
 Location: Los Angeles, CA
 Contact: https://kwametaylor.github.io/contact.html
@@ -8,6 +8,7 @@ GitHub: https://github.com/KwameTaylor
 
 /* SITE */
 Built with: HTML, CSS, and JavaScript. No frameworks and no build step.
+Code: written by an AI agent under Kwame's direction
 Typeface: Newsreader, by Production Type (SIL Open Font License)
 Hosted on: GitHub Pages
 Tracking: none

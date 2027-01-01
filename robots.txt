@@ -1,4 +1,11 @@
+# The pages are for everyone. The rest of the repository is working notes and tests, which GitHub Pages serves too.
 User-agent: *
 Allow: /
+Disallow: /*.md$
+Disallow: /.claude/
+Disallow: /.githooks/
+Disallow: /.github/
+Disallow: /docs/
+Disallow: /tests/
 
 Sitemap: https://kwametaylor.github.io/sitemap.xml

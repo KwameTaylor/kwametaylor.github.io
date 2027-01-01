@@ -243,6 +243,7 @@ It looks for:
 - A class or id styled in a stylesheet that no page or script uses, and a page that loads a stylesheet it has no use for.
 - A text size that is not on the list in `tests/limits.json` (`textSizes`). The three sizes that grow with the window and have names (`--t-row`, `--t-sub`, `--t-big`) are at the top of `site.css`.
 - A script, stylesheet, page, or picture larger than its limit in `tests/limits.json`, and a layout breakpoint asked for in more than one place in `site.js` or at all in `home.js` or `inner.js`, a page that loads a script it does not use, and a shared piece either of those uses that `site.js` does not hand over (`PAGE_KIT`, at the end of `site.js`). Each limit has its reason in that file. Raise one only in a commit of its own that says why.
+- A folder that `robots.txt` says nothing about, or a page's own files kept from search engines.
 - A page description under 70 or over 160 characters, or a title over 70: search results cut off the rest. Two pages with the same one, or a shared link that shows a different one.
 - A file named in the README, `CLAUDE.md`, a skill, or a comment that does not exist, and a list said to be in `content.js` when it is in `answers.js`, or the other way around. Handoffs and `IDEAS.md` are left out, since they record what was true on their day.
 - Skills in `.claude/skills/` with no name or description, a skill the `workflows` router or the folder's list never mentions, a router row that names a skill that does not exist, and a `CLAUDE.md` longer than 90 lines.
