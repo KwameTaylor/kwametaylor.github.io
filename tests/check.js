@@ -507,9 +507,9 @@ start("Small functions");
    the script may ask which layout it is in. Each has its reason beside it in that file. */
 start("Styles");
 (function () {
-  /* Every class and id site.css styles is used by a page or a script. What is left over after something is removed is
+  /* Every class and id a stylesheet names is used by a page or a script. What is left over after something is removed is
      downloaded by every visitor and misleads the next person to read it. */
-  ["assets/css/site.css", "assets/css/print.css"].forEach(function (F) {
+  source.sheets.forEach(function (F) {
   var css = read(path.join(ROOT, F)), plain = css.replace(/\/\*[\s\S]*?\*\//g, function (m) { return m.replace(/[^\n]/g, " "); });
   var used = pages.map(read).join("") + source.scripts.map(function (f) { return read(path.join(ROOT, f)); }).join("");
   /* Put together in home.js: the terminal keyboard's rows (r1) and wide keys (k-space), and the snow by depth (d0) */
@@ -524,23 +524,25 @@ start("Styles");
 
 /* Text sizes: only the ones in tests/limits.json, so the scale does not drift apart again one rule at a time */
 (function () {
-  var F = "assets/css/site.css", css = read(path.join(ROOT, F)), T = JSON.parse(read(path.join(ROOT, "tests", "limits.json"))).textSizes, growing = {};
-  css = css.replace(/\/\*[\s\S]*?\*\//g, function (m) { return m.replace(/[^\n]/g, " "); });
+  var T = JSON.parse(read(path.join(ROOT, "tests", "limits.json"))).textSizes, growing = {};
+  source.sheets.slice(0, 2).forEach(function (F) {
+  var css = read(path.join(ROOT, F)).replace(/\/\*[\s\S]*?\*\//g, function (m) { return m.replace(/[^\n]/g, " "); });
   css.replace(/(?:font(?:-size)?|--t-\w+):\s*([^;}]+)/g, function (m, value, at) {
     var grow = /clamp\((?:[^()]|\([^()]*\))*\)/.exec(value), fixed = /(?:^|\s)([\d.]+)px/.exec(value); looked();
     if (grow) growing[grow[0]] = 1;
-    else if (fixed && T.pixels.indexOf(+fixed[1]) < 0) bad(F, lineOf(css, at), "Text at " + fixed[1] + "px. Use one of the sizes in tests/limits.json (textSizes), or one of the named sizes at the top of the stylesheet.");
+    else if (fixed && T.pixels.indexOf(+fixed[1]) < 0) bad(F, lineOf(css, at), "Text at " + fixed[1] + "px. Use one of the sizes in tests/limits.json (textSizes), or one of the named sizes at the top of site.css.");
     return m;
   });
+  });
   var n = Object.keys(growing).length;
-  if (n > T.growing) bad(F, 0, n + " different clamp() text sizes, over the " + T.growing + " in tests/limits.json. Use --t-row, --t-sub, or --t-big.");
+  if (n > T.growing) bad(source.sheets[0], 0, n + " different clamp() text sizes, over the " + T.growing + " in tests/limits.json. Use --t-row, --t-sub, or --t-big.");
 })();
 
 start("Limits");
 /* The stylesheet's shape: every brace closes, and no rule opens inside a plain rule. An edit dropped into the
    middle of a rule breaks both rules silently, and a browser shows nothing wrong but a missing style. */
 (function () {
-  ["assets/css/site.css", "assets/css/print.css"].forEach(function (F) {
+  source.sheets.forEach(function (F) {
   var css = fs.readFileSync(path.join(ROOT, F), "utf8").replace(/\/\*[\s\S]*?\*\//g, function (c) { return c.replace(/[^\n]/g, " "); });
   var stack = [], from = 0;
   for (var i = 0; i < css.length; i++) {
@@ -579,12 +581,14 @@ start("Limits");
     looked(); var text = read(path.join(ROOT, f)), copied = /\b(?:innerWidth|clientWidth)\s*[<>]=?\s*(?:700|701|900|901)\b/.exec(text);
     if (copied) bad(f, lineOf(text, copied.index), "It compares a width with a layout breakpoint by number (" + copied[0] + "). Use phone.matches or stacked().");
   });
-  /* Each page loads the scripts it uses, in order, and no others: a page that quietly loaded the home page's scripts would be slow and still work */
+  /* Each page loads the scripts and styles it uses, in order, and no others: a page that quietly loaded the home page's scripts would be slow and still work */
   fs.readdirSync(ROOT).filter(function (f) { return /\.html$/.test(f); }).forEach(function (f) {
     looked();
     var got = (read(path.join(ROOT, f)).match(/<script src="\/?assets\/js\/[^"?]+/g) || []).map(function (x) { return x.replace(/.*\//, ""); }).join(", ");
     var want = f === "index.html" ? "content.js, answers.js, site.js, home.js" : f === "404.html" || f === "offline.html" ? "content.js, answers.js, site.js, inner.js" : /<body[^>]* data-page="case"/.test(read(path.join(ROOT, f))) ? "content.js, site.js" : "content.js, site.js, inner.js";
     if (got !== want) bad(f, 0, "It loads " + (got || "no scripts") + ". It should load " + want + ".");
+    var sheets = (read(path.join(ROOT, f)).match(/<link rel="stylesheet" href="\/?assets\/css\/[^"?]+/g) || []).map(function (x) { return x.replace(/.*\//, ""); }).join(", "), right = f === "index.html" ? "site.css, home.css, print.css" : "site.css, print.css";
+    if (sheets !== right) bad(f, 0, "It loads the styles " + (sheets || "(none)") + ". It should load " + right + ".");
   });
   /* home.js and inner.js take from PAGE_KIT only what site.js puts there, and site.js puts nothing there that both leave */
   looked(); var given = ((/window\.PAGE_KIT = \{([\s\S]*?)\n  \};/.exec(script) || [])[1] || "").match(/[\w$]+(?=:)/g) || [], taken = {};

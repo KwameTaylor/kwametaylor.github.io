@@ -27,7 +27,8 @@ Kwame sets the design, the priorities, and the standards, and directs an AI codi
 | `humans.txt` | Credits: who made the site and with what. The terminal prints it with `cat humans.txt`. Edit it like any text file. |
 | `sw.js` | Saves a copy of the site on each visitor's device so it opens with no signal. See "Offline" below. |
 | `thanks.html` | Shown after the contact form sends. |
-| `assets/css/site.css` | All styles for a screen. Colors and the typeface are the variables at the top. |
+| `assets/css/site.css` | The styles every page shares and those of the inner pages. Colors and the typeface are the variables at the top. |
+| `assets/css/home.css` | The home page's own styles: the desktop, the taskbar, the phone's home and lock screens, and the games and weather. Only `index.html` loads it, after `site.css`. |
 | `assets/css/print.css` | What changes on paper. Loaded with `media="print"`, so it never delays a page on a screen. |
 | `assets/js/site.js` | Behavior every page shares (the theme switch, the phone's menu and dock, the question matcher). Every page loads it. |
 | `assets/js/inner.js` | What only the other pages do: the lists on Services and Projects, the design viewer, the contact form, and the Not found and No signal pages. The home page and the case studies do not load it. |
@@ -238,8 +239,8 @@ It looks for:
 - Mistakes in `content.js` and `answers.js`: a project with no name or text, a service on the home page that does not match a service, a fact with no answer, an image that is not in the repo.
 - Pages with out-of-date `?v=` codes, links to files that do not exist, a theme script that differs from the other pages, or a page missing from `sw.js`.
 - A small function at the top of `site.js` (`slug`, `esc`, `num`, `edits`, `openLinks`) that gives a different answer than `tests/unit.js` expects, a value written into a single-quoted attribute (which `esc` does not protect), and a content security policy that allows more than it should.
-- A rule in `site.css` that opens inside another rule, or a brace that never closes. (An edit dropped into the middle of a rule breaks it without any other sign.)
-- A class or id styled in `site.css` or `print.css` that no page or script uses.
+- A rule in a stylesheet that opens inside another rule, or a brace that never closes. (An edit dropped into the middle of a rule breaks it without any other sign.)
+- A class or id styled in a stylesheet that no page or script uses, and a page that loads a stylesheet it has no use for.
 - A text size that is not on the list in `tests/limits.json` (`textSizes`). The three sizes that grow with the window and have names (`--t-row`, `--t-sub`, `--t-big`) are at the top of `site.css`.
 - A script, stylesheet, page, or picture larger than its limit in `tests/limits.json`, and a layout breakpoint asked for in more than one place in `site.js` or at all in `home.js` or `inner.js`, a page that loads a script it does not use, and a shared piece either of those uses that `site.js` does not hand over (`PAGE_KIT`, at the end of `site.js`). Each limit has its reason in that file. Raise one only in a commit of its own that says why.
 - A file named in the README, `CLAUDE.md`, a skill, or a comment that does not exist, and a list said to be in `content.js` when it is in `answers.js`, or the other way around. Handoffs and `IDEAS.md` are left out, since they record what was true on their day.
