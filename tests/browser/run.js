@@ -602,7 +602,7 @@ check("computer: Show desktop tucks the windows away and brings them back", asyn
   t.ok(before.split(", ").length >= 3, "the desktop should start with several windows open: " + before);
   await s.page.click("#showdesk");
   t.ok(await openWins() === "" && await s.page.locator("#dock button").count() === docked + before.split(", ").length, "Show desktop should minimize every open window, and left: " + await openWins());
-  t.ok(await s.page.getAttribute("#showdesk", "aria-pressed") === "true" && await s.page.getAttribute("#showdesk", "aria-label") === "Bring the windows back", "the button should say what it will do next");
+  t.ok(await s.page.getAttribute("#showdesk", "aria-pressed") === "true" && await s.page.getAttribute("#showdesk", "aria-label") === "Show desktop", "the button should keep its name and say it is pressed (changing both reads as \"Bring the windows back, on\")");
   await shot(s.page, "computer show desktop");
   await s.page.click("#showdesk");
   t.ok(await openWins() === before && await s.page.locator("#dock button").count() === docked, "a second click should bring back the same windows and no others: " + await openWins());

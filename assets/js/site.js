@@ -276,7 +276,7 @@
     fsBtn.addEventListener("click", fsToggle);
     var fsSync = function () {
       var on = fsOn();
-      fsBtn.setAttribute("aria-pressed", on); fsBtn.setAttribute("aria-label", on ? "Exit full screen" : "Full screen");
+      fsBtn.setAttribute("aria-pressed", on); /* pressed says it is on; the name stays "Full screen" */
       setTimeout(function () { window.dispatchEvent(new Event("resize")); }, 120);
     };
     document.addEventListener("fullscreenchange", fsSync); document.addEventListener("webkitfullscreenchange", fsSync);

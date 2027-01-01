@@ -1005,7 +1005,7 @@ html:not(.js) .nojs { display: block; }
   /* The terminal's own keyboard. The prompt line shows what has been typed, with a block cursor. */
   .term form { align-items: center; }
   .term .kbsw { display: grid; place-items: center; flex: none; width: 40px; height: 32px; margin: -6px -6px -6px 0; border: 0; background: none; color: #9b9890; cursor: pointer; }
-  .term .kbsw[aria-pressed="true"] { color: var(--sel); }
+  .termwin.ownkb .kbsw { color: var(--sel); }
   .ownkb .term input { position: absolute; opacity: 0; pointer-events: none; width: 1px; }
   .ownkb .term .tline { display: flex; align-items: center; flex: 1; min-width: 0; overflow: hidden; white-space: pre; color: var(--sel); font-size: 16px; min-height: 24px; }
   .ownkb .term .tline i { flex: none; width: .6em; height: 1.15em; margin-left: 1px; background: var(--sel); animation: caret 1.1s steps(1) infinite; }

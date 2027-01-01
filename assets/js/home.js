@@ -246,7 +246,6 @@
   var kbMode = function () {
     termWin.classList.toggle("ownkb", ownKb());
     kbsw.setAttribute("aria-label", nativeKb ? "Switch to the terminal's own keyboard" : "Switch to your phone's keyboard");
-    kbsw.setAttribute("aria-pressed", !nativeKb);
     if (ownKb()) ti.setAttribute("inputmode", "none"); else ti.removeAttribute("inputmode");
     if (!ownKb()) setKb(false);
   };
@@ -418,7 +417,6 @@
       });
     }
     showDesk.setAttribute("aria-pressed", tucked.length > 0);
-    showDesk.setAttribute("aria-label", tucked.length ? "Bring the windows back" : "Show desktop");
     showDesk.focus();
   });
   addEventListener("resize", function () {
@@ -589,14 +587,14 @@
     vv.addEventListener("resize", fitKb); vv.addEventListener("scroll", fitKb); fitKb();
   }
   /* Name card star: centered between the longest line of the tagline and the card's right edge */
-  var heroEl = $(".hero"), leadEl = $(".hero .lead");
+  var leadEl = $(".hero .lead");
   var placeStar = function () {
-    if (!heroEl || !leadEl || !phone.matches) return;
+    if (!hero || !leadEl || !phone.matches) return;
     var rg = document.createRange(); rg.selectNodeContents(leadEl);
     var right = 0; [].forEach.call(rg.getClientRects(), function (q) { right = Math.max(right, q.right); });
-    var h = heroEl.getBoundingClientRect(), inner = h.right - parseFloat(getComputedStyle(heroEl).borderRightWidth);
-    var ph = $(".hphoto", heroEl); if (ph) inner = ph.getBoundingClientRect().left;
-    heroEl.style.setProperty("--sx", ((right + inner) / 2 - h.left) + "px");
+    var h = hero.getBoundingClientRect(), inner = h.right - parseFloat(getComputedStyle(hero).borderRightWidth);
+    var ph = $(".hphoto", hero); if (ph) inner = ph.getBoundingClientRect().left;
+    hero.style.setProperty("--sx", ((right + inner) / 2 - h.left) + "px");
   };
   placeStar(); addEventListener("resize", placeStar); if (document.fonts) document.fonts.ready.then(placeStar);
   /* Lock screen: shown once per visit; swipe up (or tap) to unlock */
@@ -1477,7 +1475,7 @@
   var confetti = function () {
     if (still()) return false;
     var old = $(".confetti"); if (old) old.remove();
-    var layer = document.createElement("div"), paper = ["#ffe24a", "#c9b3ec", "#a9c8ee", "#f1c3e8", "#d99a6c", "#cfd3d8", "#111111"], html = "";
+    var layer = document.createElement("div"), paper = colors.map(function (c) { return c[0]; }).concat("#111111"), html = "";
     var n = phone.matches ? 120 : 240, r = Math.random;
     layer.className = "confetti"; layer.setAttribute("aria-hidden", "true");
     for (var ci = 0; ci < n; ci++) {
