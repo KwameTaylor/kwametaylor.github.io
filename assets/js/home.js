@@ -464,8 +464,8 @@
     if (sheets.length || $(".msheet.on, .cc.on") || document.body.classList.contains("locked")) { noteIn(1000); return; }
     try { sessionStorage.setItem("deskNote", "1"); } catch (e) {}
     var n = document.createElement("section"); n.className = "phnote nt"; n.setAttribute("role", "status"); n.setAttribute("aria-label", "A note about this site");
-    n.innerHTML = "<header role=\"none\"><i>" + (S.portrait ? portraitTag("40px", 'width="40" height="50" alt=""') : "K") + "</i>Kwame V. Taylor<em>now</em></header><b>Best on a computer</b>" +
-      "<p>You're on the phone version. On a computer this site is a full desktop, with windows to drag, a bigger terminal, and more hidden in it.</p>" +
+    n.innerHTML = "<header role=\"none\"><i>" + (S.portrait ? portraitTag("40px", 'width="40" height="50" alt=""') : "K") + "</i>Kwame V. Taylor<em>now</em></header><b>The desktop version</b>" +
+      "<p>Open this site on a computer and it's a full desktop, with windows to drag and a bigger terminal.</p>" +
       '<div class="acts"><button type="button" data-n="send">Send myself the link</button><button type="button" data-n="ok">Got it</button></div>';
     document.body.appendChild(n);
     var timer, gone = function () { clearTimeout(timer); n.classList.add("out"); setTimeout(function () { n.remove(); releaseToasts(); }, still() ? 0 : 300); };
@@ -480,11 +480,11 @@
       else if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function () { done("Link copied"); }, function () { done(url.replace(/^https?:\/\//, "")); });
       else done(url.replace(/^https?:\/\//, ""));
     });
-    /* swipe up to dismiss */
+    /* swipe down to dismiss */
     var ny = null;
     n.addEventListener("pointerdown", function (e) { if (e.target.closest("button")) return; ny = e.clientY; n.classList.add("dragging"); });
-    n.addEventListener("pointermove", function (e) { if (ny === null) return; n.style.transform = "translateY(" + Math.min(0, e.clientY - ny) + "px)"; });
-    var nend = function (e) { if (ny === null) return; var dy = e.clientY - ny; ny = null; n.classList.remove("dragging"); n.style.transform = ""; if (dy < -30) gone(); };
+    n.addEventListener("pointermove", function (e) { if (ny === null) return; n.style.transform = "translateY(" + Math.max(0, e.clientY - ny) + "px)"; });
+    var nend = function (e) { if (ny === null) return; var dy = e.clientY - ny; ny = null; n.classList.remove("dragging"); n.style.transform = ""; if (dy > 30) gone(); };
     n.addEventListener("pointerup", nend); n.addEventListener("pointercancel", nend);
   };
   addEventListener("popstate", function () { if (sheets.length) closeTop(); });

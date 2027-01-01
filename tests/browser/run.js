@@ -539,7 +539,8 @@ check("phone: unlocking earns a badge, and Achievements opens from All apps", as
   await s.page.evaluate(function () { document.querySelector("#lkopen").click(); }); await s.page.waitForTimeout(2500);
   t.ok(await s.page.locator(".phnote").count() === 0 && await s.page.locator(".toast").count() === 0, "for the first seconds after unlocking, nothing should cover the name");
   await s.page.waitForSelector(".phnote", { timeout: 8000 });
-  t.ok(await s.page.locator(".phnote").count() === 1 && await s.page.locator(".toast").count() === 0, "after the first unlock the note about computers should have the top of the screen to itself");
+  t.ok(await s.page.locator(".phnote").count() === 1 && await s.page.locator(".toast").count() === 0, "after the first unlock the note about computers should be the only notice");
+  t.ok(await s.page.evaluate(function () { var n = document.querySelector(".phnote").getBoundingClientRect(), h = document.querySelector(".hero").getBoundingClientRect(), d = document.querySelector(".phdock").getBoundingClientRect(); return n.top > h.bottom && n.bottom < d.top; }), "the note about computers should cover neither the name nor the dock");
   await s.page.locator('.phnote button[data-n="ok"]').tap(); await settle(s.page, 600);
   var note = await s.page.locator(".toasts").innerText();
   t.ok(/Achievement: Night shift\. 1 of 13\./.test(note) && /Achievement: Unlocked\. 2 of 13\./.test(note), "the held notices should appear once the note is gone: " + note);

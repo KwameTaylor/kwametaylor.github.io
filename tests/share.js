@@ -1,10 +1,11 @@
-/* Draws the link preview pictures, one per page, into assets/img/share/.
+/* Draws the link preview pictures, one per page, into assets/img/share/, and takes the pictures of this site that
+   the site itself shows (the This website project and case study) into assets/img/projects/.
 
    node tests/share.js
 
    Each picture is 1200 by 630, the size LinkedIn, Messages, and Slack ask for. They are drawn from
    content.js (service names, project names, the portrait), so run this again after those change.
-   The words and layout of each card are in CARDS and page() below. */
+   The words and layout of each card are in CARDS and page() below, and the pictures of the site are in SELF. */
 var fs = require("fs"), path = require("path"), http = require("http");
 var ROOT = path.join(__dirname, ".."), OUT = path.join(ROOT, "assets", "img", "share");
 var TYPES = { html: "text/html", css: "text/css", js: "text/javascript", webp: "image/webp", jpg: "image/jpeg", png: "image/png", woff2: "font/woff2" };
@@ -39,6 +40,32 @@ var slug = require("./static.js").slug;
   CARDS.push({ file: slug(p.name), nav: "Projects", title: p.name.length > 24 ? "<span>" + esc(p.name) + "</span>" : esc(p.name), line: esc([p.status, p.year].join(", ")), strip: "Case study", study: true,
     side: '<div class="win side nums"><header><i></i><span>Numbers</span><b></b></header><ul>' + nums + "</ul></div>" });
 });
+
+/* The pictures of this site. Each is taken at twice the size, at a fixed time of day, with nothing moving, and saved
+   at the width given. locked: with the phone's lock screen showing. */
+var SELF = [
+  { file: "this-website-desktop", page: "index.html", view: { width: 1360, height: 850 }, width: 1360 },
+  { file: "this-website-lock", page: "index.html", phone: true, locked: true, width: 468 },
+  { file: "this-website-home", page: "index.html", phone: true, width: 468 },
+  { file: "this-website-open", page: "contact.html", phone: true, width: 468 }
+];
+var selfie = async function (browser, base, c) {
+  var ctx = await browser.newContext({ viewport: c.view || { width: 390, height: 844 }, isMobile: !!c.phone, hasTouch: !!c.phone, deviceScaleFactor: 2, reducedMotion: "reduce", timezoneId: "America/Los_Angeles", serviceWorkers: "block" });
+  await ctx.route(function (u) { return u.origin !== base; }, function (r) { r.abort(); });
+  await ctx.addInitScript(function (locked) { Math.random = function () { return .1; }; try { if (!locked) sessionStorage.setItem("unlocked", "1"); sessionStorage.setItem("deskNote", "1"); } catch (e) {} }, !!c.locked);
+  var tab = await ctx.newPage(); await tab.clock.setFixedTime(new Date("2026-11-12T20:15:00Z"));
+  await tab.goto(base + "/" + c.page); await tab.evaluate(function () { return document.fonts.ready; }); await tab.waitForTimeout(1500);
+  var shot = (await tab.screenshot()).toString("base64");
+  var small = await tab.evaluate(async function (o) { /* the browser makes the smaller WebP, so nothing else needs installing */
+    var im = new Image(); im.src = "data:image/png;base64," + o.shot; await im.decode();
+    var cv = document.createElement("canvas"); cv.width = o.width; cv.height = Math.round(im.height * o.width / im.width);
+    var g = cv.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(im, 0, 0, cv.width, cv.height);
+    return cv.toDataURL("image/webp", .86).split(",")[1];
+  }, { shot: shot, width: c.width });
+  await ctx.close();
+  var file = path.join(ROOT, "assets", "img", "projects", c.file + ".webp"); fs.writeFileSync(file, Buffer.from(small, "base64"));
+  console.log(c.file + ".webp  " + Math.round(fs.statSync(file).size / 1024) + " KB");
+};
 
 var page = function (c) {
   var nav = ["Services", "Projects", "Design", "About", "Contact"].map(function (n) { return "<span" + (n === c.nav ? ' class="on"' : "") + ">" + n + "</span>"; }).join("");
@@ -89,6 +116,8 @@ var server = http.createServer(function (req, res) {
 var DRAWN = path.join(__dirname, "share.drawn");
 exports.code = function () {
   var h = require("crypto").createHash("sha1").update(CARDS.map(page).join("\n"));
+  /* what the home page shows of the lists, for the pictures of the site */
+  h.update(JSON.stringify([SELF, S.homeServices, S.homeProjects, (S.services || []).length, (S.projects || []).map(function (p) { return [p.name, p.stat]; })]));
   try { h.update(fs.readFileSync(path.join(ROOT, S.portrait || "assets/img/portrait.jpg"))); } catch (e) {}
   return h.digest("hex").slice(0, 12);
 };
@@ -117,6 +146,7 @@ if (require.main === module) server.listen(0, async function () {
       await tab.screenshot({ path: file, type: "jpeg", quality: 90 });
       console.log(CARDS[i].file + ".jpg  " + Math.round(fs.statSync(file).size / 1024) + " KB");
     }
+    for (var k = 0; k < SELF.length; k++) await selfie(browser, base, SELF[k]);
     fs.writeFileSync(DRAWN, exports.code() + "\n");
   } catch (e) { console.log("Could not draw the pictures: " + e.message); process.exitCode = 1; }
   if (browser) await browser.close();
