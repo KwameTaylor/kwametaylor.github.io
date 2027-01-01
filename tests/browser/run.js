@@ -22,6 +22,7 @@
    the real form address. It exits with 0 when everything passes and 1 when anything fails. */
 "use strict";
 var fs = require("fs"), path = require("path"), http = require("http");
+var PROJECTS = require("../site-data.js").load().projects.length;
 var pw;
 try { pw = require("playwright"); } catch (e) {
   console.error("Playwright is not installed. Run these two lines once, then try again:\n\n  npm install --no-save playwright\n  npx playwright install chromium\n");
@@ -654,7 +655,7 @@ check("projects: every project shows a real picture or a figure, and no link lea
   /* On a phone the list scrolls sideways, so the picture leads and each project ends with a way to the next */
   var lay = await p.page.evaluate(function () { var y = function (q) { return document.querySelector(q).getBoundingClientRect().top; }; return { name: y("#pname"), shot: y("#pshot"), text: y("#ptext"), count: document.querySelector(".pnext span").innerText, next: document.querySelector(".pnext button").innerText.replace(/\s+/g, " ").trim(), tall: document.querySelector(".pnext button").getBoundingClientRect().height }; });
   t.ok(lay.name < lay.shot && lay.shot < lay.text, "on a phone the figure should come after the project's name and before its text: " + JSON.stringify(lay));
-  t.ok(lay.count === "2 of 12" && /^Next: USAID Morocco compliance recovery/.test(lay.next) && lay.tall >= 44, "the second project should say 2 of 12 and offer the third: " + JSON.stringify(lay));
+  t.ok(lay.count === "2 of " + PROJECTS && /^Next: USAID Morocco compliance recovery/.test(lay.next) && lay.tall >= 44, "the second project should say 2 of " + PROJECTS + " and offer the third: " + JSON.stringify(lay));
   await p.page.locator(".pnext button").tap(); await p.page.waitForTimeout(300);
   var after = await p.page.evaluate(function () { var c = document.querySelector("#plist .cur"), r = c.getBoundingClientRect(); return { name: document.querySelector("#pname").innerText, top: Math.round(document.querySelector(".panes").getBoundingClientRect().top), chip: c.innerText, chipSeen: r.left >= 0 && r.left < innerWidth, focus: document.activeElement.id }; });
   t.ok(after.name === "USAID Morocco compliance recovery" && after.chip === after.name && after.chipSeen && after.top > 0 && after.top < 200 && after.focus === "pname", "Next should show the third project from its top, with its button in the row in view: " + JSON.stringify(after));
@@ -686,7 +687,7 @@ check("projects: every project shows a real picture or a figure, and no link lea
   t.ok(pic.href && pic.href === pic.src && !pic.label && pic.alt.length > 30 && /GiveDirectly/.test(pic.credit), "the first project's picture should link to itself at full size, keep its description as the link's name, and credit its source: " + JSON.stringify(pic));
   /* The printed list carries the figures too */
   var printed = await s.page.evaluate(function () { return { arts: document.querySelectorAll(".printall article").length, figs: document.querySelectorAll(".printall .pfig").length }; });
-  t.ok(printed.arts === 12 && printed.figs >= 5, "the list for printing should hold every project and its figures: " + JSON.stringify(printed));
+  t.ok(printed.arts === PROJECTS && printed.figs >= 5, "the list for printing should hold every project and its figures: " + JSON.stringify(printed));
   await s.close(); await p.close();
 });
 
@@ -776,8 +777,8 @@ check("search: every page carries its words and its links before any script runs
   await off.go("projects.html"); await on.go("projects.html");
   a = await count(off.page); b = await count(on.page);
   var text = await off.page.locator("main").innerText();
-  t.ok(a.arts === 12 && await seen(".printall article") && !(await seen(".panes")) && /One million households[\s\S]*GitHub Language Classifier/i.test(text) && /KNN text classifier/.test(text) && a.words > 800, "with scripts off, Projects should show all twelve projects in full: " + JSON.stringify(a));
-  t.ok(b.list === 12 && b.heads === 3 && b.all === 1 && b.arts === 12 && !(await on.page.locator(".printall").isVisible()), "with scripts on, Projects should have one list of twelve under three headings and one hidden copy for printing: " + JSON.stringify(b));
+  t.ok(a.arts === PROJECTS && await seen(".printall article") && !(await seen(".panes")) && /One million households[\s\S]*GitHub Language Classifier/i.test(text) && /KNN text classifier/.test(text) && a.words > 800, "with scripts off, Projects should show every project in full: " + JSON.stringify(a));
+  t.ok(b.list === PROJECTS && b.heads === 3 && b.all === 1 && b.arts === PROJECTS && !(await on.page.locator(".printall").isVisible()), "with scripts on, Projects should have one list of them all under three headings and one hidden copy for printing: " + JSON.stringify(b));
   await off.go("design.html"); await on.go("design.html");
   a = await count(off.page); b = await count(on.page);
   var pieces = await on.page.evaluate(function () { return window.SITE.design.length; });
@@ -815,7 +816,7 @@ check("search: every page carries its words and its links before any script runs
     var seen = function (q) { var e = document.querySelector(q); return !!e && e.getClientRects().length > 0; }, i = document.querySelector(".photo img");
     return { portrait: !!i && i.complete && i.naturalWidth > 0 && /Portrait of Kwame/.test(i.alt), svc: document.querySelectorAll("#svc a").length, folder: document.querySelectorAll("#folder a").length, dead: ["#ti", ".taskbar", "#theme", ".tb .x"].filter(seen), text: document.body.innerText };
   });
-  t.ok(home.portrait && home.svc === 4 && home.folder >= 6 && /12 items/.test(home.text) && /Automation tools and workflows/.test(home.text), "with scripts off, the home page should show the portrait, four services, and the counts: " + JSON.stringify({ portrait: home.portrait, svc: home.svc, folder: home.folder }));
+  t.ok(home.portrait && home.svc === 4 && home.folder >= 6 && home.text.indexOf(PROJECTS + " items") > -1 && /Automation tools and workflows/.test(home.text), "with scripts off, the home page should show the portrait, four services, and the counts: " + JSON.stringify({ portrait: home.portrait, svc: home.svc, folder: home.folder }));
   t.ok(!home.dead.length, "with scripts off, the home page should not show controls that only a script can work: " + home.dead.join(", "));
   await off.go("about.html");
   var ab = await off.page.evaluate(function () { var i = document.querySelector(".photo img"); return { portrait: !!i && i.complete && i.naturalWidth > 0, marks: document.querySelectorAll("#bm a").length }; });
@@ -870,7 +871,7 @@ check("search: a script that fails to load leaves the plain page, and nothing de
       await a.close();
     }
     var b = await open(sizes[i], { drop: "/content.js" }); await b.go("projects.html");
-    var p = await shown(b.page), total = require("../site-data.js").load().projects.length;
+    var p = await shown(b.page), total = PROJECTS;
     t.ok(p.cls === "" && p.projects === total && every.every(function (l) { return p.links.indexOf(l) !== -1; }) && !p.dead,
       sizes[i] + ": when content.js does not arrive, Projects should show all " + total + " projects from the page itself: " + JSON.stringify(p));
     t.ok(!b.errors.filter(function (e) { return /script error/.test(e); }).length, "site.js should stop quietly when the content is missing: " + b.errors.join("; "));

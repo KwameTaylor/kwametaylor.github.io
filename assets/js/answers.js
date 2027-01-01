@@ -105,7 +105,7 @@ var ANSWERS = {
       a: "Kwame built a reusable AI prompt library for change management deliverables, drawing on hundreds of initiative files and house style rules: 12 tested prompts, and a blind test on a live initiative that surfaced 3 input gaps and led to 6 prompt fixes. It cut the time to produce a project's materials by about 85%." },
 
     { id: "ai-coding", keys: ["claude code", "ai coding", "coding agent", "coding agents", "ai agent", "ai agents", "agentic", "code with ai", "ai write code", "ai assisted coding", "ai-assisted", "vibe coding"],
-      a: "Kwame directs AI coding agents, and is building Duel Magician, a deckbuilding companion, in Python with Claude Code. At NLACRC Kwame built a Claude prompt library that cut the time to produce a project's materials by about 85%." },
+      a: "Kwame directs AI coding agents: they write the code for this site, under standards and checks anyone can read on GitHub, and for Duel Magician, a deckbuilding companion in Python, with Claude Code. At NLACRC Kwame built a Claude prompt library that cut the time to produce a project's materials by about 85%." },
 
     /* GiveDirectly */
     { id: "givedirectly", topic: "GiveDirectly", keys: ["givedirectly", "give directly", "previous", "~before", "cash transfer", "cash transfers", "last job", "previous job", "last role", "previous role", "old job"],
@@ -208,8 +208,8 @@ var ANSWERS = {
       a: "Kwame has led workshops at conferences, including the Gift Conference in Oakland and UCLA's Call to Action Conference. To ask about speaking or a workshop, type open contact." },
     { id: "engine", keys: ["powered by", "llm you", "are you ai", "are you an ai", "how does this work", "how does the terminal work", "keyword", "keywords", "is this chatgpt", "is this ai", "is this an ai", "are you real", "are you human", "a real person", "llm", "canned", "gpt", "language model", "make stuff up", "makes stuff up", "hallucinate", "real person", "this chat"],
       a: "No AI here. The terminal matches keywords in your question to answers Kwame wrote, so plain questions work best." },
-    { id: "site", keys: ["this site", "this website", "website", "this page", "made this", "built this", "what is this", "whats this", "terminal", "bot", "robot", "are you kwame"],
-      a: "This is Kwame Taylor's portfolio, set up like a desktop: open windows, drag them around, or type questions here. Kwame designed and built it." },
+    { id: "site", keys: ["this site", "this website", "website", "this page", "made this", "built this", "how was this made", "how is this site run", "did ai build this", "did ai make this", "ai website", "what is this", "whats this", "terminal", "bot", "robot", "are you kwame"],
+      a: "This is Kwame Taylor's portfolio, set up like a desktop: open windows, drag them around, or type questions here. Kwame designed it and directs the AI agent that writes the code. More on that: open projects." },
     { id: "resume", keys: ["resume", "résumé", "cv", "curriculum vitae"],
       a: "Kwame shares a résumé on request. Type open contact to ask for one." },
     { id: "links", topic: "LinkedIn", keys: ["linkedin", "github", "social media", "socials", "profile", "links", "repos", "repositories"],
@@ -218,7 +218,7 @@ var ANSWERS = {
     { id: "history", topic: "work history", keys: ["work history", "where have you worked", "where has kwame worked", "where has he worked", "where did you work", "where did kwame work", "who have you worked for", "which nonprofits", "what nonprofits", "nonprofits worked", "organizations worked", "employers", "past jobs", "previous jobs", "career", "professional experience", "work experience", "job history", "places worked"],
       a: "Kwame has worked at NLACRC (2025 to now, Change Management Project Manager and Business Transformation Lead), GiveDirectly (2021 to 2023, Technical Program Manager), and FIERCE! and the Audre Lorde Project (2012 to 2016, Program Manager), and has been a graphic designer for various clients since 2011. Ask about any of them." },
     { id: "fonts", keys: ["font", "fonts", "newsreader"],
-      a: "This site is set in Newsreader, with a monospace face here in the terminal. Kwame designed and built it." },
+      a: "This site is set in Newsreader, with a monospace face here in the terminal. Kwame designed it and directs the AI agent that writes the code. More on that: open projects." },
     { id: "praise", keys: ["nice site", "cool site", "great site", "love site", "love this", "i love it", "awesome", "work cool", "nice work", "great work", "good job", "impressive", "beautiful"],
       a: "Thank you. Kwame designed and built this site. To tell them yourself, type open contact." },
     { id: "thanks", keys: ["thanks", "thank you", "thx", "cheers", "appreciate", "ty", "tysm", "thank u"],

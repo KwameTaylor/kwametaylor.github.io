@@ -283,6 +283,11 @@ var SITE = window.SITE = {
       text: "Transferring a case between offices took a median of 13 business days. I proposed, designed, coded, tested, and shipped a combined smart form and data validation checklist, working around the document management platform's macro constraints. Median transfer time fell to 8 business days, which improved service continuity for the people whose cases were moving.",
       link: "", note: "Internal work, so there is nothing public to link.", image: "",
       fig: { kind: "change", label: "Median time to transfer a case between offices", unit: "business days", before: 13, after: 8 } },
+    /* The number of checks named here is held to the real number by tests/check.js */
+    { name: "This website", group: "Building now", status: "Live", year: "2026", stack: "HTML, CSS, JavaScript, GitHub Actions, Claude Code",
+      text: "The site you're on, run like a program. I set the design, the backlog, and the written standards, and direct the AI agent that writes the code. Every change is its own commit and has to pass 70+ checks in a real browser, on computer, tablet, and phone sizes, before I review it and put it live. Every page also works with a keyboard alone. The standards, the backlog, and the full history are public.",
+      link: "https://github.com/KwameTaylor/kwametaylor.github.io", image: "",
+      fig: { kind: "steps", label: "How a change goes live", items: ["The work comes from a backlog I have reviewed", "An AI agent builds it to written standards", "70+ checks try it in a real browser", "I review it and put it live"] } },
     { name: "Resume Tailoring Pipeline", group: "Building now", status: "In progress", year: "2026", stack: "Python, pytest, Claude Code",
       text: "A Python pipeline that tailors my master resume to each job posting. I designed it and direct the AI agent that writes the code, under a written spec and test-driven development. So far, 334 working rules have become requirements the pipeline enforces.",
       link: "", note: "In progress. The code is private.", image: "",

@@ -277,6 +277,9 @@ engine/site | are you a bot
 engine | are you real
 site | who made this site
 site | how was this site built
+site | did ai make this
+site | did claude build this site
+site | how is this site run
 site | what is this place
 spoken | do you speak spanish
 spoken | what languages do you speak

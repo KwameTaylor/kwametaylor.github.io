@@ -4,6 +4,15 @@ Personal site for Kwame V. Taylor, PMP. Live at https://kwametaylor.github.io.
 
 Plain HTML, CSS, and JavaScript. There is no build step: edit a file, commit, push, and GitHub Pages serves it.
 
+## How this site is run
+
+Kwame sets the design, the priorities, and the standards, and directs an AI coding agent (Claude Code) that writes the code. Nothing goes live until Kwame has reviewed it. If you are here from the Projects page, these are the parts worth opening:
+
+- `IDEAS.md`: the backlog, with what was built, what was tried and taken out, and why.
+- `CLAUDE.md` and `.claude/skills/`: the standards the agent works under, from how work is chosen to what counts as done.
+- `tests/`: what every change has to pass. GitHub runs the same checks on every push and compares pictures of each page with the last version.
+- `docs/handoffs/`: what each long session decided, and what it left for Kwame to review.
+
 ## Repo structure
 
 | File | Content |
