@@ -450,9 +450,7 @@ if (fs.existsSync(sitemap)) {
   while ((hit = loc.exec(sm))) { looked(); if (hit[1] && !fs.existsSync(path.join(ROOT, hit[1]))) bad("sitemap.xml", lineOf(sm, hit.index), "This lists " + hit[1] + ", which is not in the repo."); }
 }
 
-/* ---------- Limits ---------- */
-/* The numbers in tests/limits.json: how large the scripts, styles, pages, and pictures may grow, and where
-   the script may ask which layout it is in. Each has its reason beside it in that file. */
+/* ---------- Small functions ---------- */
 start("Small functions");
 (function () {
   var unit = require("./unit.js").run();
@@ -460,6 +458,9 @@ start("Small functions");
   unit.problems.forEach(function (p) { bad("tests/unit.js", 0, p); });
 })();
 
+/* ---------- Limits ---------- */
+/* The numbers in tests/limits.json: how large the scripts, styles, pages, and pictures may grow, and where
+   the script may ask which layout it is in. Each has its reason beside it in that file. */
 start("Limits");
 /* The stylesheet's shape: every brace closes, and no rule opens inside a plain rule. An edit dropped into the
    middle of a rule breaks both rules silently, and a browser shows nothing wrong but a missing style. */

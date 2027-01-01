@@ -1250,16 +1250,16 @@ check("not found: with reduced motion, each link still sits on its ring once the
 });
 
 check("taskbar: at tablet and small laptop widths no button is cut off", async function (t) {
-  var sizes = [[820, 1180], [901, 700], [960, 600], [1024, 768]];
-  for (var i = 0; i < sizes.length; i++) {
-    var s = await open(sizes[i][0] < 901 ? "tablet" : "computer"); await s.page.setViewportSize({ width: sizes[i][0], height: sizes[i][1] }); await s.go("index.html"); await s.page.waitForTimeout(1200);
+  var sizes = [[701, 1000], [744, 1133], [768, 1024], [820, 1180], [901, 700], [960, 600], [1024, 768]];
+  await Promise.all(sizes.map(async function (size) {
+    var s = await open(size[0] < 901 ? "tablet" : "computer"); await s.page.setViewportSize({ width: size[0], height: size[1] }); await s.go("index.html"); await s.page.waitForTimeout(1200);
     var cut = await s.page.evaluate(function () {
       var d = document.querySelector(".dock"), r = d.getBoundingClientRect();
       return [].filter.call(d.querySelectorAll("button"), function (b) { return b.getBoundingClientRect().right > r.right + 1; }).map(function (b) { return b.innerText.trim(); });
     });
-    t.ok(!cut.length, "at " + sizes[i].join(" by ") + " these taskbar buttons are cut off: " + cut.join(", "));
+    t.ok(!cut.length, "at " + size.join(" by ") + " these taskbar buttons are cut off: " + cut.join(", "));
     await s.close();
-  }
+  }));
 });
 
 check("projects: one with no public link offers a way to ask about it, and that fills the subject", async function (t) {
@@ -1295,7 +1295,10 @@ check("design: the viewer steps to the next and the previous piece, by button an
 });
 
 check("content security policy: a script slipped into a page, a request to somewhere else, and a script written into a tag are all refused", async function (t) {
-  var s = await open("computer"); await s.go("index.html"); await s.page.waitForTimeout(600);
+  var s = await open("computer");
+  /* The outside script is really there to be had, so only the policy can keep it out */
+  await s.ctx.route("https://example.com/x.js", function (route) { return route.fulfill({ contentType: "text/javascript", body: "window.__outside = 1;" }); });
+  await s.go("index.html"); await s.page.waitForTimeout(600);
   var r = await s.page.evaluate(async function () {
     window.__expectRefusals = true;
     var out = {}, wait = function (ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); };
@@ -1377,6 +1380,29 @@ check("phone: the note about computers waits for the lock screen and the Menu, a
     t.ok(await s.page.locator(note).count() === 1, "a visitor who left before the note came should get it when they return to the home page");
     await s.close();
   }].map(function (f) { return f(); }));
+});
+
+check("design: the viewer's arrow keys keep working from either end", async function (t) {
+  var s = await open("computer"); await s.go("design.html"); await s.page.waitForTimeout(700);
+  var n = await s.page.locator("#gal .tile:not([hidden])").count();
+  await s.page.locator("#gal .tile").nth(n - 2).click(); await s.page.waitForTimeout(250);
+  await s.page.focus("#vnext"); await s.page.keyboard.press("ArrowRight"); await s.page.waitForTimeout(150);
+  var end = await s.page.evaluate(function () { return [document.querySelector("#vcount").textContent, document.querySelector("#viewer").contains(document.activeElement)]; });
+  await s.page.keyboard.press("ArrowLeft"); await s.page.waitForTimeout(150);
+  var back = await s.page.locator("#vcount").innerText();
+  t.ok(end[0] === n + " of " + n && end[1] && back === (n - 1) + " of " + n, "the right arrow should reach the last piece with the focus still in the viewer, and the left arrow should go back: " + JSON.stringify([end, back]));
+  await s.close();
+});
+
+check("contact: a question about a project is acknowledged, on a phone and on a computer", async function (t) {
+  var url = "contact.html?about=" + encodeURIComponent("Payment automation rollout");
+  var a = await open("phone"); await a.go(url); await a.page.waitForTimeout(600);
+  var bubs = await a.page.locator(".thread .bub").allInnerTexts();
+  t.ok(bubs.length === 2 && /Payment automation rollout/.test(bubs[1]), "Kwame's second message should name the project: " + JSON.stringify(bubs));
+  t.ok(await a.page.locator(".thread .tail").count() === 1, "only the last message should have a tail"); await a.close();
+  var b = await open("computer"); await b.go(url); await b.page.waitForTimeout(600);
+  var hint = await b.page.getAttribute("#message", "placeholder");
+  t.ok(/know about it/.test(hint), "the message box should ask what they want to know: " + hint); await b.close();
 });
 
 check("phone: nothing jumps when the scripts arrive late", async function (t) {
@@ -1787,6 +1813,7 @@ check("offline: the site opens with no signal", async function (t) {
     }
   };
   ran = todo.length;
+  if (!ran) { console.log("No check has \"" + only + "\" in its name, so nothing was run."); await browser.close(); server.close(); process.exit(2); }
   var pool = []; for (var w = 0; w < Math.min(JOBS, todo.length || 1); w++) pool.push(worker());
   await Promise.all(pool);
   await browser.close(); server.close();

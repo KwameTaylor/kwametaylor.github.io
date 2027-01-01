@@ -2017,7 +2017,7 @@
 
   /* Projects */
   if (page === "projects" && S.projects) {
-    var list = $("#plist"); P = S.projects;
+    var list = $("#plist"), P = S.projects;
     /* Projects that name a group sit under a heading for it. With no groups there is one heading, "Projects".
        The page already holds this list and the first project (tests/static.js writes them in), and this builds over them. */
     list.innerHTML = (P.some(function (p) { return p.group; }) ? "" : "<h2>Projects</h2>") + P.map(function (p, k) {
@@ -2133,13 +2133,19 @@
       var vnote = $("#vnote"); if (vnote) { vnote.textContent = d.note || ""; vnote.hidden = !d.note; }
       $("#vcap").textContent = d.type;
     };
-    var step = function (by) { var all = shownTiles(), t = all[vnow + by]; if (t) view(t); };
+    /* At either end the button just used is switched off, so the focus goes to the other one. Left where it was, it
+       would fall out of the viewer and the arrow keys would stop working. */
+    var step = function (by) {
+      var all = shownTiles(), t = all[vnow + by], had = document.activeElement; if (!t) return;
+      view(t);
+      if (had && had.disabled) (had.id === "vprev" ? $("#vnext") : $("#vprev")).focus();
+    };
     gal.addEventListener("click", function (e) {
       var t = e.target.closest(".tile"); if (!t || !dlg.showModal) return;
       view(t); dlg.showModal();
     });
-    $("#vprev").addEventListener("click", function () { step(-1); if ($("#vprev").disabled) $("#vnext").focus(); });
-    $("#vnext").addEventListener("click", function () { step(1); if ($("#vnext").disabled) $("#vprev").focus(); });
+    $("#vprev").addEventListener("click", function () { step(-1); });
+    $("#vnext").addEventListener("click", function () { step(1); });
     dlg.addEventListener("keydown", function (e) { if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); });
     $("#vclose").addEventListener("click", function () { dlg.close(); });
     dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
@@ -2268,12 +2274,14 @@
     /* Phone: the form reads as a message thread. Kwame's side opens it; the visitor's reply is the form. */
     var svcAsked = about && (S.services || []).filter(function (s) { return s.name === about; })[0];
     /* On a computer there is no thread, so the message box itself says what would help */
+    var projAsked = about && !svcAsked && (S.projects || []).filter(function (p) { return p.name === about; })[0];
     if (svcAsked) msgBox.placeholder = "A few details about what you have now will help me answer.";
+    if (projAsked) msgBox.placeholder = "What would you like to know about it?";
     /* The thread is in contact.html (tests/static.js). Coming from a service adds a second bubble, which takes the tail: only the last has one. */
     var firstBub = $(".thread .bub", form);
-    if (svcAsked && firstBub) {
+    if ((svcAsked || projAsked) && firstBub) {
       var more = firstBub.cloneNode(true), tail = $(".tail", firstBub);
-      more.lastChild.textContent = "You're asking about " + svcAsked.name.charAt(0).toLowerCase() + svcAsked.name.slice(1) + ". A few details about what you have now will help me answer.";
+      more.lastChild.textContent = projAsked ? "You're asking about a project: " + projAsked.name + ". What would you like to know?" : "You're asking about " + svcAsked.name.charAt(0).toLowerCase() + svcAsked.name.slice(1) + ". A few details about what you have now will help me answer.";
       if (tail) tail.remove();
       firstBub.parentNode.appendChild(more);
     }
@@ -2283,7 +2291,7 @@
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       if (!S.formEndpoint) { fstat.textContent = "This form is not connected yet. Please reach me on LinkedIn for now."; return; }
-      /* Say what is missing in the fstat line, in plain words, and put the cursor there */
+      /* Say what is missing in the line beside Send, in plain words, and put the cursor there */
       var bad = null;
       [["#name", "Add your name so I know who is writing."], ["#email", "Add your email address so I can reply."], ["#message", "Write a message first."]].some(function (n) {
         var el = $(n[0]);
