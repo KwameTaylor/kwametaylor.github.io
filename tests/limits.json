@@ -11,6 +11,10 @@
   },
   "eachPage": { "bytes": 30000, "why": "A page is words and links. Past this, something generated or pasted has been written into it." },
   "eachPicture": { "bytes": 160000, "why": "The portrait at full size is the largest picture a page needs. Anything larger wants a smaller copy or a better format." },
+  "textSizes": {
+    "pixels": [11, 12, 13, 14, 15, 16, 17, 18, 20, 22, 24, 26, 28, 52], "growing": 27,
+    "why": "Sizes half a pixel apart read as mistakes, and each new one makes the next easier to add. pixels: the fixed sizes site.css may use. growing: how many different clamp() sizes, counting the three named at its top (--t-row, --t-sub, --t-big), which a new rule should use."
+  },
   "layoutQueries": {
     "queries": ["(max-width: 700px)", "(max-width: 900px), (max-height: 500px) and (pointer: coarse)"],
     "why": "site.js asks each layout question in one place (phone, stacked). A second copy of the numbers is how the script and the styles come to disagree."

@@ -226,6 +226,7 @@ December 31, 2026:
 - A case study of this site (from "More case study pages"): what it has to do, how the phone was designed as a phone, what was tried and taken out, and how a change goes live, with pictures of the home page on a computer and three phone screens. The Projects page shows the picture too. The Design page links to it from a window of its own, beside the gallery and not in it, since only Kwame picks gallery pieces.
 - The Before / After window on Services says which side is which. The cleaned-up side is on the left and nothing said so, under a title that reads the other way around.
 - The terminal's answers about a project end with its case study, as a link and as a command (`open payment-automation-rollout`), and Tab finishes the name.
+- One scale for text: sizes half a pixel apart are gone, three sizes that grow with the window have names, and a check holds the list.
 - The phone's note about the desktop version rises above the dock in place of dropping over Kwame's name, and no longer says the phone is second best.
 - `tests/share.js` also retakes the site's pictures of itself (the This website project), and the check says when the home page has moved on from them.
 - Every page starts at the same left edge with its heading at the same size, and the menu no longer shifts 2 px between Home and the rest. On a tablet the home page's windows sit two across. Beside a long page the last small window stays in sight. "Nothing here." fits on one line on a wide screen.

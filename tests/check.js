@@ -516,6 +516,20 @@ start("Styles");
   });
 })();
 
+/* Text sizes: only the ones in tests/limits.json, so the scale does not drift apart again one rule at a time */
+(function () {
+  var F = "assets/css/site.css", css = read(path.join(ROOT, F)), T = JSON.parse(read(path.join(ROOT, "tests", "limits.json"))).textSizes, growing = {};
+  css = css.replace(/\/\*[\s\S]*?\*\//g, function (m) { return m.replace(/[^\n]/g, " "); });
+  css.replace(/(?:font(?:-size)?|--t-\w+):\s*([^;}]+)/g, function (m, value, at) {
+    var grow = /clamp\((?:[^()]|\([^()]*\))*\)/.exec(value), fixed = /(?:^|\s)([\d.]+)px/.exec(value); looked();
+    if (grow) growing[grow[0]] = 1;
+    else if (fixed && T.pixels.indexOf(+fixed[1]) < 0) bad(F, lineOf(css, at), "Text at " + fixed[1] + "px. Use one of the sizes in tests/limits.json (textSizes), or one of the named sizes at the top of the stylesheet.");
+    return m;
+  });
+  var n = Object.keys(growing).length;
+  if (n > T.growing) bad(F, 0, n + " different clamp() text sizes, over the " + T.growing + " in tests/limits.json. Use --t-row, --t-sub, or --t-big.");
+})();
+
 start("Limits");
 /* The stylesheet's shape: every brace closes, and no rule opens inside a plain rule. An edit dropped into the
    middle of a rule breaks both rules silently, and a browser shows nothing wrong but a missing style. */

@@ -236,7 +236,8 @@ It looks for:
 - Pages with out-of-date `?v=` codes, links to files that do not exist, a theme script that differs from the other pages, or a page missing from `sw.js`.
 - A small function at the top of `site.js` (`slug`, `esc`, `num`, `edits`, `openLinks`) that gives a different answer than `tests/unit.js` expects, a value written into a single-quoted attribute (which `esc` does not protect), and a content security policy that allows more than it should.
 - A rule in `site.css` that opens inside another rule, or a brace that never closes. (An edit dropped into the middle of a rule breaks it without any other sign.)
-- A class or id styled in `site.css` that no page or script uses.
+- A class or id styled in `site.css` or `print.css` that no page or script uses.
+- A text size that is not on the list in `tests/limits.json` (`textSizes`). The three sizes that grow with the window and have names (`--t-row`, `--t-sub`, `--t-big`) are at the top of `site.css`.
 - A script, stylesheet, page, or picture larger than its limit in `tests/limits.json`, and a layout breakpoint asked for in more than one place in `site.js` or at all in `home.js` or `inner.js`, a page that loads a script it does not use, and a shared piece either of those uses that `site.js` does not hand over (`PAGE_KIT`, at the end of `site.js`). Each limit has its reason in that file. Raise one only in a commit of its own that says why.
 - Skills in `.claude/skills/` with no name or description, a skill the `workflows` router or the folder's list never mentions, a router row that names a skill that does not exist, and a `CLAUDE.md` longer than 90 lines.
 
