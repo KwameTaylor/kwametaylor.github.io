@@ -278,6 +278,11 @@ engine | is this chatgpt
 engine/site | are you a bot
 engine | are you real
 site | who made this site
+site | did kwame write the code
+site | who coded this
+site | who wrote the code for this site
+site | view source
+hands-on | can kwame write code in python
 site | how was this site built
 site | did ai make this
 site | did claude build this site

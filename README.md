@@ -233,7 +233,7 @@ node tests/check.js
 
 It looks for:
 
-- Em dashes, emojis, and arrows missing `&#xFE0E;` in the pages and the scripts.
+- Em dashes, emojis, and arrows missing `&#xFE0E;` in the pages and the scripts. The name written any way but "Kwame V. Taylor" or "Kwame".
 - Email addresses, phone numbers, street addresses, keys, and tokens anywhere in the repo.
 - Location or device data inside any image, and a business card image or portrait whose small `.webp` copy was made from an older version of it.
 - Mistakes in `content.js` and `answers.js`: a project with no name or text, a service on the home page that does not match a service, a fact with no answer, an image that is not in the repo.

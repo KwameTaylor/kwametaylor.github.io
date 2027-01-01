@@ -101,6 +101,8 @@ copyFiles.forEach(function (f) {
     bad(name, lineOf(text, m.index), "Emoji " + m[0] + " (U+" + m[0].codePointAt(0).toString(16).toUpperCase() + "). The site does not use emojis.");
   }
   for (i = text.indexOf("\uFE0F"); i !== -1; i = text.indexOf("\uFE0F", i + 1)) bad(name, lineOf(text, i), "An emoji-style mark (U+FE0F) follows a character here. Remove it.");
+  var NAME = /Kwame\s+(?:V\s+)?Taylor/g;
+  while ((m = NAME.exec(text))) bad(name, lineOf(text, m.index), "\"" + m[0] + "\" should be \"Kwame V. Taylor\" or \"Kwame\".");
 });
 
 /* ---------- 2. Privacy ---------- */
