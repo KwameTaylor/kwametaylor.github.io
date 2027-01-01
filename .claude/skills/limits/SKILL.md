@@ -27,7 +27,7 @@ These are never done to get a run to pass:
 
 - Deleting or skipping a check, or loosening what it asserts, without the reason in the commit message.
 - Adding a comment or a flag that switches a check off.
-- Raising a number in `tests/limits.json`, a wait in `tests/browser/run.js`, or a tolerance in a comparison, when the honest reading is that the change made something worse.
+- Raising a number in `tests/limits.json`, a wait in `tests/browser/checks/`, or a tolerance in a comparison, when the honest reading is that the change made something worse.
 - Leaving a stub where code should be.
 
 If a check is wrong, say why it is wrong, fix the check in its own commit, and list it for Kwame.

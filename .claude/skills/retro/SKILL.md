@@ -25,7 +25,7 @@ Which check, rule, or skill should have caught it, and why did it not?
 
 In this order:
 
-1. A check in `tests/check.js`, `tests/browser/run.js`, or `tests/terminal/questions.txt` that fails if it happens again.
+1. A check in `tests/check.js`, `tests/browser/checks/`, or `tests/terminal/questions.txt` that fails if it happens again.
 2. A change that makes the mistake impossible: moving a value into `content.js`, removing the duplicate that drifted.
 3. A step in the skill that covers that kind of work.
 4. One line in `CLAUDE.md`, for rules about judgment that no check can hold.

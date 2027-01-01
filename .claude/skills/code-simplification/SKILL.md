@@ -10,7 +10,7 @@ The goal is code a new reader understands faster. Fewer lines is not the goal.
 ## Before touching anything
 
 1. Say what the code is responsible for, what calls it, and what it leaves behind (a class, a stored value, focus).
-2. Find the checks that hold its behavior: `grep` its selector or function name in `tests/browser/run.js` and `tests/terminal/questions.txt`. If nothing holds it, write that check first and see it pass on the code as it is.
+2. Find the checks that hold its behavior: `grep` its selector or function name in `tests/browser/checks/` and `tests/terminal/questions.txt`. If nothing holds it, write that check first and see it pass on the code as it is.
 3. Ask why it was written this way. `git log -L` on the lines, or the comment above them, often names a browser bug or a layout it guards. A line that looks pointless and has a reason stays.
 
 If any of these cannot be answered, read more before changing it.

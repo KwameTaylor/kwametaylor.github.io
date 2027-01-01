@@ -9,7 +9,7 @@ For each slice: build the smallest complete piece, run the checks, look at it in
 
 ## Rules
 
-- **A failing check first.** New behavior and every bug fix start with a check in `tests/browser/run.js`, `tests/check.js`, or `tests/terminal/questions.txt` that fails without the change. See it fail, then make it pass.
+- **A failing check first.** New behavior and every bug fix start with a check in `tests/browser/checks/`, `tests/check.js`, or `tests/terminal/questions.txt` that fails without the change. See it fail, then make it pass.
 - **Vertical slices.** One thing a visitor can see or do, finished across `content.js`, `site.js`, `site.css`, the page, and its check, beats finishing a whole layer first.
 - **Least certain part first** when a slice leans on something unproven: a browser feature, a layout at an odd size, an image format.
 - **Simplest thing that works.** The site has no build step and no framework. Three similar lines beat a new abstraction.

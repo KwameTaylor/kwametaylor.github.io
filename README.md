@@ -39,6 +39,7 @@ Kwame sets the design, the priorities, and the standards, and directs an AI codi
 | `tests/terminal/` | Visitor questions for the terminal and the script that checks its answers. |
 | `tests/check.js` | Checks the site against the rules in this file, and sets the `?v=` codes. See "Checks" below. |
 | `tests/browser/run.js` | Opens the site in a real browser and uses it like a visitor would. See "Checks" below. |
+| `tests/browser/checks/` | The browser checks, by subject: `site.js` (what holds on every page), `desktop.js`, `terminal.js`, `keyboard.js`, `phone.js`, and `pages.js`. `run.js` loads them and hands each the tools it names in its first line. |
 | `.well-known/security.txt` | Tells anyone who finds a security problem to use the contact page. Its `Expires` date needs moving ahead about once a year; the checks say when. |
 | `tests/static.js` | Writes what comes from `content.js` into the pages as plain HTML: the services, projects, and design pieces, the portrait, the home page's lists and counts, the rotating phrase on the home and thank-you pages, and the About page's bookmarks. `tests/check.js --stamp` runs it. See "Search engines" below. |
 | `tests/share.js` | Draws the link preview pictures (see "Link previews" below) and retakes the site's pictures of itself for the This website project. |

@@ -14,7 +14,7 @@ The standing bar every change clears before it counts as done. It is the same ev
 
 ## A feature, page, or layout change
 
-- [ ] A check in `tests/browser/run.js` fails without the change and passes with it.
+- [ ] A check in `tests/browser/checks/` fails without the change and passes with it.
 - [ ] Looked at on a computer, a phone, and a tablet, in both themes (`visual-check`), with pictures.
 - [ ] Works with the keyboard alone, and the automated accessibility pass is clean for what changed (`accessibility`).
 - [ ] The full browser set passes: `node tests/browser/run.js`.

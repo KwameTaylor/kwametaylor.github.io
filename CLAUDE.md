@@ -18,7 +18,7 @@ The terminal and the desktop toys give the site its personality, and they are al
 - `README.md`: how the site is built, the rules for copy and commits, every terminal command, how to run the checks. Read it before the first change of a session.
 - `IDEAS.md`: Kwame's reviewed and approved backlog, with a "Built" section at the end.
 - `assets/js/content.js`: nearly all of the site's words and data (`window.SITE`). `assets/js/answers.js`: what the terminal says. `assets/js/site.js`: behavior every page loads. `assets/js/home.js`: the home page's desktop, terminal, and phone. `assets/js/inner.js`: what the other pages do (lists, design viewer, form). `assets/css/site.css`: all styles for a screen; `assets/css/print.css`: what changes on paper.
-- `tests/`: `check.js` (writing, privacy, content, pages), `terminal/run.js` (the terminal's answers), `browser/run.js` (the site in a real browser), `scores.js` (Lighthouse, report only), `share.js` (redraws link preview pictures).
+- `tests/`: `check.js` (writing, privacy, content, pages), `terminal/run.js` (the terminal's answers), `browser/run.js` (the site in a real browser; its checks are in `browser/checks/`, by subject), `scores.js` (Lighthouse, report only), `share.js` (redraws link preview pictures).
 - `docs/handoffs/`: where a session leaves notes for the next one (the `handoff` skill).
 
 ## Choosing what to work on

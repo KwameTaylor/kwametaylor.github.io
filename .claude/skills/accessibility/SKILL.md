@@ -45,7 +45,7 @@ Confirm each finding in the page before fixing it. Automated tools report false 
 
 ## 5. Fix
 
-Use the right element first (a `button`, a `label`, a heading). Add ARIA only where HTML cannot say it. Each fix gets a check in `tests/browser/run.js` so it cannot come back, then the automated pass again.
+Use the right element first (a `button`, a `label`, a heading). Add ARIA only where HTML cannot say it. Each fix gets a check in `tests/browser/checks/` so it cannot come back, then the automated pass again.
 
 ## 6. Say what was not tested
 

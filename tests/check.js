@@ -208,6 +208,11 @@ if (fs.existsSync(copiesFile)) {
 }
 
 /* ---------- 4. content.js and answers.js ---------- */
+/* How many checks the browser run has, for the places the site says so */
+var browserChecks = function () {
+  var at = path.join(ROOT, "tests", "browser", "checks");
+  return fs.readdirSync(at).reduce(function (n, f) { return n + (read(path.join(at, f)).match(/^\s*check\("/gm) || []).length; }, 0);
+};
 start("content.js and answers.js");
 var S = null;
 try {
@@ -274,8 +279,8 @@ if (S) {
     if (p.stat !== undefined && !(Array.isArray(p.stat) && p.stat.length === 2 && p.stat.every(function (x) { return typeof x === "string" && x && x.length <= 12; }))) bad(C, 0, who + ": stat should be a number and its unit, each 12 characters or fewer, such as [\"$60M+\", \"portfolio\"].");
     /* "70+ checks": a number the site gives for its own browser checks is never more than there are */
     (JSON.stringify(p).match(/\d+\+ checks/g) || []).forEach(function (n) {
-      var real = (read(path.join(ROOT, "tests/browser/run.js")).match(/^\s*check\("/gm) || []).length;
-      if (parseInt(n, 10) > real) bad(C, 0, who + " says " + n + ", and tests/browser/run.js has " + real + ".");
+      var real = browserChecks();
+      if (parseInt(n, 10) > real) bad(C, 0, who + " says " + n + ", and tests/browser/checks/ has " + real + ".");
     });
     if (p.group !== undefined && ["Work", "Building now", "Data science"].indexOf(p.group) === -1) bad(C, 0, who + ": group should be Work, Building now, or Data science.");
     var f = p.fig;
@@ -453,8 +458,8 @@ if (caseData) {
     if (body.indexOf('<h1 class="h">' + c.p.name + "</h1>") < 0) bad(c.file, 0, "Its title is not the project's name, \"" + c.p.name + "\".");
     if (c.p.stat && body.indexOf(c.p.stat[0]) < 0) bad(c.file, 0, "The project's number, " + c.p.stat[0] + ", is not on the page.");
     (body.match(/\d+\+ (?:checks|browser checks)|<b>\d+\+<\/b><span>browser checks/g) || []).forEach(function (n) {
-      var real = (read(path.join(ROOT, "tests/browser/run.js")).match(/^\s*check\("/gm) || []).length;
-      if (+/\d+/.exec(n)[0] > real) bad(c.file, 0, "It says " + n.replace(/<[^>]+>/g, " ") + ", and tests/browser/run.js has " + real + ".");
+      var real = browserChecks();
+      if (+/\d+/.exec(n)[0] > real) bad(c.file, 0, "It says " + n.replace(/<[^>]+>/g, " ") + ", and tests/browser/checks/ has " + real + ".");
     });
     if (caseMap.indexOf("/" + c.file + "<") < 0) bad("sitemap.xml", 0, c.file + " is not listed, so search engines may not find it.");
   });

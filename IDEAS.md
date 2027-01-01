@@ -156,7 +156,6 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 
 - Tighten the GiveDirectly project text once the note is written.
 - On services, each `line` could add a "Typical turnaround" note.
-- The home page tagline rotates through 17 phrases. Consider ordering them so the first three seen are the most hireable ones.
 
 ## Bigger swings
 
@@ -226,6 +225,8 @@ December 31, 2026:
 - A case study of this site (from "More case study pages"): what it has to do, how the phone was designed as a phone, what was tried and taken out, and how a change goes live, with pictures of the home page on a computer and three phone screens. The Projects page shows the picture too. The Design page links to it from a window of its own, beside the gallery and not in it, since only Kwame picks gallery pieces.
 - The Before / After window on Services says which side is which. The cleaned-up side is on the left and nothing said so, under a title that reads the other way around.
 - The terminal's answers about a project end with its case study, as a link and as a command (`open payment-automation-rollout`), and Tab finishes the name.
+- The browser checks are in files by subject (`tests/browser/checks/`) instead of one file of 2,178 lines.
+- The home page tagline opens on "programs," "data models," and "processes," the three a hiring manager most needs to see. (Already so; taken off the list.)
 - One scale for text: sizes half a pixel apart are gone, three sizes that grow with the window have names, and a check holds the list.
 - The phone's note about the desktop version rises above the dock in place of dropping over Kwame's name, and no longer says the phone is second best.
 - `tests/share.js` also retakes the site's pictures of itself (the This website project), and the check says when the home page has moved on from them.

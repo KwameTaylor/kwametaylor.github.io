@@ -31,7 +31,7 @@ Narrow to one file and one function. `git log -p` on the lines involved, or `git
 
 ## 3. Write the failing check
 
-Add a check to `tests/browser/run.js` (or `tests/check.js`, or `tests/terminal/questions.txt`) that fails for the reason the bug happens. Run it and see it fail.
+Add a check to `tests/browser/checks/` (or `tests/check.js`, or `tests/terminal/questions.txt`) that fails for the reason the bug happens. Run it and see it fail.
 
 ## 4. Fix the cause
 
