@@ -12,7 +12,8 @@ module.exports = function (kit) {
     t.ok(/cat projects\/<name>/.test(all) && /theme dark/.test(all) && /Tab: finish a word/.test(all) && !/trogdor|neofetch|rickroll/.test(all), "help --all should list every built-in command and no hidden one: " + all);
     t.ok(/services\.html/.test(await say(s.page, "ls")), "ls did not list the pages");
     await say(s.page, "cat humans.txt"); await settle(s.page, 400);
-    t.ok(/Design and code: Kwame V\. Taylor/.test(await s.page.evaluate(function () { return document.querySelector("#tout").lastElementChild.textContent; })), "cat humans.txt did not print the file");
+    var credit = fs.readFileSync(path.join(ROOT, "humans.txt"), "utf8").split("\n")[1];
+    t.ok(credit && (await s.page.evaluate(function () { return document.querySelector("#tout").lastElementChild.textContent; })).indexOf(credit) >= 0, "cat humans.txt did not print the file");
     t.ok(/program manager/i.test(await say(s.page, "what does Kwame do")), "a plain question did not get the introduction");
     t.ok(await css(s.page, "#asks", "display") === "none", "the question buttons should only show on phones");
     t.ok(!s.errors.length, s.errors.join("; "));
