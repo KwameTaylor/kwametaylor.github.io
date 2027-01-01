@@ -308,6 +308,8 @@
 
   /* Windows: drag by the title bar, minimize to the dock, restore from it */
   var z = 10, dock = $("#dock"), desk = $(".desk");
+  var raise = function (w) { if (+w.style.zIndex !== z || z === 10) w.style.zIndex = ++z; }; /* to the front, unless it is there already */
+  var tucked = []; /* the windows Show desktop put away, by title */
   /* Keep a window's bottom edge inside the desktop so the page never scrolls on a laptop screen. */
   var placed = [];
   var fit = function (w) {
@@ -360,7 +362,7 @@
     handle.addEventListener("pointerdown", function (e) {
       if (stacked() || e.target.closest(".x")) return;
       down = true; moved = false; sx = e.clientX; sy = e.clientY; ox = w.offsetLeft; oy = w.offsetTop;
-      handle.setPointerCapture(e.pointerId); w.classList.add("drag"); w.style.zIndex = ++z;
+      handle.setPointerCapture(e.pointerId); w.classList.add("drag"); raise(w);
     });
     handle.addEventListener("pointermove", function (e) {
       if (!down) return;
@@ -373,9 +375,9 @@
   };
   $$(".desk .win").forEach(function (w) {
     dragify(w, $(".tb", w));
-    w.addEventListener("pointerdown", function () { if (!w.classList.contains("termwin") || w.classList.contains("sheet")) return; w.style.zIndex = ++z; });
+    w.addEventListener("pointerdown", function () { if (!w.classList.contains("termwin") || w.classList.contains("sheet")) return; raise(w); });
     /* A window the keyboard moves into comes to the front, so what it is on is never under another window */
-    w.addEventListener("focusin", function (e) { if (!stacked() && !w.classList.contains("sheet") && e.target.matches(":focus-visible")) w.style.zIndex = ++z; });
+    w.addEventListener("focusin", function (e) { if (!stacked() && !w.classList.contains("sheet") && e.target.matches(":focus-visible")) raise(w); });
     var x = $(".x", w), title = $(".tb span", w).textContent;
     var minimize = function (focusTab) {
       w.classList.add("min");
@@ -383,8 +385,10 @@
       tab.type = "button"; tab.innerHTML = "<i aria-hidden=\"true\">" + esc(title.charAt(0)) + "</i><span>" + esc(title.replace("Kwame V. Taylor / ", "")) + "</span>"; tab.setAttribute("aria-label", "Restore " + title);
       tab.addEventListener("click", function () {
         /* a restored window opens at once: the staggered wait is only for the first draw of the page */
-        w.classList.remove("min"); w.removeAttribute("data-start"); fitAll(); w.style.zIndex = ++z; w.style.animation = "none"; void w.offsetWidth; w.style.animation = ""; w.style.animationDelay = "0s";
+        w.classList.remove("min"); w.removeAttribute("data-start"); fitAll(); raise(w); w.style.animation = "none"; void w.offsetWidth; w.style.animation = ""; w.style.animationDelay = "0s";
         tab.remove();
+        /* Every window it put away is back: Show desktop is no longer on */
+        if (tucked.length) { tucked = tucked.filter(function (name) { return name !== title; }); if (!tucked.length) $("#showdesk").setAttribute("aria-pressed", "false"); }
         $(".x", w).focus();
         if (!$("button", dock)) award("windows");
       });
@@ -399,16 +403,16 @@
       var nx = w.offsetLeft + (e.key === "ArrowLeft" ? -24 : e.key === "ArrowRight" ? 24 : 0), ny = w.offsetTop + (e.key === "ArrowUp" ? -24 : e.key === "ArrowDown" ? 24 : 0);
       w.style.left = Math.max(60 - w.offsetWidth, Math.min(desk.clientWidth - 60, nx)) + "px";
       w.style.top = Math.max(0, Math.min(desk.clientHeight - 40, ny)) + "px";
-      w.setAttribute("data-moved", "1"); w.style.zIndex = ++z;
+      w.setAttribute("data-moved", "1"); raise(w);
     });
     if (w.dataset.start === "min") { minimize(false); w.style.animation = "none"; }
   });
   /* Show desktop, at the far end of the taskbar: one click tucks every open window into the dock,
      and the next brings back the ones it tucked away. */
-  var showDesk = $("#showdesk"), tucked = [];
+  var showDesk = $("#showdesk");
   if (showDesk) showDesk.addEventListener("click", function () {
     if (tucked.length) {
-      tucked.forEach(function (name) { var tab = $('#dock button[aria-label="Restore ' + name + '"]'); if (tab) tab.click(); });
+      tucked.slice().forEach(function (name) { var tab = $('#dock button[aria-label="Restore ' + name + '"]'); if (tab) tab.click(); });
       tucked = [];
     } else {
       /* Listed first: putting one window away can make room for another to come back */
@@ -648,6 +652,8 @@
       noteSync();
     });
   });
+  /* A mouse in Firefox picks up a selected word or the portrait instead of swiping */
+  lk.addEventListener("dragstart", function (e) { e.preventDefault(); });
   /* Swipe a notification sideways to clear it. They all come back the next time the phone locks. */
   /* tell screen readers which notification is open */
   var noteSync = function () { $$(".nt-top", lk).forEach(function (b) { b.setAttribute("aria-expanded", b.parentNode.classList.contains("open")); }); };
@@ -681,7 +687,8 @@
   });
   $("#lkopen").addEventListener("click", unlock);
   var lockAgain = function () {
-    closeAll();
+    /* Anything open closes first. The lock screen takes the whole page, and gives all of it back. */
+    closeAll(); document.dispatchEvent(new Event("lock")); ccBack = null; ccSet(false);
     $$(".nt", lk).forEach(function (o) { o.classList.remove("open"); o.hidden = false; }); cleared();
     lk.removeAttribute("aria-hidden"); lk.inert = false; lk.style.transform = "";
     document.body.classList.add("locked"); tint(); behind(lk, true);
@@ -736,7 +743,7 @@
     var W = Math.min(Math.round(desk.clientWidth * .52), 760), H = Math.min(Math.round(room * .72), 560);
     var L = Math.max(16, Math.min(tw.offsetLeft, desk.clientWidth - W - 24)), T = Math.max(8, Math.min(tw.offsetTop, room - H));
     tw.style.width = W + "px"; tw.style.height = H + "px"; tw.style.left = L + "px"; tw.style.top = T + "px";
-    tw.style.zIndex = ++z; tw.setAttribute("data-moved", "1");
+    raise(tw); tw.setAttribute("data-moved", "1");
   });
 
   /* Hidden commands */

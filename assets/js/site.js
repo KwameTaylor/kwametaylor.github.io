@@ -312,6 +312,8 @@
     b.addEventListener("click", function () {
       paused = !paused; try { sessionStorage.setItem("still", paused ? "1" : "0"); } catch (e) {}
       motionLabel(); document.dispatchEvent(new Event("still"));
+      /* Playing again starts what keeps moving. What had already arrived (windows, the dock) is set down in place, not played in again. */
+      if (!paused && document.getAnimations) document.getAnimations().forEach(function (a) { if (a.effect && a.effect.getComputedTiming().iterations !== Infinity) a.finish(); });
     });
   };
   if (moving && page !== "home" && $(".bar .r")) {
@@ -348,6 +350,7 @@
     mt.addEventListener("click", function () { if (themeBtn) themeBtn.click(); mtLabel(); });
     addEventListener("keydown", function (e) { if (e.key === "Escape" && sh.classList.contains("on")) { setSheet(false); mb.focus(); } });
     if (phone.addEventListener) phone.addEventListener("change", function () { setSheet(false); });
+    document.addEventListener("lock", function () { setSheet(false); });
   }
 
 
@@ -753,8 +756,8 @@
       var a = document.createElement("a"); a.className = "planet"; a.href = "/" + b[0].toLowerCase() + ".html";
       a.style.setProperty("--d", b[1]); a.innerHTML = "<u></u><span>" + b[0] + "</span>"; sky.appendChild(a);
       var o = { b: b, r: r, a: a, t: b[4], sp: 1, hold: false };
-      ["mouseenter", "focus"].forEach(function (ev) { a.addEventListener(ev, function () { o.hold = true; r.classList.add("on"); }); });
-      ["mouseleave", "blur"].forEach(function (ev) { a.addEventListener(ev, function () { o.hold = false; r.classList.remove("on"); }); });
+      ["mouseenter", "focus"].forEach(function (ev) { a.addEventListener(ev, function () { o.hold = true; r.classList.add("on"); place(); }); });
+      ["mouseleave", "blur"].forEach(function (ev) { a.addEventListener(ev, function () { o.hold = false; r.classList.remove("on"); place(); }); });
       return o;
     });
     var last = performance.now(), turning = true;

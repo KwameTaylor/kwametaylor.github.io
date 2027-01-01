@@ -123,7 +123,7 @@ body[data-page="home"] .desk { min-height: calc(100vh - 42px - 44px); margin-bot
 .start { position: relative; flex: none; }
 #startbtn { border: 0; background: var(--ink); color: var(--win); font: 600 16px/1 var(--serif); padding: 8px 14px; cursor: pointer; }
 #startbtn:hover, #startbtn[aria-expanded="true"] { background: var(--sel); color: var(--on-sel); }
-.startmenu { position: absolute; left: 0; bottom: calc(100% + 8px); min-width: 210px; background: var(--win); border: 1.5px solid var(--line); box-shadow: 5px 5px 0 var(--shadow); padding: 6px 0; display: flex; flex-direction: column; }
+.startmenu { position: absolute; left: 0; bottom: calc(100% + 8px); min-width: 210px; background: var(--win); border: 1.5px solid var(--line); box-shadow: 5px 5px 0 var(--shadow); padding: 6px 0; display: flex; flex-direction: column; max-height: calc(100vh - 62px); max-height: calc(100dvh - 62px); overflow-y: auto; }
 .startmenu[hidden] { display: none; }
 .startmenu a, .startmenu button { padding: 6px 16px; font-size: 18px; }
 .startmenu button { border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
@@ -135,7 +135,8 @@ dialog.keysdlg { width: min(92vw, 560px); }
 .keysdlg dt:first-of-type, .keysdlg dt:first-of-type + dd { border-top: 0; }
 .keysdlg dt { white-space: nowrap; color: var(--mute); }
 .keysdlg kbd { color: var(--ink); }
-.startmenu hr { border: 0; border-top: 1px solid var(--win-rule); margin: 6px 0; }
+.startmenu hr { flex: none; width: 100%; border: 0; border-top: 1px solid var(--win-rule); margin: 6px 0; }
+@media (max-height: 430px) { .startmenu a, .startmenu button { padding-top: 3px; padding-bottom: 3px; } .startmenu hr { margin: 3px 0; } } /* a phone on its side */
 .dock { flex: 1; min-width: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-block: 1px; } /* the padding keeps a button's bottom line from being trimmed at a fraction of a pixel */
 .dock button { flex: none; border: 1.5px solid var(--line); background: var(--win); color: var(--ink); padding: 4px 12px; font-size: 15px; cursor: pointer; display: flex; align-items: center; gap: 8px; animation: pop .25s both; }
 .dock button i { display: none; }
@@ -179,6 +180,8 @@ dialog.keysdlg { width: min(92vw, 560px); }
 
 /* Home: the desktop */
 .desk { position: relative; flex: 1; min-height: max(calc(100vh - 84px), 620px); }
+/* However often windows come to the front, they stay under the bar, the taskbar, and its menu. On a phone an opened app covers all of those, so not there. */
+@media (min-width: 701px) { .desk { isolation: isolate; } }
 .hero { position: absolute; left: var(--gut); top: 4%; z-index: 1; }
 .hero h1 { font-weight: 400; font-size: clamp(52px, 8.6vw, 150px); line-height: .84; letter-spacing: -.045em; max-width: 4.6em; }
 .hero h1 em { font-weight: 300; }
@@ -552,6 +555,7 @@ dialog .big img { position: absolute; inset: 0; width: 100%; height: 100%; objec
 }
 /* "Pause motion", chosen on the page */
 html.still *, html.still *::before, html.still *::after { animation: none !important; transition: none !important; }
+html.still::view-transition-group(*), html.still::view-transition-old(*), html.still::view-transition-new(*) { animation: none !important; } /* from page to page */
 html.still .confetti { display: none; }
 
 /* Hidden terminal commands */
