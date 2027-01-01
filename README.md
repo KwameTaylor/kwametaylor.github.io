@@ -69,6 +69,8 @@ demo: { label: "Prompts",
 
 Each side is up to four lines of 36 characters or fewer, so nothing is cut off on a phone. The checks enforce that.
 
+**Pause motion.** "Pause motion" in the Start menu, in the phone's Menu, and in the top bar of the Not found and thank-you pages holds the rotating phrase, the orbit, the snow, and every animation still, and "Play motion" starts them again. It lasts for the visit. It is not shown to a visitor whose device already asks for reduced motion, since nothing moves for them. In the scripts, ask `still()` before moving anything, and listen for the `still` event in anything that keeps moving.
+
 **Keyboard shortcuts.** On a computer, "Keyboard shortcuts" in the Start menu, or Ctrl and / (Command and / on a Mac), opens a list of them. The rows are in `site.js` (search for `showKeys`); add one when a shortcut is added.
 
 **The terminal's data commands.** `select * from services` reads the real `services` and `projects` lists from `content.js` as if they were database tables, so the rows change when the lists do. `grep` searches the same lists plus the terminal's answers. `git log` prints the few commits listed under `gitlog` in `answers.js`; swap in newer ones now and then.

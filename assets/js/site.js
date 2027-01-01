@@ -9,7 +9,11 @@
   var page = document.body.dataset.page;
   /* The 404 and No signal pages can show at any address, so their links start from the site's root */
   var root = page === "404" || page === "offline" ? "/" : "";
-  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* Whether to hold still: the device asks for reduced motion, or the visitor chose "Pause motion" (kept for the visit).
+     Ask each time with still(); anything that keeps moving also listens for the "still" event. */
+  var calm = matchMedia("(prefers-reduced-motion: reduce)").matches, paused = false;
+  try { paused = sessionStorage.getItem("still") === "1"; } catch (e) {}
+  var still = function () { return calm || paused; };
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return [].slice.call((r || document).querySelectorAll(s)); }
   /* ===== Small functions: no page and no storage, only what they are given. tests/unit.js runs these as written. ===== */
@@ -164,8 +168,9 @@
     sw.innerHTML = S.phrases.map(function (p) { return '<span class="sz" aria-hidden="true">' + esc(p) + "</span>"; }).join("") +
       '<span class="on">' + esc(S.phrases[0]) + "</span>";
     var on = $(".on", sw), k = 0;
-    if (S.phrases.length > 1 && !reduce) {
+    if (S.phrases.length > 1 ) {
       setInterval(function () {
+        if (still()) return;
         on.classList.add("out");
         setTimeout(function () {
           k = (k + 1) % S.phrases.length;
@@ -242,7 +247,7 @@
       $$("button", baTabs).forEach(function (b, k) { b.setAttribute("aria-pressed", k === n ? "true" : "false"); });
       if (d.mid) { baSet(50); return; }
       baSet(0);
-      if (reduce) return;
+      if (still()) return;
       baWait = setTimeout(function () {
         var t0 = performance.now();
         var step = function (now) { var k = Math.min(1, (now - t0) / 900); baSet(Math.round(k * 100)); if (k < 1) baRun = requestAnimationFrame(step); };
@@ -291,6 +296,28 @@
       else if (c.hasAttribute("data-behind")) { c.inert = false; c.removeAttribute("data-behind"); }
     });
   };
+  /* "Pause motion": in the Start menu and the phone's Menu on the home page, in the top bar of the other two pages where something
+     keeps moving (the phrase on the thank-you page, the orbit on Not found). Not shown when the device already asks for none. */
+  var moving = !calm && !!($(".swap") || $(".orbit")), motionBtns = [];
+  var motionLabel = function () {
+    motionBtns.forEach(function (b) {
+      var t = paused ? "Play motion" : "Pause motion";
+      if (b.classList.contains("fsbtn")) { b.setAttribute("aria-label", t); b.innerHTML = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="' + (paused ? "M4 2.5v11l9-5.5z" : "M4 3h3v10H4zM9 3h3v10H9z") + '" fill="currentColor"/></svg>'; }
+      else b.textContent = t;
+    });
+    document.documentElement.classList.toggle("still", paused);
+  };
+  var motionBtn = function (b) {
+    motionBtns.push(b); b.hidden = false;
+    b.addEventListener("click", function () {
+      paused = !paused; try { sessionStorage.setItem("still", paused ? "1" : "0"); } catch (e) {}
+      motionLabel(); document.dispatchEvent(new Event("still"));
+    });
+  };
+  if (moving && page !== "home" && $(".bar .r")) {
+    var mob = document.createElement("button"); mob.type = "button"; mob.className = "fsbtn"; mob.id = "motion";
+    $(".bar .r").insertBefore(mob, $("#fsbtn")); motionBtn(mob);
+  } else if (moving && $("#motion")) motionBtn($("#motion"));
   var bar = $(".bar");
   if (bar) {
     var mb = document.createElement("button");
@@ -303,9 +330,10 @@
     sh.className = "msheet"; sh.id = "msheet";
     sh.innerHTML = '<div class="win" role="dialog" aria-label="Menu"><div class="tb">Kwame V. Taylor / Site</div><nav aria-label="Menu">' +
       links.map(function (l) { var on = l[0] === here || (l[0] === "index" && here === "home"); return '<a href="' + root + l[0] + '.html"' + (on ? ' aria-current="page"' : "") + "><span>" + l[1] + "</span><small>" + (on ? "You are here" : "") + "</small></a>"; }).join("") +
-      '</nav><div class="mfoot"><button type="button" class="mtheme"></button><span><a href="https://www.linkedin.com/in/kwame-v-taylor" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/KwameTaylor" target="_blank" rel="noopener">GitHub</a></span></div></div>';
+      '</nav><div class="mfoot"><button type="button" class="mtheme"></button>' + (moving ? '<button type="button" class="mmotion"></button>' : "") + '<span><a href="https://www.linkedin.com/in/kwame-v-taylor" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/KwameTaylor" target="_blank" rel="noopener">GitHub</a></span></div></div>';
     document.body.appendChild(sh);
     sh.inert = true; /* closed: it is only faded out, so keep the keyboard and screen readers out of it */
+    if (moving) motionBtn($(".mmotion", sh));
     var mt = $(".mtheme", sh);
     var mtLabel = function () { mt.textContent = isDark() ? "Light mode" : "Dark mode"; };
     mtLabel();
@@ -322,6 +350,8 @@
     if (phone.addEventListener) phone.addEventListener("change", function () { setSheet(false); });
   }
 
+
+  motionLabel();
 
   /* ===== Phones: the dock. Four pages on the home screen; on every other page it also has Home. ===== */
   var ico = function (d) { return '<svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">' + d + "</svg>"; };
@@ -721,7 +751,7 @@
       ["mouseleave", "blur"].forEach(function (ev) { a.addEventListener(ev, function () { o.hold = false; r.classList.remove("on"); }); });
       return o;
     });
-    var last = performance.now();
+    var last = performance.now(), turning = true;
     var frame = function (now) {
       var dt = Math.min(.05, (now - last) / 1000); last = now;
       var W = sky.clientWidth, H = sky.clientHeight;
@@ -729,16 +759,18 @@
         var A = o.b[2] * W, Bb = o.b[3] * H;
         o.r.style.width = 2 * A + "px"; o.r.style.height = 2 * Bb + "px";
         o.sp += ((o.hold ? 0 : 1) - o.sp) * .12;
-        if (!reduce) o.t += dt * o.sp * 2 * Math.PI / o.b[5];
+        if (!still()) o.t += dt * o.sp * 2 * Math.PI / o.b[5];
         var x = W / 2 + A * Math.cos(o.t) - o.b[1] / 2, y = H * .48 + Bb * Math.sin(o.t) - o.b[1] / 2;
         o.a.style.transform = "translate(" + x + "px," + y + "px)";
         o.a.style.zIndex = o.hold ? 40 : Math.sin(o.t) > 0 ? 20 : 5;
       });
-      if (!reduce) requestAnimationFrame(frame);
+      turning = !still(); if (turning) requestAnimationFrame(frame);
     };
     requestAnimationFrame(frame);
     /* Standing still, the links are placed once; place them again whenever the space changes size (the window, a late font, the terminal arriving) */
-    if (reduce) { if (window.ResizeObserver) new ResizeObserver(function () { frame(performance.now()); }).observe(sky); else addEventListener("resize", function () { frame(performance.now()); }); }
+    var place = function () { if (!turning) { last = performance.now(); frame(last); } };
+    if (window.ResizeObserver) new ResizeObserver(place).observe(sky); else addEventListener("resize", place);
+    document.addEventListener("still", place);
   }
 
   /* The small terminal on the Not found and No signal pages: questions, ls, and open. The tricks and
@@ -841,7 +873,7 @@
   /* What home.js uses from this file. home.js runs next, on the home page only. Nothing else may reach in here:
      a name home.js needs is added to this list, and a value that changes is handed over as a function. */
   if (page === "home") window.HOME_KIT = {
-    S: S, $: $, $$: $$, reduce: reduce, slug: slug, esc: esc, edits: edits, PAGES: PAGES, openLinks: openLinks, answer: answer, text: text,
+    S: S, $: $, $$: $$, still: still, slug: slug, esc: esc, edits: edits, PAGES: PAGES, openLinks: openLinks, answer: answer, text: text,
     toast: toast, releaseToasts: releaseToasts, award: award, badgeList: badgeList, isDark: isDark, tint: tint, themeBtn: themeBtn, accentNow: accentNow, setAccent: setAccent,
     portraitTag: portraitTag, arrowList: arrowList, cards: cards, fsEnter: fsEnter, fsOn: fsOn, fsToggle: fsToggle, phone: phone, stacked: stacked, bar: bar, dockIcons: dockIcons, makeDock: makeDock, behind: behind,
     onBadge: function (draw) { badgeDraw = draw; }   /* called each time an achievement is earned */

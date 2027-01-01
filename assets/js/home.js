@@ -6,7 +6,7 @@
   var K = window.HOME_KIT;
   /* One of the scripts before this one did not load: leave the page in its plain form */
   if (!K || !K.S.facts) { document.documentElement.className = ""; return; }
-  var S = K.S, $ = K.$, $$ = K.$$, reduce = K.reduce, slug = K.slug, esc = K.esc, edits = K.edits, PAGES = K.PAGES, openLinks = K.openLinks, answer = K.answer, text = K.text,
+  var S = K.S, $ = K.$, $$ = K.$$, still = K.still, slug = K.slug, esc = K.esc, edits = K.edits, PAGES = K.PAGES, openLinks = K.openLinks, answer = K.answer, text = K.text,
     toast = K.toast, releaseToasts = K.releaseToasts, award = K.award, badgeList = K.badgeList, isDark = K.isDark, tint = K.tint, themeBtn = K.themeBtn, accentNow = K.accentNow, setAccent = K.setAccent,
     portraitTag = K.portraitTag, arrowList = K.arrowList, cards = K.cards, fsEnter = K.fsEnter, fsOn = K.fsOn, fsToggle = K.fsToggle, phone = K.phone, stacked = K.stacked, bar = K.bar, dockIcons = K.dockIcons, makeDock = K.makeDock, behind = K.behind;
 
@@ -452,7 +452,7 @@
     w.classList.remove("kb");
     w.classList.add("closing");
     /* the video is made new each time it opens: closing its sheet takes it away, so it cannot play on out of sight */
-    setTimeout(function () { w.classList.remove("sheet", "closing"); w.style.zIndex = ""; w.style.transform = ""; if (w.id === "rick") w.remove(); }, reduce ? 0 : 200);
+    setTimeout(function () { w.classList.remove("sheet", "closing"); w.style.zIndex = ""; w.style.transform = ""; if (w.id === "rick") w.remove(); }, still() ? 0 : 200);
     if (!sheets.length) { dim.classList.remove("on"); document.body.classList.remove("sheetopen"); }
     /* Hand the keyboard back to whatever opened the sheet */
     var from = w.sheetFrom; w.sheetFrom = null;
@@ -471,7 +471,7 @@
       "<p>You're on the phone version. On a computer this site is a full desktop, with windows to drag, a bigger terminal, and more hidden in it.</p>" +
       '<div class="acts"><button type="button" data-n="send">Send myself the link</button><button type="button" data-n="ok">Got it</button></div>';
     document.body.appendChild(n);
-    var timer, gone = function () { clearTimeout(timer); n.classList.add("out"); setTimeout(function () { n.remove(); releaseToasts(); }, reduce ? 0 : 300); };
+    var timer, gone = function () { clearTimeout(timer); n.classList.add("out"); setTimeout(function () { n.remove(); releaseToasts(); }, still() ? 0 : 300); };
     var hold = function (ms) { clearTimeout(timer); timer = setTimeout(gone, ms); };
     hold(12000);
     n.addEventListener("click", function (e) {
@@ -674,7 +674,7 @@
       n.classList.remove("swiping");
       if (e.type === "pointerup" && Math.abs(dx) > Math.min(110, n.offsetWidth * .3)) {
         n.style.transform = "translateX(" + (dx < 0 ? "-" : "") + "115%)"; n.style.opacity = 0;
-        setTimeout(function () { n.hidden = true; n.classList.remove("open"); n.style.transform = n.style.opacity = ""; cleared(); }, reduce ? 0 : 200);
+        setTimeout(function () { n.hidden = true; n.classList.remove("open"); n.style.transform = n.style.opacity = ""; cleared(); }, still() ? 0 : 200);
       } else n.style.transform = n.style.opacity = "";
     };
     n.addEventListener("pointerup", swipeEnd); n.addEventListener("pointercancel", swipeEnd);
@@ -694,7 +694,7 @@
   lb.innerHTML = '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="9" width="12" height="9" rx="1.5"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/></svg>';
   lb.addEventListener("click", lockAgain);
   var mbtn = $(".bar .menubtn"); if (mbtn) mbtn.parentNode.insertBefore(lb, mbtn);
-  $("#lkterm").addEventListener("click", function () { unlock(); setTimeout(function () { openSheet($('.desk .win[aria-label="Terminal"]')); }, reduce ? 0 : 300); });
+  $("#lkterm").addEventListener("click", function () { unlock(); setTimeout(function () { openSheet($('.desk .win[aria-label="Terminal"]')); }, still() ? 0 : 300); });
   $("#lkdark").addEventListener("click", function () { if (themeBtn) themeBtn.click(); lk.classList.toggle("dk", isDark()); });
   lk.classList.toggle("dk", isDark());
   /* swipe up from the bottom of the lock screen */
@@ -922,7 +922,7 @@
     if (burning) return;
     award("trogdor");
     flash("burninate", 3100);
-    if (reduce) return;
+    if (still()) return;
     burning = true; setTimeout(function () { burning = false; }, 3600);
     var wins = phone.matches ? $$(".hero, .wdg, .phdock") : $$(".desk .win:not(.min)");
     if (phone.matches && sheets.length) { ti.blur(); document.body.classList.add("peek"); setTimeout(function () { document.body.classList.remove("peek"); }, 3300); }
@@ -933,7 +933,7 @@
   tout.addEventListener("click", function (e) { if (e.target.closest(".again")) burninate(); });
   var hintAt = -1, crept = 0, sprintEnd = 0;
   /* Lines that arrive one at a time, or all at once when motion is turned down */
-  var sayEach = function (lines, gap) { lines.forEach(function (ln, n) { setTimeout(function () { say(ln); }, reduce ? 0 : n * gap); }); };
+  var sayEach = function (lines, gap) { lines.forEach(function (ln, n) { setTimeout(function () { say(ln); }, still() ? 0 : n * gap); }); };
   var egg = function (raw) {
     var v = raw.toLowerCase().replace(/[\u2019']/g, "").replace(/[!.?]+$/, "").trim();
     if (comicPending) {
@@ -984,7 +984,7 @@
     if (v === "sbemail" || v === "check email" || v === "strong bad" || v === "strongbad") { say(esc(hs.sbemail)); return true; }
     if (v === "homestar" || v === "homestar runner" || v === "home star" || v === "home star runner" || v === "everybody everybody") {
       say(esc(hs.homestar));
-      if (!reduce) {
+      if (!still()) {
         var r = document.createElement("div"); r.className = "runner"; r.textContent = "Everybody! Everybody!";
         desk.appendChild(r); setTimeout(function () { desk.removeChild(r); }, 2700);
       }
@@ -1002,7 +1002,7 @@
     if (v === "rm -rf /" || v === "rm -rf" || v === "sudo rm -rf /" || v === "rm -rf /*") {
       var wipe = document.createElement("div"); wipe.className = "wipe"; wipe.textContent = "Deleting everything...";
       document.body.appendChild(wipe);
-      setTimeout(function () { wipe.remove(); say("Nice try."); ti.focus(); }, reduce ? 600 : 1800);
+      setTimeout(function () { wipe.remove(); say("Nice try."); ti.focus(); }, still() ? 600 : 1800);
       return true;
     }
     /* ----- Shell commands: the clock, the files, and the settings ----- */
@@ -1053,7 +1053,7 @@
     }
     if (v === "card" || v === "business card") {
       restore("Business card"); say("Here's the card. It flips.");
-      if (!reduce) setTimeout(function () { var fb = $('.desk .win[aria-label="Business card"] .flip'); if (fb) fb.click(); }, 900);
+      if (!still()) setTimeout(function () { var fb = $('.desk .win[aria-label="Business card"] .flip'); if (fb) fb.click(); }, 900);
       return true;
     }
     /* color #ff00ff, or a swatch by name. Words on the accent are always near-black, so a color too dark to read them on is turned down. */
@@ -1258,7 +1258,7 @@
       setTimeout(function () {
         document.body.appendChild(pwrOff); pwrOff.focus();
         document.addEventListener("keydown", pwrKey, true); pwrOff.addEventListener("click", pwrBack);
-        if (reduce) pwrSafe(); else setTimeout(pwrSafe, 1400);
+        if (still()) pwrSafe(); else setTimeout(pwrSafe, 1400);
       }, 500);
       return true;
     }
@@ -1381,7 +1381,7 @@
      in five of the nearer flakes is a six-armed snowflake that turns as it falls. */
   var flakeLayer = function (host, count) {
     if (!host) return;
-    var el = document.createElement("div"); el.className = "flakes" + (reduce ? " still" : ""); el.setAttribute("aria-hidden", "true");
+    var el = document.createElement("div"); el.className = "flakes" + (still() ? " still" : ""); el.setAttribute("aria-hidden", "true");
     var html = "", i;
     for (i = 0; i < count; i++) {
       var r = Math.random(), depth = r < .45 ? 0 : r < .82 ? 1 : 2, glyph = depth > 0 && Math.random() < .22;
@@ -1415,6 +1415,7 @@
     flakeLayer(document.body, phone.matches ? 70 : 150);
     if (phone.matches) flakeLayer($(".lockscr"), 50);
   };
+  document.addEventListener("still", function () { flakeLayers.forEach(function (el) { el.classList.toggle("still", still()); }); });
   /* Control Center, on the phone's home screen: pull down from the top right corner. Every control in it
      also lives somewhere else (the Menu, the lock button, Swatches, the terminal), so it is a shortcut. */
   var cc = document.createElement("div"); cc.className = "cc"; cc.id = "cc";
@@ -1474,7 +1475,7 @@
      page throws it once a visit; the terminal throws it any day. Reduced motion: none is thrown. */
   var newYear = (+md[0] === 12 && +md[1] === 31) || (+md[0] === 1 && +md[1] === 1);
   var confetti = function () {
-    if (reduce) return false;
+    if (still()) return false;
     var old = $(".confetti"); if (old) old.remove();
     var layer = document.createElement("div"), paper = ["#ffe24a", "#c9b3ec", "#a9c8ee", "#f1c3e8", "#d99a6c", "#cfd3d8", "#111111"], html = "";
     var n = phone.matches ? 120 : 240, r = Math.random;

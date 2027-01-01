@@ -1430,6 +1430,30 @@ check("computer: with a reader's own wide text spacing, no window covers the nam
   }
 });
 
+check("motion: Pause motion stops the phrase and the orbit, lasts for the visit, and plays again", async function (t) {
+  var phrase = function (s) { return s.page.evaluate(function () { return document.querySelector(".swap .on").textContent; }); };
+  var spots = function (s) { return s.page.evaluate(function () { return [].map.call(document.querySelectorAll(".planet"), function (a) { return a.style.transform; }).join(); }); };
+  /* The phone's turn runs beside the computer's, since each has to wait out the phrase */
+  var phoneToo = (async function () {
+    var p = await open("phone"); await p.go("index.html"); await p.page.waitForTimeout(500);
+    await p.page.click(".menubtn"); await p.page.waitForTimeout(300); await p.page.click(".mmotion");
+    var was = await phrase(p); await p.page.waitForTimeout(3600); t.ok(await phrase(p) === was && await p.page.locator(".mmotion").textContent() === "Play motion", "the phone's Menu should pause the phrase too"); await p.close();
+  })();
+  var s = await open("computer"); await s.go("index.html"); await s.page.waitForTimeout(500);
+  var first = await phrase(s); await s.page.waitForTimeout(3600); t.ok(await phrase(s) !== first, "the phrase should change by itself");
+  await s.page.click("#startbtn"); await s.page.click("#motion"); await s.page.waitForTimeout(450);
+  var held = await phrase(s); await s.page.waitForTimeout(3600); t.ok(await phrase(s) === held, "after Pause motion the phrase should stay as it is");
+  t.ok(await s.page.locator("#motion").textContent() === "Play motion", "the button should then offer to play");
+  await s.go("404.html"); await s.page.waitForTimeout(500);
+  var at = await spots(s); await s.page.waitForTimeout(500); t.ok(at && await spots(s) === at, "the orbit should stand still for the rest of the visit");
+  await s.page.click("#motion"); await s.page.waitForTimeout(500); t.ok(await spots(s) !== at, "Play motion should set the orbit going");
+  await s.page.click("#motion"); at = await spots(s); await s.page.waitForTimeout(400); t.ok(await spots(s) === at, "and Pause motion should stop it again");
+  t.ok(!s.errors.length, s.errors.join("; ")); await s.close();
+  await phoneToo;
+  var r = await open("computer", { still: true }); await r.go("index.html"); await r.page.waitForTimeout(300); await r.page.click("#startbtn");
+  t.ok(!(await r.page.locator("#motion").isVisible()), "with reduced motion set on the device there is nothing to pause, so no button"); await r.close();
+});
+
 check("keyboard: wherever Tab stops, the control is in view and marked with a line that stands out", async function (t) {
   /* Every stop, forward and then back, in the layouts where a bar, the dock, the taskbar, or another window can cover one */
   var runs = [["phone", 390, 844, "dark"], ["tablet", 820, 1180, "light"], ["computer", 960, 600, "light"], ["computer", 1280, 800, "dark"]];

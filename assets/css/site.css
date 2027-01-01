@@ -547,6 +547,9 @@ dialog .big img { position: absolute; inset: 0; width: 100%; height: 100%; objec
   *, *::before, *::after { animation: none !important; transition: none !important; }
   @view-transition { navigation: none; }
 }
+/* "Pause motion", chosen on the page */
+html.still *, html.still *::before, html.still *::after { animation: none !important; transition: none !important; }
+html.still .confetti { display: none; }
 
 /* Hidden terminal commands */
 .term.kern p, .term.kern input { letter-spacing: -.09em; transition: letter-spacing .4s; }
