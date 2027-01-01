@@ -234,7 +234,7 @@ var SITE = window.SITE = {
       ] }
   },
   { 
-    name: "Process mapping and SOPs", proof: "Case transfer smart form", 
+    name: "Process mapping and SOPs", proof: "Signature policy rollout", 
     asks: ["written procedures", "no procedures", "document how", "document process", "flowcharts", "flowchart", "sop look like", "playbook", "in peoples heads", "onboarding process"],
     line: "Messy daily operations turned into clear, repeatable playbooks.",
     includes: [
@@ -283,6 +283,18 @@ var SITE = window.SITE = {
       text: "Transferring a case between offices took a median of 13 business days. I proposed, designed, coded, tested, and shipped a combined smart form and data validation checklist, working around the document management platform's macro constraints. Median transfer time fell to 8 business days, which improved service continuity for the people whose cases were moving.",
       link: "", note: "Internal work, so there is nothing public to link.", image: "",
       fig: { kind: "change", label: "Median time to transfer a case between offices", unit: "business days", before: 13, after: 8 } },
+    { name: "Signature policy rollout", group: "Work", status: "NLACRC", year: "2025 to now", stack: "Change management, process mapping, SOPs, PRD",
+      text: "California's Lanterman Act requires service agreements to be signed before services begin. I led the two-phase initiative to meet that requirement at a regional center serving 44K+ people. I ran more than a dozen workgroup sessions and a pilot, planned an 18-week rollout, presented a 21-page SOP and 3 process maps to leadership, and trained directors and managers to train their teams. People in the pilot reported fewer forms returned for corrections. I also led the awareness campaign for staff and for the families the agency serves, by email, text message, social media, mailed flyers, and a web page with an infographic, in 5 languages. For unsigned forms that still slip through, I wrote the PRD for an automated check that flags them.",
+      link: "", note: "Internal work, so there is nothing public to link.", image: "",
+      fig: { kind: "stats", items: [{ value: "18 weeks", label: "planned for the rollout" }, { value: "5", label: "languages for the awareness campaign" }, { value: "12+", label: "workgroup sessions" }] } },
+    { name: "Offline field surveys", group: "Work", status: "GiveDirectly", year: "2021 to 2023", stack: "Salesforce, TaroWorks, Apex, Python",
+      text: "Hundreds of field officers registered people for cash transfers in remote places with little or no signal, where one failed survey could cost a return trip of several days. I built and scaled the platform they used: Salesforce data models, Python and Apex automations, and surveys that worked offline, with translations built in, and tracked each person across several payments. Salesforce changes went from a sandbox to production with Apex tests. Each new survey went out with the old version kept live as a fallback. One escalation came in at 3 a.m.: a bug in an enrollment survey that would have kept about 40 field officers from working that day. I fixed and tested it within an hour.",
+      link: "", note: "Internal work, so there is nothing public to link.", image: "",
+      fig: { kind: "steps", label: "How a survey change ships", items: ["Built in a sandbox and covered by tests", "Moved to production", "New survey version out, old one still live", "Field officers work with no signal"] } },
+    { name: "Accessible cash delivery", group: "Work", status: "GiveDirectly", year: "2021 to 2023", stack: "Program design, mobile money, fraud controls",
+      text: "Mobile money can leave out the people a cash program most needs to reach: those with no government ID, no phone, or no way to travel. I designed ways to pay them, with fraud controls built in. Identity safeguards in our mobile money integrations worked for people without an ID. Programs budgeted for phones. Field officers made home visits, and a proxy could pick up a payment through a system built to contain fraud. Every payment cycle, $300K to $500K at a time, went through automated QC audits and a two-person review, to a zero-error standard.",
+      link: "", note: "Internal work, so there is nothing public to link.", image: "",
+      fig: { kind: "stats", items: [{ value: "No ID", label: "identity safeguards that work without government papers" }, { value: "No phone", label: "phones in the program's budget" }, { value: "Far away", label: "home visits for disabled and remote recipients, or pickup by a proxy" }] } },
     /* The number of checks named here is held to the real number by tests/check.js */
     { name: "This website", group: "Building now", status: "Live", year: "2026", stack: "HTML, CSS, JavaScript, GitHub Actions, Claude Code",
       text: "The site you're on, run like a program. I set the design, the backlog, and the written standards, and direct the AI agent that writes the code. Every change is its own commit and has to pass 70+ checks in a real browser, on computer, tablet, and phone sizes, before I review it and put it live. Every page also works with a keyboard alone. The standards, the backlog, and the full history are public.",

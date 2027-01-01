@@ -303,7 +303,7 @@ input[type="range"] { width: 100%; accent-color: var(--ink); margin: 0; }
 .meta { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); margin-bottom: 12px; }
 .view .t { font-size: 20px; line-height: 1.3; margin-top: 16px; max-width: 18.8em; }
 body[data-page="projects"] .page > .h { font-size: clamp(36px, 4.2vw, 64px); }
-body[data-page="projects"] .view .h { font-size: clamp(30px, 4vw, 60px); }
+body[data-page="projects"] .view .h { font-size: clamp(30px, 4vw, 60px); line-height: 1; }
 body[data-page="projects"] .view .t { font-size: 18px; }
 @media (min-width: 901px) { body[data-page="projects"] .view { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(20px, 2.6vw, 40px); } }
 body[data-page="projects"] .side button { font-size: clamp(15px, 1.3vw, 19px); }

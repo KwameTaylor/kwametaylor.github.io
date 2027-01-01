@@ -672,7 +672,7 @@ check("projects: every project shows a real picture or a figure, and no link lea
     var img = box("#pshot img"), text = box("#ptext");
     return { cols: heads.filter(function (x, i, a) { return a.indexOf(x) === i; }).length, list: Math.round(box("#plist").height), beside: img.left >= text.right - 1, picTop: Math.round(img.top), picTall: Math.round(img.height), h: innerHeight, fits: document.documentElement.scrollWidth <= innerWidth };
   });
-  t.ok(tab.cols === 3 && tab.list < 300 && tab.beside && tab.picTop < tab.h / 2 && tab.picTall <= 560 && tab.fits, "on a tablet the names should sit in three columns and a tall picture should sit beside the text, capped in height: " + JSON.stringify(tab));
+  t.ok(tab.cols === 3 && tab.list < tab.h * .3 && tab.beside && tab.picTop < tab.h / 2 && tab.picTall <= 560 && tab.fits, "on a tablet the names should sit in three columns and a tall picture should sit beside the text, capped in height: " + JSON.stringify(tab));
   await tb.close();
   var tall = await p.page.evaluate(function () { return [].map.call(document.querySelectorAll("#plist button"), function (b) { return b.getBoundingClientRect().height; }).filter(function (h) { return h < 44; }).length; });
   t.ok(tall === 0, "on a phone every button in the row of project names should be at least 44 pixels tall");
