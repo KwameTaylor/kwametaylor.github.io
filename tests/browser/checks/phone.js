@@ -103,6 +103,11 @@ module.exports = function (kit) {
       t.ok(order.join() === "load,italic", scheme + ": the italic font should be asked for once the lock screen is up, not before: " + order);
       await s.close();
     }
+    /* unlocked while a picture is still on its way: the words behind are as they should be at once */
+    var s4 = await open("phone", { locked: true }); await s4.ctx.route(function (url) { return /portrait/.test(url.pathname); }, function () {});
+    s4.page.goto(BASE + "/index.html").catch(function () {}); await s4.page.locator("#lkopen").click();
+    t.ok(!(await s4.page.evaluate(function () { return document.documentElement.classList.contains("prelock"); })), "unlocking before the page has finished loading should let the italics in");
+    await s4.close();
     /* nothing to cover: a visit that is already unlocked, another page, and a computer */
     for (var c of [["phone", {}, "index.html"], ["phone", { locked: true }, "projects.html"], ["computer", { locked: true }, "index.html"]]) {
       var s2 = await open(c[0], c[1]); await hold(s2, 1200);

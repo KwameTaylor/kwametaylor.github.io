@@ -128,7 +128,7 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - A retro theme: Windows 95 / Mac OS 9 inspired chrome in original art (beveled grey windows), unlock via `dial up`. Keep it as a homage, not an exact copy.
 - A terminal-green CRT theme with scanlines and slight curvature, for the terminal window only or the whole site.
 - A high-contrast theme that a visitor can switch on by hand. (The site now follows the device's "increase contrast" setting by itself, see Built. A switch on the page is not built.)
-- Variable font play: the Newsreader font is variable in optical size and weight. Use the opsz axis more deliberately (display sizes for the hero, text sizes for body), and maybe animate weight on the hero name on hover.
+- Variable font play: maybe animate weight on the hero name on hover. (The optical size needs nothing. Measured December 31, 2026: browsers already set it from the size of the text, sturdier letters at 12px and finer ones at 72px and up.)
 - The rotating phrase could use a typewriter or split-flap animation instead of a swap, respecting reduced motion.
 - Window open and close animations that zoom from the dock icon, like classic genie effects but subtle.
 - Custom cursors per theme (a small arrow drawn in the accent color).
@@ -185,7 +185,7 @@ A quick pass over the site against the README's own rules. These are findings, n
 - Four `<img>` tags have no `width` and `height`, which can cause layout shift while they load.
 - The eight card PNGs total about 410 KB. WebP versions would likely come in well under half that.
 
-A second look on December 17, 2026: the three findings about project descriptions, Open Graph tags, and `robots.txt`, `sitemap.xml`, and the manifest are dealt with, apart from one project description. The card images have `width` and `height`. The card PNGs are still PNGs.
+A second look on December 17, 2026: the three findings about project descriptions, Open Graph tags, and `robots.txt`, `sitemap.xml`, and the manifest are dealt with, apart from one project description. The card images have `width` and `height`. The card pictures are now shown as WebP, with the PNGs kept for browsers that cannot read it.
 
 ## Built
 

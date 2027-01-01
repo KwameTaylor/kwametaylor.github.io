@@ -618,7 +618,9 @@
   tick2(); setInterval(tick2, 15000);
   var unlocked = false; try { unlocked = sessionStorage.getItem("unlocked") === "1"; } catch (e) {}
   /* While locked, nothing behind the lock screen takes the keyboard or a screen reader */
+  var unveil = function () { document.documentElement.classList.remove("prelock"); };
   var unlock = function () {
+    unveil();
     /* a short buzz where the phone can make one (Android; iPhones stay silent) */
     if (navigator.vibrate && document.body.classList.contains("locked")) try { navigator.vibrate(12); } catch (e) {}
     try { sessionStorage.setItem("unlocked", "1"); } catch (e) {}
@@ -635,8 +637,9 @@
   };
   if (phone.matches && !unlocked) { document.body.classList.add("locked"); tint(); behind(lk, true); }
   else { lk.setAttribute("aria-hidden", "true"); lk.inert = true; noteIn(6000); } /* back from another page before the note had its turn */
-  /* The lock screen is drawn, so the plain ground that stood in for it (set by the small script in the <head>) can go */
-  addEventListener("load", function () { setTimeout(function () { document.documentElement.classList.remove("prelock"); }, 100); }); /* once the clock is on the screen: the italic font waits until then (home.css) */
+  /* "prelock" (set by the small script in the <head>) stood in for the lock screen until this one was drawn. It stays a moment
+     longer, because it also holds the italic font back (home.css) until the clock is on the screen, or the phone is unlocked. */
+  addEventListener("load", function () { setTimeout(unveil, 100); });
   $$(".nt", lk).forEach(function (n) {
     if (n.tagName === "A") { n.addEventListener("click", unlock); return; }
     n.addEventListener("click", function (e) {
