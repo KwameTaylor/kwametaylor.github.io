@@ -585,7 +585,7 @@ check("services: the Before / After window switches between four examples", asyn
       t.ok(await s.page.inputValue("#bar") === "100" && await tabs.nth(n).getAttribute("aria-pressed") === "true", kind + ": example " + n + " should wipe across to its after side");
     }
     await tabs.first().click(); await settle(s.page, 150);
-    t.ok(await s.page.inputValue("#bar") === "50" && /2026-01-05/.test(await s.page.locator("#ba pre.after").textContent()), kind + ": the first button should bring back the spreadsheet example");
+    t.ok(await s.page.inputValue("#bar") === "58" && /2026-01-05/.test(await s.page.locator("#ba pre.after").textContent()), kind + ": the first button should bring back the spreadsheet example");
     t.ok(!s.errors.length, s.errors.join("; "));
     await s.close();
   }
@@ -1966,6 +1966,27 @@ check("confetti: December 31 and January 1, or on request", async function (t) {
   t.ok(await still.page.locator(".confetti").count() === 0 && /picture the confetti/.test(await say(still.page, "confetti")), "reduced motion: no confetti, and the terminal says why");
   await still.close();
 });
+check("layout: every page starts at the same edge, and a tablet's home page is two across", async function (t) {
+  var s = await open("computer"), first = null;
+  for (var name of ["services.html", "projects.html", "design.html", "about.html", "contact.html", "payment-automation-rollout.html"]) {
+    await s.go(name);
+    var now = await s.page.evaluate(function () {
+      var h = document.querySelector("h1").getBoundingClientRect(), win = document.querySelector("main .win").getBoundingClientRect();
+      return { left: Math.round(win.left), bar: document.querySelector(".bar").offsetHeight, link: Math.round(document.querySelector(".bar .me").getBoundingClientRect().top), size: getComputedStyle(document.querySelector("h1")).fontSize };
+    });
+    if (!first) first = now;
+    t.ok(now.left === first.left && now.bar === first.bar && now.link === first.link, name + " should have its window and menu where Services has them: " + JSON.stringify([now, first]));
+    if (name !== "projects.html") t.ok(now.size === first.size, name + " should have its heading at the size Services has: " + now.size + " and " + first.size);
+  }
+  /* The last small window stays beside a long page */
+  await s.go("about.html"); await s.page.evaluate(function () { scrollTo(0, 1200); }); await settle(s.page, 200);
+  t.ok(await s.page.evaluate(function () { var r = document.querySelector(".sidecol .win:last-child").getBoundingClientRect(); return r.top > 40 && r.bottom < innerHeight; }), "About's bookmarks should stay in sight beside the jobs");
+  await s.close();
+  var b = await open("tablet"); await b.go("index.html"); await settle(b.page, 700);
+  t.ok(await b.page.evaluate(function () { var at = function (n) { return document.querySelector('.desk .win[aria-label="' + n + '"]').getBoundingClientRect(); }; return at("Projects").left > at("Portrait").right && Math.abs(at("Projects").top - at("Portrait").top) < 2; }), "on a tablet Projects should sit beside the portrait");
+  await b.close();
+});
+
 check("tablet: no question buttons, and nothing spills", async function (t) {
   var s = await open("tablet"); await s.go("index.html");
   t.ok(await css(s.page, "#asks", "display") === "none", "the question buttons should only show on phones");

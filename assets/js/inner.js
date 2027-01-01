@@ -114,7 +114,7 @@
       baPre[0].textContent = pad(d.before); baPre[1].textContent = pad(d.after);
       baLink.textContent = d.name; baLink.href = "services.html#" + slug(d.name);
       $$("button", baTabs).forEach(function (b, k) { b.setAttribute("aria-pressed", k === n ? "true" : "false"); });
-      if (d.mid) { baSet(50); return; }
+      if (d.mid) { baSet(58); return; } /* between two words, not through one */
       baSet(0);
       if (still()) return;
       baWait = setTimeout(function () {

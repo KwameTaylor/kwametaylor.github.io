@@ -70,7 +70,7 @@ html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; min-height: 100vh; display: flex; flex-direction: column;
   background: var(--bg) radial-gradient(var(--dot) 1px, transparent 1.2px) 0 0 / 14px 14px;
-  color: var(--ink); font: 400 17px/1.4 var(--serif);
+  color: var(--ink); font: 400 17px/1.4 var(--serif); text-wrap: pretty; /* no last line of one word, where the browser can help it */
 }
 a { color: inherit; text-decoration: none; }
 button, input, select, textarea { font: inherit; color: inherit; }
@@ -92,10 +92,10 @@ kbd { font: inherit; border: 1px solid; padding: 0 4px; margin-right: 3px; }
 /* Menu bar */
 .bar {
   position: sticky; top: 0; z-index: 50; background: var(--bg); border-bottom: 1.5px solid var(--line);
-  display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 7px var(--gut);
+  display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 6px var(--gut);
 }
 .bar nav { display: flex; gap: 2px clamp(6px, 1.6vw, 22px); flex-wrap: wrap; align-items: baseline; margin-left: -6px; }
-.bar nav a { padding: 0 6px; }
+.bar nav a { padding: 2px 6px 0; } /* the words sit high in their line, so the yellow behind the current page needs more above them */
 .bar .me { font-weight: 600; }
 .bar nav a:hover, .bar nav a[aria-current] { background: var(--sel); color: var(--on-sel); }
 .bar .r { display: flex; gap: 14px; align-items: baseline; color: var(--mute); white-space: nowrap; }
@@ -237,7 +237,7 @@ input[type="range"] { width: 100%; accent-color: var(--ink); margin: 0; }
 .ba pre { margin: 0; padding: 10px 14px; white-space: pre; overflow: hidden; }
 @media (max-width: 350px) { .ba { font-size: 11.5px; } }
 .baends { display: flex; justify-content: space-between; margin: 2px 0 0; font-size: 14px; color: var(--win-mute); } .baends span:first-child { padding: 1px 7px 0; background: var(--sel); color: var(--on-sel); }
-.ba .after { position: absolute; inset: 0; background: var(--sel); color: var(--on-sel); clip-path: inset(0 calc(100% - var(--p, 50) * 1%) 0 0); }
+.ba .after { position: absolute; inset: 0; background: var(--sel); color: var(--on-sel); clip-path: inset(0 calc(100% - var(--p, 58) * 1%) 0 0); }
 /* A table printed by the terminal's SQL commands: rows never wrap, and a wide one scrolls inside its own box */
 .tbl { display: block; white-space: pre; overflow-x: auto; }
 .batabs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
@@ -245,7 +245,7 @@ input[type="range"] { width: 100%; accent-color: var(--ink); margin: 0; }
 .batabs button { border: 1px solid currentColor; background: none; color: inherit; padding: 6px 9px 2px; font-size: 14px; line-height: 1.2; cursor: pointer; }
 .batabs button:hover, .batabs button[aria-pressed="true"] { background: var(--sel); color: var(--on-sel); border-color: var(--on-sel); }
 @media (pointer: coarse) { .batabs button { padding: 10px 11px 6px; } }
-.ba::after { content: ""; position: absolute; top: 0; bottom: 0; left: calc(var(--p, 50) * 1%); width: 2px; margin-left: -1px; background: var(--ink); }
+.ba::after { content: ""; position: absolute; top: 0; bottom: 0; left: calc(var(--p, 58) * 1%); width: 2px; margin-left: -1px; background: var(--ink); }
 /* Terminal */
 .termwin { resize: both; overflow: hidden; min-width: 240px; min-height: 160px; height: 232px; display: flex; flex-direction: column; }
 .term { background: #111111; color: #efede7; font: 13px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace; padding: 12px 14px; flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
@@ -265,17 +265,15 @@ input[type="range"] { width: 100%; accent-color: var(--ink); margin: 0; }
 .hello:hover b, .hello:focus-visible b { transform: translateX(.3em); }
 
 /* Inner pages: one window with room around it */
-.page { flex: 1; width: 100%; max-width: 1080px; margin: 0 auto; padding: clamp(18px, 3.5vh, 36px) var(--gut) 40px; }
-.page.wide { max-width: 1160px; }
-.page.svcpage { max-width: 1320px; }
+.page { flex: 1; width: 100%; max-width: 1240px; margin: 0 auto; padding: clamp(18px, 3.5vh, 36px) var(--gut) 40px; }
 .page.svcpage .cols { grid-template-columns: minmax(0, 7fr) minmax(0, 3.4fr); }
-.page.svcpage .split { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 3vw; }
+.page.svcpage .split { grid-template-columns: minmax(0, 4.4fr) minmax(0, 7.6fr); gap: clamp(28px, 2.6vw, 38px); }
 .page > .win { animation: pop .35s both cubic-bezier(.2, .8, .2, 1); }
 .body { padding: clamp(18px, 3vw, 40px); }
 .h { font-weight: 400; font-size: clamp(40px, 4.8vw, 74px); line-height: .9; letter-spacing: -.04em; }
 .intro { font-size: clamp(18px, 1.5vw, 22px); line-height: 1.25; max-width: 14.4em; margin-top: .8em; }
 .split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 4vw; }
-.split .l { display: flex; flex-direction: column; justify-content: space-between; gap: 28px; }
+.split .l { display: flex; flex-direction: column; gap: 28px; }
 
 /* Services */
 .rows > li { border-top: 1.5px solid var(--line); }
@@ -308,7 +306,7 @@ input[type="range"] { width: 100%; accent-color: var(--ink); margin: 0; }
 /* Case studies */
 .case .h { line-height: .98; } .case .meta { font-size: 13px; margin: 0 0 10px; max-width: none; }
 .case .lede { font-size: clamp(21px, 1.9vw, 27px); line-height: 1.32; margin-top: .6em; }
-.nums { list-style: none; margin: 26px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1.5px solid var(--line); background: var(--line); gap: 1.5px; }
+.nums { list-style: none; margin: 26px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1.5px solid var(--line); background: var(--line); gap: 1px; }
 .nums li { background: var(--win); padding: 14px 16px 13px; }
 .nums b { display: block; font: 400 clamp(28px, 2.7vw, 42px)/1 var(--serif); letter-spacing: -.02em; }
 .nums span { display: block; margin-top: 6px; font-size: 15px; line-height: 1.3; color: var(--win-mute); }
@@ -420,6 +418,8 @@ dialog .big img { position: absolute; inset: 0; width: 100%; height: 100%; objec
 /* About */
 .cols { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 32px; align-items: start; }
 .sidecol { display: grid; grid-template-columns: minmax(0, 1fr); gap: 30px; }
+/* Beside a long page the last small window stays in sight, in place of an empty column */
+@media (min-width: 901px) and (min-height: 501px) { .doc + .sidecol { align-self: stretch; align-content: start; } .doc + .sidecol .win:last-child { position: sticky; top: 70px; } }
 /* Services: how a project works, as a map with a lane for each side, and the questions clients ask */
 .cols.below { margin-top: 32px; }
 .h2 { font-weight: 400; font-size: clamp(30px, 3.4vw, 50px); line-height: 1; letter-spacing: -.03em; }
@@ -465,6 +465,7 @@ dialog .big img { position: absolute; inset: 0; width: 100%; height: 100%; objec
 .bm li.mute { padding: 8px 12px; font-size: 15px; }
 
 /* Contact */
+.compose .h { padding: clamp(18px, 3vw, 40px) 14px 22px; }
 .compose .f { display: grid; grid-template-columns: 5.5em minmax(0, 1fr); border-bottom: 1px solid var(--rule); align-items: center; }
 .compose label { padding: 10px 10px 10px 14px; color: var(--mute); font-size: 15px; }
 .compose input { border: 0; padding: 10px 8px; background: none; min-width: 0; width: 100%; }
@@ -481,7 +482,7 @@ dialog .big img { position: absolute; inset: 0; width: 100%; height: 100%; objec
 
 /* Not found: the pages orbit the message; a body stops when the pointer is on it */
 .orbit { position: relative; flex: 1; min-height: max(calc(100vh - 84px), 520px); overflow: hidden; overflow: clip; } /* clip: a hidden box can still be scrolled by the keyboard, which would carry the links out of it */
-.orbit .ctr { position: absolute; left: 50%; top: 48%; transform: translate(-50%, -50%); text-align: center; z-index: 10; width: min(90%, 620px); }
+.orbit .ctr { position: absolute; left: 50%; top: 48%; transform: translate(-50%, -50%); text-align: center; z-index: 10; width: min(90%, 760px); }
 .orbit .ctr .h { font-size: clamp(44px, 7.4vw, 124px); }
 .orbit .ctr p { margin-top: 12px; color: var(--mute); font-size: 13px; letter-spacing: .3em; text-transform: uppercase; }
 .orbit .ctr .cta { margin-top: 22px; }
@@ -564,12 +565,14 @@ dialog .big img { position: absolute; inset: 0; width: 100%; height: 100%; objec
   body[data-page="projects"] .view { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   body[data-page="projects"] .view .go { grid-column: 1 / -1; }
 }
-/* A phone held sideways: the name on one line, and the windows two across */
-@media (min-width: 701px) and (max-height: 500px) and (pointer: coarse) {
-  .hero h1 { font-size: clamp(44px, 22vh, 92px); max-width: none; }
-  .desk { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+/* A tablet, and a phone held sideways: the windows two across. Sideways, the name is on one line too. */
+@media (min-width: 701px) and (max-width: 900px), (min-width: 701px) and (max-height: 500px) and (pointer: coarse) {
+  .desk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; align-content: start; }
   .hero { grid-column: 1 / -1; }
   .desk .win.p { width: auto; grid-row: span 2; }
+}
+@media (min-width: 701px) and (max-height: 500px) and (pointer: coarse) {
+  .hero h1 { font-size: clamp(44px, 22vh, 92px); max-width: none; }
   .termwin { height: 240px; }
 }
 /* Terminal question buttons: phones only, upright or sideways. They are set in the terminal's own face. */
@@ -1016,7 +1019,7 @@ html:not(.js) .nojs { display: block; }
   html { overflow-x: clip; }
   html:has(body.sheetopen) { overflow: hidden; }
   html.js body[data-page="home"] .bar { min-height: 48px; } /* the lock button's height, held before the script adds it */
-  .bar .lockbtn { display: grid; place-items: center; width: 36px; height: 31px; margin-left: auto; margin-right: 8px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; padding: 0; }
+  .bar .lockbtn { display: grid; place-items: center; width: 36px; height: 26px; margin-left: auto; margin-right: 8px; border: 1px solid var(--mute); background: var(--bg); color: var(--ink); cursor: pointer; padding: 0; }
   body:not([data-page="home"]) .lockbtn { display: none; }
   .ic > i { transform: translate(-1.5px, -1.5px); }
   .ic:active > i { transform: translate(.5px, .5px); }
