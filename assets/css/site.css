@@ -294,6 +294,7 @@ input[type="range"] { width: 100%; accent-color: var(--ink); margin: 0; }
 /* Projects: list on the left, the chosen project on the right */
 .panes { display: grid; grid-template-columns: minmax(210px, 3fr) minmax(0, 8fr); min-height: min(54vh, 520px); }
 .side { border-right: 1.5px solid var(--line); padding: 10px 0; }
+.pall { display: none; }
 .side h2 { font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); padding: 4px 14px 8px; }
 .side button { display: flex; gap: 10px; align-items: center; width: 100%; text-align: left; border: 0; background: none; padding: 8px 14px; font-size: clamp(17px, 1.5vw, 22px); line-height: 1.15; cursor: pointer; }
 .side button::before { content: ""; width: .62em; height: .74em; border: 1.5px solid currentColor; background: linear-gradient(225deg, currentColor 0 22%, transparent 22%); flex: none; }
@@ -814,7 +815,12 @@ html:not(.js) .nojs { display: block; }
   .rows button { padding: 12px 4px; }
   .rows .inc a { padding: 6px 0; }
   /* Projects: the list becomes a row of chips that scrolls sideways */
-  .panes { min-height: 0; }
+  .panes { min-height: 0; grid-template-columns: auto minmax(0, 1fr); }
+  .view { grid-column: 1 / -1; }
+  .pall { display: flex; align-items: center; gap: 8px; margin: 14px 0 14px 14px; padding: 8px 12px; min-height: 44px; border: 1.5px solid var(--line); background: var(--win); color: var(--win-ink); font: italic 16px/1 var(--serif); white-space: nowrap; cursor: pointer; }
+  .pall::after { content: ""; width: 7px; height: 7px; margin-top: -4px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+  .pall[aria-expanded="true"] { background: var(--sel); color: var(--on-sel); }
+  .pall[aria-expanded="true"]::after { transform: rotate(225deg); margin-top: 4px; }
   .side { display: flex; gap: 8px; overflow-x: auto; padding: 14px; scrollbar-width: none; scroll-padding: 14px; -webkit-mask: linear-gradient(90deg, #000 calc(100% - 34px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 34px), transparent); }
   .side::-webkit-scrollbar { display: none; }
   .side h2 { display: none; }
@@ -822,6 +828,12 @@ html:not(.js) .nojs { display: block; }
   .side button:last-child { margin-right: 26px; }
   .side button::before { display: none; }
   .side { border-bottom: 0; }
+  .side { padding-left: 8px; }
+  /* Opened out: every project under its heading, one to a line */
+  .panes.all .pall { justify-self: start; }
+  .panes.all .side { grid-column: 1 / -1; display: block; overflow: visible; padding: 0 0 6px; -webkit-mask: none; mask: none; }
+  .panes.all .side h2 { display: block; padding: 14px 14px 6px; }
+  body[data-page="projects"] .panes.all .side button { display: block; width: 100%; margin: 0; border: 0; border-top: 1px solid var(--win-rule); padding: 12px 14px; text-align: left; white-space: normal; line-height: 1.2; }
   .view { padding: 16px 14px 20px; gap: 16px; border-top: 1px solid var(--win-rule); }
   .shot.none { display: none; }
   /* The picture or figure comes straight after the project's name, before its text */

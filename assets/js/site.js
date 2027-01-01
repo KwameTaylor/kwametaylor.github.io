@@ -603,7 +603,7 @@
       var shot = $("#pshot");
       shot.className = "shot" + (p.image ? " pic" : p.fig ? " drawn" : " none");
       /* On a phone the list is a row of chips: keep the chosen one in view */
-      var row = btns[c].parentNode; if (row.scrollWidth > row.clientWidth) row.scrollLeft = Math.max(0, btns[c].offsetLeft - 14);
+      var row = btns[c].parentNode; if (row.scrollWidth > row.clientWidth) row.scrollLeft = Math.max(0, btns[c].offsetLeft - row.offsetLeft - 8);
       if (p.image) shot.innerHTML = '<a href="' + esc(p.image) + '" target="_blank" rel="noopener" title="Open the picture at full size"><img src="' + esc(p.image) + '" alt="' + esc(p.alt || "Screenshot of " + p.name) + '"></a>' + (p.credit ? '<p class="cap">' + esc(p.credit) + "</p>" : "");
       else if (p.fig) shot.innerHTML = figure(p.fig);
       else {
@@ -622,13 +622,19 @@
         (p.link ? '<p class="lk"><a href="' + esc(p.link) + '">' + esc(p.linkLabel || linkName(p.link)) + "</a></p>" : "") + "</article>";
     }).join("") + "</div>");
     var pl = arrowList(P.length, function (c, byKey) { show(c); if (byKey) btns[c].focus(); }, null, btns[0]);
-    btns.forEach(function (b, j) { b.addEventListener("click", function () { pl.go(j); }); });
+    /* On a phone the list is one row of buttons. "All 16" opens it out into the whole list, under its headings, until a project is chosen. */
+    var all = $("#pall"), panes = $(".panes");
+    all.textContent = "All " + P.length;
+    var setAll = function (on) { panes.classList.toggle("all", on); all.setAttribute("aria-expanded", on); };
+    var toTop = function () { window.scrollTo(0, Math.max(0, panes.getBoundingClientRect().top + window.pageYOffset - 56)); };
+    all.addEventListener("click", function () { setAll(!panes.classList.contains("all")); });
+    btns.forEach(function (b, j) { b.addEventListener("click", function () { var was = panes.classList.contains("all"); setAll(false); pl.go(j); if (was) toTop(); }); });
     $("#pgo").addEventListener("click", function (e) {
       var b = e.target.closest(".pnext button"); if (!b) return;
-      pl.go(+b.dataset.k);
+      setAll(false); pl.go(+b.dataset.k);
       /* start the next project at its top, with focus on its name for people using a keyboard or a screen reader */
       var name = $("#pname"); name.tabIndex = -1; name.focus({ preventScroll: true });
-      var top = $(".panes").getBoundingClientRect().top + window.pageYOffset - 56; window.scrollTo(0, Math.max(0, top));
+      toTop();
     });
     var fromHash = function () { for (var k = 0; k < P.length; k++) if ("#" + slug(P[k].name) === location.hash) return k; return -1; };
     pl.go(fromHash() > -1 ? fromHash() : 0);

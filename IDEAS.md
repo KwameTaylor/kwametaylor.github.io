@@ -215,6 +215,7 @@ December 17, 2026:
 
 December 31, 2026:
 
+- Phone: Projects opens out into a whole list. Sixteen projects in one sideways row meant nobody could see what was there. "All 16" at the start of the row shows every name under its heading, one to a line, and choosing one closes it again.
 - `check.js` holds the README to its own rule that every terminal command is in "Every terminal command".
 - The About page's work history links to its proof: six claims (the smart form, the prompt library, the rollouts, the survey platform, the auto-pay roadmap, and the 1 million households milestone) each open the project that shows them. `check.js` fails when a link to one project or service names one that does not exist.
 - Three more work projects on the Projects page, drafted from the resume for Kwame to review: "Signature policy rollout" (NLACRC), "Offline field surveys", and "Accessible cash delivery" (both GiveDirectly). Each has a drawn figure. They are programs the page never mentioned: a policy rollout to staff and families in 5 languages, a platform that had to work with no signal, and payments for people without an ID or a phone. The Process mapping service points to the rollout as its related work.

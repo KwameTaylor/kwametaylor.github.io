@@ -799,7 +799,7 @@ check("search: every page carries its words and its links before any script runs
   await off.go("thanks.html"); await on.go("thanks.html");
   var ty = [await off.page.locator(".swap").evaluate(function (e) { return e.innerText.trim() + ", " + Math.round(e.getBoundingClientRect().width); }), await on.page.locator(".swap").evaluate(function (e) { return e.querySelector(".on").innerText.trim() + ", " + Math.round(e.getBoundingClientRect().width); })];
   t.ok(ty[0] === ty[1], "the thank-you page's phrase and its band should be the same written as built, and were: " + ty.join(" | "));
-  var pages = [["index.html", [">#pcount", ">#dfiles", ">#dcount", ">#svc", ">#folder", ".photo"]], ["about.html", [">#bm", ".photo"]], ["services.html", [">#rows"]], ["projects.html", [">#plist", ">.view", ".printall", ">#ppath"]], ["design.html", ["#chips", "#gal", ">#gcount"]]];
+  var pages = [["index.html", [">#pcount", ">#dfiles", ">#dcount", ">#svc", ">#folder", ".photo"]], ["about.html", [">#bm", ".photo"]], ["services.html", [">#rows"]], ["projects.html", ["#pall", ">#plist", ">.view", ".printall", ">#ppath"]], ["design.html", ["#chips", "#gal", ">#gcount"]]];
   for (var i = 0; i < pages.length; i++) {
     await off.go(pages[i][0]); await on.go(pages[i][0]);
     for (var j = 0; j < pages[i][1].length; j++) {
@@ -1454,6 +1454,20 @@ check("motion: Pause motion stops the phrase and the orbit, lasts for the visit,
   await phoneToo;
   var r = await open("computer", { still: true }); await r.go("index.html"); await r.page.waitForTimeout(300); await r.page.click("#startbtn");
   t.ok(!(await r.page.locator("#motion").isVisible()), "with reduced motion set on the device there is nothing to pause, so no button"); await r.close();
+});
+
+check("phone: Projects opens out into the whole list, and choosing one closes it", async function (t) {
+  var p = await open("phone"); await p.go("projects.html"); await p.page.waitForTimeout(300);
+  var look = function () { return p.page.evaluate(function () { var q = function (x) { return document.querySelector(x); }, b = [].map.call(document.querySelectorAll("#plist button"), function (e) { return e.getBoundingClientRect(); });
+    return { open: q("#pall").getAttribute("aria-expanded"), text: q("#pall").textContent, heads: [].filter.call(document.querySelectorAll("#plist h2"), function (h) { return h.offsetParent; }).length, rows: b.filter(function (r, i) { return !i || r.top > b[i - 1].top; }).length, short: b.filter(function (r) { return r.height < 44; }).length, fits: document.documentElement.scrollWidth <= innerWidth, seen: q("#plist .cur").getBoundingClientRect().left >= q("#pall").getBoundingClientRect().right, name: q("#pname").innerText, top: Math.round(q(".panes").getBoundingClientRect().top) }; }); };
+  var a = await look(); t.ok(a.open === "false" && a.text === "All " + PROJECTS && a.rows === 1 && a.heads === 0 && a.seen, "the list should start as one row after a button that says how many there are: " + JSON.stringify(a));
+  await p.page.locator("#pall").tap(); await p.page.waitForTimeout(150);
+  var b = await look(); t.ok(b.open === "true" && b.rows === PROJECTS && b.heads === 3 && !b.short && b.fits, "opened, every project should have its own line under three headings: " + JSON.stringify(b));
+  await shot(p.page, "projects phone whole list");
+  await p.page.locator("#plist button", { hasText: "SpotiScry" }).tap(); await p.page.waitForTimeout(200);
+  var c = await look(); t.ok(c.open === "false" && c.rows === 1 && c.name === "SpotiScry" && c.top > 0 && c.top < 200 && c.seen, "choosing one should close the list and show it from its top: " + JSON.stringify(c));
+  t.ok(!p.errors.length, p.errors.join("; ")); await p.close();
+  var s = await open("computer"); await s.go("projects.html"); t.ok(!(await s.page.locator("#pall").isVisible()), "on a computer the list is always whole, so there is no button"); await s.close();
 });
 
 check("keyboard: wherever Tab stops, the control is in view and marked with a line that stands out", async function (t) {

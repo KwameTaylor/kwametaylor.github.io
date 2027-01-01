@@ -75,6 +75,7 @@ function projects(S) {
       '<span class="mute">' + (p.note ? esc(p.note) : p.status === "In progress" ? "In progress. No link yet." : "Link to come.") + "</span>";
   return {
     path: 'Projects<span class="sub"> / ' + esc(p.name) + "</span>",
+    pall: "All " + P.length,
     list: (grouped ? "" : "<h2>Projects</h2>") + P.map(function (x, k) {
       return (x.group && (!k || P[k - 1].group !== x.group) ? "<h2>" + esc(x.group) + "</h2>" : "") + '<button data-k="' + k + '"' + (k ? ' aria-current="false"' : ' class="cur" aria-current="true"') + ">" + esc(x.name) + "</button>";
     }).join(""),
