@@ -1503,6 +1503,10 @@ check("case studies: reached from Projects, each says where it belongs, and ever
   var c = await s.page.evaluate(function () { return { h1: document.querySelector("h1").textContent, lit: [].map.call(document.querySelectorAll(".bar nav [aria-current]"), function (a) { return a.textContent + "=" + a.getAttribute("aria-current"); }).join(), heads: [].map.call(document.querySelectorAll("main h2"), function (h) { return h.textContent; }).join("|"), more: document.querySelectorAll('[aria-label="More case studies"] a').length, where: document.querySelector(".glance dd").textContent }; });
   t.ok(c.h1 === "USAID Morocco compliance recovery" && c.lit === "Projects=true" && c.heads === "The problem|What I did|The result" && c.more === studies.length && c.where === "GiveDirectly", "the page should have its parts, with Projects lit in the bar: " + JSON.stringify(c));
   await s.page.locator(".case .cta").click(); await s.page.waitForURL(/contact/); await s.page.waitForTimeout(400); t.ok(/USAID Morocco/.test(await s.page.inputValue("#subject")), "Ask about this project should fill the subject"); await s.close();
+  /* Three numbers side by side everywhere but a phone, with no empty cell, on a tablet and on paper */
+  var b = await open("tablet"); await b.go("payment-automation-rollout.html");
+  for (var on of ["screen", "print"]) { await b.page.emulateMedia({ media: on }); var tops = await b.page.evaluate(function () { return [].map.call(document.querySelectorAll(".nums li"), function (li) { return Math.round(li.getBoundingClientRect().top); }); }); t.ok(tops.length === 3 && tops[0] === tops[2], "on " + on + " the three numbers should share a row: " + tops.join(", ")); }
+  await b.close();
   var p = await open("small phone"), files = studies;
   for (var f of files) {
     await p.go(f + ".html");
