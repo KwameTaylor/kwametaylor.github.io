@@ -1952,6 +1952,15 @@ check("print: a plain document on white, even from dark mode", async function (t
   await s.go("projects.html");
   t.ok(await s.page.locator(".printall article").count() === await s.page.locator("#plist button").count() && await s.page.locator(".printall article").count() >= 7 && await s.page.locator(".printall article").last().isVisible() && !(await s.page.locator(".panes").isVisible()), "the Projects page should print every project, not only the one showing");
   t.ok(!/will go here/.test(await s.page.locator(".printall").textContent()), "a placeholder description should not print");
+  /* The sheets a recruiter saves: each project's picture or figure sits beside its words, one of them, and a case study fits on two sheets */
+  var paper = await s.page.evaluate(function () { return [].filter.call(document.querySelectorAll(".printall article"), function (a) {
+    var see = [].filter.call(a.querySelectorAll(".ppic, .pfig"), function (e) { return e.getClientRects().length; }), words = a.querySelector(".t").getBoundingClientRect(); return see.length !== 1 || see[0].getBoundingClientRect().left < words.right; }).map(function (a) { return a.querySelector(".h").textContent; }); });
+  t.ok(!paper.length, "these projects should print with one picture or figure beside the words: " + paper.join(", "));
+  if (ENGINE === "chromium") {
+    var pages = async function () { return ((await s.page.pdf({ format: "Letter" })).toString("latin1").match(/\/Type\s*\/Page[^s]/g) || []).length; }, listSheets = await pages();
+    t.ok(listSheets <= Math.ceil(PROJECTS / 2) + 1, "the Projects page should print about two projects to a sheet, and " + PROJECTS + " projects took " + listSheets + " sheets");
+    await s.go("payment-automation-rollout.html"); var study = await pages(); t.ok(study === 2, "a case study should print on two sheets, and took " + study); await s.go("projects.html");
+  }
   await s.page.emulateMedia({ media: "screen" });
   t.ok(!(await s.page.locator(".printall").isVisible()) && await s.page.locator(".panes").isVisible(), "on a screen the Projects page should look as it always has");
   await s.page.emulateMedia({ media: "print", colorScheme: "dark" });

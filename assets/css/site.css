@@ -1283,10 +1283,13 @@ html:not(.js) .nojs { display: block; }
   .printall .t { margin: 0; max-width: 62ch; }
   .printall .lk { margin: 6px 0 0; }
   /* On paper the picture sits beside the words, small, so two or three projects share a page */
-  .printall article:has(.ppic) { display: grid; grid-template-columns: 1fr 2.5in; column-gap: 20px; align-items: start; }
-  .printall article:has(.ppic) > * { grid-column: 1; }
-  .printall article:has(.ppic) > .ppic { grid-column: 2; grid-row: 1 / span 8; margin: 2px 0 0; }
+  .printall article:has(.ppic, .pfig) { display: grid; grid-template-columns: 1fr 2.5in; column-gap: 20px; align-items: start; }
+  .printall article:has(.ppic, .pfig) > * { grid-column: 1; }
+  .printall article > .ppic, .printall article > .pfig { grid-column: 2; grid-row: 1 / span 8; margin: 2px 0 0; }
   .printall .ppic img { max-height: 2.2in; width: auto; }
+  .printall article:has(.ppic) > .pfig, .win:has(.printall) > .tb { display: none; }
+  .printall .stat, .printall .stat.long { padding: 4px 0 5px; } .printall .stat b, .printall .stat.long b { font-size: 18px; line-height: 1.2; }
+  .sidecol a[href^="http"] > [aria-hidden] { display: none; }
   .desk { display: block !important; min-height: 0 !important; height: auto !important; }
   .desk .win { margin: 0 0 14px; }
   .desk .win.p { width: 60mm !important; }
