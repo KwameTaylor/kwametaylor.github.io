@@ -171,6 +171,8 @@ module.exports = function (kit) {
       await s.page.locator('.msheet a[href$="services.html"]').tap(); await settle(s.page, 900);
       await s.go("index.html"); await s.page.waitForSelector(note, { timeout: 8000 }).catch(function () {});
       t.ok(await s.page.locator(note).count() === 1, "a visitor who left before the note came should get it when they return to the home page");
+      await s.page.locator(".menubtn").tap(); await settle(s.page, 400);
+      t.ok(!(await s.page.locator(note).isVisible()), "the note should step out of the way of a Menu opened while it is up");
       await s.close();
     }].map(function (f) { return f(); }));
   });

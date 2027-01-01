@@ -29,7 +29,8 @@ main, .page, .desk { padding-left: 1px !important; padding-right: 2px !important
 /* small windows stay in one piece; long ones may run onto the next sheet */
 .sidecol .win, .desk .win { break-inside: avoid; }
 .win > *, .body { overflow: visible !important; max-height: none !important; }
-h1, h2, h3, .tb { break-after: avoid; }
+h1, h2, h3, .tb, .faq dt { break-after: avoid; }
+.faq dd { break-inside: avoid; }
 li, .rows li, .tile { break-inside: avoid; }
 a { text-decoration: none; }
 a[href^="http"]::after { content: " (" attr(href) ")"; font: 400 12px/1.3 var(--serif); font-style: normal; color: #555555; word-break: break-all; }

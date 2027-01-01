@@ -34,9 +34,14 @@ module.exports = function (kit) {
       t.ok(!s.errors.length, s.errors.join("; "));
       await s.close();
     }
+    var narrow = await open("computer"); await narrow.page.setViewportSize({ width: 905, height: 800 }); await narrow.go("services.html");
+    t.ok(await narrow.page.evaluate(function () { return [].every.call(document.querySelectorAll("#ba pre"), function (p) { return p.scrollWidth <= p.clientWidth; }); }), "the example should fit its window on the narrowest computer layout");
+    await narrow.close();
     var still = await open("computer", { still: true }); await still.go("services.html"); await settle(still.page, 600);
     await still.page.locator("#batabs button").nth(1).click(); await still.page.waitForTimeout(1900);
-    t.ok(await still.page.inputValue("#bar") === "0", "with reduced motion an example should stay on its before side until the slider is moved");
+    t.ok(await still.page.inputValue("#bar") === "58", "with reduced motion an example should show both its sides at once");
+    await still.page.locator("#data-consolidation > button").click(); await settle(still.page, 300);
+    t.ok(await still.page.inputValue("#bar") === "58" && /Consolidation/.test(await still.page.locator("#batabs [aria-pressed=true]").textContent()), "with reduced motion, opening a service should show both sides of its example");
     await still.close();
   });
 

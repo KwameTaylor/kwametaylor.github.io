@@ -482,8 +482,12 @@
 
   /* Keyboard: a browser leaves a control alone when any part of it shows, even if most of it is cut off by the edge of a row
      or sits under a bar. Bring the whole control into view. (On the home page, home.js lifts the window it is in.) */
+  var pressed = false; /* a field counts as :focus-visible when a mouse clicks it, and moving the page then would break a drag over its text */
+  document.addEventListener("pointerdown", function () { pressed = true; }, true);
+  document.addEventListener("keydown", function () { pressed = false; }, true);
   document.addEventListener("focusin", function (e) {
     var el = e.target; if (!el.matches || !el.matches(":is(a, button, input, textarea, select):focus-visible")) return;
+    if (pressed && el.matches("input, textarea")) return;
     requestAnimationFrame(function () {
       if (document.activeElement !== el) return; /* the keyboard has already moved on */
       if (page === "home") { makeWay(); return; }

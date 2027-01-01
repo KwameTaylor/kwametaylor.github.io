@@ -115,9 +115,8 @@
       baPre[0].textContent = pad(d.before); baPre[1].textContent = pad(d.after);
       baLink.textContent = d.name; baLink.href = "services.html#" + slug(d.name);
       $$("button", baTabs).forEach(function (b, k) { b.setAttribute("aria-pressed", k === n ? "true" : "false"); });
-      if (d.mid) { baSet(58); return; } /* between two words, not through one */
+      if (d.mid || still()) { baSet(58); return; } /* both sides on show; here the spreadsheet splits between two words, not through one */
       baSet(0);
-      if (still()) return;
       baWait = setTimeout(function () {
         var t0 = performance.now();
         var step = function (now) { var k = Math.min(1, (now - t0) / 900); baSet(Math.round(k * 100)); if (k < 1) baRun = requestAnimationFrame(step); };

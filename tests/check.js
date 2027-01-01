@@ -627,7 +627,7 @@ start("Documents");
 var listsIn = function (f) { return (read(path.join(ROOT, "assets/js/" + f)).match(/^  \w+(?=:)/gm) || []).map(function (x) { return x.trim(); }); };
 var homeOf = {}; ["content.js", "answers.js"].forEach(function (f) { listsIn(f).forEach(function (k) { homeOf[k] = f; }); });
 files.filter(function (f) { return /\.(md|js|ts|css|html|yml|json|sh)$/.test(f) && !/^docs\/|^IDEAS\.md$|^tests\/browser\/shots/.test(rel(f)); }).forEach(function (f) {
-  var text = read(f), hit, named = /(?<![\w.\/@-])((?:assets|tests|docs|\.claude|\.github|\.githooks)\/[\w.\/-]+\.\w{2,5})(?![\w-])/g;
+  var text = read(f), hit, named = /(?<![\w./@-])((?:assets|tests|docs|\.claude|\.github|\.githooks)\/[\w./-]+\.\w{2,5})(?![\w-])/g;
   looked();
   while ((hit = named.exec(text))) if (!/\/(name|piece|project-name|not-a-page)\.\w+$/.test(hit[1]) && !fs.existsSync(path.join(ROOT, hit[1]))) bad(rel(f), lineOf(text, hit.index), "It names " + hit[1] + ", and there is no such file.");
   var place = /\b(\w+)`? in `?(?:assets\/js\/)?(content|answers)\.js/g;

@@ -129,6 +129,14 @@ module.exports = function (kit) {
     await s.page.evaluate(function () { document.querySelector("#subject").focus({ preventScroll: true }); }); await settle(s.page, 200);
     t.ok(await s.page.evaluate(function () { return document.querySelector("#subject").getBoundingClientRect().top >= document.querySelector(".bar").getBoundingClientRect().bottom; }), "the subject field should come out from under the top bar");
     await s.close();
+    /* A mouse is another matter: the page stays still under it, so a drag selects what it passes over */
+    s = await open("computer"); await s.page.setViewportSize({ width: 1280, height: 480 }); await s.go("contact.html"); await settle(s.page, 400);
+    await s.page.fill("#message", "First line of a message\nSecond line\nThird line"); await s.page.evaluate(function () { document.activeElement.blur(); var m = document.querySelector("#message"); scrollTo(0, m.getBoundingClientRect().top + scrollY - innerHeight + 60); }); await settle(s.page, 300);
+    var b = await s.page.locator("#message").boundingBox();
+    await s.page.mouse.move(b.x + 20, b.y + 22); await s.page.mouse.down(); await settle(s.page, 150); await s.page.mouse.move(b.x + 120, b.y + 22, { steps: 5 }); await s.page.mouse.up();
+    var got = await s.page.evaluate(function () { var m = document.querySelector("#message"); return [m.selectionStart, m.selectionEnd]; });
+    t.ok(got[1] - got[0] > 3 && got[1] <= 23, "dragging over the message's first line should select part of it, not move the page: " + got);
+    await s.close();
   });
 
   check("keyboard: a notice moves aside for the control the keyboard is on", async function (t) {

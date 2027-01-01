@@ -94,7 +94,7 @@ var ANSWERS = {
     { id: "perf-eval", keys: ["performance", "evaluation", "review", "moscow", "benchmark"],
       a: "Kwame led the agency's directors and executive team through a redesign of its performance evaluation system: benchmarked 10 peer organizations, taught MoSCoW prioritization, and delivered to HR the requirements for a model built on self-assessment, employee-crafted goals, and Individual Growth Plans, now rolled out agency-wide." },
     { id: "ocr", keys: ["product experience", "product owner", "product-owned", "product ownership", "product manager", "prd", "ocr", "computer vision", "unsigned", "document workflow"],
-      a: "Kwame proposed and product-owned an automated OCR and computer-vision pre-check that flags unsigned forms before they reach records staff, wrote the PRD, and planned a phased build with IT." },
+      a: "Kwame proposed an automated OCR and computer-vision check to flag unsigned forms before they reach records staff, owned its design, wrote the product requirements document (PRD), and planned a phased build with IT." },
     { id: "policy", topic: "a policy rollout", keys: ["policy", "policies", "policy rollout", "signature policy", "rolled out policy", "roll out policy", "train the trainer", "train-the-trainer"],
       a: "Kwame led NLACRC's two-phase move to having service agreements signed before services begin: more than a dozen workgroup sessions, a pilot, an 18-week rollout plan, a 21-page SOP, and directors and managers trained to teach their own teams. People in the pilot reported fewer forms sent back for corrections. The case study: open signature-policy-rollout." },
     { id: "lanterman", keys: ["lanterman", "lanterman act", "developmental disabilities law"],
