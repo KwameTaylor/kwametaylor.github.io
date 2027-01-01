@@ -14,6 +14,7 @@
      4. content.js: every project, service, and fact has what the site needs, and every image exists.
      5. Pages: the ?v= codes match the files they point to, every local link and file exists, the
         small script at the top of each page is the same on all of them, and sw.js lists every page.
+     6. Documents: every file the README, CLAUDE.md, a skill, or a comment names is there.
 
    It exits with 0 when everything passes and 1 when anything fails. */
 "use strict";
@@ -438,7 +439,7 @@ pages.forEach(function (p) {
   var text = read(svc), re = /<dt>([^<]+)<\/dt>/g, m;
   while ((m = re.exec(text))) {
     var q = m[1].replace(/&amp;/g, "&");
-    if (!want[q] || want[q] === "miss" || want[q] === "gap") bad("services.html", lineOf(text, m.index), "The page answers \"" + q + "\" and the terminal's question list does not. Add the answer to facts in assets/js/content.js and the question to tests/terminal/questions.txt.");
+    if (!want[q] || want[q] === "miss" || want[q] === "gap") bad("services.html", lineOf(text, m.index), "The page answers \"" + q + "\" and the terminal's question list does not. Add the answer to facts in assets/js/answers.js and the question to tests/terminal/questions.txt.");
   }
 })();
 var kinds = Object.keys(boots);
@@ -599,6 +600,21 @@ start("Limits");
     if (!names.some(function (x) { return listed.toLowerCase().indexOf("`" + x + "`") > -1; })) bad(source.scripts[1], lineOf(home, home.indexOf(line)), "The README's \"Every terminal command\" does not list `" + names[0] + "`.");
   });
 })();
+
+/* ---------- Documents ---------- */
+/* A file named in the README, CLAUDE.md, a skill, a workflow, or a comment is there, and a list said to be "in content.js" or
+   "in answers.js" is in that one. Handoffs and IDEAS.md record what was true on their day, so they are left out. Names that
+   stand for any file (name, piece, project-name) and the start of a longer name are not files. */
+start("Documents");
+var listsIn = function (f) { return (read(path.join(ROOT, "assets/js/" + f)).match(/^  \w+(?=:)/gm) || []).map(function (x) { return x.trim(); }); };
+var homeOf = {}; ["content.js", "answers.js"].forEach(function (f) { listsIn(f).forEach(function (k) { homeOf[k] = f; }); });
+files.filter(function (f) { return /\.(md|js|ts|css|html|yml|json|sh)$/.test(f) && !/^docs\/|^IDEAS\.md$|^tests\/browser\/shots/.test(rel(f)); }).forEach(function (f) {
+  var text = read(f), hit, named = /(?<![\w.\/@-])((?:assets|tests|docs|\.claude|\.github|\.githooks)\/[\w.\/-]+\.\w{2,5})(?![\w-])/g;
+  looked();
+  while ((hit = named.exec(text))) if (!/\/(name|piece|project-name|not-a-page)\.\w+$/.test(hit[1]) && !fs.existsSync(path.join(ROOT, hit[1]))) bad(rel(f), lineOf(text, hit.index), "It names " + hit[1] + ", and there is no such file.");
+  var place = /\b(\w+)`? in `?(?:assets\/js\/)?(content|answers)\.js/g;
+  while ((hit = place.exec(text))) if (homeOf[hit[1]] && homeOf[hit[1]] !== hit[2] + ".js") bad(rel(f), lineOf(text, hit.index), "It says " + hit[1] + " is in " + hit[2] + ".js. It is in " + homeOf[hit[1]] + ".");
+});
 
 /* ---------- Skills ---------- */
 /* The instructions Claude Code sessions load from .claude/skills. Each skill is a folder with a SKILL.md

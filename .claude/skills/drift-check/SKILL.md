@@ -9,6 +9,8 @@ Compare what the documents say with what the repository does, and report only th
 
 ## Look for
 
+`tests/check.js` already fails on a named file that is missing and on a list said to be in the wrong one of `content.js` and `answers.js`. Spend the reading on what it cannot see: counts, behavior, and rules that disagree.
+
 From the documents to the site:
 
 - **Missing.** A document says something exists and it does not: a file in the README's "Repo structure", a command in "Every terminal command", a check in "Checks".

@@ -258,7 +258,7 @@ var SITE = window.SITE = {
 
   /* status, year, and stack are optional. link is optional; without one the page says a link is coming.
      linkLabel is optional: the button text for the link. Without it the button names the site, e.g. "View on GitHub".
-     image is optional: a screenshot path such as "assets/img/queue-tip.png". */
+     image is optional: a screenshot path such as "assets/img/projects/queue-tip.webp". */
   /* A sentence that says a description "will go here" is left off the page, so a placeholder never shows. */
   projects: [
     /* The order here is the order on the page. The first one is what a visitor sees on arrival.
