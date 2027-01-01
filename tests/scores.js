@@ -13,14 +13,14 @@
    Each page is scored three times and the middle performance score is the one reported, because one run on a
    shared machine can be 20 points off (the home page read 74 and 99 on the same day with no change between).
    SCORE_RUNS=1 scores each page once, which is quicker when the other three numbers are all you want.
-   When a page's performance is under 90, the timings behind it are listed, so the cause is in the report.
+   When a page's performance is under 97, the timings behind it are listed, so the cause is in the report.
 
    From December 22 through 29 the home page is scored with the snow falling, which costs a point or two. */
 "use strict";
-var fs = require("fs"), path = require("path"), http = require("http"), os = require("os"), cp = require("child_process"), zlib = require("zlib");
+var fs = require("fs"), path = require("path"), http = require("http"), http2 = require("http2"), os = require("os"), cp = require("child_process"), zlib = require("zlib");
 var ROOT = path.join(__dirname, "..");
 var TYPES = { html: "text/html; charset=utf-8", css: "text/css", js: "text/javascript", json: "application/json", webmanifest: "application/manifest+json", svg: "image/svg+xml", png: "image/png", jpg: "image/jpeg", webp: "image/webp", woff2: "font/woff2", txt: "text/plain; charset=utf-8", xml: "application/xml" };
-var server = http.createServer(function (req, res) {
+var serve = function (req, res) {
   var file = decodeURIComponent(req.url.split(/[?#]/)[0]);
   if (file.slice(-1) === "/") file += "index.html";
   var full = path.join(ROOT, file), status = 200;
@@ -35,7 +35,13 @@ var server = http.createServer(function (req, res) {
   }
   res.writeHead(status, { "Content-Type": type });
   fs.createReadStream(full).pipe(res);
-});
+};
+/* GitHub Pages speaks HTTP/2, which fetches many files over one connection. Over HTTP/1.1 every extra file looks slower than
+   it is, by up to five points. HTTP/2 needs a certificate, so one is made for this run; without openssl, HTTP/1.1 it is. */
+var keys = fs.mkdtempSync(path.join(os.tmpdir(), "scores-key-")), at = function (f) { return path.join(keys, f); }, secure = true;
+try { cp.execFileSync("openssl", ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", at("key.pem"), "-out", at("cert.pem"), "-days", "1", "-subj", "/CN=localhost"], { stdio: "ignore" }); } catch (e) { secure = false; }
+var server = secure ? http2.createSecureServer({ key: fs.readFileSync(at("key.pem")), cert: fs.readFileSync(at("cert.pem")), allowHTTP1: true }, serve) : http.createServer(serve);
+fs.rmSync(keys, { recursive: true, force: true });
 
 var pages = ["index", "services", "projects", "design", "about", "contact", "one-million-households"];
 var only = process.argv[2];
@@ -51,7 +57,7 @@ var RUNS = Math.max(1, parseInt(process.env.SCORE_RUNS, 10) || 3);
 var score = function (base, tmp, p, n) {
   return new Promise(function (done) {
     var out = path.join(tmp, p + "-" + n + ".json"), err = "";
-    var run = cp.spawn("npx", ["-y", "lighthouse", base + "/" + p + ".html", "--quiet", "--chrome-flags=--headless=new --no-sandbox", "--output=json", "--output-path=" + out], { env: env });
+    var run = cp.spawn("npx", ["-y", "lighthouse", base + "/" + p + ".html", "--quiet", "--chrome-flags=--headless=new --no-sandbox" + (secure ? " --ignore-certificate-errors" : ""), "--output=json", "--output-path=" + out], { env: env });
     var timer = setTimeout(function () { err = "it took longer than four minutes"; run.kill(); }, 240000);
     run.stderr.on("data", function (d) { err += d; });
     run.on("error", function (e) { err += e.message; });
@@ -64,7 +70,7 @@ var score = function (base, tmp, p, n) {
   });
 };
 server.listen(0, "127.0.0.1", async function () {
-  var base = "http://localhost:" + server.address().port, rows = [], notes = [];
+  var base = (secure ? "https" : "http") + "://localhost:" + server.address().port, rows = [], notes = [];
   var tmp = fs.mkdtempSync(path.join(os.tmpdir(), "scores-"));
   for (var i = 0; i < pages.length; i++) {
     /* Several runs; the one with the middle performance score stands for the page */

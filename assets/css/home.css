@@ -336,6 +336,7 @@ html:not(.js) body[data-page="home"] .desk { margin-bottom: 0; }
      screen's ground, so the name card does not flash by first. The small script in the <head> sets this and takes it
      off again after three seconds, in case the main script never does. The ground also stands only while the page has
      no lock screen in it, so an older copy of the main script, which does not know the mark, cannot leave it up. */
+  html.prelock body * { font-style: normal !important; } /* nothing under the cover needs the italic font yet, and the scripts that draw the clock need the line */
   html.prelock body[data-page="home"]:not(:has(.lockscr))::before { content: ""; position: fixed; inset: 0; z-index: 94; background: #ffe24a radial-gradient(rgba(17, 17, 17, .14) 1px, transparent 1.2px) 0 0 / 14px 14px; }
   html.prelock[data-theme="dark"] body[data-page="home"]:not(:has(.lockscr))::before { background-color: #151515; background-image: radial-gradient(rgba(255, 255, 255, .12) 1px, transparent 1.2px); }
   @media (prefers-color-scheme: dark) {

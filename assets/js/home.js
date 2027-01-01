@@ -636,7 +636,7 @@
   if (phone.matches && !unlocked) { document.body.classList.add("locked"); tint(); behind(lk, true); }
   else { lk.setAttribute("aria-hidden", "true"); lk.inert = true; noteIn(6000); } /* back from another page before the note had its turn */
   /* The lock screen is drawn, so the plain ground that stood in for it (set by the small script in the <head>) can go */
-  document.documentElement.classList.remove("prelock");
+  addEventListener("load", function () { setTimeout(function () { document.documentElement.classList.remove("prelock"); }, 100); }); /* once the clock is on the screen: the italic font waits until then (home.css) */
   $$(".nt", lk).forEach(function (n) {
     if (n.tagName === "A") { n.addEventListener("click", unlock); return; }
     n.addEventListener("click", function (e) {

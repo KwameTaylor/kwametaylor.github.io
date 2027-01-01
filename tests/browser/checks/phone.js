@@ -92,12 +92,15 @@ module.exports = function (kit) {
     var look = function (page) { return page.evaluate(function () { var b = getComputedStyle(document.body, "::before"); return { cls: document.documentElement.className, cover: b.content !== "none" && b.position === "fixed", ground: b.backgroundColor, locked: document.body.classList.contains("locked") }; }); };
     for (var scheme of ["light", "dark"]) {
       var s = await open("phone", { locked: true, scheme: scheme }); await hold(s, 1500);
+      var order = []; s.page.on("request", function (r) { if (/newsreader-italic\.woff2/.test(r.url())) this.push("italic"); }.bind(order)); s.page.on("load", function () { this.push("load"); }.bind(order));
       s.page.goto(BASE + "/index.html").catch(function () {}); await s.page.waitForTimeout(800); /* real time: the page is held partway through loading */
       var early = await look(s.page);
       t.ok(early.cover && early.ground === (scheme === "dark" ? "rgb(21, 21, 21)" : "rgb(255, 226, 74)"), scheme + ": before the script, the page should show the lock screen's ground: " + JSON.stringify(early));
       await s.page.waitForTimeout(1800);
       var late = await look(s.page);
       t.ok(late.locked && !late.cover && late.cls === "js", scheme + ": once drawn, the lock screen should stand alone: " + JSON.stringify(late));
+      /* The clock is the first thing a visitor sees, so the 97 KB italic font, which the lock screen has no use for, comes after it */
+      t.ok(order.join() === "load,italic", scheme + ": the italic font should be asked for once the lock screen is up, not before: " + order);
       await s.close();
     }
     /* nothing to cover: a visit that is already unlocked, another page, and a computer */
