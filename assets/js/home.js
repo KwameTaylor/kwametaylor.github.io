@@ -939,8 +939,10 @@
   var hintAt = -1, crept = 0, sprintEnd = 0;
   /* Lines that arrive one at a time, or all at once when motion is turned down */
   var sayEach = function (lines, gap) { lines.forEach(function (ln, n) { setTimeout(function () { say(ln); }, still() ? 0 : n * gap); }); };
-  var egg = function (raw) {
-    var v = raw.toLowerCase().replace(/[\u2019']/g, "").replace(/[!.?]+$/, "").trim();
+  /* Hidden commands, in groups. Each function gets what was typed (v: lower case, no apostrophes or closing punctuation; raw: as typed)
+     and returns true when it has answered. The groups run in the order of COMMANDS, and the first answer wins. */
+  /* Comic Sans, which asks first */
+  var comicCommands = function (v) {
     if (comicPending) {
       comicPending = false;
       if (v === "yes" || v === "y" || v === "comic sans") { document.documentElement.classList.add("comic"); say("You asked for this. Type serif to undo."); return true; }
@@ -948,6 +950,10 @@
     }
     if (v === "comic sans") { comicPending = true; say("Are you sure? That doesn't sound like a good idea. (yes / no)"); return true; }
     if (v === "serif") { document.documentElement.classList.remove("comic"); say("Order restored."); return true; }
+    return false;
+  };
+  /* The save file, the cards, and the business card's figures */
+  var gameCommands = function (v) {
     if (v === "save") { saveGame({}); restore("Save file"); say("Game saved to Slot 2. Class: " + visitorClass() + "."); return true; }
     if (v === "new game" || v === "newgame") { say("Starting over..."); setTimeout(newGame, 700); return true; }
     if (v === "draw") { var cs = S.cards || []; say("You drew: " + esc(cs[Math.floor(Math.random() * cs.length)])); return true; }
@@ -971,6 +977,10 @@
       openVideo();
       return true;
     }
+    return false;
+  };
+  /* Type, Afrofuturism, Homestar Runner, and old adventure games */
+  var fandomCommands = function (v) {
     if (v === "kern") {
       var t = $("#term"); t.classList.add("kern"); say("Tightening...");
       setTimeout(function () { t.classList.remove("kern"); say("Better."); }, 3000);
@@ -1010,7 +1020,10 @@
       setTimeout(function () { wipe.remove(); say("Nice try."); ti.focus(); }, still() ? 600 : 1800);
       return true;
     }
-    /* ----- Shell commands: the clock, the files, and the settings ----- */
+    return false;
+  };
+  /* The clock, the files, and the settings */
+  var shellCommands = function (v, raw) {
     var laNow = function () { return new Date(new Date().toLocaleString("en-US", { timeZone: "America/Los_Angeles" })); };
     if (v === "date" || v === "time") {
       say(new Date().toLocaleString("en-US", { timeZone: "America/Los_Angeles", weekday: "long", month: "long", day: "numeric", year: "numeric" }) + ", " +
@@ -1085,6 +1098,10 @@
     if (v === "make") { say("make: *** No rule to make target 'coffee'. Stop."); return true; }
     if (new RegExp("^rm (-[a-z]+ )?(\\./)?(" + PAGES.join("|") + ")(\\.html)?$").test(v)) { say("Permission denied. Kwame worked hard on that."); return true; }
     if (v === "git blame") { say("Everything here: Kwame. The typos too."); return true; }
+    return false;
+  };
+  /* What the visitor has found, hints, and the sprint */
+  var progressCommands = function (v) {
     /* What this visitor has found so far, and a hint toward the rest: a different one each time */
     if (v === "achievements" || v === "achievement" || v === "found") {
       var mine = foundList(), outOf = (S.secrets || []).length;
@@ -1120,7 +1137,10 @@
       var sprintTimer = setInterval(sprintTick, 250); sprintTick();
       say("Sprint started. 60 seconds on the clock."); return true;
     }
-    /* ----- Project management, networking, and a cow ----- */
+    return false;
+  };
+  /* Project management, networking, and a train */
+  var projectCommands = function (v) {
     if (v === "ping kwame" || v === "ping") {
       var pings = ["PING kwame: 56 data bytes"];
       for (var pn = 0; pn < 4; pn++) pings.push("64 bytes from kwame: time=" + (9 + Math.random() * 29).toFixed(1) + " ms");
@@ -1143,7 +1163,10 @@
     if (v === "critical path") { say("Critical path: Home, Services, Contact. Float: zero.\nType open contact to finish on time."); return true; }
     if (v === "sl") { say("You meant ls. Here's a train anyway.\n ___ ___ ___ _oo_\n|___|___|___|____\\\n o-o o-o o-o o--o"); return true; }
     if (v === "plugh") { say("A hollow voice says \"Fool.\""); return true; }
-    /* ===== Data commands: a little SQL over the real services and projects, grep, a table of this visit, and git log ===== */
+    return false;
+  };
+  /* A little SQL over the real services and projects, grep, a table of this visit, and git log */
+  var dataCommands = function (v) {
     var sqlq = v.replace(/;+$/, "").replace(/\s+/g, " ").trim();
     var padL = function (x, n) { x = String(x); while (x.length < n) x = " " + x; return x; };
     var padR = function (x, n) { x = String(x); while (x.length < n) x += " "; return x; };
@@ -1219,6 +1242,10 @@
       return true;
     }
     if (v === "git status") { say("On branch main\nnothing to commit, working tree clean"); return true; }
+    return false;
+  };
+  /* Commands that take the visitor's own words, and the text resume */
+  var replyCommands = function (v, raw) {
     var cow = /^cowsay(?: (.+))?$/i.exec(raw.trim().replace(/\s+/g, " "));
     if (cow || v === "cowsay") {
       var moo = ((cow && cow[1]) || "Moo. Say hello: open contact").slice(0, 30), rule = new Array(moo.length + 3).join("-");
@@ -1246,7 +1273,10 @@
     if (/^curl (-[a-z]+ )?(https?:\/\/)?(www\.)?(kwametaylor\.github\.io|kwame\.dev)\/(resume|cv)(\.txt)?\/?$/.test(v) || v === "cat resume.txt" || v === "cat resume") {
       say((S.resume || []).map(function (ln) { return /^[A-Z][A-Z .,]+$/.test(ln) ? "<b>" + esc(ln) + "</b>" : esc(ln); }).join("\n") + "\n\nFor the full one, type open contact."); return true;
     }
-    /* ----- Small eggs ----- */
+    return false;
+  };
+  /* Shutdown, dice, and one-line jokes */
+  var smallCommands = function (v) {
     /* shutdown: a black screen, then the old orange line. Any key or a click starts the site again. */
     if (v === "shutdown" || v === "shut down" || v === "poweroff" || v === "halt") {
       say("Shutting down...");
@@ -1299,6 +1329,10 @@
     if (/^(dysentery|oregon trail|ford the river|caulk the wagon)$/.test(v)) { award("dysentery"); say(v === "ford the river" ? "You attempt to ford the river. Kwame's résumé floats. Your oxen do not." : v === "caulk the wagon" ? "You caulk the wagon and float across. Kwame approves of this process improvement." : "You have died of dysentery.\n\nHere lies a visitor. Should have typed open contact."); return true; }
     if (v === "fizzbuzz" || v === "fizz buzz") { var fb = []; for (var i = 1; i <= 15; i++) fb.push(i % 15 ? i % 5 ? i % 3 ? i : "Fizz" : "Buzz" : "FizzBuzz"); say(fb.join("\n") + "\n\nHired? Type open contact."); return true; }
     if (v === "motherlode" || v === "rosebud" || v === "kaching") { say(v === "motherlode" ? "Cheat activated. §50,000 Simoleons added to your household funds.\nKwame's rates are unchanged." : "Cheat activated. §1,000 Simoleons added. Try motherlode."); return true; }
+    return false;
+  };
+  /* Commands that change the page: the controls, snow, confetti, and leaving */
+  var pageCommands = function (v) {
     if (v === "controls" || v === "control center" || v === "control centre" || v === "settings") {
       if (phone.matches) { say("Opening the controls. Next time, pull down from the top right corner."); setTimeout(function () { ccSet(true); }, 250); }
       else say("The Control Center lives on the phone. Open this site on one and pull down from the top right corner. Here, the Dark button and the Swatches window do the same job.");
@@ -1321,6 +1355,11 @@
       return true;
     }
     return false;
+  };
+  var COMMANDS = [comicCommands, gameCommands, fandomCommands, shellCommands, progressCommands, projectCommands, dataCommands, replyCommands, smallCommands, pageCommands];
+  var egg = function (raw) {
+    var v = raw.toLowerCase().replace(/[\u2019']/g, "").replace(/[!.?]+$/, "").trim();
+    return COMMANDS.some(function (group) { return group(v, raw); });
   };
 
   /* Snow: December 22 through 29 in Los Angeles, or any day with the snow command. The page takes on a

@@ -168,7 +168,7 @@ The order of the list is the order on the page, and the first project is the one
 
 **Add a terminal hint.** Edit `tips` (lines like "Try: fig") or `secrets` (what `cat .secrets` lists).
 
-**Add a terminal command.** New commands are code, in `assets/js/home.js`. Search for `if (v === "exit"` and add a line above it:
+**Add a terminal command.** New commands are code, in `assets/js/home.js`, under "Hidden commands, in groups". Each group is a function named for what it holds (`shellCommands`, `dataCommands`, `smallCommands`, and so on). Add a line to the group it belongs with:
 
 ```js
 if (v === "hello") { say("Hi there."); return true; }

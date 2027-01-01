@@ -151,6 +151,27 @@ check("computer: the terminal answers", async function (t) {
   t.ok(!s.errors.length, s.errors.join("; "));
   await s.close();
 });
+check("computer: every command the terminal knows gets its own answer", async function (t) {
+  /* The commands are read from home.js, so a new one is covered as soon as it is written. Typed in one go, before any of them can leave the page. */
+  var code = fs.readFileSync(path.join(ROOT, "assets/js/home.js"), "utf8"), names = {};
+  code.slice(code.indexOf("/* Hidden commands, in groups"), code.indexOf("/* Snow: December 22")).replace(/\bv === "([^"]+)"/g, function (m, x) { if (!/^(yes|y|no|n)$/.test(x)) names[x] = 1; });
+  var list = Object.keys(names); t.ok(list.length > 100, "only " + list.length + " commands were found in home.js");
+  var s = await open("computer", { still: true }); await s.go("index.html"); await s.page.waitForTimeout(600);
+  var lost = await s.page.evaluate(function (list) {
+    var out = document.querySelector("#tout"), ti = document.querySelector("#ti"), form = document.querySelector("#tf");
+    return list.map(function (q) { out.textContent = ""; ti.value = q; form.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true })); return [q, out.children.length < 2, /have that on file|Did you mean/.test(out.textContent)]; });
+  }, list);
+  /* A few print a line at a time, or after a moment */
+  for (var late of lost.filter(function (x) { return x[1]; })) {
+    await s.page.evaluate(function () { document.querySelector("#tout").textContent = ""; }); await say(s.page, late[0]);
+    late[1] = !(await s.page.waitForFunction(function () { return document.querySelector("#tout").children.length > 1; }, null, { timeout: 4000 }).catch(function () { return false; }));
+  }
+  lost = lost.filter(function (x) { return x[1] || x[2]; }).map(function (x) { return x[0]; });
+  t.ok(!lost.length, "these commands get no answer, or the one for a question the terminal does not know: " + lost.join(", "));
+  t.ok(!s.errors.length, s.errors.join("; "));
+  await s.close();
+});
+
 check("computer: the terminal works like a shell: history, arrows, and Tab", async function (t) {
   var s = await open("computer"); await s.go("index.html");
   var val = function () { return s.page.evaluate(function () { return document.querySelector("#ti").value; }); };
