@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-1yiilKK6E2UXkgpJiP4ycy1gkW0WEtzWwW9G37bfJgM='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formspree.io; form-action 'self' https://formspree.io; frame-src https://www.youtube-nocookie.com; base-uri 'self'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Offline field surveys · Case study · Kwame V. Taylor</title>
+<meta name="description" content="Case study: how Kwame V. Taylor built and released the offline survey platform hundreds of GiveDirectly field officers used to register people for cash transfers with little or no signal.">
+<link rel="canonical" href="https://kwametaylor.github.io/offline-field-surveys.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Kwame V. Taylor, PMP">
+<meta property="og:title" content="Offline field surveys · Case study">
+<meta property="og:description" content="Case study: how Kwame V. Taylor built and released the offline survey platform hundreds of GiveDirectly field officers used to register people for cash transfers with little or no signal.">
+<meta property="og:url" content="https://kwametaylor.github.io/offline-field-surveys.html">
+<meta property="og:image" content="https://kwametaylor.github.io/assets/img/share/offline-field-surveys.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The words Offline field surveys in large type in a window on a dotted desktop, with the words Case study. Three numbers sit in a second window: hundreds of field officers, 8 countries, and under 1 hour to fix a 3 a.m. bug.">
+<meta name="twitter:card" content="summary_large_image">
+<!--static:ld--><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Offline field surveys","description":"Case study: how Kwame V. Taylor built and released the offline survey platform hundreds of GiveDirectly field officers used to register people for cash transfers with little or no signal.","url":"https://kwametaylor.github.io/offline-field-surveys.html","image":"https://kwametaylor.github.io/assets/img/share/offline-field-surveys.jpg","author":{"@type":"Person","@id":"https://kwametaylor.github.io/#kwame","name":"Kwame V. Taylor","url":"https://kwametaylor.github.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Projects","item":"https://kwametaylor.github.io/projects.html"},{"@type":"ListItem","position":2,"name":"Offline field surveys","item":"https://kwametaylor.github.io/offline-field-surveys.html"}]}]}</script><!--/static:ld-->
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#ffffff">
+<link rel="preload" href="assets/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/newsreader-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css?v=1eac243f">
+<script>document.documentElement.className="js";addEventListener("error",function(e){var s=e.target;if(s&&s.tagName==="SCRIPT"&&/\/assets\/js\//.test(s.src))document.documentElement.className=""},true);try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t;localStorage.removeItem("accent");localStorage.removeItem("save2");var a=sessionStorage.getItem("accent");if(/^#[0-9a-f]{6}$/i.test(a))document.documentElement.style.setProperty("--sel",a);if(matchMedia("(max-width:700px)").matches&&sessionStorage.getItem("unlocked")!=="1"){document.documentElement.className="js prelock";setTimeout(function(){document.documentElement.classList.remove("prelock")},3000)}if(sessionStorage.getItem("still")==="1")document.documentElement.classList.add("still")}catch(e){}</script>
+</head>
+<body data-page="case">
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <nav aria-label="Pages"><a class="me" href="index.html">Kwame V. Taylor, PMP</a><a href="services.html">Services</a><a href="projects.html" aria-current="true">Projects</a><a href="design.html">Design</a><a href="about.html">About</a><a href="contact.html">Contact</a></nav>
+  <div class="r"><button id="theme" type="button">Dark</button><button class="fsbtn" id="fsbtn" type="button" aria-label="Full screen" aria-pressed="false" hidden><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1.5 5.5v-4h4M10.5 1.5h4v4M14.5 10.5v4h-4M5.5 14.5h-4v-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><span id="clock">Los Angeles</span></div>
+</header>
+<main id="main" class="page wide">
+  <div class="cols">
+    <section class="win doc case"><div class="tb"><span>Projects<span class="sub"> / Offline field surveys</span></span></div>
+      <div class="body">
+        <p class="meta"><!--static:kicker-->Case study · GiveDirectly · 2021 to 2023<!--/static:kicker--></p>
+        <h1 class="h">Offline field surveys</h1>
+        <p class="lede">Field officers at GiveDirectly registered people for cash transfers in remote places with little or no signal. I built and scaled the platform they worked on, and ran its releases.</p>
+        <ul class="nums"><li><b>Hundreds</b><span>of field officers on the platform</span></li><li><b>8</b><span>countries in the portfolio</span></li><li><b>1 hour</b><span>to fix and test a 3 a.m. bug</span></li></ul>
+        <h2>The problem</h2>
+        <p>One failed survey could cost a return trip of several days. The surveys had to work with no connection, carry their own translations, and follow each person across several payments.</p>
+        <h2>What I did</h2>
+        <ol class="acts">
+          <li><h3>Built the platform end to end</h3><p>I built and scaled the Salesforce data models, the Python and Apex automations, and the TaroWorks surveys that field officers filled in offline.</p></li>
+          <li><h3>Put the translations inside</h3><p>Each survey carried its translations, written by translators.</p></li>
+          <li><h3>Released changes in order</h3><p>Salesforce changes went from a sandbox to production with Apex tests. Each new survey version went out with the one before it kept live as a fallback.</p></li>
+          <li><h3>Kept the surveys short</h3><p>I was the bridge between the research and field teams on survey design. I argued for short enrollment surveys that respected people's time, while still meeting research standards.</p></li>
+          <li><h3>Answered when it broke</h3><p>One escalation came at 3 a.m.: a bug in an enrollment survey that would have kept about 40 field officers from working that day. I fixed and tested it within an hour.</p></li>
+        </ol>
+        <h2>The result</h2>
+        <p>Hundreds of field officers used the platform to register recipients and track their payments offline, in places a signal did not reach.</p>
+        <p class="ask"><a class="cta" href="contact.html?about=Offline%20field%20surveys">Ask about this project <b>→︎</b></a></p>
+      </div>
+    </section>
+    <div class="sidecol">
+      <section class="win" aria-label="At a glance"><div class="tb">At a glance</div><dl class="glance"><!--static:glance--><div><dt>Where</dt><dd>GiveDirectly</dd></div><div><dt>When</dt><dd>2021 to 2023</dd></div><div><dt>Tools</dt><dd>Salesforce, TaroWorks, Apex, Python</dd></div><!--/static:glance--><div><dt>My role</dt><dd>Technical program manager. I built the platform and ran its releases.</dd></div><div><dt>Worked with</dt><dd>Field officers, researchers, and translators.</dd></div></dl></section>
+      <section class="win" aria-label="How a change ships"><div class="tb">How a change ships</div><figure class="pfig steps"><ol><li>Salesforce change built in a sandbox</li><li>Apex tests pass, and it moves to production</li><li>New survey version out, old one still live</li><li>Field officers work with no signal</li></ol></figure></section>
+      <section class="win" aria-label="More case studies"><div class="tb">More case studies</div><ul class="bm"><!--static:more--><li><a href="one-million-households.html"><span>One million households</span><span aria-hidden="true">→︎</span></a></li><li><a href="payment-automation-rollout.html"><span>Payment automation rollout</span><span aria-hidden="true">→︎</span></a></li><li><a href="usaid-morocco-compliance-recovery.html"><span>USAID Morocco compliance recovery</span><span aria-hidden="true">→︎</span></a></li><li><a href="ai-prompt-library.html"><span>AI prompt library</span><span aria-hidden="true">→︎</span></a></li><li><a href="signature-policy-rollout.html"><span>Signature policy rollout</span><span aria-hidden="true">→︎</span></a></li><li><a href="projects.html"><span>All projects</span><span aria-hidden="true">→︎</span></a></li><!--/static:more--></ul></section>
+    </div>
+  </div>
+</main>
+<footer class="foot">
+  <span>Kwame V. Taylor, PMP · Los Angeles, CA</span>
+  <span><a href="https://www.linkedin.com/in/kwame-v-taylor" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/KwameTaylor" target="_blank" rel="noopener">GitHub</a><a href="contact.html">Say hello</a></span>
+</footer>
+<script src="assets/js/content.js?v=2d8b6dea"></script>
+<script src="assets/js/site.js?v=d543c38c"></script>
+</body>
+</html>

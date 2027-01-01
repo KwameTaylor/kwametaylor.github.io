@@ -21,7 +21,7 @@ Kwame sets the design, the priorities, and the standards, and directs an AI codi
 | `index.html` | Home page: the name, tagline, and the desktop windows. Each window is a `<section class="win">`; its position is the `--x`, `--y`, and `--w` values on it. |
 | `about.html` | About text, work history, and training, written directly in the page. |
 | `services.html`, `projects.html`, `design.html`, `contact.html` | The other pages. The lists of services, projects, and design pieces come from `content.js`: `tests/check.js --stamp` writes them into the pages, and `site.js` builds the same thing in the browser. See "Search engines" below. |
-| `one-million-households.html`, `payment-automation-rollout.html`, `usaid-morocco-compliance-recovery.html`, `signature-policy-rollout.html` | The case studies: the problem, what Kwame did, and the result, one page a project. See "Add a case study" under "Common edits". |
+| `one-million-households.html`, `payment-automation-rollout.html`, `usaid-morocco-compliance-recovery.html`, `signature-policy-rollout.html`, `ai-prompt-library.html`, `offline-field-surveys.html` | The case studies: the problem, what Kwame did, and the result, one page a project. See "Add a case study" under "Common edits". |
 | `404.html` | Shown for addresses that do not exist. It has a small terminal: questions about Kwame, `ls`, `open <page>`, `home`, and `clear`. The tricks and games stay on the home page. |
 | `offline.html` | "No signal." Shown when a visitor has no connection and asks for a page their device has not saved. |
 | `humans.txt` | Credits: who made the site and with what. The terminal prints it with `cat humans.txt`. Edit it like any text file. |

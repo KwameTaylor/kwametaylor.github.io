@@ -43,7 +43,7 @@ var server = http.createServer(function (req, res) {
   fs.createReadStream(full).pipe(res);
 });
 
-var PAGES = ["index", "services", "projects", "design", "about", "contact", "thanks", "404", "offline", "one-million-households", "payment-automation-rollout", "usaid-morocco-compliance-recovery", "signature-policy-rollout"];
+var PAGES = ["index", "services", "projects", "design", "about", "contact", "thanks", "404", "offline", "one-million-households", "payment-automation-rollout", "usaid-morocco-compliance-recovery", "signature-policy-rollout", "ai-prompt-library", "offline-field-surveys"];
 var NO_SNOW = "2026-11-10T18:30:00-08:00"; /* an ordinary day, so the snow only shows when a check asks for it */
 var SIZES = {
   computer: { viewport: { width: 1280, height: 800 } },
@@ -1277,10 +1277,10 @@ check("projects: one with no public link offers a way to ask about it, and that 
   var s = await open("computer"); await s.go("projects.html#payment-automation-rollout"); await s.page.waitForTimeout(800);
   var go = s.page.locator("#pgo a.cta");
   t.ok(/^Read the case study/.test(await go.innerText()), "a project with a case study should offer that first: " + await go.innerText());
-  await s.go("projects.html#offline-field-surveys"); await s.page.waitForTimeout(800);
+  await s.go("projects.html#case-transfer-smart-form"); await s.page.waitForTimeout(800);
   t.ok(/^Ask about this project/.test(await go.innerText()) && /Internal work/.test(await s.page.locator("#pgo .mute").innerText()), "a project with no link should offer Ask about this project above its note: " + await s.page.locator("#pgo").innerText());
   await go.click(); await s.page.waitForTimeout(900);
-  t.ok(/contact\.html/.test(s.page.url()) && (await s.page.locator("#subject").inputValue()) === "Offline field surveys", "it should open Contact with the project as the subject: " + s.page.url());
+  t.ok(/contact\.html/.test(s.page.url()) && (await s.page.locator("#subject").inputValue()) === "Case transfer smart form", "it should open Contact with the project as the subject: " + s.page.url());
   await s.go("projects.html#spotiscry"); await s.page.waitForTimeout(800);
   t.ok(/^http/.test(await s.page.locator("#pgo a.cta").getAttribute("href")), "a project with a public link should still lead to it");
   await s.close();
@@ -1476,11 +1476,12 @@ check("phone: Projects opens out into the whole list, and choosing one closes it
 
 check("case studies: reached from Projects, each says where it belongs, and every number reads on a phone", async function (t) {
   var s = await open("computer"); await s.go("projects.html#usaid-morocco-compliance-recovery");
+  var studies = await s.page.evaluate(function () { return SITE.projects.filter(function (p) { return p.study; }).map(function (p) { return p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"); }); });
   t.ok(/^Read the case study/.test(await s.page.locator("#pgo .cta").innerText()), "a project with a case study should offer it first"); await s.page.locator("#pgo .cta").click(); await s.page.waitForURL(/usaid-morocco-compliance-recovery\.html$/); await s.page.waitForTimeout(400);
   var c = await s.page.evaluate(function () { return { h1: document.querySelector("h1").textContent, lit: [].map.call(document.querySelectorAll(".bar nav [aria-current]"), function (a) { return a.textContent + "=" + a.getAttribute("aria-current"); }).join(), heads: [].map.call(document.querySelectorAll("main h2"), function (h) { return h.textContent; }).join("|"), more: document.querySelectorAll('[aria-label="More case studies"] a').length, where: document.querySelector(".glance dd").textContent }; });
-  t.ok(c.h1 === "USAID Morocco compliance recovery" && c.lit === "Projects=true" && c.heads === "The problem|What I did|The result" && c.more === 4 && c.where === "GiveDirectly", "the page should have its parts, with Projects lit in the bar: " + JSON.stringify(c));
+  t.ok(c.h1 === "USAID Morocco compliance recovery" && c.lit === "Projects=true" && c.heads === "The problem|What I did|The result" && c.more === studies.length && c.where === "GiveDirectly", "the page should have its parts, with Projects lit in the bar: " + JSON.stringify(c));
   await s.page.locator(".case .cta").click(); await s.page.waitForURL(/contact/); await s.page.waitForTimeout(400); t.ok(/USAID Morocco/.test(await s.page.inputValue("#subject")), "Ask about this project should fill the subject"); await s.close();
-  var p = await open("small phone"), files = ["one-million-households", "payment-automation-rollout", "usaid-morocco-compliance-recovery", "signature-policy-rollout"];
+  var p = await open("small phone"), files = studies;
   for (var f of files) {
     await p.go(f + ".html");
     var n = await p.page.evaluate(function () { return { fits: document.documentElement.scrollWidth <= innerWidth, rows: [].map.call(document.querySelectorAll(".nums li"), function (li) { var b = li.querySelector("b").getBoundingClientRect(), w = li.querySelector("span").getBoundingClientRect(); return w.left >= b.right && li.getBoundingClientRect().width > innerWidth * .7; }), tab: (document.querySelector(".phdock [aria-current]") || {}).textContent }; });
