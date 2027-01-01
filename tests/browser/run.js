@@ -508,6 +508,7 @@ check("phone: unlocking earns a badge, and Achievements opens from All apps", as
 check("services: the Before / After window switches between four examples", async function (t) {
   for (var kind of ["computer", "phone"]) {
     var s = await open(kind); await s.go("services.html"); await s.page.waitForTimeout(700);
+    t.ok(await s.page.evaluate(function () { var b = document.querySelector("#ba").getBoundingClientRect(), e = document.querySelectorAll(".baends span"); return e.length === 2 && e[0].textContent === "After" && e[1].textContent === "Before" && e[0].getBoundingClientRect().left < b.left + b.width / 3 && e[1].getBoundingClientRect().right > b.right - b.width / 3; }), kind + ": each side of the comparison should say which it is");
     var tabs = s.page.locator("#batabs button");
     t.ok(await tabs.count() === 4 && await tabs.first().getAttribute("aria-pressed") === "true", kind + ": there should be four example buttons, the first pressed");
     var tall = await s.page.evaluate(function () { return document.querySelector("#ba").offsetHeight; });
