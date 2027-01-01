@@ -74,7 +74,7 @@ server.listen(0, "127.0.0.1", async function () {
     var got = tries[Math.floor((tries.length - 1) / 2)], p = got.page, report = got.report;
     if (!report) { notes.push(p + ".html could not be scored: " + got.why); continue; }
     var perfs = tries.map(function (t) { return Math.round(t.report.categories.performance.score * 100); });
-    if (perfs[0] < 90) {
+    if (perfs[0] < 97) {
       var a = report.audits, ms = function (k) { return a[k] && a[k].numericValue != null ? Math.round(a[k].numericValue) + " ms" : "?"; };
       notes.push(p + ".html, performance: runs scored " + perfs.join(", ") + ". In the middle run: first paint " + ms("first-contentful-paint") + ", largest paint " + ms("largest-contentful-paint") +
         ", time the page was too busy to respond " + ms("total-blocking-time") + ", layout shift " + (a["cumulative-layout-shift"] && a["cumulative-layout-shift"].numericValue != null ? a["cumulative-layout-shift"].numericValue.toFixed(3) : "?") + ".");
