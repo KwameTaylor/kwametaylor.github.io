@@ -599,12 +599,13 @@ start("Limits");
   /* Every command the terminal answers to is in the README's "Every terminal command". A command with several
      spellings on one line of code needs only one of them there. "yes" and "no" answer a question the terminal asked. */
   var commands = home.slice(home.indexOf("var run = function"), home.indexOf("/* Snow: December 22")), listed = (/### Every terminal command([\s\S]*?)\n## /.exec(read(path.join(ROOT, "README.md"))) || [])[1] || "";
-  if (commands.length < 20000 || !listed) bad(source.scripts[1], 0, "Couldn't find the terminal's commands, or the README's list of them, to compare.");
+  if (commands.length < 18000 || !listed) bad(source.scripts[1], 0, "Couldn't find the terminal's commands, or the README's list of them, to compare.");
   commands.split("\n").forEach(function (line) {
     var names = (line.match(/\bv === "[^"]+"/g) || []).map(function (x) { return x.slice(7, -1); }).filter(function (x) { return !/^(yes|y|no|n)$/.test(x); });
     if (!names.length) return; looked();
     if (!names.some(function (x) { return listed.toLowerCase().indexOf("`" + x + "`") > -1; })) bad(source.scripts[1], lineOf(home, home.indexOf(line)), "The README's \"Every terminal command\" does not list `" + names[0] + "`.");
   });
+  source.load().replies.forEach(function (r) { looked(); if (!r.type.some(function (x) { return listed.toLowerCase().indexOf("`" + x + "`") > -1; })) bad("assets/js/answers.js", 0, "The README's \"Every terminal command\" does not list `" + r.type[0] + "`."); });
 })();
 
 /* Every page loads two font files that hold the characters English uses. One accented letter in a page makes a visitor fetch a

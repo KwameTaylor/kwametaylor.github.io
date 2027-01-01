@@ -146,6 +146,8 @@ The order of the list is the order on the page, and the first project is the one
 
 **Add a terminal answer.** Add an entry to `facts`. When a visitor's question matches the `keys`, the terminal prints `a`. The comment above `facts` in `answers.js` explains scoring, weak keys (`~now`), and `topic`, the phrase the dead-end reply suggests:
 
+**Add or change a one-line command.** A command that always prints the same thing is an entry in `replies` in `answers.js`: `type` lists what a visitor may type, in lowercase, and `say` is what the terminal prints. Add it to "Every terminal command" below too. A command that does something, or answers differently each time, is code in `home.js`.
+
 ```js
 { id: "hobbies", keys: ["hobby", "weekend"], a: "Kwame draws and bakes." },
 ```

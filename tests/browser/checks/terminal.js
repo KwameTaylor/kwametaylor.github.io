@@ -21,10 +21,11 @@ module.exports = function (kit) {
   });
 
   check("computer: every command the terminal knows gets its own answer", async function (t) {
-    /* The commands are read from home.js, so a new one is covered as soon as it is written. Typed in one go, before any of them can leave the page. */
+    /* The commands are read from home.js, and the fixed replies from answers.js, so a new one is covered as soon as it is written. Typed in one go, before any of them can leave the page. */
     var code = fs.readFileSync(path.join(ROOT, "assets/js/home.js"), "utf8"), names = {};
     code.slice(code.indexOf("/* Hidden commands, in groups"), code.indexOf("/* Snow: December 22")).replace(/\bv === "([^"]+)"/g, function (m, x) { if (!/^(yes|y|no|n)$/.test(x)) names[x] = 1; });
-    var list = Object.keys(names); t.ok(list.length > 100, "only " + list.length + " commands were found in home.js");
+    require("../../site-data.js").load().replies.forEach(function (r) { r.type.forEach(function (x) { names[x] = 1; }); });
+    var list = Object.keys(names); t.ok(list.length > 100, "only " + list.length + " commands were found");
     var s = await open("computer", { still: true }); await s.go("index.html"); await settle(s.page, 600);
     /* Two of them open another page after a moment. A 204 answer keeps the browser where it is. */
     await s.page.route(/\.html/, function (route) { return route.fulfill({ status: 204, body: "" }); });

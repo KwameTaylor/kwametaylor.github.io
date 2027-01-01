@@ -12,6 +12,10 @@
    @property {string} [topic]  How the terminal names this when it suggests topics.
    @property {string} [use]    In place of an answer, where in this file to read one, such as "afrofuturism.intro".
 
+   @typedef {Object} Reply
+   @property {string[]} type   What a visitor may type, in lowercase. Any one of them gets the reply.
+   @property {string} say      What the terminal prints, as HTML.
+
    @typedef {Object} Answers
    @property {Fact[]} facts
    @property {string[]} tips
@@ -20,6 +24,7 @@
    @property {string[]} [resume]
    @property {string[]} secrets
    @property {string[]} cards
+   @property {Reply[]} replies
    @property {Object<string, string>} homestar
    @property {Object<string, string>} afrofuturism
 */
@@ -392,6 +397,32 @@ var ANSWERS = {
     "Change Management · Trap · Effect: when your opponent says \"we've always done it this way\", negate it.",
     "Typesetter · Level 3 · Effect: kerning cannot be destroyed by battle.",
     "Say Hello · Spell · Effect: open the contact form. Kwame replies."
+  ],
+
+  /* Commands with one fixed reply. type: what the visitor may type, in lowercase, any one of them. say: what the terminal
+     prints, as HTML. Add a new one to the README's command list in the same commit. */
+  replies: [
+    { type: ["its time to duel"], say: "Kwame draws Duel Magician, a deckbuilding companion for Yu-Gi-Oh! Duel Links. It's still in their hand: in progress. Type draw to play a card." },
+    { type: ["env", "printenv"], say: "CITY=Los Angeles\nCERT=PMP\nFAVORITE_GENRE=Afrofuturism\nFAVORITE_LANGUAGE=Python" },
+    { type: ["ssh kwame@la"], say: "Connection established. Type help." },
+    { type: ["npm install kwame", "npm i kwame"], say: "[####################] 100%\nadded 1 program manager, 0 vulnerabilities." },
+    { type: ["pip install kwame"], say: "Collecting kwame\n[####################] 100%\nSuccessfully installed 1 program manager, 0 vulnerabilities." },
+    { type: ["make"], say: "make: *** No rule to make target 'coffee'. Stop." },
+    { type: ["git blame"], say: "Everything here: Kwame. The typos too." },
+    { type: ["process groups", "pmbok"], say: "Initiating, Planning, Executing, Monitoring and Controlling, Closing. Kwame earned the PMP in 2024." },
+    { type: ["critical path"], say: "Critical path: Home, Services, Contact. Float: zero.\nType open contact to finish on time." },
+    { type: ["sl"], say: "You meant ls. Here's a train anyway.\n ___ ___ ___ _oo_\n|___|___|___|____\\\n o-o o-o o-o o--o" },
+    { type: ["plugh"], say: "A hollow voice says \"Fool.\"" },
+    { type: ["git status"], say: "On branch main\nnothing to commit, working tree clean" },
+    { type: ["please"], say: "Please what?" },
+    { type: ["top", "htop"], say: "PID  COMMAND                    CPU\n  1  coffee.exe                 98%\n  2  afrofuturism-reading-list  40%\n  3  roadmap                    12%" },
+    { type: ["42", "the answer"], say: "What was the question?" },
+    { type: ["standup"], say: "Yesterday: built this site. Today: talking to you. Blockers: needs coffee." },
+    { type: ["raci"], say: "RACI for \"Making this website\"\nResponsible  Kwame\nAccountable  Kwame\nConsulted    Kwame's friends\nInformed     you" },
+    { type: ["easter", "easter egg"], say: "You're already in an Easter egg." },
+    { type: ["konami", "konami code"], say: "The Konami code works anywhere on this page, no terminal needed. You know the one." },
+    { type: ["earthseed"], say: "\"All that you touch you change. All that you change changes you.\" Octavia E. Butler, Parable of the Sower." },
+    { type: ["coffee", "make coffee", "brew coffee", "brew"], say: "Error 418: I'm a teapot." }
   ],
 
   /* Homestar Runner references */

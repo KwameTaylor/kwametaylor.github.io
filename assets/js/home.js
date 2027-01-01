@@ -955,7 +955,6 @@
     if (v === "save") { saveGame({}); restore("Save file"); say("Game saved to Slot 2. Class: " + visitorClass() + "."); return true; }
     if (v === "new game" || v === "newgame") { say("Starting over..."); setTimeout(newGame, 700); return true; }
     if (v === "draw") { var cs = S.cards || []; say("You drew: " + esc(cs[Math.floor(Math.random() * cs.length)])); return true; }
-    if (v === "its time to duel") { say("Kwame draws Duel Magician, a deckbuilding companion for Yu-Gi-Oh! Duel Links. It's still in their hand: in progress. Type draw to play a card."); return true; }
     if (v === "fig" || v === "figure") {
       /* Fig. 1 is the rickroll. It's in the pool four times, so it comes up 4 times in 10 instead of 1 in 7. */
       var fs = S.figures || [], pool = [0, 0, 0];
@@ -1087,15 +1086,9 @@
       }
       return true;
     }
-    if (v === "env" || v === "printenv") { say("CITY=Los Angeles\nCERT=PMP\nFAVORITE_GENRE=Afrofuturism\nFAVORITE_LANGUAGE=Python"); return true; }
     if (/^echo \$path$/.test(v)) { say("/services:/projects:/design:/about:/contact"); return true; }
     if (/^echo( |$)/.test(v)) { say(esc(raw.trim().slice(5))); return true; }
-    if (v === "ssh kwame@la") { say("Connection established. Type help."); return true; }
-    if (v === "npm install kwame" || v === "npm i kwame") { say("[####################] 100%\nadded 1 program manager, 0 vulnerabilities."); return true; }
-    if (v === "pip install kwame") { say("Collecting kwame\n[####################] 100%\nSuccessfully installed 1 program manager, 0 vulnerabilities."); return true; }
-    if (v === "make") { say("make: *** No rule to make target 'coffee'. Stop."); return true; }
     if (new RegExp("^rm (-[a-z]+ )?(\\./)?(" + PAGES.join("|") + ")(\\.html)?$").test(v)) { say("Permission denied. Kwame worked hard on that."); return true; }
-    if (v === "git blame") { say("Everything here: Kwame. The typos too."); return true; }
     return false;
   };
   /* What the visitor has found, hints, and the sprint */
@@ -1157,10 +1150,6 @@
     if (v === "retro" || v === "retrospective") {
       say("<b>RETRO: THIS WEBSITE</b>\nStart: saying hello (open contact)\nStop: typing rm -rf /\nContinue: finding hidden commands"); return true;
     }
-    if (v === "process groups" || v === "pmbok") { say("Initiating, Planning, Executing, Monitoring and Controlling, Closing. Kwame earned the PMP in 2024."); return true; }
-    if (v === "critical path") { say("Critical path: Home, Services, Contact. Float: zero.\nType open contact to finish on time."); return true; }
-    if (v === "sl") { say("You meant ls. Here's a train anyway.\n ___ ___ ___ _oo_\n|___|___|___|____\\\n o-o o-o o-o o--o"); return true; }
-    if (v === "plugh") { say("A hollow voice says \"Fool.\""); return true; }
     return false;
   };
   /* A little SQL over the real services and projects, grep, a table of this visit, and git log */
@@ -1239,7 +1228,6 @@
       say((S.gitlog || []).map(function (c) { return "<b>" + esc(c[0]) + "</b> " + esc(c[1]); }).join("\n") + '\nA few from the real log. The rest: <a href="https://github.com/KwameTaylor/kwametaylor.github.io/commits/main" target="_blank" rel="noopener">github.com/KwameTaylor</a>');
       return true;
     }
-    if (v === "git status") { say("On branch main\nnothing to commit, working tree clean"); return true; }
     return false;
   };
   /* Commands that take the visitor's own words, and the text resume */
@@ -1263,7 +1251,6 @@
       setTimeout(function () { location.href = "contact.html?msg=" + encodeURIComponent(memo[1].slice(0, 1000).replace(/[\uD800-\uDBFF]$/, "")); }, 500); return true;
     }
     var polite = /^please (.+)$/.exec(v) || /^(.+?),? please$/.exec(v);
-    if (v === "please") { say("Please what?"); return true; }
     /* not !! or !3: the last thing typed is this very line, so it would run itself forever */
     if (polite && /^!(!|\d+)$/.test(polite[1])) { say("Please what? Type the command itself, then please."); return true; }
     if (polite && polite[1].split(" ").length <= 4) { say("Since you asked nicely,"); setTimeout(function () { run(polite[1]); }, 0); return true; }
@@ -1295,7 +1282,6 @@
       }, 500);
       return true;
     }
-    if (v === "top" || v === "htop") { say("PID  COMMAND                    CPU\n  1  coffee.exe                 98%\n  2  afrofuturism-reading-list  40%\n  3  roadmap                    12%"); return true; }
     var dice = /^roll(?: (\d*)d(\d+)([+-]\d+)?)?$/.exec(v);
     if (dice || /^roll /.test(v)) {
       var howMany = dice ? +(dice[1] || 1) : 0, sides = dice ? +(dice[2] || 20) : 0, plus = dice && dice[3] ? +dice[3] : 0;
@@ -1311,19 +1297,12 @@
       else { crept++; if (!stacked()) termWin.style.width = termWin.offsetWidth + 14 + "px"; termWin.style.height = termWin.offsetHeight + 10 + "px"; say("Scope increased. Nobody approved this."); }
       return true;
     }
-    if (v === "42" || v === "the answer") { say("What was the question?"); return true; }
     if (v === "hello world") {
       say("<b>Python</b>\nprint(\"Hello, world\")\n<b>Apex</b>\nSystem.debug('Hello, world');\n<b>Java</b>\nSystem.out.println(\"Hello, world\");\n<b>JavaScript</b>\nconsole.log(\"Hello, world\");\n<b>HTML</b>\n&lt;p&gt;Hello, world&lt;/p&gt;");
       return true;
     }
     if (v === "fibonacci" || v === "fibbonaci" || v === "fib") { var fibs = [0, 1]; while (fibs.length < 16) fibs.push(fibs[fibs.length - 1] + fibs[fibs.length - 2]); say(fibs.join(", ") + ", ..."); return true; }
-    if (v === "standup") { say("Yesterday: built this site. Today: talking to you. Blockers: needs coffee."); return true; }
-    if (v === "raci") { say("RACI for \"Making this website\"\nResponsible  Kwame\nAccountable  Kwame\nConsulted    Kwame's friends\nInformed     you"); return true; }
     if (v === "zelda") { say(linked("It's dangerous to go alone. Take this: open contact")); return true; }
-    if (v === "easter" || v === "easter egg") { say("You're already in an Easter egg."); return true; }
-    if (v === "konami" || v === "konami code") { say("The Konami code works anywhere on this page, no terminal needed. You know the one."); return true; }
-    if (v === "earthseed") { say("\"All that you touch you change. All that you change changes you.\" Octavia E. Butler, Parable of the Sower."); return true; }
-    if (v === "coffee" || v === "make coffee" || v === "brew coffee" || v === "brew") { say("Error 418: I'm a teapot."); return true; }
     if (/^(dysentery|oregon trail|ford the river|caulk the wagon)$/.test(v)) { award("dysentery"); say(v === "ford the river" ? "You attempt to ford the river. Kwame's résumé floats. Your oxen do not." : v === "caulk the wagon" ? "You caulk the wagon and float across. Kwame approves of this process improvement." : "You have died of dysentery.\n\nHere lies a visitor. Should have typed open contact."); return true; }
     if (v === "fizzbuzz" || v === "fizz buzz") { var fb = []; for (var i = 1; i <= 15; i++) fb.push(i % 15 ? i % 5 ? i % 3 ? i : "Fizz" : "Buzz" : "FizzBuzz"); say(fb.join("\n") + "\n\nHired? Type open contact."); return true; }
     if (v === "motherlode" || v === "rosebud" || v === "kaching") { say(v === "motherlode" ? "Cheat activated. §50,000 Simoleons added to your household funds.\nKwame's rates are unchanged." : "Cheat activated. §1,000 Simoleons added. Try motherlode."); return true; }
@@ -1354,7 +1333,13 @@
     }
     return false;
   };
-  var COMMANDS = [comicCommands, gameCommands, fandomCommands, shellCommands, progressCommands, projectCommands, dataCommands, replyCommands, smallCommands, pageCommands];
+  /* Commands with one fixed reply: what to type and what it says are in answers.js */
+  var fixedReplies = function (v) {
+    var hit = (S.replies || []).filter(function (r) { return r.type.indexOf(v) > -1; })[0];
+    if (hit) say(hit.say);
+    return !!hit;
+  };
+  var COMMANDS = [fixedReplies, comicCommands, gameCommands, fandomCommands, shellCommands, progressCommands, projectCommands, dataCommands, replyCommands, smallCommands, pageCommands];
   var egg = function (raw) {
     var v = raw.toLowerCase().replace(/[\u2019']/g, "").replace(/[!.?]+$/, "").trim();
     return COMMANDS.some(function (group) { return group(v, raw); });
