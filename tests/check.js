@@ -44,6 +44,13 @@ var pages = files.filter(function (f) { return /\.html$/.test(f) && path.dirname
 /* Each code is the first 8 characters of a fingerprint of the file it points to, so it changes exactly
    when the file does. Browsers keep an old copy of a file until its code changes. */
 var codeFor = function (file) { return crypto.createHash("sha1").update(fs.readFileSync(file)).digest("hex").slice(0, 8); };
+/* One fingerprint for every page, style, and script together. sw.js names its saved copies with it. */
+var siteCode = function () {
+  var hash = crypto.createHash("sha1"), kinds = ["assets/css", "assets/js"];
+  pages.slice().sort().concat([].concat.apply([], kinds.map(function (d) { return fs.readdirSync(path.join(ROOT, d)).sort().map(function (f) { return path.join(ROOT, d, f); }); }))).forEach(function (f) { hash.update(path.basename(f) + "\0").update(fs.readFileSync(f)); });
+  return hash.digest("hex").slice(0, 8);
+};
+var savedSet = /var CACHE = "kwame-site-([^"]*)";/;
 var versioned = /((?:href|src)=")(\/?assets\/[^"?]+)\?v=([^"]*)(")/g;
 var statics = require("./static.js");
 var source = require("./site-data.js");
@@ -67,6 +74,9 @@ if (process.argv.indexOf("--stamp") !== -1) {
     if (after !== before) { fs.writeFileSync(p, after); changed++; }
   });
   console.log(changed ? "Set the ?v= codes on " + changed + " page" + (changed === 1 ? "" : "s") + "." : "The ?v= codes were already right.");
+  /* Last, the name of the set of copies sw.js saves, since it depends on all of the above */
+  var worker = path.join(ROOT, "sw.js");
+  if (fs.existsSync(worker)) fs.writeFileSync(worker, read(worker).replace(savedSet, 'var CACHE = "kwame-site-' + siteCode() + '";'));
 }
 
 /* ---------- 1. Writing ---------- */
@@ -437,6 +447,7 @@ if (fs.existsSync(swFile)) {
   var sw = read(swFile), listOf = function (name) { var hit = new RegExp("var " + name + " = \\[([\\s\\S]*?)\\];").exec(sw); return hit ? (hit[1].match(/"[^"]+"/g) || []).map(function (x) { return x.slice(1, -1); }) : null; };
   var swPages = listOf("PAGES"), swFiles = listOf("FILES");
   looked();
+  if ((savedSet.exec(sw) || [])[1] !== siteCode()) bad("sw.js", lineOf(sw, sw.indexOf("var CACHE")), "A page, style, or script has changed since this set of saved copies was named, so a returning visitor with no signal could get old pages with new scripts. Run: node tests/check.js --stamp");
   if (!swPages || !swFiles) bad("sw.js", 0, "The PAGES and FILES lists near the top could not be read.");
   else {
     pages.forEach(function (p) { var name = rel(p), want = name === "index.html" ? "/" : "/" + name; if (swPages.indexOf(want) === -1) bad("sw.js", lineOf(sw, sw.indexOf("var PAGES")), name + " is not in PAGES, so it will not open with no signal. Add \"" + want + "\" to the list."); });

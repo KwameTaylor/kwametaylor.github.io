@@ -299,6 +299,8 @@ After one visit, the site opens with no signal: every page, the terminal, the fo
 
 When you add a page, add it to the `PAGES` list at the top of `sw.js`. The checks remind you if you forget.
 
+`node tests/check.js --stamp` names the saved set after everything in it: pages, styles, and scripts. When any of them changes, each visitor's browser saves a whole new set and drops the old one, so old pages never meet new scripts. That is why `--stamp` is needed after editing a page too, and the checks fail without it.
+
 To switch it off for everyone, replace the whole of `sw.js` with the two lines below and leave the file in place for a few weeks, so that browsers that already have it pick up the change. Then remove the `serviceWorker` lines near the end of `assets/js/site.js`.
 
 ```

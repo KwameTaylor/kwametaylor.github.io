@@ -215,6 +215,9 @@ December 17, 2026:
 
 December 31, 2026:
 
+- GitHub runs the browser checks in Firefox too (report only), three at a time in all three browsers, and a check that fails beside others gets a second try alone.
+- Returning visitors with no signal always get pages and scripts from the same day: `sw.js` names its saved copies after everything in them, and `--stamp` keeps the name true.
+- Fixes from a review of the evening's work: windows never cover the Start menu however long someone uses the desktop; Play motion replays no entrances; Show desktop shows its real state after windows are brought back by hand; the Start menu scrolls on a phone held sideways; locking the phone closes whatever was open; and Pause motion covers the move from page to page.
 - Phone: Projects opens out into a whole list. Sixteen projects in one sideways row meant nobody could see what was there. "All 16" at the start of the row shows every name under its heading, one to a line, and choosing one closes it again.
 - `check.js` holds the README to its own rule that every terminal command is in "Every terminal command".
 - The About page's work history links to its proof: six claims (the smart form, the prompt library, the rollouts, the survey platform, the auto-pay roadmap, and the 1 million households milestone) each open the project that shows them. `check.js` fails when a link to one project or service names one that does not exist.

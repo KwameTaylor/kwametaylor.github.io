@@ -9,8 +9,12 @@
    - It only touches this site's own pages and the assets folder. Other projects that live under the
      same address, and other websites, are left alone.
 
-   When you add a page, add it to PAGES below. tests/check.js reminds you if you forget. */
-var CACHE = "kwame-site-1";
+   When you add a page, add it to PAGES below. tests/check.js reminds you if you forget.
+
+   The name of the saved set ends in a fingerprint of every page, style, and script. node tests/check.js --stamp
+   writes it. When it changes, browsers save a whole new set and drop the old one, so a page saved last month is
+   never opened with this month's scripts. */
+var CACHE = "kwame-site-2a6f51aa";
 var PAGES = ["/", "/services.html", "/projects.html", "/design.html", "/about.html", "/contact.html", "/thanks.html", "/404.html", "/offline.html"];
 var FILES = [
   "/favicon.svg", "/apple-touch-icon.png", "/site.webmanifest", "/humans.txt",
