@@ -1,0 +1,99 @@
+/* Printing a page, or saving it as a PDF, gives a plain document: the words and pictures, always on white, without the
+   menus, the toys, or the terminal. Links to other sites show their address. Every page loads this file with
+   media="print", so it never holds up the page on a screen. site.css is loaded first, and these rules come after it. */
+
+.confetti, .toasts { display: none; }
+.case + .sidecol [aria-label="More case studies"], .case .ask { display: none; }
+.nums { margin-top: 14px; } .nums b { font-size: 24px; } .nums li { padding: 10px 12px; }
+@page { margin: 14mm 14mm 16mm; }
+:root, :root[data-theme="dark"], :root:not([data-theme="light"]) {
+  --bg: #ffffff; --dot: transparent; --ink: #111111; --mute: #555555; --win: #ffffff; --win-ink: #111111; --win-mute: #555555; --win-rule: #cfcfcf;
+  --line: #111111; --chrome: #111111; --shadow: transparent; --rule: #cfcfcf; --photo: #ffffff; --photo-line: #111111; color-scheme: light;
+}
+html, body, body.snowing { background: #ffffff !important; --bg: #ffffff; --dot: transparent; }
+/* the snow's night sky, which would otherwise print the top bar as a dark band */
+:root body.snowing, :root:not([data-theme="light"]) body.snowing, :root[data-theme="dark"] body.snowing { --bg: #ffffff; --dot: transparent; --mute: #555555; }
+body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+* { animation: none !important; transition: none !important; }
+
+/* what stays on the screen */
+.bar nav a:not(.me), .bar .r, .menubtn, .lockbtn, .taskbar, .dock, .phdock, .phome, .lockscr, .flakes, .drift, .cc, .msheet, .phdim, .phnote,
+.skip, .tb .x, dialog, .wipe, .termwin, .miniterm, .win.phapp, .desk .win[aria-label="Message"], .desk .win[data-start="min"],
+.svcpage .sidecol, .svcpage .st, .chips, #retry, .st .keys, .st .tip, .hphoto span,
+.win[aria-label="Specimen"], .win[aria-label="Tracking"] { display: none !important; }
+
+/* the page as a document */
+.bar { position: static; border-bottom: 1.5px solid #111111; padding-left: 0; padding-right: 0; }
+main, .page, .desk { padding-left: 1px !important; padding-right: 2px !important; } /* or a window's side border falls off the sheet */
+.win, .desk .win { position: static !important; width: auto !important; height: auto !important; max-height: none !important; box-shadow: none !important; transform: none !important; }
+/* small windows stay in one piece; long ones may run onto the next sheet */
+.sidecol .win, .desk .win { break-inside: avoid; }
+.win > *, .body { overflow: visible !important; max-height: none !important; }
+h1, h2, h3, .tb { break-after: avoid; }
+li, .rows li, .tile { break-inside: avoid; }
+a { text-decoration: none; }
+a[href^="http"]::after { content: " (" attr(href) ")"; font: 400 12px/1.3 var(--serif); font-style: normal; color: #555555; word-break: break-all; }
+.sidecol a[href^="http"]::after { display: block; content: attr(href); }
+
+/* About: the portrait beside the words, at a size that fits a page */
+.page .cols { grid-template-columns: minmax(0, 2.3fr) minmax(0, 1fr) !important; gap: 20px; }
+.page.svcpage .cols, body[data-page="design"] .page .cols { grid-template-columns: minmax(0, 1fr) !important; }
+.photo img { max-height: 90mm; object-fit: cover; }
+/* About is the page most likely to be printed, so it reads as one document the width of the sheet: the portrait small at the
+   top right beside the opening words, the jobs across the full width, the bookmarks after them. A button means nothing on paper. */
+body[data-page="about"] .page .cols { display: block !important; position: relative; }
+body[data-page="about"] .win.doc { border: 0; }
+body[data-page="about"] .win.doc > .tb, body[data-page="about"] .sidecol .win[aria-label="Portrait"] > .tb { display: none; }
+body[data-page="about"] .win.doc .body { padding: 0; }
+body[data-page="about"] .win.doc .body > h1, body[data-page="about"] .win.doc .body > h1 ~ p:not(:has(.cta)) { margin-right: 46mm; max-width: none; }
+body[data-page="about"] .win.doc .body > h2 { clear: both; }
+body[data-page="about"] .sidecol .win[aria-label="Portrait"] { position: absolute !important; top: 0; right: 0; width: 38mm !important; margin: 0; }
+body[data-page="about"] .sidecol .win[aria-label="Portrait"] .photo img { max-height: 48mm; }
+body[data-page="about"] .sidecol { display: block; margin-top: 14px; }
+body[data-page="about"] .xp p, body[data-page="about"] .xp .did, body[data-page="about"] .plain li { max-width: none; }
+/* a job may run onto the next sheet between two of its results, so the sheets fill */
+/* A job is a grid on screen, and a grid that does not fit what is left of a sheet moves whole to the next one.
+   On paper it is plain blocks, with its dates floated to the right of its title, so it can run across sheets. */
+body[data-page="about"] .xp > li { display: block; break-inside: auto; }
+body[data-page="about"] .xp .when { float: right; margin-left: 16px; }
+body[data-page="about"] .xp > li > span:not(.when) { display: block; }
+body[data-page="about"] .xp > li > b, body[data-page="about"] .xp > li > span, body[data-page="about"] .xp > li > p { break-after: avoid; }
+.page .cta { display: none; }
+/* A case study, on two sheets: one document the width of the sheet, then its facts and its steps, each as a row */
+.page .cols:has(> .case) { display: block !important; }
+.win.case { border: 0; } .case > .tb { display: none; } .case .body { padding: 0; }
+.case .lede { font-size: 18px; max-width: none; } .doc.case .acts p, .doc.case .body > p:not(.meta, .lede) { font-size: 16px; line-height: 1.4; max-width: none; }
+.case .body h2 { margin: 15px 0 7px; } .case .body h2 + p { margin-top: 0; }
+.acts li { padding: 5px 0 6px; } .acts h3 { font-size: 16px; }
+.case .proof { border: 0; margin-top: 12px; break-inside: avoid; } .case .proof img { max-height: 1.45in; width: auto; max-width: 100%; border: 1.5px solid var(--line); } .case .proof figcaption { border: 0; padding: 5px 0 0; }
+.trio > div { display: flex; gap: 12px; background: none; }
+.case + .sidecol { display: block; margin-top: 14px; } .case + .sidecol .win { margin: 0 0 12px; }
+.case + .sidecol .glance { display: flex; } .case + .sidecol .glance div { border: 0; flex: 1 1 0; }
+.case + .sidecol .pfig ol { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; } .case + .sidecol .pfig li { padding: 8px 10px 9px 36px; font-size: 14px; } .case + .sidecol .pfig li::after { display: none; } .case + .sidecol .glance dd { font-size: 14px; } .case + .sidecol .glance div:last-child { flex-grow: 1.8; }
+/* Services: every service prints with what it includes */
+.rows .inc { display: block !important; }
+.rows li.cur > button, .rows button:hover { background: none; color: inherit; }
+.rows button i { display: none; }
+
+/* Home: the name, the portrait, and the lists */
+/* Projects: the whole list in place of the one project that was showing */
+.panes:has(+ .printall) { display: none !important; }
+.printall { display: block; padding: 4px 22px 10px; }
+.printall article { padding: 14px 0; border-top: 1px solid #cfcfcf; break-inside: avoid; }
+.printall article:first-child { border-top: 0; }
+.printall .h { font-size: 24px; margin: 2px 0 6px; }
+.printall .t { margin: 0; max-width: 62ch; }
+.printall .lk { margin: 6px 0 0; }
+/* On paper the picture sits beside the words, small, so two or three projects share a page */
+.printall article:has(.ppic, .pfig) { display: grid; grid-template-columns: 1fr 2.5in; column-gap: 20px; align-items: start; }
+.printall article:has(.ppic, .pfig) > * { grid-column: 1; }
+.printall article > .ppic, .printall article > .pfig { grid-column: 2; grid-row: 1 / span 8; margin: 2px 0 0; }
+.printall .ppic img { max-height: 2.2in; width: auto; }
+.printall article:has(.ppic) > .pfig, .win:has(.printall) > .tb { display: none; }
+.printall .stat, .printall .stat.long { padding: 4px 0 5px; } .printall .stat b, .printall .stat.long b { font-size: 18px; line-height: 1.2; }
+.sidecol a[href^="http"] > [aria-hidden] { display: none; }
+.desk { display: block !important; min-height: 0 !important; height: auto !important; }
+.desk .win { margin: 0 0 14px; }
+.desk .win.p { width: 60mm !important; }
+.cols:has(> .case) { margin-bottom: 0; } .page:has(.case) { padding-bottom: 0; } .page:has(.case) + .foot { padding-top: 4px; }
+.foot { border-top: 1.5px solid #111111; padding-left: 0; padding-right: 0; break-inside: avoid; }

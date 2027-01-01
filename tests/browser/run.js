@@ -2007,7 +2007,11 @@ check("print: a plain document on white, even from dark mode", async function (t
   if (ENGINE === "chromium") {
     var pages = async function () { return ((await s.page.pdf({ format: "Letter" })).toString("latin1").match(/\/Type\s*\/Page[^s]/g) || []).length; }, listSheets = await pages();
     t.ok(listSheets <= Math.ceil(PROJECTS / 2) + 1, "the Projects page should print about two projects to a sheet, and " + PROJECTS + " projects took " + listSheets + " sheets");
-    await s.go("payment-automation-rollout.html"); var study = await pages(); t.ok(study === 2, "a case study should print on two sheets, and took " + study); await s.go("projects.html");
+    for (var name of ["payment-automation-rollout.html", "this-website.html", "one-million-households.html"]) {
+      await s.go(name); await s.page.evaluate(function () { document.querySelectorAll("img[loading]").forEach(function (i) { i.loading = "eager"; }); }); await settle(s.page, 300);
+      var study = await pages(); t.ok(study <= 2, name + " should print on two sheets, and took " + study);
+    }
+    await s.go("projects.html");
   }
   await s.page.emulateMedia({ media: "screen" });
   t.ok(!(await s.page.locator(".printall").isVisible()) && await s.page.locator(".panes").isVisible(), "on a screen the Projects page should look as it always has");

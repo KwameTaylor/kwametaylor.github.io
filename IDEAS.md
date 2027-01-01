@@ -228,6 +228,7 @@ December 31, 2026:
 - The terminal's answers about a project end with its case study, as a link and as a command (`open payment-automation-rollout`), and Tab finishes the name.
 - Contact and About say what Kwame is open to (full-time and contract roles, and where), in the words the terminal already used. The home page's window list starts on Projects, and the phone's lock screen shows Projects before Services.
 - Services starts with the data services, which were 1st, 2nd, and 7th in the list. Opening a service turns the Before / After window to that service's example. Questions answers "Is my project too small?" and says what moves a price.
+- The print styles are their own file (`assets/css/print.css`), which a screen never waits for. Every case study prints as one document on two sheets; the right-hand windows used to be cut off at the edge of the paper.
 - The shared templates have their own tests (`tests/unit.js`), and `tests/check.js` fails on a style nothing uses. The score run covers Design and a case study too.
 - Every list on the site (services, projects, design pieces, bookmarks, the home page's windows) has one template. There were two copies, one in the scripts and one in `tests/static.js`, kept equal by hand. `tests/static.js` now runs the scripts' own functions.
 - The browser checks take about a minute, not two or more. They wait until the page has settled in place of a fixed time, so eight can run at once, and a slow machine gets longer. GitHub's three browser jobs run eight at a time.

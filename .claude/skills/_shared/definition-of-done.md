@@ -6,7 +6,7 @@ The standing bar every change clears before it counts as done. It is the same ev
 
 - [ ] It does what was asked, checked in a real browser and not only by reading the code.
 - [ ] `node tests/check.js` and `node tests/terminal/run.js` pass.
-- [ ] After an edit to `site.css` or a file in `assets/js/`, the version stamp is refreshed.
+- [ ] After an edit to a stylesheet or a file in `assets/js/`, the version stamp is refreshed.
 - [ ] The change is scoped to the task. Other problems found are written down, not fixed in the same commit.
 - [ ] README, `IDEAS.md`, and `CLAUDE.md` describe the site as it now is.
 - [ ] No contact details, keys, or photo location data were added.

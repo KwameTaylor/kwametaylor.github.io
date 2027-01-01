@@ -27,7 +27,8 @@ Kwame sets the design, the priorities, and the standards, and directs an AI codi
 | `humans.txt` | Credits: who made the site and with what. The terminal prints it with `cat humans.txt`. Edit it like any text file. |
 | `sw.js` | Saves a copy of the site on each visitor's device so it opens with no signal. See "Offline" below. |
 | `thanks.html` | Shown after the contact form sends. |
-| `assets/css/site.css` | All styles. Colors and the typeface are the variables at the top. |
+| `assets/css/site.css` | All styles for a screen. Colors and the typeface are the variables at the top. |
+| `assets/css/print.css` | What changes on paper. Loaded with `media="print"`, so it never delays a page on a screen. |
 | `assets/js/site.js` | Behavior every page shares (the theme switch, the phone's menu and dock, the question matcher). Every page loads it. |
 | `assets/js/inner.js` | What only the other pages do: the lists on Services and Projects, the design viewer, the contact form, and the Not found and No signal pages. The home page and the case studies do not load it. |
 | `assets/js/home.js` | The home page's behavior: the desktop and its windows, the terminal's commands, and the phone's lock screen and home screen. Only the home page loads it. |
@@ -161,7 +162,7 @@ The order of the list is the order on the page, and the first project is the one
 
 **More contrast.** When a visitor's device is set to increase contrast, the gray text and thin lines get stronger by themselves. The rules are near the end of `assets/css/site.css` under "More contrast". A Windows contrast theme (forced colors) is a separate case: it replaces every background, so the states the site marks with its accent color (the current page, project, service, tab, and filter) take the system's highlight colors instead. Those rules are the last block in the file, "Forced colors", and must stay last.
 
-**Printing.** Any page can be printed or saved as a PDF and comes out as a plain document on white: the words and pictures without the menus, the toys, or the terminal. About, the page most likely to be printed, comes out as three sheets (on Letter and on A4) across the full width with the portrait beside the opening words, and Projects sets each picture beside its words. The rules are at the end of `assets/css/site.css` under "Print".
+**Printing.** Any page can be printed or saved as a PDF and comes out as a plain document on white: the words and pictures without the menus, the toys, or the terminal. About, the page most likely to be printed, comes out as three sheets (on Letter and on A4) across the full width with the portrait beside the opening words, and Projects sets each picture beside its words. A case study prints as one document on two sheets. The rules are in `assets/css/print.css`, which every page loads with `media="print"`.
 
 **The phone's App Library.** On the phone home screen, "All apps" beside the Extras label opens a list of everything: the pages, the extras, and the hidden terminal commands a visitor has found during this visit. The hidden ones come from `secrets` in `answers.js`, so adding a command there adds it here. Ones not found yet show only as a count.
 

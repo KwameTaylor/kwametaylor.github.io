@@ -503,7 +503,8 @@ start("Styles");
 (function () {
   /* Every class and id site.css styles is used by a page or a script. What is left over after something is removed is
      downloaded by every visitor and misleads the next person to read it. */
-  var F = "assets/css/site.css", css = read(path.join(ROOT, F)), plain = css.replace(/\/\*[\s\S]*?\*\//g, function (m) { return m.replace(/[^\n]/g, " "); });
+  ["assets/css/site.css", "assets/css/print.css"].forEach(function (F) {
+  var css = read(path.join(ROOT, F)), plain = css.replace(/\/\*[\s\S]*?\*\//g, function (m) { return m.replace(/[^\n]/g, " "); });
   var used = pages.map(read).join("") + source.scripts.map(function (f) { return read(path.join(ROOT, f)); }).join("");
   /* Put together in home.js: the terminal keyboard's rows (r1) and wide keys (k-space), and the snow by depth (d0) */
   var made = /^(k-(return|space|up)|[dr]\d)$/, seen = {};
@@ -512,13 +513,15 @@ start("Styles");
     if (!new RegExp("(^|[^\\w-])" + name + "(?![\\w-])").test(used)) bad(F, 0, "It styles " + m + ", and no page or script uses that name. Take the rule out.");
     return m;
   });
+  });
 })();
 
 start("Limits");
 /* The stylesheet's shape: every brace closes, and no rule opens inside a plain rule. An edit dropped into the
    middle of a rule breaks both rules silently, and a browser shows nothing wrong but a missing style. */
 (function () {
-  var css = fs.readFileSync(path.join(ROOT, "assets/css/site.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, function (c) { return c.replace(/[^\n]/g, " "); });
+  ["assets/css/site.css", "assets/css/print.css"].forEach(function (F) {
+  var css = fs.readFileSync(path.join(ROOT, F), "utf8").replace(/\/\*[\s\S]*?\*\//g, function (c) { return c.replace(/[^\n]/g, " "); });
   var stack = [], from = 0;
   for (var i = 0; i < css.length; i++) {
     var ch = css[i];
@@ -526,12 +529,13 @@ start("Limits");
     if (ch === ";") from = i + 1;
     if (ch === "{") {
       var head = css.slice(from, i).trim();
-      if (stack.length && stack[stack.length - 1].charAt(0) !== "@") bad("assets/css/site.css", lineOf(css, i), "The rule \"" + head.slice(0, 50) + "\" opens inside the rule \"" + stack[stack.length - 1].slice(0, 50) + "\". Move it outside.");
+      if (stack.length && stack[stack.length - 1].charAt(0) !== "@") bad(F, lineOf(css, i), "The rule \"" + head.slice(0, 50) + "\" opens inside the rule \"" + stack[stack.length - 1].slice(0, 50) + "\". Move it outside.");
       stack.push(head); from = i + 1;
     }
-    if (ch === "}") { if (!stack.length) bad("assets/css/site.css", lineOf(css, i), "A closing brace with no rule open."); stack.pop(); from = i + 1; }
+    if (ch === "}") { if (!stack.length) bad(F, lineOf(css, i), "A closing brace with no rule open."); stack.pop(); from = i + 1; }
   }
-  if (stack.length) bad("assets/css/site.css", 1, "The rule \"" + stack[stack.length - 1].slice(0, 50) + "\" is never closed.");
+  if (stack.length) bad(F, 1, "The rule \"" + stack[stack.length - 1].slice(0, 50) + "\" is never closed.");
+  });
 })();
 (function () {
   var L = "tests/limits.json", limits;
