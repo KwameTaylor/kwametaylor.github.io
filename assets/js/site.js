@@ -101,9 +101,9 @@
     if (["home"].concat(PAGES).every(function (p) { return seen.indexOf(p) > -1; })) award("pages");
     if (page === "404") award("lost");
     try { if (page === "thanks" && sessionStorage.getItem("sent") === "1") award("message"); } catch (e) {}
-    try { since = +sessionStorage.getItem("since") || 0; if (!since) { since = Date.now(); sessionStorage.setItem("since", since); } } catch (e) {}
+    try { since = +sessionStorage.getItem("since") || 0; if (!since) { since = Date.now(); sessionStorage.setItem("since", String(since)); } } catch (e) {}
     /* how many seconds into the visit the Contact page was first opened: the save file's Speedrunner class reads this */
-    try { if (page === "contact" && since && sessionStorage.getItem("toContact") === null) sessionStorage.setItem("toContact", Math.round((Date.now() - since) / 1000)); } catch (e) {}
+    try { if (page === "contact" && since && sessionStorage.getItem("toContact") === null) sessionStorage.setItem("toContact", String(Math.round((Date.now() - since) / 1000))); } catch (e) {}
     if (since) setTimeout(function () { award("five"); }, Math.max(0, since + 300000 - Date.now()));
   })();
 
@@ -455,7 +455,7 @@
     var text = function (f) { return f.use ? f.use.split(".").reduce(function (o, k) { return o && o[k]; }, S) : f.a; };
     // The best score wins and the earlier fact wins a tie, except that one service beats the list of all of them.
     var answer = function (q) {
-      var facts = S.facts || [], scored = match(q), best = null, n = words(q).length;
+      var facts = S.facts || [], scored = match(q), /** @type {{f: Fact, score: number}} */ best = null, n = words(q).length;
       /* A one-word question ("projects") can be answered by a weak key; longer ones need a full point. */
       /* Requests for something else entirely ("write me a poem about spreadsheets") get the dead end, whatever
          words they share with an answer. So do requests for advice or an opinion ("should I get a PMP"), unless

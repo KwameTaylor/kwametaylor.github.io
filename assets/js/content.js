@@ -43,7 +43,7 @@
    @typedef {Object} ProjectFigure
    @property {string} kind     "stats" (up to three numbers), "change" (a before and an after), or "steps" (up to four steps).
    @property {string} [label]  A short heading. Needed for "change" and "steps".
-   @property {{value: string, label: string}[]} [items]  For "stats". For "steps", a list of plain sentences.
+   @property {{value: string, label: string}[] | string[]} [items]  Pairs for "stats". Plain sentences for "steps".
    @property {number} [before] For "change".
    @property {number} [after]  For "change".
    @property {string} [unit]   For "change": what the numbers count, such as "business days".

@@ -1,0 +1,7 @@
+{
+  "compilerOptions": {
+    "allowJs": true, "checkJs": true, "noEmit": true, "strict": false, "skipLibCheck": true,
+    "target": "es2022", "lib": ["es2022", "dom", "dom.iterable"], "moduleDetection": "legacy", "types": []
+  },
+  "files": ["globals.d.ts", "../../assets/js/content.js", "../../assets/js/answers.js", "../../assets/js/site.js", "../../assets/js/home.js", "../../assets/js/inner.js"]
+}

@@ -17,10 +17,10 @@
     var named = (names || []).map(function (n) { return (all || []).filter(function (x) { return x.name === n; })[0]; }).filter(Boolean);
     return (named.length ? named : all || []).slice(0, 4);
   }
-  function serviceLinks(list) { return list.map(function (s) { return '<li><a href="services.html#' + slug(s.name) + '">' + esc(s.name) + "</a></li>"; }).join(""); }
-  function projectLinks(list) { return list.map(function (p) { return '<li><a href="' + projectPage(p) + '">' + esc(p.name) + "</a></li>"; }).join(""); }
+  function serviceLinks(/** @type {Service[]} */ list) { return list.map(function (s) { return '<li><a href="services.html#' + slug(s.name) + '">' + esc(s.name) + "</a></li>"; }).join(""); }
+  function projectLinks(/** @type {Project[]} */ list) { return list.map(function (p) { return '<li><a href="' + projectPage(p) + '">' + esc(p.name) + "</a></li>"; }).join(""); }
   /* The first six design pieces, each a small picture under its short name ("Fig. 1" from "Fig. 1: Searches for ...") */
-  function folderLinks(D) {
+  function folderLinks(/** @type {DesignPiece[]} */ D) {
     return D.slice(0, 6).map(function (d) {
       return '<a href="design.html">' + (d.image ? '<i class="pic"><img src="' + esc(d.image) + '" alt="" loading="lazy"' + (d.w && d.h ? ' width="' + d.w + '" height="' + d.h + '"' : "") + "></i>"
         : '<i class="' + (d.tone === "k" ? "k" : "") + '" aria-hidden="true">' + esc(d.glyph || "") + "</i>") + esc(d.title.split(":")[0]) + "</a>";
@@ -79,7 +79,7 @@
   /* A near miss on a command ("hlep", "opne contact", "trogdr") gets a suggestion instead of the dead end. */
   var cmds = ["help", "ls", "open", "clear", "cat"].concat(S.secrets || []);
   var nearCmd = function (v) {
-    var w = v.toLowerCase().split(/\s+/), best = null;
+    var w = v.toLowerCase().split(/\s+/), /** @type {string} */ best = null;
     if (w.length > 2 || w[0].length < 3) return null;
     cmds.forEach(function (c) { if (!best && c.length > 2 && (edits(w[0], c) === 1 || (w.length === 1 && edits(v.toLowerCase(), c) === 1))) best = c; });
     if (!best) return null;
@@ -118,7 +118,7 @@
     }
     remember(v);
     markFound(v);
-    var ran = 0; try { ran = (+sessionStorage.getItem("ran") || 0) + 1; sessionStorage.setItem("ran", ran); } catch (e) {}
+    var ran = 0; try { ran = (+sessionStorage.getItem("ran") || 0) + 1; sessionStorage.setItem("ran", String(ran)); } catch (e) {}
     if (ran >= 25) award("typed25");
     say("<b>kwame $</b> " + esc(v));
     /* less, more, head, tail, and bat read a file the same way cat does */

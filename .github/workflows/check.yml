@@ -11,7 +11,8 @@
 # a failure there shows in the run's list of jobs, and never marks the commit as failed, until its results are trusted.
 # The "firefox" job does the same in Firefox's engine, and only reports too.
 # The "markup" job reads every page with an HTML validator. It only reports too.
-# The "lint" job reads the scripts and the tests with a JavaScript linter. It only reports too.
+# The "lint" job reads the scripts and the tests with a JavaScript linter, then checks the scripts against the shapes
+# written in content.js (a misspelled field, a call with the wrong thing in it). It only reports too.
 # The last job scores the site with Lighthouse and writes the scores on the same page.
 name: Check the site
 
@@ -171,6 +172,9 @@ jobs:
         run: |
           npm install --no-save eslint@9 @eslint/js@9 globals
           npx eslint -c tests/eslint.config.js assets/js tests sw.js
+      - name: Check the scripts against the shapes written in content.js
+        if: always()
+        run: npx -y -p typescript@5 tsc -p tests/types
 
   # Lighthouse scores for a slow phone: performance, accessibility, best practices, and search.
   # They are written on the run's summary page. This job only reports. It can never mark a commit as failed.

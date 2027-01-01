@@ -11,6 +11,7 @@ Read when writing code for this site and when reviewing it (`site-review`, `code
 - The HTML of a list or figure is made by one function in the "Page parts" block of `home.js` or `inner.js` (or "Small functions" in `site.js`), using only what it is given. The script builds the page with it in the browser, and `tests/static.js` runs the same function to write the page. Never write the markup a second time.
 - A new thing a visitor can do has a check that fails without it. A check waits for a state (`waitForFunction`, a selector) where it can, and otherwise uses `settle(page, ms)`. `waitForTimeout` is for real time only: a notice's five seconds, or a guard that reads the clock. Say which in a comment.
 - A check that reads a command's output checks that the command succeeded first. A crash prints no failures.
+- A function that takes content says which kind, `function projectList(/** @type {Project[]} */ P)`, so the type check (`npx -y -p typescript@5 tsc -p tests/types`) catches a misspelled field. A new field is added to its shape at the top of `content.js`.
 - Comments say why. History goes in the commit message. A comment may credit a decision to Kwame with its date.
 - A check or a guard fails loudly and says what to do next, in plain words.
 - No code edits other code by pattern, except `tests/check.js --stamp` and `tests/static.js`, which say so.

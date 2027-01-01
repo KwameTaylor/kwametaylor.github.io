@@ -13,7 +13,7 @@
   /* ===== Page parts: the lists and figures as HTML, made only from what they are given. This file builds them in the browser, and
      tests/static.js runs the same functions to write them into the pages, so there is one of each. ===== */
   /* One row for each service. The first starts as the chosen one. */
-  function serviceRows(S) {
+  function serviceRows(/** @type {Site} */ S) {
     return S.services.map(function (s, k) {
       /* A project that shows the same kind of work, named in the service's proof */
       var p = s.proof && (S.projects || []).filter(function (x) { return x.name === s.proof; })[0];
@@ -32,35 +32,35 @@
     return host ? "View on " + host : "Visit";
   }
   /* A project's words. A placeholder sentence ("A short description will go here.") stays off the page. */
-  function words(p) { return (p.text || "").replace(/[^.!?]*will go here[.!?]?/gi, "").trim(); }
+  function words(/** @type {Project} */ p) { return (p.text || "").replace(/[^.!?]*will go here[.!?]?/gi, "").trim(); }
   /* The line above a project's name: where or how it stands, when, and with what */
-  function facts(p) { return [p.status, p.year, p.stack].filter(Boolean).join(" \u00b7 "); }
+  function facts(/** @type {Project} */ p) { return [p.status, p.year, p.stack].filter(Boolean).join(" \u00b7 "); }
   /* The list of projects. Projects that name a group sit under a heading for it; with no groups there is one heading, "Projects". */
-  function projectList(P) {
+  function projectList(/** @type {Project[]} */ P) {
     return (P.some(function (p) { return p.group; }) ? "" : "<h2>Projects</h2>") + P.map(function (p, k) {
       return (p.group && (!k || P[k - 1].group !== p.group) ? "<h2>" + esc(p.group) + "</h2>" : "") + '<button data-k="' + k + '"' + (k ? ' aria-current="false"' : ' class="cur" aria-current="true"') + ">" + esc(p.name) + "</button>";
     }).join("");
   }
   /* A drawn figure for a project with nothing to photograph: numbers, a before and after, or steps. Real text, so it can be read aloud and searched. */
-  function figure(f) {
+  function figure(/** @type {ProjectFigure} */ f) {
     var cap = f.label ? "<figcaption>" + esc(f.label) + "</figcaption>" : "";
     if (f.kind === "change") {
       var top = Math.max(f.before, f.after);
-      return '<figure class="pfig change">' + cap + [["Before", f.before, ""], ["After", f.after, " now"]].map(function (r) {
-        return '<div class="row' + r[2] + '"><div class="who">' + r[0] + '</div><div class="track"><div class="fill" style="--w:' + Math.round(r[1] / top * 100) + '"><b>' + esc(String(r[1])) + "</b></div></div></div>";
+      return '<figure class="pfig change">' + cap + [{ who: "Before", n: f.before, now: "" }, { who: "After", n: f.after, now: " now" }].map(function (r) {
+        return '<div class="row' + r.now + '"><div class="who">' + r.who + '</div><div class="track"><div class="fill" style="--w:' + Math.round(r.n / top * 100) + '"><b>' + esc(String(r.n)) + "</b></div></div></div>";
       }).join("") + '<p class="unit">' + esc(f.unit) + "</p></figure>";
     }
     if (f.kind === "steps") return '<figure class="pfig steps">' + cap + "<ol>" + f.items.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ol></figure>";
     return '<figure class="pfig stats">' + cap + (f.items || []).map(function (x) { return '<div class="stat' + (x.value.length > 8 ? " long" : "") + '"><b>' + esc(x.value) + "</b><small>" + esc(x.label) + "</small></div>"; }).join("") + "</figure>";
   }
   /* A project's picture or figure. Nothing when it has neither. */
-  function projectShot(p) {
+  function projectShot(/** @type {Project} */ p) {
     if (p.image) return '<a href="' + esc(p.image) + '" target="_blank" rel="noopener" title="Open the picture at full size"><img src="' + esc(p.image) + '" alt="' + esc(p.alt || "Screenshot of " + p.name) + '"></a>' + (p.credit ? '<p class="cap">' + esc(p.credit) + "</p>" : "");
     return p.fig ? figure(p.fig) : "";
   }
   /* Where to go from project c: its case study, its link, or a question about it; then the next project.
      On a phone the list is a row that scrolls sideways, so each project ends with a way on to the next and says where it sits. */
-  function projectGo(P, c) {
+  function projectGo(/** @type {Project[]} */ P, /** @type {number} */ c) {
     var p = P[c], nx = (c + 1) % P.length, name = p.link && esc(p.linkLabel || linkName(p.link));
     return (p.study ? '<a class="cta" href="' + slug(p.name) + '.html">Read the case study <b>→︎</b></a>' +
         (p.link ? '<a class="link" href="' + esc(p.link) + '" target="_blank" rel="noopener">' + name + " ↗︎</a>" : "")
@@ -70,7 +70,7 @@
       '<p class="pnext"><span>' + (c + 1) + " of " + P.length + '</span><button type="button" data-k="' + nx + '">' + (nx ? "Next: " : "Back to the first: ") + esc(P[nx].name) + " <b>→︎</b></button></p>";
   }
   /* Every project written out, for printing and for a page with no scripts */
-  function projectArticles(P) {
+  function projectArticles(/** @type {Project[]} */ P) {
     return P.map(function (p) {
       return "<article>" + (facts(p) ? '<p class="meta">' + esc(facts(p)) + "</p>" : "") + '<h2 class="h">' + esc(p.name) + "</h2>" + (words(p) ? '<p class="t">' + esc(words(p)) + "</p>" : "") +
         (p.image ? '<figure class="ppic"><img src="' + esc(p.image) + '" alt="' + esc(p.alt || "Screenshot of " + p.name) + '" loading="lazy">' + (p.credit ? "<figcaption>" + esc(p.credit) + "</figcaption>" : "") + "</figure>" : "") +
@@ -80,9 +80,9 @@
     });
   }
   /* The kinds of design piece, in the order they first come, and a button for each */
-  function designTypes(D) { return D.map(function (d) { return d.type; }).filter(function (t, i, a) { return a.indexOf(t) === i; }); }
-  function typeButtons(D) { return ["All"].concat(designTypes(D)).map(function (t, i) { return '<button aria-pressed="' + (i === 0) + '">' + esc(t) + "</button>"; }).join(""); }
-  function designTiles(D) {
+  function designTypes(/** @type {DesignPiece[]} */ D) { return D.map(function (d) { return d.type; }).filter(function (t, i, a) { return a.indexOf(t) === i; }); }
+  function typeButtons(/** @type {DesignPiece[]} */ D) { return ["All"].concat(designTypes(D)).map(function (t, i) { return '<button aria-pressed="' + (i === 0) + '">' + esc(t) + "</button>"; }).join(""); }
+  function designTiles(/** @type {DesignPiece[]} */ D) {
     return D.map(function (d, k) {
       return '<button class="tile ' + (d.image ? "pic" : esc(d.shape || "square") + " " + esc(d.tone || "")) + '" data-k="' + k + '" data-type="' + esc(d.type) + '"' + (d.image && d.w && d.h ? ' style="--r:' + d.w + " / " + d.h + '"' : "") + ">" +
         (d.image ? '<img src="' + esc(d.image) + '" alt="' + esc(d.alt || d.title) + '"' + (d.w && d.h ? ' width="' + d.w + '" height="' + d.h + '"' : "") + (k ? ' loading="lazy"' : ' fetchpriority="high"') + '><span class="cap">' + esc(d.title) + "</span>"
@@ -90,13 +90,13 @@
     });
   }
   /* About: the organizations Kwame supports */
-  function bookmarks(list) {
+  function bookmarks(/** @type {Champion[]} */ list) {
     return list.map(function (c) { return '<li><a href="' + esc(c.url) + '" target="_blank" rel="noopener"><span>' + esc(c.name) + '</span><span aria-hidden="true">↗︎</span></a></li>'; }).join("") + '<li class="mute">More to come</li>';
   }
   /* ===== End of the page parts ===== */
 
   /* Services: the Before / After window. showExample(name) turns it to the example for a service, if it has one. */
-  var showExample = function () {};
+  var showExample = function (/** @type {string} */ name) {};
   if ($("#bar")) {
     var baRun = 0, baWait = 0;
     var baStop = function () { cancelAnimationFrame(baRun); clearTimeout(baWait); };
@@ -105,6 +105,7 @@
     /* Examples for other services, from each service's demo in content.js, chosen with the buttons under the slider.
        The first is the one written in services.html. The others start on "before" and wipe across to "after". */
     var baPre = $$("#ba pre"), baLink = $("#ba").parentNode.querySelector(".st a"), baTabs = $("#batabs");
+    /** @type {{name: string, label: string, before: string, after: string, mid?: boolean}[]} */
     var demos = [{ name: baLink.textContent, label: "Cleanup", before: baPre[0].textContent, after: baPre[1].textContent, mid: true }];
     (S.services || []).forEach(function (sv) { if (sv.demo) demos.push({ name: sv.name, label: sv.demo.label, before: sv.demo.before.join("\n"), after: sv.demo.after.join("\n") }); });
     var baShow = function (n) {
@@ -279,7 +280,7 @@
     var slide = $("#tslide"), mood = $("#tmood"), ghost = $("#tghost"), status = $("#tstatus"), target = null;
     var moods = [[-0.06, "Fashion cover. Tight and loud."], [-0.015, "Headline. Confident."], [0.03, "Book text. The default."],
       [0.12, "Labels and small caps. Calm."], [0.3, "Luxury brand. Expensive."], [9, "Movie poster. Epic."]];
-    var moodFor = function (v) { for (var i = 0; i < moods.length; i++) if (v < moods[i][0]) return moods[i][1]; };
+    var moodFor = function (v) { for (var i = 0; i < moods.length; i++) if (v < moods[i][0]) return String(moods[i][1]); };
     var upd = function () {
       var v = +slide.value; tword.style.letterSpacing = v + "em";
       mood.textContent = (v >= 0 ? "+" : "") + Math.round(v * 1000) + " · " + moodFor(v);
@@ -313,12 +314,17 @@
   /* Not found: orbiting links */
   if (page === "404") {
     var sky = $(".orbit");
-    var B = [["Services", 46, .32, .30, 0.6, 70], ["Projects", 30, .40, .36, 2.5, 90], ["Design", 54, .46, .41, 4.2, 110], ["About", 38, .36, .45, 5.4, 130], ["Contact", 24, .48, .47, 1.2, 150]];
-    var els = B.map(function (b) {
+    /* size in pixels, how far its path reaches as a share of the sky, where on it the link starts, and the seconds once around takes */
+    var PLANETS = [
+      { name: "Services", size: 46, across: .32, down: .30, start: 0.6, seconds: 70 }, { name: "Projects", size: 30, across: .40, down: .36, start: 2.5, seconds: 90 },
+      { name: "Design", size: 54, across: .46, down: .41, start: 4.2, seconds: 110 }, { name: "About", size: 38, across: .36, down: .45, start: 5.4, seconds: 130 },
+      { name: "Contact", size: 24, across: .48, down: .47, start: 1.2, seconds: 150 }
+    ];
+    var els = PLANETS.map(function (b) {
       var r = document.createElement("div"); r.className = "ring"; sky.appendChild(r);
-      var a = document.createElement("a"); a.className = "planet"; a.href = "/" + b[0].toLowerCase() + ".html";
-      a.style.setProperty("--d", b[1]); a.innerHTML = "<u></u><span>" + b[0] + "</span>"; sky.appendChild(a);
-      var o = { b: b, r: r, a: a, t: b[4], sp: 1, hold: false };
+      var a = document.createElement("a"); a.className = "planet"; a.href = "/" + b.name.toLowerCase() + ".html";
+      a.style.setProperty("--d", String(b.size)); a.innerHTML = "<u></u><span>" + b.name + "</span>"; sky.appendChild(a);
+      var o = { b: b, r: r, a: a, t: b.start, sp: 1, hold: false };
       ["mouseenter", "focus"].forEach(function (ev) { a.addEventListener(ev, function () { o.hold = true; r.classList.add("on"); place(); }); });
       ["mouseleave", "blur"].forEach(function (ev) { a.addEventListener(ev, function () { o.hold = false; r.classList.remove("on"); place(); }); });
       return o;
@@ -328,13 +334,13 @@
       var dt = Math.min(.05, (now - last) / 1000); last = now;
       var W = sky.clientWidth, H = sky.clientHeight;
       els.forEach(function (o) {
-        var A = o.b[2] * W, Bb = o.b[3] * H;
+        var A = o.b.across * W, Bb = o.b.down * H;
         o.r.style.width = 2 * A + "px"; o.r.style.height = 2 * Bb + "px";
         o.sp += ((o.hold ? 0 : 1) - o.sp) * .12;
-        if (!still()) o.t += dt * o.sp * 2 * Math.PI / o.b[5];
-        var x = W / 2 + A * Math.cos(o.t) - o.b[1] / 2, y = H * .48 + Bb * Math.sin(o.t) - o.b[1] / 2;
+        if (!still()) o.t += dt * o.sp * 2 * Math.PI / o.b.seconds;
+        var x = W / 2 + A * Math.cos(o.t) - o.b.size / 2, y = H * .48 + Bb * Math.sin(o.t) - o.b.size / 2;
         o.a.style.transform = "translate(" + x + "px," + y + "px)";
-        o.a.style.zIndex = o.hold ? 40 : Math.sin(o.t) > 0 ? 20 : 5;
+        o.a.style.zIndex = String(o.hold ? 40 : Math.sin(o.t) > 0 ? 20 : 5);
       });
       turning = !still(); if (turning) requestAnimationFrame(frame);
     };
@@ -408,7 +414,7 @@
       e.preventDefault();
       if (!S.formEndpoint) { fstat.textContent = "This form is not connected yet. Please reach me on LinkedIn for now."; return; }
       /* Say what is missing in the line beside Send, in plain words, and put the cursor there */
-      var bad = null;
+      var /** @type {[HTMLInputElement, string]} */ bad = null;
       [["#name", "Add your name so I know who is writing."], ["#email", "Add your email address so I can reply."], ["#message", "Write a message first."]].some(function (n) {
         var el = $(n[0]);
         if (!el.value.trim()) bad = [el, n[1]];
