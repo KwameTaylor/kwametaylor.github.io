@@ -1517,7 +1517,7 @@ check("keyboard: wherever Tab stops, the control is in view and marked with a li
       /* The browser brings the control into view just after the key is pressed, later on a slow machine, so one that seems covered gets a second look */
       var f = await look(); if (f && f.seen < .5) { await s.page.waitForTimeout(250); f = await look(); }
       if (!f) break;
-      if (f.seen === 0) hidden[f.who] = Math.round(f.seen * 100) + "%";
+      if (f.seen < .5) hidden[f.who] = Math.round(f.seen * 100) + "%";
       if (f.ratio < 3 && !f.own) faint[f.who] = Math.round(f.ratio * 10) / 10;
     }
     t.ok(!Object.keys(hidden).length, at + "less than half of these shows while the keyboard is on them: " + Object.keys(hidden).map(function (k) { return k + " (" + hidden[k] + ")"; }).join("; "));

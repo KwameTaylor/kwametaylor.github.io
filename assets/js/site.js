@@ -752,6 +752,19 @@
     }).join("") + '<li class="mute">More to come</li>';
   }
 
+  /* Keyboard: a browser leaves a control alone when any part of it shows, even if most of it is cut off by the edge of a row
+     or sits under a bar. Bring the whole control into view. (On the home page, home.js lifts the window it is in.) */
+  if (page !== "home") document.addEventListener("focusin", function (e) {
+    var el = e.target; if (!el.matches || !el.matches("a:focus-visible, button:focus-visible")) return;
+    requestAnimationFrame(function () {
+      if (document.activeElement !== el) return; /* the keyboard has already moved on */
+      var r = el.getBoundingClientRect(), row = el.closest(".side"), box = row && row.scrollWidth > row.clientWidth ? row.getBoundingClientRect() : { left: 0, right: innerWidth };
+      var dock = $(".phdock.tabs"), top = el.closest(".bar, .phdock, .msheet") || !bar ? 0 : bar.getBoundingClientRect().bottom, end = top && dock && dock.offsetHeight ? dock.getBoundingClientRect().top : innerHeight;
+      var across = r.left < box.left || r.right > box.right, down = r.top < top || r.bottom > end;
+      if (across || down) el.scrollIntoView({ block: down ? "center" : "nearest", inline: across ? "center" : "nearest" });
+    });
+  });
+
   /* Not found: orbiting links */
   if (page === "404") {
     var sky = $(".orbit");
