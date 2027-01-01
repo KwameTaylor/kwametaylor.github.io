@@ -24,7 +24,7 @@ The standing bar every change clears before it counts as done. It is the same ev
 
 ## A check, a GitHub job, or other test infrastructure
 
-- [ ] A new check was seen failing on the fault it is for, then passing. A check that has never failed has not been tested.
+- [ ] A new check was seen failing on the fault it is for, then passing. A check that has never failed has not been tested. Read its line in the README and plant every kind of fault that line promises to catch: the worst one, the near miss, and the one in a file it might not read.
 - [ ] A new or changed GitHub job's first run was read by name, the same hour. A job marked report only turns the run green whether it works or not, so its install step can be broken for days.
 - [ ] Any install line was run from an empty folder before it was pushed. Packages already on the machine hide a line that cannot install.
 - [ ] A number the job reports was taken more than once before anything was decided from it. One Lighthouse run can be 20 points off.
@@ -47,7 +47,7 @@ The standing bar every change clears before it counts as done. It is the same ev
 
 - [ ] Worked to the stated end without stopping for answers.
 - [ ] Each piece of work names the goal it serves and its `IDEAS.md` item.
-- [ ] The full check set passes on the last commit, and GitHub Actions is green for it. The `safari`, `firefox`, `markup`, `lint`, and `pictures` jobs only report, so a green run can hide a failure in them: read those four jobs by name.
+- [ ] The full check set passes on the last commit, and GitHub Actions is green for it. The `safari`, `firefox`, `markup`, `lint`, and `pictures` jobs only report, so a green run can hide a failure in them: read those jobs by name.
 - [ ] One review list for Kwame: every drafted claim, every decision made for them, everything not tested.
 - [ ] `handoff` written and pushed.
 
