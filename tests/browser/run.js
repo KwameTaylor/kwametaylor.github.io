@@ -916,7 +916,7 @@ check("search: a script that fails to load leaves the plain page, and nothing de
   t.ok(stops.length > 5 && !stops.some(function (s) { return /^BUTTON/.test(s); }), "Services with scripts off should have no button the keyboard can stop on: " + stops.filter(function (s) { return /^BUTTON/.test(s); }).join(", "));
   t.ok(await off.page.evaluate(function () { return [].every.call(document.querySelectorAll("#rows > li > button b"), function (e) { return getComputedStyle(e).visibility === "visible" && e.getClientRects().length; }) && getComputedStyle(document.querySelector(".flip img, .flip > *")).visibility === "visible"; }), "Services with scripts off should still show every service's name and the card");
   await off.go("design.html"); var dz = await shown(off.page);
-  t.ok(dz.wins.join() === "Design work" && !dz.dead && await off.page.evaluate(function () { return document.querySelectorAll(".plain.nojs li").length > 0 && document.querySelector(".plain.nojs").getClientRects().length > 0; }), "Design with scripts off should show the gallery and the note on each piece, without the two slider windows: " + JSON.stringify(dz));
+  t.ok(dz.wins.join() === "Design work,This website" && !dz.dead && await off.page.evaluate(function () { return document.querySelectorAll(".plain.nojs li").length > 0 && document.querySelector(".plain.nojs").getClientRects().length > 0; }), "Design with scripts off should show the gallery and the note on each piece, without the two slider windows: " + JSON.stringify(dz));
   var dstops = [];
   for (var k2 = 0; k2 < 40; k2++) { await off.page.keyboard.press("Tab"); var at2 = await off.page.evaluate(function () { var e = document.activeElement; return e === document.body ? "" : e.tagName; }); if (!at2) break; dstops.push(at2); }
   t.ok(dstops.length > 5 && dstops.indexOf("BUTTON") === -1, "Design with scripts off should have no button the keyboard can stop on, and had " + dstops.filter(function (s) { return s === "BUTTON"; }).length);
@@ -1515,7 +1515,7 @@ check("case studies: reached from Projects, each says where it belongs, and ever
 check("keyboard: wherever Tab stops, the control is in view and marked with a line that stands out", async function (t) {
   /* Every stop, forward and then back, in the layouts where a bar, the dock, the taskbar, or another window can cover one */
   var runs = [["phone", 390, 844, "dark"], ["tablet", 820, 1180, "light"], ["computer", 960, 600, "light"], ["computer", 1280, 800, "dark"]];
-  var pages = ["index.html", "services.html", "projects.html", "design.html", "contact.html", "404.html"], jobs = [];
+  var pages = ["index.html", "services.html", "projects.html", "design.html", "about.html", "contact.html", "404.html", "this-website.html", "payment-automation-rollout.html"], jobs = [];
   runs.forEach(function (r) { pages.forEach(function (p) { jobs.push([r, p]); }); });
   var one = async function (r, name) {
     var s = await open(r[0], { scheme: r[3], still: true }); await s.page.setViewportSize({ width: r[1], height: r[2] }); await s.go(name); await s.page.waitForTimeout(700);
