@@ -31,6 +31,11 @@
     }
     return d[a.length][b.length];
   }
+  /* The inner pages, in the order of the menu. Everything that lists them reads this one list. */
+  var PAGES = ["services", "projects", "design", "about", "contact"];
+  /* A terminal answer made safe, with each "open services" in it turned into a link to that page.
+     from is "" on a page at the site's root and "/" on the Not found page, which can show at any depth. */
+  function openLinks(t, from) { return esc(t).replace(new RegExp("\\bopen (" + PAGES.join("|") + ")\\b", "g"), '<a href="' + from + '$1.html">open $1</a>'); }
   /* ===== End of the small functions ===== */
 
   /* A small notice in the corner that goes away by itself. With stay it waits to be removed or dismissed. */
@@ -67,7 +72,7 @@
     var seen = [], here = page === "thanks" ? "contact" : page, since = 0;
     try { seen = JSON.parse(sessionStorage.getItem("seen") || "[]"); } catch (e) {}
     if (seen.indexOf(here) < 0) { seen.push(here); try { sessionStorage.setItem("seen", JSON.stringify(seen)); } catch (e) {} }
-    if (["home", "services", "projects", "design", "about", "contact"].every(function (p) { return seen.indexOf(p) > -1; })) award("pages");
+    if (["home"].concat(PAGES).every(function (p) { return seen.indexOf(p) > -1; })) award("pages");
     if (page === "404") award("lost");
     try { if (page === "thanks" && sessionStorage.getItem("sent") === "1") award("message"); } catch (e) {}
     try { since = +sessionStorage.getItem("since") || 0; if (!since) { since = Date.now(); sessionStorage.setItem("since", since); } } catch (e) {}
@@ -506,7 +511,7 @@
     });
 
     /* Terminal */
-    var tout = $("#tout"), ti = $("#ti"), pages = ["services", "projects", "design", "about", "contact"];
+    var tout = $("#tout"), ti = $("#ti"), pages = PAGES;
     /* On a phone the terminal says so, and it leads with question buttons instead of a hint. */
     var place = function () { return phone.matches ? "phone" : "desktop"; };
     var tip = function () {
@@ -530,7 +535,7 @@
       return best;
     };
     /* "Type open contact" in an answer becomes a link, so nobody has to type it. */
-    var linked = function (t) { return esc(t).replace(/\bopen (services|projects|design|about|contact)\b/g, '<a href="$1.html">open $1</a>'); };
+    var linked = function (t) { return openLinks(t, ""); };
     /* Hidden commands this visitor has found, for this visit. The phone's App Library lists them. */
     var foundList = function () { try { return JSON.parse(sessionStorage.getItem("found") || "[]"); } catch (e) { return []; } };
     var markFound = function (v) {
@@ -1189,7 +1194,7 @@
       var seen = [], ran = 0, fast = null;
       try { seen = JSON.parse(sessionStorage.getItem("seen") || "[]"); ran = +sessionStorage.getItem("ran") || 0; fast = sessionStorage.getItem("toContact"); } catch (e) {}
       if (fast !== null && +fast <= 30) return "Speedrunner";
-      if (["home", "services", "projects", "design", "about", "contact"].every(function (p) { return seen.indexOf(p) > -1; })) return "Explorer";
+      if (["home"].concat(PAGES).every(function (p) { return seen.indexOf(p) > -1; })) return "Explorer";
       if (ran >= 10) return "Hacker";
       return "Visitor";
     };
@@ -1511,7 +1516,7 @@
       if (v === "npm install kwame" || v === "npm i kwame") { say("[####################] 100%\nadded 1 program manager, 0 vulnerabilities."); return true; }
       if (v === "pip install kwame") { say("Collecting kwame\n[####################] 100%\nSuccessfully installed 1 program manager, 0 vulnerabilities."); return true; }
       if (v === "make") { say("make: *** No rule to make target 'coffee'. Stop."); return true; }
-      if (/^rm (-[a-z]+ )?(\.\/)?(services|projects|design|about|contact)(\.html)?$/.test(v)) { say("Permission denied. Kwame worked hard on that."); return true; }
+      if (new RegExp("^rm (-[a-z]+ )?(\\./)?(" + PAGES.join("|") + ")(\\.html)?$").test(v)) { say("Permission denied. Kwame worked hard on that."); return true; }
       if (v === "git blame") { say("Everything here: Kwame. The typos too."); return true; }
       /* What this visitor has found so far, and a hint toward the rest: a different one each time */
       if (v === "achievements" || v === "achievement" || v === "found") {
@@ -1633,7 +1638,7 @@
       if (/^(df|data|visit|df\.(head|describe|info)\(\)|visit\.describe\(\))$/.test(v)) {
         var dSeen = [], dRan = 0, dSince = 0;
         try { dSeen = JSON.parse(sessionStorage.getItem("seen") || "[]"); dRan = +sessionStorage.getItem("ran") || 0; dSince = +sessionStorage.getItem("since") || 0; } catch (e) {}
-        var dfRows = [["pages", ["home", "services", "projects", "design", "about", "contact"].filter(function (p) { return dSeen.indexOf(p) > -1; }).length + " of 6"],
+        var dfRows = [["pages", ["home"].concat(PAGES).filter(function (p) { return dSeen.indexOf(p) > -1; }).length + " of " + (PAGES.length + 1)],
           ["commands", String(dRan)],
           ["minutes", dSince ? ((Date.now() - dSince) / 60000).toFixed(1) : "0.0"],
           ["badges", badgeList().length + " of " + (S.badges || []).length],
@@ -2208,9 +2213,9 @@
   /* The small terminal on the Not found and No signal pages: questions, ls, and open. The tricks and
      games stay on the home page. */
   if ((page === "404" || page === "offline") && $("#tf")) {
-    var mout = $("#tout"), min = $("#ti"), mpages = ["services", "projects", "design", "about", "contact"];
+    var mout = $("#tout"), min = $("#ti"), mpages = PAGES;
     var msay = function (t) { var p = document.createElement("p"); p.innerHTML = t; mout.appendChild(p); mout.scrollTop = 1e6; };
-    var mlinked = function (t) { return esc(t).replace(/\bopen (services|projects|design|about|contact)\b/g, '<a href="/$1.html">open $1</a>'); };
+    var mlinked = function (t) { return openLinks(t, "/"); };
     $("#tf").addEventListener("submit", function (e) {
       e.preventDefault();
       var v = min.value.trim(), w = v.toLowerCase().split(/\s+/); min.value = "";

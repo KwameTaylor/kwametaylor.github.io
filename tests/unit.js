@@ -14,8 +14,8 @@ var run = function () {
   var src = fs.readFileSync(path.join(ROOT, "assets/js/site.js"), "utf8");
   var block = src.match(/\/\* ===== Small functions[\s\S]*?\/\* ===== End of the small functions ===== \*\//);
   if (!block) return { problems: ["The block of small functions is missing from assets/js/site.js (it starts \"===== Small functions\")."], count: 0 };
-  var slug, esc, num, edits;
-  try { eval(block[0] + "\nslug = slug; esc = esc; num = num; edits = edits;"); }
+  var slug, esc, num, edits, openLinks, PAGES;
+  try { eval(block[0] + "\nslug = slug; esc = esc; num = num; edits = edits; openLinks = openLinks; PAGES = PAGES;"); }
   catch (e) { return { problems: ["The small functions in assets/js/site.js do not run: " + e.message], count: 1 }; }
   var problems = [], count = 0;
   var same = function (name, got, want) { count++; if (got !== want) problems.push(name + " gave " + JSON.stringify(got) + ", not " + JSON.stringify(want)); };
@@ -55,6 +55,15 @@ var run = function () {
   same("edits: lengths too far apart are not compared", edits("help", "helpers"), 9);
   same("edits works the same both ways", edits("design", "desgin"), edits("desgin", "design"));
   same("edits of two empty words", edits("", ""), 0);
+
+  /* openLinks: a terminal answer with each "open <page>" made a link, and everything else made safe */
+  same("openLinks makes a link", openLinks("Type open services to see them.", ""), 'Type <a href="services.html">open services</a> to see them.');
+  same("openLinks from the Not found page starts at the root", openLinks("Try open contact.", "/"), 'Try <a href="/contact.html">open contact</a>.');
+  same("openLinks leaves a page that does not exist alone", openLinks("open sesame", ""), "open sesame");
+  same("openLinks needs the whole word", openLinks("reopen aboutface", ""), "reopen aboutface");
+  same("openLinks escapes the rest of the answer", openLinks('<b>open about</b> & "more"', ""), '&lt;b&gt;<a href="about.html">open about</a>&lt;/b&gt; &amp; &quot;more&quot;');
+  same("openLinks knows every inner page", PAGES.map(function (p) { return openLinks("open " + p, "").indexOf('href="' + p + '.html"') > -1; }).join(), "true,true,true,true,true");
+  count++; PAGES.forEach(function (p) { if (!fs.existsSync(path.join(ROOT, p + ".html"))) problems.push("PAGES in site.js names " + p + ", and there is no " + p + ".html."); });
 
   /* The content security policy: what it must say and must never say */
   var statics = require("./static.js");
