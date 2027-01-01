@@ -386,6 +386,9 @@ pages.forEach(function (p) {
       if (file === "" || file === "/") return;
       var full = path.join(ROOT, file.charAt(0) === "/" ? file.slice(1) : file);
       if (!fs.existsSync(full)) bad(name, lineOf(text, m.index), "This points to " + url + ", which is not in the repo.");
+      /* a link to one project or one service names one that exists */
+      var to = /(projects|services)\.html#([^"]+)$/.exec(url);
+      if (to && S && !S[to[1]].some(function (x) { return require("./static.js").slug(x.name) === to[2]; })) bad(name, lineOf(text, m.index), "This links to " + url + ", and nothing in " + to[1] + " has that name.");
     });
   }
   /* the link preview pictures: drawn from the site as it is now */
