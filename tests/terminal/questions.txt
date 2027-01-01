@@ -830,3 +830,31 @@ miss | what do you need from a manager
 miss | how many rounds of layoffs
 svc-smart-home-automation-setup | can you come to my house to set up smart lights
 svc-smart-home-automation-setup | do you do on-site work for smart home
+
+## Recruiters, after the Work projects were added (December 31, 2026)
+policy | tell me about a time you rolled out a policy
+policy | signature policy rollout
+salesforce | how do you work with poor internet in the field
+salesforce | how do you work with no internet connection
+inclusive | how do you reach people without id
+escalation | give me an example of handling an outage
+escalation | tell me about a production incident
+sops | do you have experience writing SOPs
+sops | have you written sops
+sops | have you written documentation
+sops | how do you get teams to adopt a new process
+households | what is your most technical project
+households | what was the hardest technical problem you solved
+releases | how do you deploy safely
+releases | how do you test your work
+releases | how do you handle a rollback
+prioritize | how do you handle conflicting priorities
+roadmap | how do you handle ambiguity
+methods | how do you run a retrospective
+legacy-data | have you done data migrations
+autopay | have you worked with apis
+ocr | do you have product experience
+campaign | what languages have you launched in
+campaign | translations
+projects | where can i see your work
+howitworks | how do you start a project with a client
