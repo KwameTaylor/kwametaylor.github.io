@@ -145,7 +145,7 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 
 ## Technical work
 
-- Load the heavy eggs (Trogdor's flames, snow, confetti, the phone's Maps) only when they are asked for. (`site.js` is split, see Built, so this is now about the home page alone: `home.js` is 38 KB compressed.)
+- Load the heavy eggs (Trogdor's flames, snow, confetti, the phone's Maps) only when they are asked for. Measured December 31, 2026, and not worth doing yet: together they are 18 KB of `home.js`'s 119 (about 5 KB compressed), and the home page's scripts already block for 18 ms on a slow phone in Lighthouse. Look again if a toy arrives that is bigger than these.
 - Track nothing by default. If analytics are wanted, use a privacy-friendly option (Plausible, GoatCounter) and note it in the colophon. GoatCounter has a free tier for personal sites.
 - Adapt more skills for Claude Code sessions from the GitHub repositories Kwame has starred, as in Kwame's other coding projects, to raise the quality of the code and the work. (Two passes are in `.claude/skills/`, see Built. Still open: a session cannot read Kwame's starred list, so only the projects Kwame's other repositories already draw from were used. Name other starred repositories worth mining, measure whether each skill changes what a session does, and switch on the git hooks for sessions, which a session is not allowed to do for itself.)
 - A `CONTRIBUTING.md` or expand the README for future collaborators (or future Kwame).
@@ -215,6 +215,7 @@ December 17, 2026:
 
 December 31, 2026:
 
+- `check.js` holds the README to its own rule that every terminal command is in "Every terminal command".
 - The About page's work history links to its proof: six claims (the smart form, the prompt library, the rollouts, the survey platform, the auto-pay roadmap, and the 1 million households milestone) each open the project that shows them. `check.js` fails when a link to one project or service names one that does not exist.
 - Three more work projects on the Projects page, drafted from the resume for Kwame to review: "Signature policy rollout" (NLACRC), "Offline field surveys", and "Accessible cash delivery" (both GiveDirectly). Each has a drawn figure. They are programs the page never mentioned: a policy rollout to staff and families in 5 languages, a platform that had to work with no signal, and payments for people without an ID or a phone. The Process mapping service points to the rollout as its related work.
 - "Pause motion", from the "Do not disturb" toggle on the list: one button that holds the rotating phrase, the orbit, the snow, and every animation still for the visit (WCAG 2.2.2). It is in the Start menu in place of the taskbar, which has no room for another button on a small laptop, and is named for what it does, since a moon would read as dark mode. Left out: the rickroll video, which a visitor has to ask for.

@@ -522,6 +522,15 @@ start("Limits");
   (home.match(/\bK\.[\w$]+/g) || []).forEach(function (x) { taken[x.slice(2)] = 1; });
   Object.keys(taken).forEach(function (n) { if (given.indexOf(n) < 0) bad(source.scripts[1], 0, "It uses K." + n + ", which site.js does not put in HOME_KIT."); });
   given.forEach(function (n) { if (!taken[n]) bad(source.scripts[0], 0, "It puts " + n + " in HOME_KIT, and home.js never takes it."); });
+  /* Every command the terminal answers to is in the README's "Every terminal command". A command with several
+     spellings on one line of code needs only one of them there. "yes" and "no" answer a question the terminal asked. */
+  var commands = home.slice(home.indexOf("var run = function"), home.indexOf("/* Snow: December 22")), listed = (/### Every terminal command([\s\S]*?)\n## /.exec(read(path.join(ROOT, "README.md"))) || [])[1] || "";
+  if (commands.length < 20000 || !listed) bad(source.scripts[1], 0, "Couldn't find the terminal's commands, or the README's list of them, to compare.");
+  commands.split("\n").forEach(function (line) {
+    var names = (line.match(/\bv === "[^"]+"/g) || []).map(function (x) { return x.slice(7, -1); }).filter(function (x) { return !/^(yes|y|no|n)$/.test(x); });
+    if (!names.length) return; looked();
+    if (!names.some(function (x) { return listed.toLowerCase().indexOf("`" + x + "`") > -1; })) bad(source.scripts[1], lineOf(home, home.indexOf(line)), "The README's \"Every terminal command\" does not list `" + names[0] + "`.");
+  });
 })();
 
 /* ---------- Skills ---------- */
