@@ -1,6 +1,6 @@
 /* Writes the parts of index.html, about.html, services.html, projects.html, and design.html that come from content.js into the
    pages themselves, as plain HTML. A visitor's browser builds the same thing from content.js a moment
-   later (assets/js/site.js, and home.js on the home page), so nothing looks different. What changes is that the words are in the page
+   later (assets/js/home.js on the home page, inner.js on the others), so nothing looks different. What changes is that the words are in the page
    before any script runs: for search engines and other readers that do not run scripts, and for a
    visitor whose script fails to load.
 
@@ -8,7 +8,7 @@
    "node tests/check.js --stamp" rewrites what is between them, and "node tests/check.js" fails when a
    part no longer matches content.js. Do not edit between the comments by hand.
 
-   The templates here repeat the ones in site.js and home.js on purpose. When one changes, change the other. */
+   The templates here repeat the ones in home.js and inner.js on purpose. When one changes, change the other. */
 "use strict";
 
 var AR = "\u2192\ufe0e", UP = "\u2197\ufe0e";
@@ -163,12 +163,12 @@ function home(S) {
   };
 }
 /* The contact form's own address, so the form still sends when no script is there to send it.
-   With scripts, site.js sends it and stays on the site; the browser's own checks of the fields are turned off there. */
+   With scripts, inner.js sends it and stays on the site; the browser's own checks of the fields are turned off there. */
 function contact(S) {
   return {
     form: '<form id="form" method="post"' + (S.formEndpoint ? ' action="' + esc(S.formEndpoint) + '"' : "") + ">",
     /* Phone: Kwame's side of the message thread. It is in the page so nothing below it jumps when the scripts arrive. The
-       bubble's outline and tail are one drawing; site.js adds a second bubble when a visitor comes from a service. */
+       bubble's outline and tail are one drawing; inner.js adds a second bubble when a visitor comes from a service. */
     thread: '<div class="thread" aria-hidden="true"><div class="who">' + (S.portrait ? portrait(S, "44px").replace(/alt="[^"]*"/, 'alt="" loading="lazy"') : "<i>K</i>") +
       "<span><b>Kwame V. Taylor</b><small>Replies by email</small></span></div>" +
       '<p class="bub"><svg class="skin" aria-hidden="true" focusable="false"><rect width="100%" height="100%" rx="18.25"/><svg class="tail" y="100%" overflow="visible"><path class="tf" d="M1.75-20V-18.25A16.5 16.5 0 0 0 18.25-1.75H20V0H-10C-3.75-3 0-9 0-20Z"/><path class="ts" d="M0-20C0-9-3.75-3-10 0H20"/></svg></svg>' +

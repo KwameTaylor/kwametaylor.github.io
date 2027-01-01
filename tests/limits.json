@@ -1,7 +1,8 @@
 {
   "about": "Every number the checks hold the site to, with its reason. tests/check.js reads this file. Making a number stricter needs nothing. Making one looser goes in the commit message with the reason, and in the list for Kwame. See the limits skill.",
   "files": {
-    "assets/js/site.js": { "bytes": 66000, "why": "Every page loads all of it before anything works, and a phone pays for each kilobyte. What only the home page uses goes in home.js." },
+    "assets/js/site.js": { "bytes": 42000, "why": "Every page loads all of it before anything works, and a phone pays for each kilobyte. What only the home page uses goes in home.js, and what only the other pages use in inner.js." },
+    "assets/js/inner.js": { "bytes": 34000, "why": "Every page but the home page and the case studies loads it, for the sake of one part each. Past this, give the largest page its own file." },
     "assets/js/home.js": { "bytes": 128000, "why": "Only the home page loads it, and it is the slowest page on a phone. Past this, load the games and tricks when they are asked for." },
     "assets/css/site.css": { "bytes": 120000, "why": "It blocks the first paint of every page." },
     "assets/js/content.js": { "bytes": 36000, "why": "Every page loads all of it. Words only the terminal says go in answers.js." },

@@ -529,12 +529,12 @@ start("Limits");
       if (e.isDirectory()) walk(dir + "/" + e.name); else if (/\.(jpe?g|png|webp|avif|gif|svg)$/i.test(e.name)) over(dir + "/" + e.name, limits.eachPicture.bytes);
     });
   })("assets/img");
-  /* site.js asks each layout question once; home.js is handed the answers and never asks */
-  var script = read(path.join(ROOT, source.scripts[0])), home = read(path.join(ROOT, source.scripts[1]));
+  /* site.js asks each layout question once; home.js and inner.js are handed the answers and never ask */
+  var script = read(path.join(ROOT, source.scripts[0])), home = read(path.join(ROOT, source.scripts[1])), inner = read(path.join(ROOT, source.scripts[2]));
   ((limits.layoutQueries || {}).queries || []).forEach(function (q) {
-    looked(); var n = script.split('matchMedia("' + q + '")').length - 1, again = home.indexOf('matchMedia("' + q + '")');
+    looked(); var n = script.split('matchMedia("' + q + '")').length - 1;
     if (n !== 1) bad(source.scripts[0], 0, 'It should ask matchMedia("' + q + '") in exactly one place, and asks it in ' + n + ". Use phone.matches or stacked() where the answer is needed.");
-    if (again > -1) bad(source.scripts[1], lineOf(home, again), "It asks for the layout itself. Use phone.matches or stacked(), which site.js hands over.");
+    [home, inner].forEach(function (text, i) { var again = text.indexOf('matchMedia("' + q + '")'); if (again > -1) bad(source.scripts[i + 1], lineOf(text, again), "It asks for the layout itself. Use phone.matches or stacked(), which site.js hands over."); });
   });
   source.scripts.forEach(function (f) {
     looked(); var text = read(path.join(ROOT, f)), copied = /\b(?:innerWidth|clientWidth)\s*[<>]=?\s*(?:700|701|900|901)\b/.exec(text);
@@ -544,14 +544,13 @@ start("Limits");
   fs.readdirSync(ROOT).filter(function (f) { return /\.html$/.test(f); }).forEach(function (f) {
     looked();
     var got = (read(path.join(ROOT, f)).match(/<script src="\/?assets\/js\/[^"?]+/g) || []).map(function (x) { return x.replace(/.*\//, ""); }).join(", ");
-    var want = f === "index.html" ? "content.js, answers.js, site.js, home.js" : f === "404.html" || f === "offline.html" ? "content.js, answers.js, site.js" : "content.js, site.js";
+    var want = f === "index.html" ? "content.js, answers.js, site.js, home.js" : f === "404.html" || f === "offline.html" ? "content.js, answers.js, site.js, inner.js" : /<body[^>]* data-page="case"/.test(read(path.join(ROOT, f))) ? "content.js, site.js" : "content.js, site.js, inner.js";
     if (got !== want) bad(f, 0, "It loads " + (got || "no scripts") + ". It should load " + want + ".");
   });
-  /* home.js takes from HOME_KIT only what site.js puts there, and site.js puts nothing there that home.js leaves */
-  looked(); var given = ((/window\.HOME_KIT = \{([\s\S]*?)\n  \};/.exec(script) || [])[1] || "").match(/[\w$]+(?=:)/g) || [], taken = {};
-  (home.match(/\bK\.[\w$]+/g) || []).forEach(function (x) { taken[x.slice(2)] = 1; });
-  Object.keys(taken).forEach(function (n) { if (given.indexOf(n) < 0) bad(source.scripts[1], 0, "It uses K." + n + ", which site.js does not put in HOME_KIT."); });
-  given.forEach(function (n) { if (!taken[n]) bad(source.scripts[0], 0, "It puts " + n + " in HOME_KIT, and home.js never takes it."); });
+  /* home.js and inner.js take from PAGE_KIT only what site.js puts there, and site.js puts nothing there that both leave */
+  looked(); var given = ((/window\.PAGE_KIT = \{([\s\S]*?)\n  \};/.exec(script) || [])[1] || "").match(/[\w$]+(?=:)/g) || [], taken = {};
+  [home, inner].forEach(function (text, i) { (text.match(/\bK\.[\w$]+/g) || []).forEach(function (x) { taken[x.slice(2)] = 1; if (given.indexOf(x.slice(2)) < 0) bad(source.scripts[i + 1], 0, "It uses " + x + ", which site.js does not put in PAGE_KIT."); }); });
+  given.forEach(function (n) { if (!taken[n]) bad(source.scripts[0], 0, "It puts " + n + " in PAGE_KIT, and neither home.js nor inner.js takes it."); });
   /* Every command the terminal answers to is in the README's "Every terminal command". A command with several
      spellings on one line of code needs only one of them there. "yes" and "no" answer a question the terminal asked. */
   var commands = home.slice(home.indexOf("var run = function"), home.indexOf("/* Snow: December 22")), listed = (/### Every terminal command([\s\S]*?)\n## /.exec(read(path.join(ROOT, "README.md"))) || [])[1] || "";

@@ -6,8 +6,8 @@ var fs = require("fs"), path = require("path"), vm = require("vm");
 var ROOT = path.join(__dirname, "..");
 
 exports.files = ["assets/js/content.js", "assets/js/answers.js"];
-/* The files that do things, in the order the home page loads them */
-exports.scripts = ["assets/js/site.js", "assets/js/home.js"];
+/* The files that do things: every page's, then the home page's, then the other pages' */
+exports.scripts = ["assets/js/site.js", "assets/js/home.js", "assets/js/inner.js"];
 exports.load = function () {
   var window = {}, box = vm.createContext({ window: window });
   exports.files.forEach(function (f) { vm.runInContext(fs.readFileSync(path.join(ROOT, f), "utf8"), box, { filename: f }); });

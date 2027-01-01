@@ -21,7 +21,7 @@ Look for:
 - A change to `site.css` or a file in `assets/js/` without a refreshed version stamp.
 - New behavior with no check, or a new terminal command missing from the README's list.
 - README or `IDEAS.md` lines the change made untrue.
-- Code that does not match the file around it (`site.js` and `home.js` are each one ES5-style function with small helpers; new code uses them).
+- Code that does not match the file around it (`site.js`, `home.js`, and `inner.js` are each one ES5-style function with small helpers; new code uses them).
 - A check that was deleted, skipped, or loosened, or a number in `tests/limits.json` raised, with no reason in the commit message (`limits`).
 - Baseline smells, each a judgment call and never a hard violation:
   - a name that hides what the thing does, or one name used for two things;

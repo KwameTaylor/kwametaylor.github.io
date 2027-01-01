@@ -1,9 +1,9 @@
 /* The home page: the desktop and its windows, the terminal and everything it can do, and the phone's lock screen and
    home screen. Only index.html loads this file. It runs after site.js and borrows the shared pieces listed in
-   HOME_KIT at the end of that file. Content comes from content.js, and the terminal's answers from answers.js. */
+   PAGE_KIT at the end of that file. Content comes from content.js, and the terminal's answers from answers.js. */
 (function () {
   "use strict";
-  var K = window.HOME_KIT;
+  var K = window.PAGE_KIT;
   /* One of the scripts before this one did not load: leave the page in its plain form */
   if (!K || !K.S.facts) { document.documentElement.className = ""; return; }
   var S = K.S, $ = K.$, $$ = K.$$, still = K.still, slug = K.slug, projectPage = K.projectPage, esc = K.esc, edits = K.edits, PAGES = K.PAGES, STUDIES = K.STUDIES, openLinks = K.openLinks, answer = K.answer, text = K.text,

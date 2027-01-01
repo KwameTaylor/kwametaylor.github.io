@@ -904,6 +904,8 @@ check("search: a script that fails to load leaves the plain page, and nothing de
       t.ok(!a.errors.filter(function (e) { return /script error/.test(e); }).length, "the other scripts should stop quietly when " + missing + " is missing: " + a.errors.join("; "));
       await a.close();
     }
+    var n = await open(sizes[i], { drop: "/inner.js" }); await n.go("projects.html"); var np = await shown(n.page);
+    t.ok(np.cls === "" && np.projects === PROJECTS && !np.dead, sizes[i] + ": when inner.js does not arrive, Projects should show every project from the page itself: " + JSON.stringify(np)); await n.close();
     var b = await open(sizes[i], { drop: "/content.js" }); await b.go("projects.html");
     var p = await shown(b.page), total = PROJECTS;
     t.ok(p.cls === "" && p.projects === total && every.every(function (l) { return p.links.indexOf(l) !== -1; }) && !p.dead,
@@ -2002,6 +2004,7 @@ check("offline: the site opens with no signal", async function (t) {
   for (var i = 1; i < 6; i++) {
     await s.go(PAGES[i] + ".html");
     t.ok(await css(s.page, ".bar", "position") === "sticky" && await s.page.locator("h1").count() === 1, PAGES[i] + ".html did not open with no signal");
+    t.ok(await s.page.evaluate(function () { return document.documentElement.classList.contains("js"); }), PAGES[i] + ".html opened with no signal but one of its scripts was not saved");
   }
   await s.go("index.html"); await toy(s.page, "Terminal");
   t.ok(/program manager/i.test(await say(s.page, "what does Kwame do")), "the terminal did not answer with no signal");

@@ -14,7 +14,7 @@
    The name of the saved set ends in a fingerprint of every page, style, and script. node tests/check.js --stamp
    writes it. When it changes, browsers save a whole new set and drop the old one, so a page saved last month is
    never opened with this month's scripts. */
-var CACHE = "kwame-site-72c4ebd3";
+var CACHE = "kwame-site-4ea77a27";
 var PAGES = ["/", "/services.html", "/projects.html", "/design.html", "/about.html", "/contact.html", "/one-million-households.html", "/payment-automation-rollout.html", "/usaid-morocco-compliance-recovery.html", "/signature-policy-rollout.html", "/ai-prompt-library.html", "/offline-field-surveys.html", "/this-website.html", "/thanks.html", "/404.html", "/offline.html"];
 var FILES = [
   "/favicon.svg", "/apple-touch-icon.png", "/site.webmanifest", "/humans.txt",
@@ -34,14 +34,14 @@ self.addEventListener("install", function (event) {
     var save = function (url) {
       return fetch(url, { cache: "no-cache" }).then(function (res) { return good(res) ? cache.put(keyOf(url), res.clone()).then(function () { return res; }) : null; }).catch(function () { return null; });
     };
-    return Promise.all(PAGES.concat(FILES).map(save)).then(function (saved) {
-      /* the stylesheet and scripts are read from the home page, so their ?v= codes never need listing here */
-      return saved[0] ? saved[0].text() : "";
-    }).then(function (html) {
-      var found = [], re = /(?:href|src)="(assets\/(?:css|js)\/[^"]+)"/g, m;
-      while ((m = re.exec(html))) found.push("/" + m[1]);
+    return Promise.all(FILES.map(save).concat(Promise.all(PAGES.map(save)).then(function (saved) {
+      /* the stylesheet and scripts are read from the pages that load them, so neither they nor their ?v= codes need listing here */
+      return Promise.all(saved.map(function (res) { return res ? res.text() : ""; }));
+    }).then(function (pages) {
+      var found = [], re = /(?:href|src)="\/?(assets\/(?:css|js)\/[^"]+)"/g, m;
+      while ((m = re.exec(pages.join("\n")))) if (found.indexOf("/" + m[1]) < 0) found.push("/" + m[1]);
       return Promise.all(found.map(save));
-    });
+    })));
   }).then(function () { return self.skipWaiting(); }));
 });
 
