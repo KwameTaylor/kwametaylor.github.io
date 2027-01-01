@@ -99,10 +99,16 @@ module.exports = function (kit) {
       await s.page.waitForTimeout(1800);
       var late = await look(s.page);
       t.ok(late.locked && !late.cover && late.cls === "js", scheme + ": once drawn, the lock screen should stand alone: " + JSON.stringify(late));
-      /* The clock is the first thing a visitor sees, so the 97 KB italic font, which the lock screen has no use for, comes after it */
+      /* The clock is the first thing a visitor sees, so the 97 KB italic font, which the clock does not use, comes after it */
       t.ok(/^(load,)+italic$/.test(order.join()), /* Firefox counts the blank page before this one as a load too */ scheme + ": the italic font should be asked for once the lock screen is up, not before: " + order);
       await s.close();
     }
+    /* the star beside the tagline is placed by the width of its words, which changes when the italics come in */
+    var s5 = await open("phone", { locked: true }); await s5.page.setViewportSize({ width: 320, height: 568 }); await s5.go("index.html"); await settle(s5.page, 600);
+    var star = function () { return s5.page.evaluate(function () { return parseFloat(getComputedStyle(document.querySelector(".hero")).getPropertyValue("--sx")); }); }, placed = await star();
+    await s5.page.evaluate(function () { dispatchEvent(new Event("resize")); }); var right = await star();
+    t.ok(placed > 0 && Math.abs(placed - right) < 1, "the star should be where a fresh measure puts it: " + placed + ", not " + right);
+    await s5.close();
     /* unlocked while a picture is still on its way: the words behind are as they should be at once */
     var s4 = await open("phone", { locked: true }); await s4.ctx.route(function (url) { return /portrait/.test(url.pathname); }, function () {});
     s4.page.goto(BASE + "/index.html").catch(function () {}); await s4.page.locator("#lkopen").click();

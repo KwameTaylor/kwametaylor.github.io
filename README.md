@@ -146,11 +146,11 @@ The order of the list is the order on the page, and the first project is the one
 
 **Add a terminal answer.** Add an entry to `facts`. When a visitor's question matches the `keys`, the terminal prints `a`. The comment above `facts` in `answers.js` explains scoring, weak keys (`~now`), and `topic`, the phrase the dead-end reply suggests:
 
-**Add or change a one-line command.** A command that always prints the same thing is an entry in `replies` in `answers.js`: `type` lists what a visitor may type, in lowercase, and `say` is what the terminal prints. Add it to "Every terminal command" below too. A command that does something, or answers differently each time, is code in `home.js`.
-
 ```js
 { id: "hobbies", keys: ["hobby", "weekend"], a: "Kwame draws and bakes." },
 ```
+
+**Add or change a one-line command.** A command that always prints the same thing is an entry in `replies` in `answers.js`: `type` lists what a visitor may type, in lowercase, and `say` is what the terminal prints. Add it to "Every terminal command" below too. A command that does something, or answers differently each time, is code in `home.js`.
 
 **Test the terminal's answers.** `tests/terminal/questions.txt` lists visitor questions and the `id` of the fact that should answer each one. Run `node tests/terminal/run.js` to see which ones miss or get the wrong answer, or `node tests/terminal/run.js "your question"` to try one. The questions the Services page answers under "Questions" are hand-written in `services.html`, and the terminal answers the same ones from `facts`, in its own voice. Change an answer in both places. `node tests/check.js` fails when the page asks a question that the list does not hold.
 
@@ -235,7 +235,7 @@ node tests/check.js
 
 It looks for:
 
-- Em dashes, emojis, and arrows missing `&#xFE0E;` in the pages and the scripts. The name written any way but "Kwame V. Taylor" or "Kwame".
+- Em dashes, emojis, and arrows missing `&#xFE0E;` in the pages and the scripts. The last name anywhere but in "Kwame V. Taylor", on the pages, in the scripts, or in `humans.txt`.
 - Email addresses, phone numbers, street addresses, keys, and tokens anywhere in the repo. A Word file, a PDF, a spreadsheet, or any other kind of file the site does not use: a resume must never end up here, and the search for email addresses cannot read one.
 - Location or device data inside any image, and a business card image or portrait whose small `.webp` copy was made from an older version of it.
 - Mistakes in `content.js` and `answers.js`: a project with no name or text, a service on the home page that does not match a service, a fact with no answer, an image that is not in the repo.
@@ -245,7 +245,7 @@ It looks for:
 - A class or id styled in a stylesheet that no page or script uses, and a page that loads a stylesheet it has no use for.
 - A text size that is not on the list in `tests/limits.json` (`textSizes`). The three sizes that grow with the window and have names (`--t-row`, `--t-sub`, `--t-big`) are at the top of `site.css`.
 - A script, stylesheet, page, or picture larger than its limit in `tests/limits.json`, and a layout breakpoint asked for in more than one place in `site.js` or at all in `home.js` or `inner.js`, a page that loads a script or a stylesheet it does not use, and a shared piece either of those uses that `site.js` does not hand over (`PAGE_KIT`, at the end of `site.js`). Each limit has its reason in that file. Raise one only in a commit of its own that says why.
-- A folder that `robots.txt` says nothing about, or a page's own files kept from search engines.
+- A `robots.txt` that keeps search engines out of a page in the sitemap or a file the pages use, or lets them into a working file or a new folder nobody has decided about.
 - A page description under 70 or over 160 characters, or a title over 70: search results cut off the rest. Two pages with the same one, or a shared link that shows a different one.
 - A file named in the README, `CLAUDE.md`, a skill, or a comment that does not exist, and a list said to be in `content.js` when it is in `answers.js`, or the other way around. Handoffs and `IDEAS.md` are left out, since they record what was true on their day.
 - Skills in `.claude/skills/` with no name or description, a skill the `workflows` router or the folder's list never mentions, a router row that names a skill that does not exist, and a `CLAUDE.md` longer than 90 lines.
@@ -270,7 +270,7 @@ Two more things run on GitHub. Every push, an HTML validator reads every page (t
 
 Every push, GitHub also takes a picture of every page at every size and compares it with the same picture from the last push that was checked to the end (the "pictures" job; report only). The run's summary page lists the pages that look different, and "pictures-that-changed" at the bottom of that page holds each one before and after, side by side, with the changed area outlined. A changed picture is a thing to look at, not a failure. To do the same at home: `node tests/browser/run.js --pictures /tmp/now`, then `SITE_ROOT=<a checkout of main> node tests/browser/run.js --pictures /tmp/main`, then `node tests/compare.js /tmp/main /tmp/now /tmp/changed`. The pictures are taken with motion reduced and chance fixed, so the same site gives the same pictures.
 
-A third script, `node tests/scores.js`, scores seven pages with Lighthouse, Google's page audit, served over HTTP/2 as GitHub Pages serves them, and as a slow phone on a slow connection would see them: performance, accessibility, best practices, and search, each out of 100. GitHub runs it on every push and writes the table on the run's summary page (Actions tab, then the run). The script sends pages, styles, and scripts compressed, the way GitHub Pages does, so the numbers match what visitors get. Each page is scored three times and the middle performance score is reported, because a single run on a shared machine can be 20 points off; when a page comes in under 90, the timings behind the score are listed under the table. It only reports and never fails a push, because the performance number moves between runs, and GitHub's machines score it about ten points lower than a laptop does. The other three should stay at 100; if one drops, the script lists what to look at.
+A third script, `node tests/scores.js`, scores seven pages with Lighthouse, Google's page audit, served over HTTP/2 as GitHub Pages serves them, and as a slow phone on a slow connection would see them: performance, accessibility, best practices, and search, each out of 100. GitHub runs it on every push and writes the table on the run's summary page (Actions tab, then the run). The script sends pages, styles, and scripts compressed, the way GitHub Pages does, so the numbers match what visitors get. Each page is scored three times and the middle performance score is reported, because a single run on a shared machine can be 20 points off; when a page comes in under 97, the timings behind the score are listed under the table. It only reports and never fails a push, because the performance number moves between runs, and GitHub's machines score it about ten points lower than a laptop does. The other three should stay at 100; if one drops, the script lists what to look at.
 
 To run the checks before every commit on your computer, turn on the hook once:
 

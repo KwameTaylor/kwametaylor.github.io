@@ -283,6 +283,9 @@ site | who coded this
 site | who wrote the code for this site
 site | view source
 hands-on | can kwame write code in python
+hands-on | can kwame write the code for my dashboard
+hands-on | who wrote the code for the payment system
+skills | has kwame coded this kind of thing before
 site | how was this site built
 site | did ai make this
 site | did claude build this site

@@ -595,7 +595,7 @@
     var ph = $(".hphoto", hero); if (ph) inner = ph.getBoundingClientRect().left;
     hero.style.setProperty("--sx", ((right + inner) / 2 - h.left) + "px");
   };
-  placeStar(); addEventListener("resize", placeStar); if (document.fonts) document.fonts.ready.then(placeStar);
+  placeStar(); addEventListener("resize", placeStar); if (document.fonts) { document.fonts.ready.then(placeStar); document.fonts.addEventListener("loadingdone", placeStar); } /* the italic font comes late on a phone (unveil, below) */
   /* Lock screen: shown once per visit; swipe up (or tap) to unlock */
   var lk = document.createElement("section");
   lk.className = "lockscr"; lk.setAttribute("aria-label", "Lock screen");
@@ -618,7 +618,7 @@
   tick2(); setInterval(tick2, 15000);
   var unlocked = false; try { unlocked = sessionStorage.getItem("unlocked") === "1"; } catch (e) {}
   /* While locked, nothing behind the lock screen takes the keyboard or a screen reader */
-  var unveil = function () { document.documentElement.classList.remove("prelock"); };
+  var unveil = function () { document.documentElement.classList.remove("prelock"); placeStar(); };
   var unlock = function () {
     unveil();
     /* a short buzz where the phone can make one (Android; iPhones stay silent) */
@@ -1339,7 +1339,8 @@
     if (hit) say(hit.say);
     return !!hit;
   };
-  var COMMANDS = [fixedReplies, comicCommands, gameCommands, fandomCommands, shellCommands, progressCommands, projectCommands, dataCommands, replyCommands, smallCommands, pageCommands];
+  /* comicCommands is first: it asks a yes or no question, and anything else typed next takes the question back */
+  var COMMANDS = [comicCommands, fixedReplies, gameCommands, fandomCommands, shellCommands, progressCommands, projectCommands, dataCommands, replyCommands, smallCommands, pageCommands];
   var egg = function (raw) {
     var v = raw.toLowerCase().replace(/[\u2019']/g, "").replace(/[!.?]+$/, "").trim();
     return COMMANDS.some(function (group) { return group(v, raw); });

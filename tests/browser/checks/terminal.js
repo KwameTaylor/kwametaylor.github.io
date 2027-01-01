@@ -8,6 +8,8 @@ module.exports = function (kit) {
     var s = await open("computer"); await s.go("index.html");
     t.ok(/Commands: ls/.test(await say(s.page, "help")), "help did not list the commands");
     t.ok(/None of the 11 listed hidden commands found yet/.test(await say(s.page, "achievements")), "achievements should start at none");
+    await say(s.page, "comic sans"); await say(s.page, "top"); await say(s.page, "yes");
+    t.ok(!(await s.page.evaluate(function () { return document.documentElement.classList.contains("comic"); })), "a command typed in place of yes or no should take the Comic Sans question back");
     var all = await say(s.page, "help --all");
     t.ok(/cat projects\/<name>/.test(all) && /theme dark/.test(all) && /Tab: finish a word/.test(all) && !/trogdor|neofetch|rickroll/.test(all), "help --all should list every built-in command and no hidden one: " + all);
     t.ok(/services\.html/.test(await say(s.page, "ls")), "ls did not list the pages");

@@ -102,8 +102,13 @@ copyFiles.forEach(function (f) {
     bad(name, lineOf(text, m.index), "Emoji " + m[0] + " (U+" + m[0].codePointAt(0).toString(16).toUpperCase() + "). The site does not use emojis.");
   }
   for (i = text.indexOf("\uFE0F"); i !== -1; i = text.indexOf("\uFE0F", i + 1)) bad(name, lineOf(text, i), "An emoji-style mark (U+FE0F) follows a character here. Remove it.");
-  var NAME = /Kwame\s+(?:V\s+)?Taylor/g;
-  while ((m = NAME.exec(text))) bad(name, lineOf(text, m.index), "\"" + m[0] + "\" should be \"Kwame V. Taylor\" or \"Kwame\".");
+});
+
+/* The name is "Kwame V. Taylor" or "Kwame". Tags and spaces written as codes are blanked out first, at the same length, so a
+   name with a tag inside it reads as a visitor reads it and the line numbers stay true. */
+copyFiles.concat(path.join(ROOT, "humans.txt")).forEach(function (f) {
+  var text = read(f).replace(/<\/?[a-z][^>]*>|&nbsp;|&#160;|\u00A0/gi, function (x) { return x.replace(/[^\n]/g, " "); }), LAST = /\bTaylor\b/g, m;
+  while ((m = LAST.exec(text))) if (!/\bKwame\s+V\.\s+$/.test(text.slice(Math.max(0, m.index - 120), m.index))) bad(rel(f), lineOf(text, m.index), "\"" + text.slice(Math.max(0, m.index - 20), m.index + 6).replace(/\s+/g, " ").trim() + "\": the name is \"Kwame V. Taylor\" or \"Kwame\".");
 });
 
 /* ---------- 2. Privacy ---------- */
@@ -653,13 +658,20 @@ start("Search results");
    the top level is either something a page needs or is kept from crawlers, so a new folder has to be put on one side. */
 start("robots.txt");
 (function () {
-  var rules = (read(path.join(ROOT, "robots.txt")).match(/^Disallow: .+$/gm) || []).map(function (x) { return x.slice(10); }), SERVED = ["assets", ".well-known"];
-  if (rules.indexOf("/*.md$") < 0) bad("robots.txt", 0, "It should keep crawlers out of the Markdown files: Disallow: /*.md$");
-  fs.readdirSync(ROOT, { withFileTypes: true }).forEach(function (e) {
-    if (!e.isDirectory() || LEFT_BEHIND.indexOf(e.name) >= 0) return; looked();
-    var kept = rules.indexOf("/" + e.name + "/") >= 0, served = SERVED.indexOf(e.name) >= 0;
-    if (kept && served) bad("robots.txt", 0, "It keeps crawlers out of " + e.name + "/, which the pages need.");
-    if (!kept && !served) bad("robots.txt", 0, "It says nothing about " + e.name + "/. Add Disallow: /" + e.name + "/, or add the folder to SERVED in tests/check.js if the pages use it.");
+  var text = read(path.join(ROOT, "robots.txt")), SERVED = ["assets", ".well-known"], agents = text.match(/^User-agent:.*$/gmi) || [];
+  /* The rule with the longest path wins, and Allow wins a tie (RFC 9309) */
+  var rules = (text.match(/^(?:Allow|Disallow): *\S+/gmi) || []).map(function (x) {
+    var at = x.slice(x.indexOf(":") + 1).trim();
+    return { allow: /^a/i.test(x), at: at, re: new RegExp("^" + at.replace(/[.+?^{}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*")) };
+  });
+  var open = function (url) { var best = { allow: true, at: "" }; rules.forEach(function (r) { if (r.re.test(url) && (r.at.length > best.at.length || r.at.length === best.at.length && r.allow)) best = r; }); return best.allow; };
+  if (agents.length !== 1 || !/:\s*\*\s*$/.test(agents[0])) bad("robots.txt", 0, "It should have one group of rules, for every crawler: User-agent: *");
+  files.forEach(function (f) {
+    looked();
+    var name = rel(f), top = name.split("/"), page = top.length > 1 ? SERVED.indexOf(top[0]) >= 0 : !/\.md$/.test(name), at = name === "index.html" ? "/" : "/" + name;
+    if (top.length === 1 && /^\./.test(name)) return; /* .gitignore and the like, which nobody searches for */
+    if (page && !open(at)) bad("robots.txt", 0, "It keeps search engines out of " + name + ", which visitors use.");
+    if (!page && open(at)) bad("robots.txt", 0, "It lets search engines into " + name + ". Add a Disallow line, or add its folder to SERVED in tests/check.js if the pages use it.");
   });
 })();
 
