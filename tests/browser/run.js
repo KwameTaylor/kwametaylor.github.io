@@ -56,6 +56,8 @@ var SIZES = {
   tablet: { viewport: { width: 820, height: 1180 }, isMobile: true, hasTouch: true },
   sideways: { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }
 };
+/* Firefox cannot be asked to act as a phone beyond its size and its touch screen */
+if (ENGINE === "firefox") Object.keys(SIZES).forEach(function (k) { delete SIZES[k].isMobile; });
 var browser, checks = [], failures = [];
 /* With --shots, checks save pictures as they go. The folder is emptied first, and git ignores it. */
 var SHOTS = process.argv.indexOf("--shots") > -1 ? path.join(__dirname, "shots") : null;

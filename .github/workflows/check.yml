@@ -9,6 +9,7 @@
 # a changed picture is a thing to look at.
 # The "safari" job runs the same browser checks in WebKit, the engine Safari and every iPhone browser use. It only reports:
 # a failure there shows in the run's list of jobs, and never marks the commit as failed, until its results are trusted.
+# The "firefox" job does the same in Firefox's engine, and only reports too.
 # The "markup" job reads every page with an HTML validator. It only reports too.
 # The "lint" job reads the scripts and the tests with a JavaScript linter. It only reports too.
 # The last job scores the site with Lighthouse and writes the scores on the same page.
@@ -120,6 +121,28 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: pictures-in-safaris-engine
+          path: tests/browser/shots/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  # And in Firefox's. Report only.
+  firefox:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install Firefox's engine
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps firefox
+      - name: Use the site in Firefox's engine
+        run: BROWSER=firefox node tests/browser/run.js --shots
+      - name: Keep the pictures of every page in Firefox's engine
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pictures-in-firefox
           path: tests/browser/shots/
           retention-days: 14
           if-no-files-found: ignore
