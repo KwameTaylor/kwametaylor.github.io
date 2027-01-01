@@ -236,7 +236,7 @@ node tests/check.js
 It looks for:
 
 - Em dashes, emojis, and arrows missing `&#xFE0E;` in the pages and the scripts. The name written any way but "Kwame V. Taylor" or "Kwame".
-- Email addresses, phone numbers, street addresses, keys, and tokens anywhere in the repo.
+- Email addresses, phone numbers, street addresses, keys, and tokens anywhere in the repo. A Word file, a PDF, a spreadsheet, or any other kind of file the site does not use: a resume must never end up here, and the search for email addresses cannot read one.
 - Location or device data inside any image, and a business card image or portrait whose small `.webp` copy was made from an older version of it.
 - Mistakes in `content.js` and `answers.js`: a project with no name or text, a service on the home page that does not match a service, a fact with no answer, an image that is not in the repo.
 - Pages with out-of-date `?v=` codes, links to files that do not exist, a theme script that differs from the other pages, or a page missing from `sw.js`.

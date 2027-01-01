@@ -26,17 +26,18 @@ var start = function (name) { section = name; counts[name] = 0; };
 var looked = function (n) { counts[section] += n === undefined ? 1 : n; };
 var lineOf = function (text, index) { return text.slice(0, index).split("\n").length; };
 
-/* Every file in the repo, leaving out git's own folder and anything installed */
+/* Every file in the repo, leaving out git's own folder, anything installed, and what a Mac or an editor leaves behind (.gitignore has the same names) */
+var LEFT_BEHIND = [".git", "node_modules", ".DS_Store", ".vscode", ".idea"];
 var walk = function (dir, out) {
   fs.readdirSync(dir, { withFileTypes: true }).forEach(function (e) {
-    if (e.name === ".git" || e.name === "node_modules") return;
+    if (LEFT_BEHIND.indexOf(e.name) >= 0) return;
     var p = path.join(dir, e.name);
     if (e.isDirectory()) walk(p, out); else out.push(p);
   });
   return out;
 };
 var files = walk(ROOT, []);
-var isText = function (f) { return /\.(html|css|js|json|md|txt|xml|svg|webmanifest|yml|yaml)$/i.test(f) || /(^|\/)\.[a-z]+$/i.test(rel(f)) && !/\.gitkeep$/.test(f); };
+var isText = function (f) { return /\.(html|css|js|ts|json|md|txt|xml|svg|webmanifest|yml|yaml|py|sh|drawn)$/i.test(f) || /(^|\/|\.)(LICENSE|pre-commit)$/.test(rel(f)) || /(^|\/)\.[a-z]+$/i.test(rel(f)) && !/\.gitkeep$/.test(f); };
 var isImage = function (f) { return /\.(jpe?g|png|webp|avif|gif|heic|tiff?)$/i.test(f); };
 var read = function (f) { return fs.readFileSync(f, "utf8"); };
 var pages = files.filter(function (f) { return /\.html$/.test(f) && path.dirname(f) === ROOT; }).sort();
@@ -135,6 +136,11 @@ files.filter(isText).forEach(function (f) {
     while ((m = s[0].exec(text))) bad(name, lineOf(text, m.index), "This looks like " + s[1] + ". Remove it, and change it wherever it came from, because it is now in the history.");
   });
 });
+
+/* The patterns above read text. A resume in Word, a PDF, a spreadsheet, or a zip would pass them and go public, so the
+   repository holds only the kinds of file the site and its tests use. */
+var KINDS = /\.(?:html|css|js|ts|json|webmanifest|xml|txt|md|yml|py|sh|svg|png|jpg|webp|ico|woff2|drawn|LICENSE)$|(?:^|\/)(?:LICENSE|\.nojekyll|\.gitkeep|\.gitignore|\.editorconfig|\.githooks\/[a-z-]+)$/;
+files.forEach(function (f) { looked(); if (!KINDS.test(rel(f).replace(/\\/g, "/"))) bad(rel(f), 0, "The site has no use for this kind of file, and everything here is public. If it is a resume or anything else with contact details, take it out. If the site needs it, add its kind to KINDS in tests/check.js."); });
 
 /* ---------- 3. Photos ---------- */
 start("Photos");
@@ -650,7 +656,7 @@ start("robots.txt");
   var rules = (read(path.join(ROOT, "robots.txt")).match(/^Disallow: .+$/gm) || []).map(function (x) { return x.slice(10); }), SERVED = ["assets", ".well-known"];
   if (rules.indexOf("/*.md$") < 0) bad("robots.txt", 0, "It should keep crawlers out of the Markdown files: Disallow: /*.md$");
   fs.readdirSync(ROOT, { withFileTypes: true }).forEach(function (e) {
-    if (!e.isDirectory() || e.name === ".git" || e.name === "node_modules") return; looked();
+    if (!e.isDirectory() || LEFT_BEHIND.indexOf(e.name) >= 0) return; looked();
     var kept = rules.indexOf("/" + e.name + "/") >= 0, served = SERVED.indexOf(e.name) >= 0;
     if (kept && served) bad("robots.txt", 0, "It keeps crawlers out of " + e.name + "/, which the pages need.");
     if (!kept && !served) bad("robots.txt", 0, "It says nothing about " + e.name + "/. Add Disallow: /" + e.name + "/, or add the folder to SERVED in tests/check.js if the pages use it.");

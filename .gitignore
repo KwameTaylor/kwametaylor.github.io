@@ -3,3 +3,7 @@ node_modules/
 package-lock.json
 # Pictures from: node tests/browser/run.js --shots
 tests/browser/shots/
+# What a Mac or an editor leaves behind
+.DS_Store
+.vscode/
+.idea/

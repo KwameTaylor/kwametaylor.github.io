@@ -150,7 +150,7 @@ The terminal is the most-loved part of the site, so it gets the longest list.
 - Adapt more skills for Claude Code sessions from the GitHub repositories Kwame has starred, as in Kwame's other coding projects, to raise the quality of the code and the work. (Two passes are in `.claude/skills/`, see Built. Still open: a session cannot read Kwame's starred list, so only the projects Kwame's other repositories already draw from were used. Name other starred repositories worth mining, measure whether each skill changes what a session does, and switch on the git hooks for sessions, which a session is not allowed to do for itself.)
 - A `CONTRIBUTING.md` or expand the README for future collaborators (or future Kwame).
 - Check the `localStorage.removeItem("accent")` and `removeItem("save2")` cleanup lines in the head script: they look like migration code from older versions and could be removed after enough time has passed.
-- A check that makes sure nothing very personal gets accidentally added to publicly viewable files/contents in the repo. (`tests/check.js` catches email addresses, phone numbers, street addresses, keys, tokens, and photo location data. Anything personal that is not one of those still needs a human read.)
+- A check that makes sure nothing very personal gets accidentally added to publicly viewable files/contents in the repo. (`tests/check.js` catches email addresses, phone numbers, street addresses, keys, tokens, photo location data, and any file of a kind the site does not use, such as a resume in Word or PDF. Anything personal that is not one of those still needs a human read.)
 
 ## Writing and copy
 
