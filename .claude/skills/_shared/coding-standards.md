@@ -9,7 +9,7 @@ Read when writing code for this site and when reviewing it (`site-review`, `code
 - Every `localStorage` and `sessionStorage` use sits in a `try` with a `catch`, since a browser may refuse storage. The page works without it.
 - Ask the layout in one place. No breakpoint number is copied (`limits`).
 - Markup the script builds and markup written into a page come from the same words: a static part in `tests/static.js` and the matching code in `home.js` or `inner.js` produce the same HTML, and a check compares them.
-- A new thing a visitor can do has a check that fails without it. A check waits for a state (`waitForFunction`, a selector) where it can, and for a fixed time only where an animation's length is the thing being waited on.
+- A new thing a visitor can do has a check that fails without it. A check waits for a state (`waitForFunction`, a selector) where it can, and otherwise uses `settle(page, ms)`. `waitForTimeout` is for real time only: a notice's five seconds, or a guard that reads the clock. Say which in a comment.
 - A check that reads a command's output checks that the command succeeded first. A crash prints no failures.
 - Comments say why. History goes in the commit message. A comment may credit a decision to Kwame with its date.
 - A check or a guard fails loudly and says what to do next, in plain words.

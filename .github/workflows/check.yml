@@ -49,7 +49,7 @@ jobs:
           npm install --no-save playwright
           npx playwright install --with-deps chromium
       - name: Use the site on a computer, a phone, and a tablet
-        run: node tests/browser/run.js --jobs 3 --shots
+        run: node tests/browser/run.js --jobs 8 --shots
       - name: Keep the pictures of every page
         if: always()
         uses: actions/upload-artifact@v4
@@ -115,7 +115,7 @@ jobs:
           npm install --no-save playwright
           npx playwright install --with-deps webkit
       - name: Use the site in Safari's engine
-        run: BROWSER=webkit node tests/browser/run.js --jobs 3 --shots
+        run: BROWSER=webkit node tests/browser/run.js --jobs 8 --shots
       - name: Keep the pictures of every page in Safari's engine
         if: always()
         uses: actions/upload-artifact@v4
@@ -137,7 +137,7 @@ jobs:
           npm install --no-save playwright
           npx playwright install --with-deps firefox
       - name: Use the site in Firefox's engine
-        run: BROWSER=firefox node tests/browser/run.js --jobs 3 --shots
+        run: BROWSER=firefox node tests/browser/run.js --jobs 8 --shots
       - name: Keep the pictures of every page in Firefox's engine
         if: always()
         uses: actions/upload-artifact@v4

@@ -11,7 +11,7 @@
      node tests/browser/run.js contact    run only the checks with "contact" in their name
      BROWSER=webkit node tests/browser/run.js   run in Safari's engine instead of Chrome's (after
                                           npx playwright install webkit). GitHub does this on every push.
-     node tests/browser/run.js --jobs 3   run three checks at a time (about 140 seconds in place of 400; five at a time takes about 95 on a machine with four processors)
+     node tests/browser/run.js --jobs 8   run eight checks at a time (about 60 seconds in place of 400, on a machine with four processors)
      node tests/browser/run.js --pictures <folder>   only take a picture of every page, the same way every time,
                                           for tests/compare.js. SITE_ROOT=<path> takes them of another copy of the site.
      node tests/browser/run.js --shots    also save a picture of every page at every size, light and
@@ -80,10 +80,53 @@ var refused = {};
 /* Open a browser tab of the given size. Options: scheme ("light" or "dark"), date, locked (keep the
    phone's lock screen up), still (the visitor asked for reduced motion), noScript (scripts turned off),
    forced (a contrast theme), drop (part of a file name: that file of the site's never arrives). */
+/* Waiting. settle(page, 600) means "let everything due in the next 600 ms happen", and goes on as soon as it has: no timer
+   left that was due in that time, no animation running, nothing scrolling, loading, or on its way to another page. Something
+   that moves without end (the snow, a loop drawing every frame) gets the full time. On a slow machine, where the same work
+   takes longer, it waits up to three times as long, so a check does not fail for being early. */
+var watch = function () {
+  if (window.__due) return;
+  var due = window.__due = {}, busy = window.__busy = { frames: 0, fetches: 0, scrolled: -1e9, leaving: false, every: {} };
+  var later = window.setTimeout, never = window.clearTimeout, often = window.setInterval, stop = window.clearInterval, draw = window.requestAnimationFrame, undraw = window.cancelAnimationFrame, get = window.fetch;
+  window.setTimeout = function (f, ms) { var a = [].slice.call(arguments), id; if (typeof f === "function") a[0] = function () { delete due[id]; return f.apply(this, arguments); }; id = later.apply(window, a); due[id] = performance.now() + (+ms || 0); return id; };
+  window.clearTimeout = function (id) { delete due[id]; return never.call(window, id); };
+  window.setInterval = function (f, ms) { var id = often.apply(window, arguments); busy.every[id] = +ms || 0; return id; };
+  window.clearInterval = function (id) { delete busy.every[id]; return stop.call(window, id); };
+  var drawn = {};
+  window.requestAnimationFrame = function (f) { var id = draw.call(window, function (now) { if (drawn[id]) { delete drawn[id]; busy.frames--; } return f(now); }); drawn[id] = 1; busy.frames++; return id; };
+  window.cancelAnimationFrame = function (id) { if (drawn[id]) { delete drawn[id]; busy.frames--; } return undraw.call(window, id); };
+  window.fetch = function () { busy.fetches++; var p = get.apply(window, arguments), over = function () { busy.fetches--; }; p.then(over, over); return p; };
+  addEventListener("scroll", function () { busy.scrolled = performance.now(); }, true);
+  addEventListener("beforeunload", function () { busy.leaving = true; }, true);
+  window.__settle = function (ms) {
+    return new Promise(function (done) {
+      var start = performance.now(), quiet = 0;
+      var look = function () {
+        var now = performance.now(), full = now - start >= ms;
+        var timers = Object.keys(due).some(function (k) { return due[k] <= start + ms; });
+        /* an animation counts like a timer: one that ends within the time is waited for, and a longer one gets the full time */
+        var run = document.getAnimations().filter(function (a) { return a.playState === "running" && a.effect; }).map(function (a) { return now + a.effect.getComputedTiming().endTime - a.currentTime; });
+        var moving = run.some(function (end) { return end <= start + ms; });
+        var wait = timers || moving || busy.leaving || busy.fetches > 0 || now - busy.scrolled < 100 || document.readyState !== "complete" || document.fonts.status === "loading";
+        var endless = busy.frames > 0 || run.length > 0 || Object.keys(busy.every).some(function (k) { return busy.every[k] <= ms; });
+        quiet = wait || (endless && !full) ? 0 : quiet + 1;
+        if (quiet > 2 || now - start > ms * 3) done(); else draw.call(window, look);
+      };
+      draw.call(window, look);
+    });
+  };
+};
+var settle = async function (page, ms) {
+  for (var i = 0; i < 4; i++) {
+    try { if (await page.evaluate(function (ms) { return window.__settle ? window.__settle(ms).then(function () { return true; }) : false; }, ms)) return; return await page.waitForTimeout(ms); }
+    catch (e) { if (!/context was destroyed|navigat/i.test(e.message)) throw e; await page.waitForLoadState("domcontentloaded"); }
+  }
+};
 var open = async function (size, o) {
   o = o || {};
   var ctx = await browser.newContext(Object.assign({}, SIZES[size], { javaScriptEnabled: !o.noScript, forcedColors: o.forced ? "active" : "none", colorScheme: o.scheme || "light", reducedMotion: o.still || PICTURES ? "reduce" : "no-preference" }));
   await ctx.clock.install({ time: new Date(o.date || NO_SNOW) });
+  if (!o.noScript) await ctx.addInitScript(watch);
   if (!o.locked) await ctx.addInitScript(function () { try { sessionStorage.setItem("unlocked", "1"); sessionStorage.setItem("deskNote", "1"); } catch (e) {} });
   if (PICTURES) await ctx.addInitScript(function () { var seed = 7; Math.random = function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; });
   var form = { posts: 0, answer: "ok" };
@@ -102,15 +145,15 @@ var open = async function (size, o) {
   /* Firefox reports a page-to-page transition it skipped because its window is not on a screen, which here it never is */
   page.on("console", function (m) { if (m.type() === "error" && !/Failed to load resource|net::ERR|Skipped ViewTransition due to document being hidden/.test(m.text())) errors.push("console: " + m.text()); });
   page.on("response", function (r) { if (r.url().indexOf(BASE) === 0 && r.status() >= 400 && !/not-a-page/.test(r.url())) errors.push(r.status() + " " + r.url().slice(BASE.length)); });
-  var go = async function (where) { await page.goto(BASE + "/" + where); await page.waitForTimeout(600); };
+  var go = async function (where) { await page.goto(BASE + "/" + where); await settle(page, 600); };
   return { ctx: ctx, page: page, errors: errors, form: form, go: go, close: function () { return ctx.close(); } };
 };
 var say = async function (page, text) { /* type a line into the terminal and return its reply */
   await page.evaluate(function (t) { document.querySelector("#ti").value = t; document.querySelector("#tf").requestSubmit(); }, text);
-  await page.waitForTimeout(250);
+  await settle(page, 250);
   return page.evaluate(function () { return document.querySelector("#tout").lastElementChild.textContent; });
 };
-var toy = async function (page, name) { await page.locator(".phome button", { hasText: name }).first().tap(); await page.waitForTimeout(600); };
+var toy = async function (page, name) { await page.locator(".phome button", { hasText: name }).first().tap(); await settle(page, 600); };
 var css = function (page, selector, prop) { return page.evaluate(function (a) { var el = document.querySelector(a[0]); return el ? getComputedStyle(el)[a[1]] : "(missing)"; }, [selector, prop]); };
 
 /* ---------- Every page loads cleanly ---------- */
@@ -144,7 +187,7 @@ check("computer: the terminal answers", async function (t) {
   var all = await say(s.page, "help --all");
   t.ok(/cat projects\/<name>/.test(all) && /theme dark/.test(all) && /Tab: finish a word/.test(all) && !/trogdor|neofetch|rickroll/.test(all), "help --all should list every built-in command and no hidden one: " + all);
   t.ok(/services\.html/.test(await say(s.page, "ls")), "ls did not list the pages");
-  await say(s.page, "cat humans.txt"); await s.page.waitForTimeout(400);
+  await say(s.page, "cat humans.txt"); await settle(s.page, 400);
   t.ok(/Design and code: Kwame V\. Taylor/.test(await s.page.evaluate(function () { return document.querySelector("#tout").lastElementChild.textContent; })), "cat humans.txt did not print the file");
   t.ok(/program manager/i.test(await say(s.page, "what does Kwame do")), "a plain question did not get the introduction");
   t.ok(await css(s.page, "#asks", "display") === "none", "the question buttons should only show on phones");
@@ -156,7 +199,7 @@ check("computer: every command the terminal knows gets its own answer", async fu
   var code = fs.readFileSync(path.join(ROOT, "assets/js/home.js"), "utf8"), names = {};
   code.slice(code.indexOf("/* Hidden commands, in groups"), code.indexOf("/* Snow: December 22")).replace(/\bv === "([^"]+)"/g, function (m, x) { if (!/^(yes|y|no|n)$/.test(x)) names[x] = 1; });
   var list = Object.keys(names); t.ok(list.length > 100, "only " + list.length + " commands were found in home.js");
-  var s = await open("computer", { still: true }); await s.go("index.html"); await s.page.waitForTimeout(600);
+  var s = await open("computer", { still: true }); await s.go("index.html"); await settle(s.page, 600);
   /* Two of them open another page after a moment. A 204 answer keeps the browser where it is. */
   await s.page.route(/\.html/, function (route) { return route.fulfill({ status: 204, body: "" }); });
   var lost = await s.page.evaluate(function (list) {
@@ -187,7 +230,7 @@ check("computer: the terminal works like a shell: history, arrows, and Tab", asy
   var s = await open("computer"); await s.go("index.html");
   var val = function () { return s.page.evaluate(function () { return document.querySelector("#ti").value; }); };
   var lastLine = function () { return s.page.evaluate(function () { return document.querySelector("#tout").lastElementChild.textContent; }); };
-  var key = async function (k) { await s.page.keyboard.press(k); await s.page.waitForTimeout(60); };
+  var key = async function (k) { await s.page.keyboard.press(k); await settle(s.page, 60); };
   await say(s.page, "ls"); await say(s.page, "what does Kwame do");
   t.ok(/^ 1  ls\n 2  what does Kwame do\n 3  history$/.test(await say(s.page, "history")), "history should list what was typed, numbered: " + JSON.stringify(await lastLine()));
   t.ok(/services\.html/.test(await say(s.page, "!1")), "!1 should run the first command again");
@@ -205,7 +248,7 @@ check("computer: the terminal works like a shell: history, arrows, and Tab", asy
   t.ok(await val() === "c" && await lastLine() === "cd  cat  clear  cal  color" && await s.page.evaluate(function () { return document.activeElement.id; }) === "ti", "Tab on c should list cd, cat, clear, cal, and color and stay in the terminal: " + await lastLine());
   await key("Tab"); t.ok(await s.page.evaluate(function () { return document.activeElement.id; }) !== "ti", "a second Tab with nothing left to finish should move on to the next control");
   await s.page.fill("#ti", "trog"); await key("Tab"); t.ok(await val() === "trog", "Tab should not give away a hidden command nobody has found");
-  await say(s.page, "trogdor"); await s.page.waitForTimeout(300); await s.page.fill("#ti", "trog"); await s.page.focus("#ti"); await key("Tab"); t.ok(await val() === "trogdor", "Tab should finish a hidden command once it has been found: " + await val());
+  await say(s.page, "trogdor"); await settle(s.page, 300); await s.page.fill("#ti", "trog"); await s.page.focus("#ti"); await key("Tab"); t.ok(await val() === "trogdor", "Tab should finish a hidden command once it has been found: " + await val());
   await s.page.fill("#ti", "cat p"); await s.page.focus("#ti"); await key("Tab"); t.ok(await val() === "cat projects/" && /queue-tip/.test(await lastLine()), "Tab on cat p should fill in projects/ and list the projects: " + await val());
   await s.page.keyboard.type("du"); await key("Tab"); t.ok(await val() === "cat projects/duel-magician", "Tab should finish a project name: " + await val());
   await s.go("about.html"); await s.go("index.html");
@@ -241,7 +284,7 @@ check("computer: the terminal's clock, files, settings, and small eggs", async f
   var moo = await say(s.page, "cowsay Hello there");
   t.ok(/< Hello there >/.test(moo) && /\(oo\)/.test(moo), "cowsay should draw the cow saying the words, capitals kept: " + moo);
   t.ok((await say(s.page, "8ball will this ship on time")).length > 10 && /Please what/.test(await say(s.page, "please")), "8ball and please should answer");
-  await say(s.page, "please pwd"); await s.page.waitForTimeout(300);
+  await say(s.page, "please pwd"); await settle(s.page, 300);
   t.ok(/Since you asked nicely,[\s\S]*kwame \$ pwd\s*\/\s*$/.test(await s.page.locator("#tout").innerText()), "please pwd should run pwd: " + (await s.page.locator("#tout").innerText()).slice(-80));
   await say(s.page, "ping kwame"); await s.page.waitForTimeout(2200);
   var out = await s.page.locator("#tout").innerText();
@@ -277,7 +320,7 @@ check("computer: the terminal's clock, files, settings, and small eggs", async f
   await s.go("about.html"); t.ok(/fill="#ff00ff"/.test(await icon()), "the tab icon should keep the accent on other pages"); await s.go("index.html");
   t.ok(await say(s.page, "color reset") === "Back to yellow." && await icon() === "favicon.svg", "color reset should bring back yellow and the icon file");
   t.ok(await s.page.evaluate(function () { var p = document.querySelector(".hero p") || document.querySelector("p"); return getComputedStyle(p, "::selection").backgroundColor; }) === "rgb(255, 226, 74)", "selected text should be highlighted in the accent");
-  await say(s.page, "card"); await s.page.waitForTimeout(400);
+  await say(s.page, "card"); await settle(s.page, 400);
   t.ok(await s.page.locator('.desk .win[aria-label="Business card"]').isVisible(), "card should open the business card");
   t.ok(!s.errors.length, s.errors.join("; "));
   await s.close();
@@ -288,14 +331,14 @@ check("computer: windows drag, minimize, and come back", async function (t) {
   await s.page.mouse.move(a.x + 60, a.y + 10); await s.page.mouse.down(); await s.page.mouse.move(a.x - 140, a.y - 90, { steps: 5 }); await s.page.mouse.up();
   var b = await bar.boundingBox();
   t.ok(Math.abs(b.x - a.x + 200) < 12 && Math.abs(b.y - a.y + 100) < 12, "the terminal window did not follow the drag");
-  await s.page.click(".termwin .tb .x"); await s.page.waitForTimeout(300);
+  await s.page.click(".termwin .tb .x"); await settle(s.page, 300);
   t.ok(!(await s.page.locator(".termwin").isVisible()), "the terminal did not minimize");
-  await s.page.locator("#dock button", { hasText: "Terminal" }).click(); await s.page.waitForTimeout(300);
+  await s.page.locator("#dock button", { hasText: "Terminal" }).click(); await settle(s.page, 300);
   t.ok(await s.page.locator(".termwin").isVisible(), "the taskbar button did not bring the terminal back");
   await s.close();
 });
 check("tablet: scope creep makes the terminal taller, never wider than the screen", async function (t) {
-  var s = await open("tablet"); await s.go("index.html"); await s.page.waitForTimeout(900);
+  var s = await open("tablet"); await s.go("index.html"); await settle(s.page, 900);
   var size = function () { return s.page.evaluate(function () { var w = document.querySelector(".termwin"); return [w.offsetWidth, w.offsetHeight, document.documentElement.scrollWidth, innerWidth]; }); };
   var was = await size();
   for (var i = 0; i < 6; i++) await say(s.page, "scope creep");
@@ -306,12 +349,12 @@ check("tablet: scope creep makes the terminal taller, never wider than the scree
   await s.close();
 });
 check("computer: please never repeats itself, and capitals do not hide a command", async function (t) {
-  var s = await open("computer"); await s.go("index.html"); await s.page.waitForTimeout(900);
+  var s = await open("computer"); await s.go("index.html"); await settle(s.page, 900);
   await say(s.page, "pwd");
-  var out = await say(s.page, "!! please"); await s.page.waitForTimeout(700);
-  var lines = await s.page.locator("#tout p").count(); await s.page.waitForTimeout(500);
+  var out = await say(s.page, "!! please"); await settle(s.page, 700);
+  var lines = await s.page.locator("#tout p").count(); await settle(s.page, 500);
   t.ok(/Please what/.test(out) && await s.page.locator("#tout p").count() === lines && +(await s.page.evaluate(function () { return sessionStorage.getItem("ran"); })) < 5, "!! please should be refused, not run forever");
-  await say(s.page, "please pwd"); await s.page.waitForTimeout(300);
+  await say(s.page, "please pwd"); await settle(s.page, 300);
   t.ok(/kwame/.test(await s.page.locator("#tout").innerText()), "please before a command should still run it");
   out = await say(s.page, "COWSAY Hello There");
   t.ok(/< Hello There >/.test(out), "cowsay should work in capitals and keep the words as typed: " + out.slice(0, 60));
@@ -320,7 +363,7 @@ check("computer: please never repeats itself, and capitals do not hide a command
   await s.close();
 });
 check("computer: SQL, grep, a table of the visit, and git log in the terminal", async function (t) {
-  var s = await open("computer"); await s.go("index.html"); await s.page.waitForTimeout(900);
+  var s = await open("computer"); await s.go("index.html"); await settle(s.page, 900);
   var n = await s.page.evaluate(function () { return SITE.services.length; });
   var out = await say(s.page, "SELECT * FROM services;");
   t.ok(out.indexOf(" id | name") === 0 && out.indexOf("(" + n + " rows)") > -1 && out.indexOf("Spreadsheet cleanup") > -1, "select * from services should list every service: " + out.slice(0, 80));
@@ -345,16 +388,16 @@ check("computer: SQL, grep, a table of the visit, and git log in the terminal", 
   await s.close();
 });
 check("phone: a SQL table fits the terminal without scrolling sideways", async function (t) {
-  var s = await open("phone"); await s.go("index.html"); await s.page.waitForTimeout(700);
+  var s = await open("phone"); await s.go("index.html"); await settle(s.page, 700);
   await toy(s.page, "Terminal");
-  await say(s.page, "select * from services"); await s.page.waitForTimeout(200);
+  await say(s.page, "select * from services"); await settle(s.page, 200);
   var fit = await s.page.evaluate(function () { var o = document.querySelector("#tout"); return o.scrollWidth <= o.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth + 1; });
   t.ok(fit, "the table should not make the terminal or the page scroll sideways");
   t.ok(!s.errors.length, s.errors.join("; "));
   await s.close();
 });
 check("computer: the save file names a class, and New game starts the visit over", async function (t) {
-  var s = await open("computer"); await s.go("index.html"); await s.page.waitForTimeout(900);
+  var s = await open("computer"); await s.go("index.html"); await settle(s.page, 900);
   var slot = function () { return s.page.locator("#slot2").innerText(); };
   var bar = await s.page.locator('.win[aria-label="Save file"] .st').innerText();
   t.ok(/^2 slots\s*Continue to About/.test(bar.trim()), "the Save file status line should count the slots and say where Continue goes: " + JSON.stringify(bar));
@@ -364,89 +407,89 @@ check("computer: the save file names a class, and New game starts the visit over
   t.ok(/Class\s+Hacker/.test(await slot()), "ten or more commands should make a Hacker: " + await slot());
   await set({ seen: JSON.stringify(["home", "services", "projects", "design", "about", "contact"]) }); await say(s.page, "save");
   t.ok(/Class\s+Explorer/.test(await slot()), "opening every page should make an Explorer");
-  await s.go("contact.html"); await s.page.waitForTimeout(300);
+  await s.go("contact.html"); await settle(s.page, 300);
   t.ok(+(await s.page.evaluate(function () { return sessionStorage.getItem("toContact"); })) <= 30, "the Contact page should record how soon it was opened");
-  await s.go("index.html"); await s.page.waitForTimeout(900); await say(s.page, "save");
+  await s.go("index.html"); await settle(s.page, 900); await say(s.page, "save");
   t.ok(/Class\s+Speedrunner/.test(await slot()), "reaching Contact within 30 seconds should make a Speedrunner");
   await s.page.evaluate(function () { document.querySelector('#dock button[aria-label="Restore Save file"]') && document.querySelector('#dock button[aria-label="Restore Save file"]').click(); });
-  await s.page.waitForTimeout(300);
+  await settle(s.page, 300);
   await Promise.all([s.page.waitForNavigation(), s.page.locator("#slot2 .newgame").click()]);
-  await s.page.waitForTimeout(900);
+  await settle(s.page, 900);
   var after = await s.page.evaluate(function () { return { save: sessionStorage.getItem("save2"), ran: sessionStorage.getItem("ran"), slot: document.querySelector("#slot2").textContent }; });
   t.ok(after.save === null && after.ran === null && /Empty/.test(after.slot), "New game should clear the visit and leave Slot 2 empty: " + JSON.stringify(after));
   await say(s.page, "save"); await s.page.evaluate(function () { document.querySelector("#ti").value = "new game"; document.querySelector("#tf").requestSubmit(); });
-  await s.page.waitForNavigation(); await s.page.waitForTimeout(600);
+  await s.page.waitForNavigation(); await settle(s.page, 600);
   t.ok(await s.page.evaluate(function () { return sessionStorage.getItem("save2"); }) === null, "typing new game should do the same");
   t.ok(!s.errors.length, s.errors.join("; "));
   await s.close();
 });
 check("computer: the keyboard shortcuts list opens from the Start menu and with Ctrl and /", async function (t) {
-  var s = await open("computer"); await s.go("index.html"); await s.page.waitForTimeout(900);
-  await s.page.click("#startbtn"); await s.page.click("#keysbtn"); await s.page.waitForTimeout(200);
+  var s = await open("computer"); await s.go("index.html"); await settle(s.page, 900);
+  await s.page.click("#startbtn"); await s.page.click("#keysbtn"); await settle(s.page, 200);
   var dlg = s.page.locator("dialog.keysdlg");
   t.ok(await dlg.evaluate(function (d) { return d.open; }) && await dlg.locator("dt").count() >= 8 && await s.page.locator("#startmenu").isHidden(), "Keyboard shortcuts in the Start menu should open the list and close the menu");
   t.ok(await dlg.evaluate(function (d) { return d.contains(document.activeElement); }), "the keyboard should be inside the list while it is open");
   var fits = await dlg.evaluate(function (d) { var r = d.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && d.scrollWidth <= d.clientWidth + 1; });
   t.ok(fits, "the list should fit the screen");
-  await s.page.keyboard.press("Escape"); await s.page.waitForTimeout(150);
+  await s.page.keyboard.press("Escape"); await settle(s.page, 150);
   t.ok(!(await dlg.evaluate(function (d) { return d.open; })), "Escape should close the list");
   t.ok(await s.page.evaluate(function () { return document.activeElement.id; }) === "startbtn", "the keyboard should go back to the Start button when the list closes");
   await s.page.locator("body").click({ position: { x: 5, y: 300 } });
-  await s.page.keyboard.press("Shift+?"); await s.page.waitForTimeout(150);
+  await s.page.keyboard.press("Shift+?"); await settle(s.page, 150);
   t.ok(!(await dlg.evaluate(function (d) { return d.open; })), "a bare key should open nothing");
-  await s.page.keyboard.press("Control+/"); await s.page.waitForTimeout(150);
+  await s.page.keyboard.press("Control+/"); await settle(s.page, 150);
   t.ok(await dlg.evaluate(function (d) { return d.open; }), "Ctrl and / should open the list");
   await dlg.locator(".tb button").click();
   t.ok(!s.errors.length, s.errors.join("; "));
   await s.close();
 });
 check("computer: achievements are earned, listed, and counted in the save file", async function (t) {
-  var s = await open("computer"); await s.go("index.html"); await s.page.waitForTimeout(900);
+  var s = await open("computer"); await s.go("index.html"); await settle(s.page, 900);
   var total = await s.page.evaluate(function () { return SITE.badges.length; });
   var got = function () { return s.page.evaluate(function () { return JSON.parse(sessionStorage.getItem("badges") || "[]"); }); };
   var has = async function (id) { return (await got()).indexOf(id) > -1; };
   t.ok(total === 13 && (await got()).length === 0 && await s.page.locator("#badges li").count() === 13 && await s.page.locator("#badges li.on").count() === 0, "a new visit should start with 13 badges and none earned");
   t.ok(await s.page.locator("#badges svg rect").count() > 300, "each badge should have its small picture");
-  await s.page.click("#theme"); await s.page.waitForTimeout(200);
+  await s.page.click("#theme"); await settle(s.page, 200);
   t.ok(await has("theme") && /Achievement: Night shift\. 1 of 13\./.test(await s.page.locator(".toasts").innerText()), "switching the theme should earn a badge and show a notice");
   await s.page.click("#theme");
   await say(s.page, "color reset"); t.ok(await has("accent"), "changing the accent should earn a badge");
   await say(s.page, "dysentery"); t.ok(await has("dysentery"), "dysentery should earn a badge");
   await say(s.page, "trogdor"); t.ok(await has("trogdor"), "trogdor should earn a badge");
   for (var k of ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"]) await s.page.keyboard.press(k);
-  await s.page.waitForTimeout(200); t.ok(await has("konami"), "the Konami code should earn a badge");
+  await settle(s.page, 200); t.ok(await has("konami"), "the Konami code should earn a badge");
   t.ok(!(await has("windows")), "the windows badge should wait until every window is restored");
   /* Trogdor's flames last three seconds, and every window's entrance plays again when they stop. On a slow
      machine that moment can land inside the half second measured here, so let the flames finish first. */
-  await s.page.waitForFunction(function () { return !document.body.classList.contains("burninate"); }, null, { timeout: 8000 }); await s.page.waitForTimeout(500);
+  await s.page.waitForFunction(function () { return !document.body.classList.contains("burninate"); }, null, { timeout: 8000 }); await settle(s.page, 500);
 
-  await s.page.locator('#dock button[aria-label="Restore Achievements"]').click(); await s.page.waitForTimeout(450);
+  await s.page.locator('#dock button[aria-label="Restore Achievements"]').click(); await settle(s.page, 450);
   var open1 = await s.page.evaluate(function () { var w = document.querySelector('.win[aria-label="Achievements"]'); return { min: w.classList.contains("min"), opacity: getComputedStyle(w).opacity }; });
   t.ok(!open1.min && open1.opacity === "1", "a restored window should be fully drawn within half a second: " + JSON.stringify(open1));
-  while (await s.page.locator("#dock button").count()) { await s.page.locator("#dock button").first().click(); await s.page.waitForTimeout(120); }
+  while (await s.page.locator("#dock button").count()) { await s.page.locator("#dock button").first().click(); await settle(s.page, 120); }
   t.ok(await has("windows"), "restoring every minimized window should earn a badge");
-  for (var n = 0; n < 13; n++) { await s.page.locator(".cardwin .flip").click(); await s.page.waitForTimeout(420); }
+  for (var n = 0; n < 13; n++) { await s.page.locator(".cardwin .flip").click(); await settle(s.page, 420); }
   t.ok(await has("card"), "seeing all seven figures on the card should earn a badge");
   for (n = 0; n < 22; n++) await s.page.evaluate(function () { document.querySelector("#ti").value = "pwd"; document.querySelector("#tf").requestSubmit(); });
   t.ok(await has("typed25"), "25 commands should earn a badge");
   t.ok(!(await has("five")), "the five-minute badge should not come early");
-  await s.page.clock.fastForward(301000); await s.page.waitForTimeout(300);
+  await s.page.clock.fastForward(301000); await settle(s.page, 300);
   t.ok(await has("five"), "five minutes should earn a badge");
-  await s.go("not-a-page"); await s.page.waitForTimeout(400);
+  await s.go("not-a-page"); await settle(s.page, 400);
   t.ok(await has("lost") && /Achievement: Off the map/.test(await s.page.locator(".toasts").innerText()), "the 404 page should earn a badge and show its notice there");
-  for (var p of ["services", "projects", "design", "about"]) { await s.go(p + ".html"); await s.page.waitForTimeout(250); }
+  for (var p of ["services", "projects", "design", "about"]) { await s.go(p + ".html"); await settle(s.page, 250); }
   t.ok(!(await has("pages")), "the tour badge should wait for the last page");
-  await s.go("contact.html"); await s.page.waitForTimeout(300);
+  await s.go("contact.html"); await settle(s.page, 300);
   t.ok(await has("pages"), "opening every page should earn a badge");
-  await s.go("thanks.html"); await s.page.waitForTimeout(300);
+  await s.go("thanks.html"); await settle(s.page, 300);
   t.ok(!(await has("message")), "the thanks page alone should not earn the message badge");
-  await s.page.evaluate(function () { sessionStorage.setItem("sent", "1"); }); await s.go("thanks.html"); await s.page.waitForTimeout(300);
+  await s.page.evaluate(function () { sessionStorage.setItem("sent", "1"); }); await s.go("thanks.html"); await settle(s.page, 300);
   t.ok(await has("message"), "a sent message should earn a badge");
-  await s.go("index.html"); await s.page.waitForTimeout(900);
+  await s.go("index.html"); await settle(s.page, 900);
   t.ok(await s.page.locator("#badges li.on").count() === 12 && /^12 of 13 earned$/.test(await s.page.locator("#badgen").innerText()), "the window should show 12 of 13 after a reload");
   await say(s.page, "save");
   t.ok(/Achievements\s*12 of 13 \(92%\)/.test(await s.page.locator("#slot2").innerText()), "the save file should count them: " + await s.page.locator("#slot2").innerText());
-  await say(s.page, "achievements"); await s.page.waitForTimeout(300);
+  await say(s.page, "achievements"); await settle(s.page, 300);
   t.ok(/Achievements this visit: 12 of 13\. The Achievements window lists them\./.test(await s.page.locator("#tout").innerText()) && await s.page.locator('.win[aria-label="Achievements"]:not(.min)').count() === 1, "achievements in the terminal should count them and open the window");
   t.ok(await s.page.evaluate(function () { return document.documentElement.scrollWidth <= innerWidth; }), "nothing should stick out sideways");
   t.ok(!s.errors.length, s.errors.join("; "));
@@ -454,25 +497,25 @@ check("computer: achievements are earned, listed, and counted in the save file",
   await s.close();
 });
 check("phone: the closed menu, the notifications, and the keyboard keys are sound for screen readers", async function (t) {
-  var s = await open("phone", { locked: true }); await s.go("index.html"); await s.page.waitForTimeout(600);
+  var s = await open("phone", { locked: true }); await s.go("index.html"); await settle(s.page, 600);
   var lock = await s.page.evaluate(function () {
     var cards = [].slice.call(document.querySelectorAll(".lockscr .nt"));
     return { nested: document.querySelectorAll(".lockscr button a, .lockscr a button").length, tops: document.querySelectorAll(".lockscr .nt > .nt-top[aria-expanded=false]").length, cards: cards.length };
   });
   t.ok(lock.nested === 0 && lock.tops === 3 && lock.cards === 4, "no link should sit inside a button on the lock screen: " + JSON.stringify(lock));
-  await s.page.locator(".lockscr .nt-top").first().tap(); await s.page.waitForTimeout(300);
+  await s.page.locator(".lockscr .nt-top").first().tap(); await settle(s.page, 300);
   var open1 = await s.page.evaluate(function () { var b = document.querySelector(".lockscr .nt-top"), m = b.parentNode.querySelector(".more span"); return { exp: b.getAttribute("aria-expanded"), open: b.parentNode.classList.contains("open"), ink: getComputedStyle(m).color }; });
   t.ok(open1.exp === "true" && open1.open, "tapping a notification should open it and say so: " + JSON.stringify(open1));
   await s.close();
-  s = await open("phone", { scheme: "dark" }); await s.go("contact.html"); await s.page.waitForTimeout(600);
+  s = await open("phone", { scheme: "dark" }); await s.go("contact.html"); await settle(s.page, 600);
   var menu = await s.page.evaluate(function () { var m = document.querySelector("#msheet"); return { inert: m.inert, navs: [].map.call(document.querySelectorAll("nav"), function (n) { return n.getAttribute("aria-label"); }) }; });
   t.ok(menu.inert === true, "the closed menu should be out of reach of the keyboard");
   t.ok(menu.navs.length === new Set(menu.navs).size, "each navigation area should have its own name: " + menu.navs.join(", "));
-  await s.page.locator(".menubtn").tap(); await s.page.waitForTimeout(300);
+  await s.page.locator(".menubtn").tap(); await settle(s.page, 300);
   t.ok(await s.page.evaluate(function () { var m = document.querySelector("#msheet"); return !m.inert && m.contains(document.activeElement); }), "the open menu should take the keyboard");
-  await s.page.keyboard.press("Escape"); await s.page.waitForTimeout(300);
+  await s.page.keyboard.press("Escape"); await settle(s.page, 300);
   t.ok(await s.page.evaluate(function () { return document.querySelector("#msheet").inert; }), "closing the menu should put it out of reach again");
-  await s.go("index.html"); await s.page.waitForTimeout(700);
+  await s.go("index.html"); await settle(s.page, 700);
   t.ok(await s.page.evaluate(function () { return [].filter.call(document.querySelectorAll(".phome h2"), function (h) { return h.getBoundingClientRect().height > 0; }).length === 2 && document.querySelectorAll(".phome h3").length === 0; }), "the home screen should show two widgets, each under a second-level heading");
   await toy(s.page, "Terminal");
   var keys = await s.page.evaluate(function () { return [].map.call(document.querySelectorAll(".osk button.fn"), function (b) { var face = b.textContent.trim().toLowerCase(), name = (b.getAttribute("aria-label") || "").toLowerCase(); return /^[a-z0-9]+$/.test(face) && name.indexOf(face) !== 0 ? face + " is named " + name : ""; }).filter(Boolean); });
@@ -481,8 +524,8 @@ check("phone: the closed menu, the notifications, and the keyboard keys are soun
   await s.close();
 });
 check("computer: the Achievements window fits a short screen", async function (t) {
-  var s = await open("computer"); await s.page.setViewportSize({ width: 1000, height: 600 }); await s.go("index.html"); await s.page.waitForTimeout(900);
-  await s.page.evaluate(function () { document.querySelector('#dock button[aria-label="Restore Achievements"]').click(); }); await s.page.waitForTimeout(600);
+  var s = await open("computer"); await s.page.setViewportSize({ width: 1000, height: 600 }); await s.go("index.html"); await settle(s.page, 900);
+  await s.page.evaluate(function () { document.querySelector('#dock button[aria-label="Restore Achievements"]').click(); }); await settle(s.page, 600);
   var fit = await s.page.evaluate(function () { var w = document.querySelector(".achwin").getBoundingClientRect(), bar = document.querySelector(".taskbar").getBoundingClientRect(), ul = document.querySelector("#badges"); return { top: w.top, bottom: w.bottom, bar: bar.top, scrolls: ul.scrollHeight > ul.clientHeight }; });
   t.ok(fit.top >= 0 && fit.bottom <= fit.bar + 1, "the whole window should be above the taskbar: " + JSON.stringify(fit));
   t.ok(fit.scrolls, "and its list should scroll inside it");
@@ -490,22 +533,22 @@ check("computer: the Achievements window fits a short screen", async function (t
   await s.close();
 });
 check("phone: unlocking earns a badge, and Achievements opens from All apps", async function (t) {
-  var s = await open("phone", { locked: true }); await s.go("index.html"); await s.page.waitForTimeout(600);
-  await s.page.evaluate(function () { document.querySelector("#lkdark").click(); }); await s.page.waitForTimeout(300);
+  var s = await open("phone", { locked: true }); await s.go("index.html"); await settle(s.page, 600);
+  await s.page.evaluate(function () { document.querySelector("#lkdark").click(); }); await settle(s.page, 300);
   t.ok(await s.page.locator(".toast").count() === 0, "a badge earned on the lock screen should not cover the clock with a notice");
   await s.page.evaluate(function () { document.querySelector("#lkopen").click(); }); await s.page.waitForTimeout(2500);
   t.ok(await s.page.locator(".phnote").count() === 0 && await s.page.locator(".toast").count() === 0, "for the first seconds after unlocking, nothing should cover the name");
   await s.page.waitForSelector(".phnote", { timeout: 8000 });
   t.ok(await s.page.locator(".phnote").count() === 1 && await s.page.locator(".toast").count() === 0, "after the first unlock the note about computers should have the top of the screen to itself");
-  await s.page.locator('.phnote button[data-n="ok"]').tap(); await s.page.waitForTimeout(600);
+  await s.page.locator('.phnote button[data-n="ok"]').tap(); await settle(s.page, 600);
   var note = await s.page.locator(".toasts").innerText();
   t.ok(/Achievement: Night shift\. 1 of 13\./.test(note) && /Achievement: Unlocked\. 2 of 13\./.test(note), "the held notices should appear once the note is gone: " + note);
   var clear = await s.page.evaluate(function () { var r = document.querySelector(".toast").getBoundingClientRect(), m = document.querySelector("#menubtn, .bar button").getBoundingClientRect(); return r.top >= m.bottom - 1 && r.left >= 0 && r.right <= innerWidth - 60; });
   t.ok(clear, "a notice should sit under the top bar and stop short of where a sheet's close button is");
   await s.page.locator(".toast button").first().tap();
   await s.page.locator(".toast button").first().tap();
-  await s.page.locator("#allapps").tap(); await s.page.waitForTimeout(600);
-  await s.page.locator("#lib button", { hasText: "Achievements" }).tap(); await s.page.waitForTimeout(700);
+  await s.page.locator("#allapps").tap(); await settle(s.page, 600);
+  await s.page.locator("#lib button", { hasText: "Achievements" }).tap(); await settle(s.page, 700);
   var st = await s.page.evaluate(function () {
     var w = document.querySelector('.win[aria-label="Achievements"]'), ul = w.querySelector(".badges"), li = ul.querySelectorAll("li");
     return { sheet: w.classList.contains("sheet"), n: li.length, on: ul.querySelectorAll("li.on").length, oneColumn: li[0].getBoundingClientRect().left === li[1].getBoundingClientRect().left,
@@ -518,13 +561,13 @@ check("phone: unlocking earns a badge, and Achievements opens from All apps", as
 });
 check("services: the Before / After window switches between four examples", async function (t) {
   for (var kind of ["computer", "phone"]) {
-    var s = await open(kind); await s.go("services.html"); await s.page.waitForTimeout(700);
+    var s = await open(kind); await s.go("services.html"); await settle(s.page, 700);
     t.ok(await s.page.evaluate(function () { var b = document.querySelector("#ba").getBoundingClientRect(), e = document.querySelectorAll(".baends span"); return e.length === 2 && e[0].textContent === "After" && e[1].textContent === "Before" && e[0].getBoundingClientRect().left < b.left + b.width / 3 && e[1].getBoundingClientRect().right > b.right - b.width / 3; }), kind + ": each side of the comparison should say which it is");
     var tabs = s.page.locator("#batabs button");
     t.ok(await tabs.count() === 4 && await tabs.first().getAttribute("aria-pressed") === "true", kind + ": there should be four example buttons, the first pressed");
     var tall = await s.page.evaluate(function () { return document.querySelector("#ba").offsetHeight; });
     for (var n = 1; n < 4; n++) {
-      await tabs.nth(n).click(); await s.page.waitForTimeout(150);
+      await tabs.nth(n).click(); await settle(s.page, 150);
       var st = await s.page.evaluate(function () {
         var pre = document.querySelectorAll("#ba pre"), a = document.querySelector("#ba").parentNode.querySelector(".st a");
         return { p: document.querySelector("#bar").value, before: pre[0].textContent.trim(), after: pre[1].textContent.trim(), fits: pre[0].scrollWidth <= pre[0].clientWidth && pre[1].scrollWidth <= pre[1].clientWidth,
@@ -536,18 +579,18 @@ check("services: the Before / After window switches between four examples", asyn
       await s.page.waitForTimeout(1900);
       t.ok(await s.page.inputValue("#bar") === "100" && await tabs.nth(n).getAttribute("aria-pressed") === "true", kind + ": example " + n + " should wipe across to its after side");
     }
-    await tabs.first().click(); await s.page.waitForTimeout(150);
+    await tabs.first().click(); await settle(s.page, 150);
     t.ok(await s.page.inputValue("#bar") === "50" && /2026-01-05/.test(await s.page.locator("#ba pre.after").textContent()), kind + ": the first button should bring back the spreadsheet example");
     t.ok(!s.errors.length, s.errors.join("; "));
     await s.close();
   }
-  var still = await open("computer", { still: true }); await still.go("services.html"); await still.page.waitForTimeout(600);
+  var still = await open("computer", { still: true }); await still.go("services.html"); await settle(still.page, 600);
   await still.page.locator("#batabs button").nth(1).click(); await still.page.waitForTimeout(1900);
   t.ok(await still.page.inputValue("#bar") === "0", "with reduced motion an example should stay on its before side until the slider is moved");
   await still.close();
 });
 check("computer: notices for a found command, sudo, and the end of a sprint", async function (t) {
-  var s = await open("computer"); await s.go("index.html"); await s.page.waitForTimeout(900);
+  var s = await open("computer"); await s.go("index.html"); await settle(s.page, 900);
   var total = await s.page.evaluate(function () { return SITE.secrets.length; });
   await say(s.page, "neofetch");
   var note = s.page.locator(".toasts .toast");
@@ -561,19 +604,19 @@ check("computer: notices for a found command, sudo, and the end of a sprint", as
   t.ok(/not in the sudoers file\. This incident will be reported\./.test(await say(s.page, "sudo make me a sandwich")), "sudo should refuse");
   await s.page.waitForTimeout(1100);
   t.ok(await note.count() === 1 && /Incident reported to Kwame\./.test(await note.first().innerText()), "sudo should then show its notice");
-  await s.page.waitForTimeout(4600);
+  await s.page.waitForTimeout(5100);
   t.ok(await note.count() === 0, "a notice should leave by itself");
   await s.page.clock.install();
   t.ok(/Sprint started/.test(await say(s.page, "sprint")), "sprint should start");
   t.ok(/^Sprint (1:00|0:5\d)$/.test(await s.page.locator(".taskbar .sprint").innerText()), "the countdown should be in the taskbar: " + await s.page.locator(".taskbar .sprint").innerText());
   t.ok(/already running/.test(await say(s.page, "sprint")), "a second sprint should not start");
-  await s.page.clock.fastForward(61000); await s.page.waitForTimeout(400);
+  await s.page.clock.fastForward(61000); await settle(s.page, 400);
   t.ok(await s.page.locator(".sprint").count() === 0 && /Sprint complete\. Velocity: excellent\./.test(await note.first().innerText()), "the sprint should end with its notice and leave the taskbar");
   t.ok(!s.errors.length, s.errors.join("; "));
   await s.close();
 });
 check("phone: a sprint counts down in a notice that fits the screen", async function (t) {
-  var s = await open("phone"); await s.go("index.html"); await s.page.waitForTimeout(900);
+  var s = await open("phone"); await s.go("index.html"); await settle(s.page, 900);
   await toy(s.page, "Terminal");
   await s.page.clock.install();
   await say(s.page, "sprint");
@@ -581,41 +624,41 @@ check("phone: a sprint counts down in a notice that fits the screen", async func
   t.ok(await note.count() === 1 && /^Sprint (1:00|0:5\d)/.test(await note.first().innerText()), "the countdown should be in a notice: " + (await note.count() ? await note.first().innerText() : "none"));
   var box = await s.page.evaluate(function () { var r = document.querySelector(".toast").getBoundingClientRect(); return [r.left, r.right, r.top, innerWidth, document.documentElement.scrollWidth]; });
   t.ok(box[0] >= 0 && box[1] <= box[3] && box[2] >= 0 && box[4] <= box[3], "the notice should fit the screen: " + box.join(", "));
-  await s.page.clock.fastForward(61000); await s.page.waitForTimeout(400);
+  await s.page.clock.fastForward(61000); await settle(s.page, 400);
   t.ok(await note.count() === 1 && /Sprint complete/.test(await note.first().innerText()), "the sprint should end with its notice");
   t.ok(!s.errors.length, s.errors.join("; "));
   await s.close();
 });
 check("computer: write kwame opens a new message with the words in it", async function (t) {
-  var s = await open("computer"); await s.go("index.html"); await s.page.waitForTimeout(900);
+  var s = await open("computer"); await s.go("index.html"); await settle(s.page, 900);
   t.ok(/then your message/.test(await say(s.page, "write kwame")), "write kwame alone should say how to use it");
   await say(s.page, "write kwame I have a Spreadsheet problem & 2 questions");
   await s.page.waitForURL(/contact\.html\?msg=/, { timeout: 5000 });
-  await s.page.waitForTimeout(500);
+  await settle(s.page, 500);
   t.ok(await s.page.inputValue("#message") === "I have a Spreadsheet problem & 2 questions", "the message should be filled in as typed, and was: " + await s.page.inputValue("#message"));
   t.ok(await s.page.inputValue("#name") === "", "nothing else should be filled in");
   t.ok(!s.errors.length, s.errors.join("; "));
   await s.close();
 });
 check("computer: shutdown shows the old orange line, and any key starts the site again", async function (t) {
-  var s = await open("computer"); await s.go("index.html"); await s.page.waitForTimeout(900);
+  var s = await open("computer"); await s.go("index.html"); await settle(s.page, 900);
   t.ok(/Shutting down/.test(await say(s.page, "shutdown")), "shutdown should say it is shutting down");
-  await s.page.waitForTimeout(800);
+  await settle(s.page, 800);
   t.ok(await s.page.locator(".wipe.off").isVisible() && await s.page.evaluate(function () { return document.activeElement.className; }) === "wipe off", "shutdown should cover the screen and take the keyboard");
   await s.page.waitForTimeout(1600);
   t.ok(/safe to turn off/.test(await s.page.locator(".wipe.off").textContent()) && await css(s.page, ".wipe.off b", "color") === "rgb(255, 154, 46)", "the orange line should show after a moment");
   var cover = await s.page.locator(".wipe.off").boundingBox();
   t.ok(cover.width === 1280 && cover.height >= 700, "the screen should be covered edge to edge, and was " + cover.width + " by " + cover.height);
-  await s.page.keyboard.press("Space"); await s.page.waitForTimeout(200);
+  await s.page.keyboard.press("Space"); await settle(s.page, 200);
   t.ok(await s.page.locator(".wipe").count() === 0 && await s.page.evaluate(function () { return document.activeElement.id; }) === "ti", "a key should start the site again and return to the terminal");
   t.ok(/Welcome back/.test(await s.page.locator("#tout").textContent()), "the terminal should say welcome back");
-  await say(s.page, "shutdown"); await s.page.waitForTimeout(800); await s.page.mouse.click(400, 300); await s.page.waitForTimeout(200);
+  await say(s.page, "shutdown"); await settle(s.page, 800); await s.page.mouse.click(400, 300); await settle(s.page, 200);
   t.ok(await s.page.locator(".wipe").count() === 0, "a click should start the site again too");
   t.ok(!s.errors.length, s.errors.join("; "));
   await s.close();
 });
 check("computer: a window moves with Shift and the arrow keys", async function (t) {
-  var s = await open("computer"); await s.go("index.html"); await s.page.waitForTimeout(900);
+  var s = await open("computer"); await s.go("index.html"); await settle(s.page, 900);
   var where = function () { return s.page.evaluate(function () { var w = document.querySelector('.desk .win[aria-label="Services"]'); return [w.offsetLeft, w.offsetTop]; }); };
   var before = await where();
   await s.page.focus('.desk .win[aria-label="Services"] .x');
@@ -667,7 +710,7 @@ check("projects: every project shows a real picture or a figure, and no link lea
   t.ok((await s.page.locator("#plist h2").allInnerTexts()).join("|").toUpperCase() === "WORK|BUILDING NOW|DATA SCIENCE", "the list should have three headings: " + (await s.page.locator("#plist h2").allInnerTexts()).join("|"));
   var n = await s.page.locator("#plist button").count(), kinds = { pic: 0, fig: 0 };
   for (var i = 0; i < n; i++) {
-    await s.page.locator("#plist button").nth(i).click(); await s.page.waitForTimeout(150);
+    await s.page.locator("#plist button").nth(i).click(); await settle(s.page, 150);
     var name = await s.page.textContent("#pname");
     var seen = await s.page.evaluate(function () {
       var shot = document.querySelector("#pshot"), img = shot.querySelector("img"), box = shot.getBoundingClientRect();
@@ -681,28 +724,28 @@ check("projects: every project shows a real picture or a figure, and no link lea
     t.ok(!/streamlit\.app/.test(seen.link), name + " links to an app that asks visitors to sign in: " + seen.link);
   }
   t.ok(kinds.pic >= 6 && kinds.fig >= 5, "there should be at least six pictures and five figures: " + JSON.stringify(kinds));
-  await s.page.locator("#plist button", { hasText: "Case transfer smart form" }).click(); await s.page.waitForTimeout(150);
+  await s.page.locator("#plist button", { hasText: "Case transfer smart form" }).click(); await settle(s.page, 150);
   var bars = await s.page.evaluate(function () { return [].map.call(document.querySelectorAll("#pshot .fill"), function (f) { return Math.round(f.getBoundingClientRect().width); }); });
   t.ok(bars.length === 2 && bars[0] > bars[1] && Math.abs(bars[1] / bars[0] - 8 / 13) < 0.06, "the before and after bars should be drawn to scale, 13 to 8: " + bars.join(", "));
   var p = await open("phone"); await p.go("projects.html");
-  await p.page.locator("#plist button", { hasText: "Payment automation rollout" }).tap(); await p.page.waitForTimeout(200);
+  await p.page.locator("#plist button", { hasText: "Payment automation rollout" }).tap(); await settle(p.page, 200);
   var ph = await p.page.evaluate(function () { var b = document.querySelector("#pshot").getBoundingClientRect(); return { left: b.left, right: b.right, w: innerWidth, fits: document.documentElement.scrollWidth <= innerWidth, heads: [].filter.call(document.querySelectorAll("#plist h2"), function (h) { return h.offsetParent; }).length }; });
   t.ok(ph.fits && ph.left >= 0 && ph.right <= ph.w && ph.heads === 0, "on a phone the figure should fit the screen and the list stays one row of buttons: " + JSON.stringify(ph));
   /* On a phone the list scrolls sideways, so the picture leads and each project ends with a way to the next */
   var lay = await p.page.evaluate(function () { var y = function (q) { return document.querySelector(q).getBoundingClientRect().top; }; return { name: y("#pname"), shot: y("#pshot"), text: y("#ptext"), count: document.querySelector(".pnext span").innerText, next: document.querySelector(".pnext button").innerText.replace(/\s+/g, " ").trim(), tall: document.querySelector(".pnext button").getBoundingClientRect().height }; });
   t.ok(lay.name < lay.shot && lay.shot < lay.text, "on a phone the figure should come after the project's name and before its text: " + JSON.stringify(lay));
   t.ok(lay.count === "2 of " + PROJECTS && /^Next: USAID Morocco compliance recovery/.test(lay.next) && lay.tall >= 44, "the second project should say 2 of " + PROJECTS + " and offer the third: " + JSON.stringify(lay));
-  await p.page.locator(".pnext button").tap(); await p.page.waitForTimeout(300);
+  await p.page.locator(".pnext button").tap(); await settle(p.page, 300);
   var after = await p.page.evaluate(function () { var c = document.querySelector("#plist .cur"), r = c.getBoundingClientRect(); return { name: document.querySelector("#pname").innerText, top: Math.round(document.querySelector(".panes").getBoundingClientRect().top), chip: c.innerText, chipSeen: r.left >= 0 && r.left < innerWidth, focus: document.activeElement.id }; });
   t.ok(after.name === "USAID Morocco compliance recovery" && after.chip === after.name && after.chipSeen && after.top > 0 && after.top < 200 && after.focus === "pname", "Next should show the third project from its top, with its button in the row in view: " + JSON.stringify(after));
-  await p.page.locator("#plist button").last().tap(); await p.page.waitForTimeout(200);
+  await p.page.locator("#plist button").last().tap(); await settle(p.page, 200);
   t.ok(/^Back to the first: One million households/.test((await p.page.locator(".pnext button").innerText()).replace(/\s+/g, " ")), "the last project should lead back to the first: " + await p.page.locator(".pnext button").innerText());
   t.ok(!(await s.page.locator(".pnext").isVisible()), "on a computer the list is always in view, so there is no Next button");
   /* The page's own heading repeats the window's title on a phone, so it is out of sight there but still read aloud */
   var head = await p.page.evaluate(function () { var h = document.querySelector(".page > .h"), r = h.getBoundingClientRect(); return { small: r.width <= 2 && r.height <= 2, shown: getComputedStyle(h).display !== "none" && getComputedStyle(h).visibility !== "hidden", text: h.textContent.trim() }; });
   t.ok(head.small && head.shown && head.text === "Projects", "on a phone the Projects heading should be out of sight but still there for screen readers: " + JSON.stringify(head));
   /* On a tablet each group of names is a column, and the project sits beside its picture, in view without scrolling */
-  var tb = await open("tablet"); await tb.go("projects.html#queue-tip"); await tb.page.waitForTimeout(300);
+  var tb = await open("tablet"); await tb.go("projects.html#queue-tip"); await settle(tb.page, 300);
   var tab = await tb.page.evaluate(function () {
     var box = function (q) { return document.querySelector(q).getBoundingClientRect(); }, heads = [].map.call(document.querySelectorAll("#plist h2"), function (h) { return Math.round(h.getBoundingClientRect().left); });
     var img = box("#pshot img"), text = box("#ptext");
@@ -718,7 +761,7 @@ check("projects: every project shows a real picture or a figure, and no link lea
   var helloP = await p.page.evaluate(function () { var a = document.querySelector(".page .win .st a[href='contact.html']"), b = a.getBoundingClientRect(); return { h: Math.round(b.height), right: Math.round(innerWidth - b.right) }; });
   t.ok(helloP.h >= 44 && helloP.right < 60, "on a phone Say hello should sit at the right of the status line, tall enough to tap: " + JSON.stringify(helloP));
   /* A picture opens at full size, is named by its own description, and says where it came from */
-  await s.go("projects.html"); await s.page.waitForTimeout(300);
+  await s.go("projects.html"); await settle(s.page, 300);
   var pic = await s.page.evaluate(function () { var a = document.querySelector("#pshot a"), i = a && a.querySelector("img"), c = document.querySelector("#pshot .cap"); return { href: a && a.getAttribute("href"), src: i && i.getAttribute("src"), label: a && a.getAttribute("aria-label"), alt: i && i.alt, credit: c ? c.innerText : "" }; });
   t.ok(pic.href && pic.href === pic.src && !pic.label && pic.alt.length > 30 && /GiveDirectly/.test(pic.credit), "the first project's picture should link to itself at full size, keep its description as the link's name, and credit its source: " + JSON.stringify(pic));
   /* The printed list carries the figures too */
@@ -732,36 +775,36 @@ check("computer: services, projects, and design pages respond", async function (
   await s.go("services.html");
   var data = await s.page.evaluate(function () { return JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent); });
   t.ok(data["@type"] === "ProfessionalService" && data.hasOfferCatalog.itemListElement.length === await s.page.locator("#rows > li").count(), "the list for search engines should name every service on the page");
-  await s.page.locator("#rows button").nth(1).click(); await s.page.waitForTimeout(300);
+  await s.page.locator("#rows button").nth(1).click(); await settle(s.page, 300);
   t.ok(await s.page.locator("#rows .inc li").first().isVisible() || await s.page.locator("#rows button[aria-expanded='true']").count() > 0, "a service row did not open");
   await s.go("projects.html");
   var first = await s.page.textContent("#pname");
-  await s.page.locator("#plist button").nth(1).click(); await s.page.waitForTimeout(300);
+  await s.page.locator("#plist button").nth(1).click(); await settle(s.page, 300);
   t.ok(await s.page.textContent("#pname") !== first, "picking another project did not change the one shown");
   await s.go("design.html");
-  await s.page.locator("#gal .tile").first().click(); await s.page.waitForTimeout(400);
+  await s.page.locator("#gal .tile").first().click(); await settle(s.page, 400);
   t.ok(await s.page.locator("#viewer").isVisible(), "a design piece did not open");
-  await s.page.keyboard.press("Escape"); await s.page.waitForTimeout(300);
+  await s.page.keyboard.press("Escape"); await settle(s.page, 300);
   t.ok(!(await s.page.locator("#viewer").isVisible()), "Escape did not close the design piece");
   var shown = function () { return s.page.locator("#gal .tile:not([hidden])").count(); }, all = await shown();
   /* The filter only appears when the gallery holds more than one type of work */
   if (await s.page.locator("#chips button").count() > 2) {
     var kind = (await s.page.locator("#chips button").nth(1).textContent()).trim();
-    await s.page.locator("#chips button").nth(1).click(); await s.page.waitForTimeout(200);
+    await s.page.locator("#chips button").nth(1).click(); await settle(s.page, 200);
     var some = await shown(), address = s.page.url();
     t.ok(some > 0 && some < all && /\?type=/.test(address), "picking " + kind + " should narrow the gallery and put the choice in the address");
-    await s.page.goto(address); await s.page.waitForTimeout(500);
+    await s.page.goto(address); await settle(s.page, 500);
     t.ok(await shown() === some && await s.page.locator("#chips button[aria-pressed='true']").textContent() === kind, "opening a filtered address should show the same filtered gallery");
-    await s.page.locator("#chips button").first().click(); await s.page.waitForTimeout(200);
+    await s.page.locator("#chips button").first().click(); await settle(s.page, 200);
     t.ok(await shown() === all && !/\?/.test(s.page.url()), "All should show everything and clear the address");
   } else t.ok(!(await s.page.locator("#chips").isVisible()), "with one type of work the filter buttons should be left off");
-  await s.page.goto(BASE + "/design.html?type=%E0%A4%A"); await s.page.waitForTimeout(400);
+  await s.page.goto(BASE + "/design.html?type=%E0%A4%A"); await settle(s.page, 400);
   t.ok(await shown() === all, "a broken filter in the address should just show everything");
   t.ok(!s.errors.length, s.errors.join("; "));
   await s.close();
 });
 check("services: how a project works is a map with a lane for each side, and the questions have answers", async function (t) {
-  var s = await open("computer"); await s.go("services.html"); await s.page.waitForTimeout(300);
+  var s = await open("computer"); await s.go("services.html"); await settle(s.page, 300);
   var map = function (page) { return page.evaluate(function () {
     var steps = [].filter.call(document.querySelectorAll(".pmap li"), function (l) { return !l.classList.contains("lane"); });
     return { fits: document.documentElement.scrollWidth <= innerWidth, steps: steps.map(function (l) { var b = l.getBoundingClientRect(), tag = l.querySelector("em");
@@ -776,11 +819,11 @@ check("services: how a project works is a map with a lane for each side, and the
   var qa = await s.page.evaluate(function () { var d = document.querySelector(".faq"); return { q: d.querySelectorAll("dt").length, a: [].map.call(d.querySelectorAll("dd"), function (x) { return x.innerText.length; }), text: document.querySelector("#process").innerText, count: document.querySelectorAll("#process .st span")[1].innerText }; });
   t.ok(qa.q >= 6 && qa.a.length === qa.q && qa.a.every(function (n) { return n > 20; }) && qa.count === qa.q + " answers", "every question should have an answer, and the status line should count them: " + JSON.stringify(qa.a) + " " + qa.count);
   t.ok(!/\$\s?\d/.test(qa.text), "the Services page should not quote a price");
-  await s.page.locator(".next a").click(); await s.page.waitForTimeout(700);
+  await s.page.locator(".next a").click(); await settle(s.page, 700);
   var top = await s.page.evaluate(function () { return document.querySelector("#process").getBoundingClientRect().top; });
   t.ok(/#process$/.test(s.page.url()) && top < 200 && top > -20, "How a project works, under Say hello, should bring the map into view: " + Math.round(top));
   t.ok(!s.errors.length, s.errors.join("; "));
-  var p = await open("phone"); await p.go("services.html"); await p.page.waitForTimeout(300);
+  var p = await open("phone"); await p.go("services.html"); await settle(p.page, 300);
   var pm = await map(p.page), ps = pm.steps;
   t.ok(pm.fits && pm.heads.length === 0 && ps.every(function (x) { return x.left === ps[0].left && x.right <= 390 && x.tag === (x.who === "you" ? "YOU" : "KWAME"); }), "on a phone the steps should be one lane that fits the screen, each saying whose it is: " + JSON.stringify(ps.map(function (x) { return [x.left, x.right, x.tag]; })));
   var said = await s.page.evaluate(function () { return [].map.call(document.querySelectorAll(".pmap li:not(.lane) em"), function (e) { var c = getComputedStyle(e), r = e.getBoundingClientRect(); return { text: e.textContent, there: c.display !== "none" && c.visibility !== "hidden", small: r.width <= 2 && r.height <= 2 }; }); });
@@ -965,28 +1008,28 @@ check("forced colors: what is current keeps a highlight that can be read", async
   /* Safari's engine has no forced-color-adjust (and no contrast themes to opt out of), so there the property reads as undefined */
   var good = function (x) { return (x.own === "none" || x.own === undefined) && x.bg !== x.accent && x.bg !== x.otherBg && x.bg !== x.text && x.bg !== "rgba(0, 0, 0, 0)" && x.kids.every(function (k) { return k === x.text; }); };
   var s = await open("computer", { forced: true });
-  await s.go("projects.html#payment-automation-rollout"); await s.page.waitForTimeout(400);
+  await s.go("projects.html#payment-automation-rollout"); await settle(s.page, 400);
   var a = await look(s.page, "#plist .cur", "#plist button:not(.cur)");
   t.ok(good(a), "the current project should have its own background and text that shows on it: " + JSON.stringify(a));
   var n = await look(s.page, '.bar nav a[aria-current="page"]', '.bar nav a:not([aria-current]):not(.me)');
   t.ok(good(n), "the current page in the bar should have its own background: " + JSON.stringify(n));
-  await s.go("services.html"); await s.page.waitForTimeout(400);
+  await s.go("services.html"); await settle(s.page, 400);
   var r = await look(s.page, "#rows li.cur > button", "#rows li:not(.cur) > button"), m = await look(s.page, ".pmap li.you:not(.lane)", ".pmap li.kw:not(.lane)");
   t.ok(good(r), "the current service should have its own background, with every word on it readable: " + JSON.stringify(r));
   t.ok(good(m), "the visitor's steps in the map should still be the highlighted ones: " + JSON.stringify(m));
-  await s.go("index.html"); await s.page.waitForTimeout(900);
+  await s.go("index.html"); await settle(s.page, 900);
   var f = await look(s.page, "#files a.cur", "#files a:not(.cur)");
   t.ok(good(f), "the current row in the home page's list should have its own background, small text included: " + JSON.stringify(f));
-  var p = await open("phone", { forced: true }); await p.go("projects.html"); await p.page.waitForTimeout(400);
+  var p = await open("phone", { forced: true }); await p.go("projects.html"); await settle(p.page, 400);
   var tab = await look(p.page, '.phdock.tabs .ic[aria-current="page"]', '.phdock.tabs .ic:not([aria-current])'), chip = await look(p.page, "#plist .cur", "#plist button:not(.cur)");
   t.ok(good(tab) && good(chip), "on a phone the current tab and the current project should each have their own background: " + JSON.stringify({ tab: tab, chip: chip }));
-  await p.page.locator(".menubtn").tap(); await p.page.waitForTimeout(500);
+  await p.page.locator(".menubtn").tap(); await settle(p.page, 500);
   var here = await look(p.page, '.msheet nav a[aria-current="page"]', '.msheet nav a:not([aria-current])');
   t.ok(good(here) && here.kids.length > 0, "in the phone's menu the current page and its small \"You are here\" should both be readable: " + JSON.stringify(here));
   await s.close(); await p.close();
   /* A dark contrast theme: the ring around what the keyboard is on must not be drawn in the page's own near-black */
-  var d = await open("computer", { forced: true, scheme: "dark" }); await d.go("services.html"); await d.page.waitForTimeout(300);
-  await d.page.locator("#rows li.cur > button").focus(); await d.page.keyboard.press("ArrowDown"); await d.page.keyboard.press("ArrowUp"); await d.page.waitForTimeout(200);
+  var d = await open("computer", { forced: true, scheme: "dark" }); await d.go("services.html"); await settle(d.page, 300);
+  await d.page.locator("#rows li.cur > button").focus(); await d.page.keyboard.press("ArrowDown"); await d.page.keyboard.press("ArrowUp"); await settle(d.page, 200);
   var ring = await d.page.evaluate(function () { var e = document.activeElement, c = getComputedStyle(e); return { on: e.parentElement.className, style: c.outlineStyle, width: parseFloat(c.outlineWidth), color: c.outlineColor, canvas: getComputedStyle(document.body).backgroundColor }; });
   var lum = function (c) { var m = /(\d+), (\d+), (\d+)/.exec(c) || [0, 0, 0, 0]; return (+m[1] * 299 + +m[2] * 587 + +m[3] * 114) / 1000; };
   t.ok(/cur/.test(ring.on) && ring.style === "solid" && ring.width >= 2 && Math.abs(lum(ring.color) - lum(ring.canvas)) > 125, "in a dark contrast theme the focus ring on the current service should stand out from the page: " + JSON.stringify(ring));
@@ -999,7 +1042,7 @@ check("phone: a first visit shows the lock screen's ground until the lock screen
   var look = function (page) { return page.evaluate(function () { var b = getComputedStyle(document.body, "::before"); return { cls: document.documentElement.className, cover: b.content !== "none" && b.position === "fixed", ground: b.backgroundColor, locked: document.body.classList.contains("locked") }; }); };
   for (var scheme of ["light", "dark"]) {
     var s = await open("phone", { locked: true, scheme: scheme }); await hold(s, 1500);
-    s.page.goto(BASE + "/index.html").catch(function () {}); await s.page.waitForTimeout(800);
+    s.page.goto(BASE + "/index.html").catch(function () {}); await s.page.waitForTimeout(800); /* real time: the page is held partway through loading */
     var early = await look(s.page);
     t.ok(early.cover && early.ground === (scheme === "dark" ? "rgb(21, 21, 21)" : "rgb(255, 226, 74)"), scheme + ": before the script, the page should show the lock screen's ground: " + JSON.stringify(early));
     await s.page.waitForTimeout(1800);
@@ -1010,7 +1053,7 @@ check("phone: a first visit shows the lock screen's ground until the lock screen
   /* nothing to cover: a visit that is already unlocked, another page, and a computer */
   for (var c of [["phone", {}, "index.html"], ["phone", { locked: true }, "projects.html"], ["computer", { locked: true }, "index.html"]]) {
     var s2 = await open(c[0], c[1]); await hold(s2, 1200);
-    s2.page.goto(BASE + "/" + c[2]).catch(function () {}); await s2.page.waitForTimeout(700);
+    s2.page.goto(BASE + "/" + c[2]).catch(function () {}); await settle(s2.page, 700);
     var got = await look(s2.page);
     t.ok(!got.cover, c[0] + " " + c[2] + (c[1].locked ? "" : ", unlocked") + ": nothing should cover the page: " + JSON.stringify(got));
     await s2.close();
@@ -1056,7 +1099,7 @@ check("home: the taskbar is a landmark a screen reader can jump to", async funct
 
 check("home: the name and the line under it stand alone", async function (t) {
   /* Kwame's call, December 31, 2026: anything more under the name (a row of project numbers was tried) makes the first screen too busy */
-  var s = await open("computer"); await s.go("index.html"); await s.page.waitForTimeout(900);
+  var s = await open("computer"); await s.go("index.html"); await settle(s.page, 900);
   var kids = await s.page.evaluate(function () { return [].filter.call(document.querySelector(".hero").children, function (e) { return getComputedStyle(e).display !== "none"; }).map(function (e) { return e.tagName.toLowerCase() + (e.className ? "." + e.className : ""); }); });
   t.ok(kids.join(" ") === "h1 p.lead", "on a computer the block with the name should hold the name and one line and nothing else, and holds: " + kids.join(" "));
   await s.close();
@@ -1067,7 +1110,7 @@ check("computer: the Projects window sits under the name at every screen height,
   var s = await open("computer");
   var sizes = [[1280, 800, "stack"], [1920, 1080, "stack"], [1440, 790, "small"], [1366, 657, "small"], [1100, 620, "alone"]];
   for (var i = 0; i < sizes.length; i++) {
-    await s.page.setViewportSize({ width: sizes[i][0], height: sizes[i][1] }); await s.go("index.html"); await s.page.waitForTimeout(900);
+    await s.page.setViewportSize({ width: sizes[i][0], height: sizes[i][1] }); await s.go("index.html"); await settle(s.page, 900);
     var f = await s.page.evaluate(function () {
       var box = function (e) { if (!e || !e.getClientRects().length) return null; var r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; };
       var q = function (n) { return document.querySelector('.desk .win[aria-label="' + n + '"]'); }, P = q("Projects"), M = q("Message");
@@ -1087,12 +1130,12 @@ check("computer: the Projects window sits under the name at every screen height,
     t.ok(kind === "stack" ? f.m.t >= f.p.b && Math.abs(f.m.l - f.p.l) < 2 : f.m.b < f.p.t, at + (kind === "stack" ? "Message should sit under Projects, in line with it" : "Message should be the small window up beside the portrait") + ": " + JSON.stringify([f.p, f.m]));
   }
   /* The rows are real projects, and a window the visitor minimizes gives the column back */
-  await s.page.setViewportSize({ width: 1440, height: 790 }); await s.go("index.html"); await s.page.waitForTimeout(900);
+  await s.page.setViewportSize({ width: 1440, height: 790 }); await s.go("index.html"); await settle(s.page, 900);
   var names = await s.page.evaluate(function () { return [].map.call(document.querySelectorAll("#hproj a"), function (a) { return a.textContent; }); });
-  await s.go(await s.page.evaluate(function () { return document.querySelector("#hproj a").getAttribute("href"); })); await s.page.waitForTimeout(900);
+  await s.go(await s.page.evaluate(function () { return document.querySelector("#hproj a").getAttribute("href"); })); await settle(s.page, 900);
   t.ok((await s.page.evaluate(function () { var n = document.querySelector(".case h1, #pname"); return n ? n.textContent.trim() : ""; })) === names[0], "the first row should open that project: " + names[0]);
-  await s.go("index.html"); await s.page.waitForTimeout(900);
-  await s.page.click('.desk .win[aria-label="Projects"] .x'); await s.page.waitForTimeout(300);
+  await s.go("index.html"); await settle(s.page, 900);
+  await s.page.click('.desk .win[aria-label="Projects"] .x'); await settle(s.page, 300);
   var back = await s.page.evaluate(function () { var M = document.querySelector('.desk .win[aria-label="Message"]'), l = document.querySelector(".hero .lead").getBoundingClientRect(); return { slim: M.classList.contains("slim"), under: M.getBoundingClientRect().top > l.bottom, tab: !!document.querySelector('#dock button[aria-label="Restore Projects"]') }; });
   t.ok(back.tab && !back.slim && back.under, "with Projects minimized, Message should return to the column under the name at full size: " + JSON.stringify(back));
   t.ok(!s.errors.length, "no script errors: " + s.errors.join("; "));
@@ -1101,7 +1144,7 @@ check("computer: the Projects window sits under the name at every screen height,
 
 check("computer: the home page's Design work window shows small pictures of real pieces", async function (t) {
   var s = await open("computer"); await s.go("index.html");
-  await s.page.locator(".taskbar button", { hasText: "Design work" }).first().click(); await s.page.waitForTimeout(900);
+  await s.page.locator(".taskbar button", { hasText: "Design work" }).first().click(); await settle(s.page, 900);
   var f = await s.page.evaluate(function () {
     return { cells: [].map.call(document.querySelectorAll("#folder a"), function (a) { var i = a.querySelector("img"); var b = i && i.getBoundingClientRect(), c = a.querySelector("i").getBoundingClientRect(); return { name: a.innerText.trim(), pic: !!i && i.complete && i.naturalWidth > 0, whole: !!i && getComputedStyle(i).objectFit === "contain" && b.width <= c.width + 1 && b.height <= c.height + 1, href: a.getAttribute("href") }; }), count: document.querySelector("#dcount").innerText, total: window.SITE.design.length };
   });
@@ -1113,8 +1156,8 @@ check("computer: the home page's Design work window shows small pictures of real
 });
 
 check("design: the gallery shows real work, each piece whole, with a note when opened", async function (t) {
-  var s = await open("computer"); await s.go("design.html"); await s.page.waitForTimeout(300);
-  await s.page.evaluate(function () { [].forEach.call(document.querySelectorAll("#gal img"), function (i) { i.loading = "eager"; }); }); await s.page.waitForTimeout(600);
+  var s = await open("computer"); await s.go("design.html"); await settle(s.page, 300);
+  await s.page.evaluate(function () { [].forEach.call(document.querySelectorAll("#gal img"), function (i) { i.loading = "eager"; }); }); await settle(s.page, 600);
   var tiles = await s.page.evaluate(function () {
     return [].map.call(document.querySelectorAll("#gal .tile"), function (t) {
       var i = t.querySelector("img"), c = t.querySelector(".cap"), ib = i && i.getBoundingClientRect(), cb = c.getBoundingClientRect();
@@ -1130,15 +1173,15 @@ check("design: the gallery shows real work, each piece whole, with a note when o
   });
   t.ok(!/stand-ins?|placeholder/i.test(await s.page.locator("main").innerText()), "the Design page should not mention stand-ins");
   t.ok((await s.page.locator("#gcount").innerText()).trim() === tiles.length + " pieces", "the status line should count the pieces: " + await s.page.locator("#gcount").innerText());
-  await s.page.locator("#gal .tile", { hasText: "Fig. 1" }).click(); await s.page.waitForTimeout(400);
+  await s.page.locator("#gal .tile", { hasText: "Fig. 1" }).click(); await settle(s.page, 400);
   var note = await s.page.locator("#vnote").innerText(), big = await s.page.evaluate(function () { var b = document.querySelector("#vbig").getBoundingClientRect(), i = document.querySelector("#vbig img"); return { ratio: b.width / b.height, want: i.naturalWidth / i.naturalHeight, tall: document.querySelector("#viewer").getBoundingClientRect().bottom, h: innerHeight }; });
   t.ok(/Source:/.test(note) && note.length > 60, "an opened chart should come with a note naming its source: " + JSON.stringify(note));
   t.ok(Math.abs(big.ratio - big.want) < 0.03 && big.tall <= big.h, "the opened picture should keep its shape and fit the screen: " + JSON.stringify(big));
   await s.page.keyboard.press("Escape");
-  var p = await open("phone"); await p.go("design.html"); await p.page.waitForTimeout(300);
+  var p = await open("phone"); await p.go("design.html"); await settle(p.page, 300);
   var ph = await p.page.evaluate(function () { var t = document.querySelector("#gal .tile").getBoundingClientRect(); return { fits: document.documentElement.scrollWidth <= innerWidth, left: t.left, right: t.right, w: innerWidth }; });
   t.ok(ph.fits && ph.left >= 0 && ph.right <= ph.w && ph.right - ph.left > ph.w * 0.7, "on a phone each piece should fill the width without scrolling sideways: " + JSON.stringify(ph));
-  await p.page.locator("#gal .tile").first().tap(); await p.page.waitForTimeout(400);
+  await p.page.locator("#gal .tile").first().tap(); await settle(p.page, 400);
   var pd = await p.page.evaluate(function () { var d = document.querySelector("#viewer").getBoundingClientRect(); return { open: document.querySelector("#viewer").open, left: d.left, right: d.right, top: d.top, bottom: d.bottom, w: innerWidth, h: innerHeight }; });
   t.ok(pd.open && pd.left >= 0 && pd.right <= pd.w && pd.top >= 0 && pd.bottom <= pd.h, "on a phone an opened piece and its note should fit the screen: " + JSON.stringify(pd));
   var close = await p.page.evaluate(function () { var r = document.querySelector("#vclose").getBoundingClientRect(); return Math.round(r.height); });
@@ -1150,7 +1193,7 @@ check("computer: the business card flips and uses the small images", async funct
   var s = await open("computer"); await s.go("services.html");
   var shown = function () { return s.page.evaluate(function () { return [].map.call(document.querySelectorAll(".face img"), function (i) { return i.currentSrc.split("/").pop() + ":" + i.naturalWidth; }).join(" "); }); };
   t.ok(/front\.webp:852 fig-1\.webp:852/.test(await shown()), "the card did not load its WebP images: " + await shown());
-  await s.page.click(".flip"); await s.page.waitForTimeout(700); await s.page.click(".flip"); await s.page.waitForTimeout(700); await s.page.click(".flip"); await s.page.waitForTimeout(700);
+  await s.page.click(".flip"); await settle(s.page, 700); await s.page.click(".flip"); await settle(s.page, 700); await s.page.click(".flip"); await settle(s.page, 700);
   t.ok(/fig-2\.webp:852/.test(await shown()), "the back of the card did not move on to the next figure: " + await shown());
   await s.close();
 });
@@ -1161,7 +1204,7 @@ check("the portrait loads as a small copy, not the original", async function (t)
     var ctx = await browser.newContext(Object.assign({ serviceWorkers: "block" }, options)), page = await ctx.newPage(), asked = [];
     await ctx.addInitScript(function () { try { sessionStorage.setItem("unlocked", "1"); sessionStorage.setItem("deskNote", "1"); } catch (e) {} });
     page.on("request", function (r) { var n = r.url().split("/").pop().split("?")[0]; if (/^portrait/.test(n) && asked.indexOf(n) < 0) asked.push(n); });
-    await page.goto(BASE + "/" + file); await page.waitForTimeout(500);
+    await page.goto(BASE + "/" + file); await settle(page, 500);
     t.ok(asked.join(" ") === want, name + " should download " + want + " and downloaded " + (asked.join(" ") || "nothing"));
     await ctx.close();
   };
@@ -1191,7 +1234,7 @@ check("phone: a taller home screen shows projects with their numbers, and a shor
   await b.close();
   var c = await open("tall phone"); await c.go("index.html"); var tall = await look(c.page);
   t.ok(!tall.names && tall.cells.length === 4 && tall.clear && tall.over === 0 && /^8M\+ records One million households$/.test(tall.cells[0]) && /^\$60M\+ portfolio Payment automation rollout$/.test(tall.cells[1]), "at 412 by 830 it should show four projects, each with its number, clear of the dock: " + JSON.stringify(tall));
-  await c.page.locator(".w-pst a.ps").nth(1).tap(); await c.page.waitForTimeout(700);
+  await c.page.locator(".w-pst a.ps").nth(1).tap(); await settle(c.page, 700);
   t.ok(/payment-automation-rollout\.html$/.test(c.page.url()) && (await c.page.locator("h1").innerText()) === "Payment automation rollout", "a number should open its project: " + c.page.url());
   t.ok(!c.errors.length, c.errors.join("; "));
   await c.close();
@@ -1201,8 +1244,8 @@ check("keyboard: what is hidden takes no keys, and the arrow keys still scroll a
   /* Found by an audit, December 31, 2026. Unlocking the phone made every part of the page reachable again, the closed
      menu included; the closed Control Center was never out of reach; and the home page's file list took the arrow
      keys and Enter even where it was not on show. */
-  var s = await open("phone", { locked: true }); await s.go("index.html"); await s.page.waitForTimeout(600);
-  await s.page.locator("#lkopen").tap(); await s.page.waitForTimeout(900);
+  var s = await open("phone", { locked: true }); await s.go("index.html"); await settle(s.page, 600);
+  await s.page.locator("#lkopen").tap(); await settle(s.page, 900);
   var shut = await s.page.evaluate(function () { return { locked: document.body.classList.contains("locked"), menu: document.querySelector("#msheet").inert, cc: document.querySelector("#cc").inert }; });
   t.ok(!shut.locked && shut.menu && shut.cc, "after unlocking, the closed menu and the closed Control Center should both be out of reach: " + JSON.stringify(shut));
   var lost = [];
@@ -1213,33 +1256,33 @@ check("keyboard: what is hidden takes no keys, and the arrow keys still scroll a
   }
   t.ok(!lost.length, "Tab should never land on something a visitor cannot see: " + lost.slice(0, 5).join(" | "));
   /* opening and closing each still works, and closes it to the keyboard again */
-  await s.page.evaluate(function () { document.querySelector(".menubtn").click(); }); await s.page.waitForTimeout(400);
-  await s.page.keyboard.press("Escape"); await s.page.waitForTimeout(400);
+  await s.page.evaluate(function () { document.querySelector(".menubtn").click(); }); await settle(s.page, 400);
+  await s.page.keyboard.press("Escape"); await settle(s.page, 400);
   t.ok(await s.page.evaluate(function () { return document.querySelector("#msheet").inert && document.querySelector("#cc").inert; }), "after the menu closes, both should be out of reach again");
   await s.close();
 
-  var b = await open("tablet"); await b.page.setViewportSize({ width: 820, height: 700 }); await b.go("index.html"); await b.page.waitForTimeout(700);
+  var b = await open("tablet"); await b.page.setViewportSize({ width: 820, height: 700 }); await b.go("index.html"); await settle(b.page, 700);
   var room = await b.page.evaluate(function () { return document.documentElement.scrollHeight - innerHeight; });
   for (var k = 0; k < 6; k++) await b.page.keyboard.press("ArrowDown");
-  await b.page.waitForTimeout(500);
+  await settle(b.page, 500);
   var y = await b.page.evaluate(function () { return scrollY; });
   t.ok(room < 100 || y > 50, "on a stacked home page the Down arrow should scroll the page (" + room + " pixels to scroll, moved " + y + ")");
   await b.close();
 
-  var c = await open("computer"); await c.go("index.html"); await c.page.waitForTimeout(900);
-  await c.page.click('.desk .win[aria-label="Kwame V. Taylor / Site"] .x'); await c.page.waitForTimeout(300);
+  var c = await open("computer"); await c.go("index.html"); await settle(c.page, 900);
+  await c.page.click('.desk .win[aria-label="Kwame V. Taylor / Site"] .x'); await settle(c.page, 300);
   await c.page.evaluate(function () { document.activeElement.blur(); });
-  await c.page.keyboard.press("Enter"); await c.page.waitForTimeout(600);
+  await c.page.keyboard.press("Enter"); await settle(c.page, 600);
   t.ok(/index\.html$/.test(c.page.url()), "with the Site window minimized, Enter on the empty desktop should open nothing: " + c.page.url());
-  await c.go("index.html"); await c.page.waitForTimeout(900);
+  await c.go("index.html"); await settle(c.page, 900);
   await c.page.evaluate(function () { if (document.activeElement) document.activeElement.blur(); });
-  await c.page.keyboard.press("ArrowDown"); await c.page.keyboard.press("Enter"); await c.page.waitForTimeout(700);
+  await c.page.keyboard.press("ArrowDown"); await c.page.keyboard.press("Enter"); await settle(c.page, 700);
   t.ok(/projects\.html/.test(c.page.url()), "with the Site window on show, Down then Enter should still open the second page: " + c.page.url());
   await c.close();
 });
 
 check("services: a service names the project that shows the same work, and the link opens it", async function (t) {
-  var s = await open("computer"); await s.go("services.html#automation-tools-and-workflows"); await s.page.waitForTimeout(900);
+  var s = await open("computer"); await s.go("services.html#automation-tools-and-workflows"); await settle(s.page, 900);
   var f = await s.page.evaluate(function () {
     var all = [].map.call(document.querySelectorAll("#rows .proof"), function (p) { return p.innerText.trim() + " > " + p.querySelector("a").getAttribute("href"); });
     var mine = document.querySelector("#automation-tools-and-workflows .proof");
@@ -1248,32 +1291,32 @@ check("services: a service names the project that shows the same work, and the l
   t.ok(f.wanted > 0 && f.all.length === f.wanted && f.all.every(function (x) { return /^Related work: .+ > (projects\.html#[a-z0-9-]+|[a-z0-9-]+\.html)$/.test(x); }), "each service with a proof should say Related work and link to the project: " + JSON.stringify(f));
   t.ok(f.shown, "the opened service should show its related work");
   var name = await s.page.evaluate(function () { return document.querySelector("#automation-tools-and-workflows .proof a").textContent; });
-  await s.page.click("#automation-tools-and-workflows .proof a"); await s.page.waitForTimeout(900);
+  await s.page.click("#automation-tools-and-workflows .proof a"); await settle(s.page, 900);
   t.ok((await s.page.locator(".case h1, #pname").innerText()) === name, "the link should open that project: " + name + ", at " + s.page.url());
   await s.close();
 });
 
 check("contact: on a phone the message bubble grows with the message, and a service is acknowledged on a computer", async function (t) {
-  var s = await open("phone"); await s.go("contact.html"); await s.page.waitForTimeout(700);
+  var s = await open("phone"); await s.go("contact.html"); await settle(s.page, 700);
   var h0 = await s.page.evaluate(function () { return document.querySelector("#message").offsetHeight; });
   await s.page.fill("#message", "We re-key orders from a Google Sheet into our invoicing tool every Friday. It takes about four hours. Could this be automated? We would like it running by March. There are about two hundred orders a week, and three of us share the work between us.");
-  await s.page.waitForTimeout(300);
+  await settle(s.page, 300);
   var g = await s.page.evaluate(function () { var m = document.querySelector("#message"); return { h: m.offsetHeight, inner: m.clientHeight, need: m.scrollHeight, wide: document.documentElement.scrollWidth > innerWidth }; });
   t.ok(g.h > h0 && g.need <= g.inner + 1 && !g.wide, "a long message should make the bubble taller until all of it shows: " + JSON.stringify([h0, g]));
-  await s.page.fill("#message", "Hi"); await s.page.waitForTimeout(300);
+  await s.page.fill("#message", "Hi"); await settle(s.page, 300);
   t.ok((await s.page.evaluate(function () { return document.querySelector("#message").offsetHeight; })) === h0, "a short message should bring the bubble back to its first height");
   await s.close();
-  var c = await open("computer"); await c.go("contact.html?about=" + encodeURIComponent("Automation tools and workflows")); await c.page.waitForTimeout(700);
+  var c = await open("computer"); await c.go("contact.html?about=" + encodeURIComponent("Automation tools and workflows")); await settle(c.page, 700);
   var f = await c.page.evaluate(function () { return { subject: document.querySelector("#subject").value, hint: document.querySelector("#message").placeholder }; });
   t.ok(f.subject === "Automation tools and workflows" && /what you have now/.test(f.hint), "arriving from a service on a computer should fill the subject and say what would help: " + JSON.stringify(f));
   await c.close();
 });
 
 check("projects: changing the address to another project shows it without a reload", async function (t) {
-  var s = await open("computer"); await s.go("projects.html#one-million-households"); await s.page.waitForTimeout(800);
-  await s.page.evaluate(function () { location.hash = "#usaid-morocco-compliance-recovery"; }); await s.page.waitForTimeout(600);
+  var s = await open("computer"); await s.go("projects.html#one-million-households"); await settle(s.page, 800);
+  await s.page.evaluate(function () { location.hash = "#usaid-morocco-compliance-recovery"; }); await settle(s.page, 600);
   t.ok((await s.page.locator("#pname").innerText()) === "USAID Morocco compliance recovery", "the project named in the address should be the one on show: " + await s.page.locator("#pname").innerText());
-  await s.page.goBack(); await s.page.waitForTimeout(600);
+  await s.page.goBack(); await settle(s.page, 600);
   t.ok((await s.page.locator("#pname").innerText()) === "One million households", "Back should return to the project before it");
   t.ok(!s.errors.length, s.errors.join("; "));
   await s.close();
@@ -1309,33 +1352,33 @@ check("taskbar: at tablet and small laptop widths no button is cut off", async f
 });
 
 check("projects: one with no public link offers a way to ask about it, and that fills the subject", async function (t) {
-  var s = await open("computer"); await s.go("projects.html#payment-automation-rollout"); await s.page.waitForTimeout(800);
+  var s = await open("computer"); await s.go("projects.html#payment-automation-rollout"); await settle(s.page, 800);
   var go = s.page.locator("#pgo a.cta");
   t.ok(/^Read the case study/.test(await go.innerText()), "a project with a case study should offer that first: " + await go.innerText());
-  await s.go("projects.html#case-transfer-smart-form"); await s.page.waitForTimeout(800);
+  await s.go("projects.html#case-transfer-smart-form"); await settle(s.page, 800);
   t.ok(/^Ask about this project/.test(await go.innerText()) && /Internal work/.test(await s.page.locator("#pgo .mute").innerText()), "a project with no link should offer Ask about this project above its note: " + await s.page.locator("#pgo").innerText());
-  await go.click(); await s.page.waitForTimeout(900);
+  await go.click(); await settle(s.page, 900);
   t.ok(/contact\.html/.test(s.page.url()) && (await s.page.locator("#subject").inputValue()) === "Case transfer smart form", "it should open Contact with the project as the subject: " + s.page.url());
-  await s.go("projects.html#spotiscry"); await s.page.waitForTimeout(800);
+  await s.go("projects.html#spotiscry"); await settle(s.page, 800);
   t.ok(/^http/.test(await s.page.locator("#pgo a.cta").getAttribute("href")), "a project with a public link should still lead to it");
   await s.close();
 });
 
 check("design: the viewer steps to the next and the previous piece, by button and by arrow key, within the filter", async function (t) {
-  var s = await open("computer"); await s.go("design.html"); await s.page.waitForTimeout(800);
+  var s = await open("computer"); await s.go("design.html"); await settle(s.page, 800);
   var titles = await s.page.evaluate(function () { return SITE.design.map(function (d) { return d.title; }); });
-  await s.page.locator("#gal .tile").first().click(); await s.page.waitForTimeout(400);
+  await s.page.locator("#gal .tile").first().click(); await settle(s.page, 400);
   var st = async function () { return s.page.evaluate(function () { return { title: document.querySelector("#vtitle").textContent, count: document.querySelector("#vcount").textContent, prev: document.querySelector("#vprev").disabled, next: document.querySelector("#vnext").disabled }; }); };
   var a = await st();
   t.ok(a.title === titles[0] && a.count === "1 of " + titles.length && a.prev && !a.next, "the first piece should say 1 of " + titles.length + " with Previous off: " + JSON.stringify(a));
-  await s.page.click("#vnext"); await s.page.waitForTimeout(200); var b = await st();
+  await s.page.click("#vnext"); await settle(s.page, 200); var b = await st();
   t.ok(b.title === titles[1] && b.count === "2 of " + titles.length, "Next should show the second piece: " + JSON.stringify(b));
-  await s.page.keyboard.press("ArrowRight"); await s.page.waitForTimeout(200); await s.page.keyboard.press("ArrowLeft"); await s.page.keyboard.press("ArrowLeft"); await s.page.waitForTimeout(200);
+  await s.page.keyboard.press("ArrowRight"); await settle(s.page, 200); await s.page.keyboard.press("ArrowLeft"); await s.page.keyboard.press("ArrowLeft"); await settle(s.page, 200);
   t.ok((await st()).title === titles[0], "the arrow keys should step forward and back: " + JSON.stringify(await st()));
-  await s.page.keyboard.press("Escape"); await s.page.waitForTimeout(300);
+  await s.page.keyboard.press("Escape"); await settle(s.page, 300);
   /* The filter hides tiles; the viewer should count and step through only the ones left showing */
   await s.page.evaluate(function () { [].slice.call(document.querySelectorAll("#gal .tile"), -3).forEach(function (x) { x.hidden = true; }); });
-  await s.page.locator("#gal .tile:not([hidden])").first().click(); await s.page.waitForTimeout(300);
+  await s.page.locator("#gal .tile:not([hidden])").first().click(); await settle(s.page, 300);
   t.ok((await st()).count === "1 of " + (titles.length - 3), "with three pieces filtered out the viewer should count only the rest: " + JSON.stringify(await st()));
   var box = await s.page.evaluate(function () { var b = document.querySelector("#vnext").getBoundingClientRect(); return [b.width, b.height]; });
   t.ok(box[0] >= 24 && box[1] >= 24, "the step buttons should be at least 24 pixels: " + box);
@@ -1346,7 +1389,7 @@ check("content security policy: a script slipped into a page, a request to somew
   var s = await open("computer");
   /* The outside script is really there to be had, so only the policy can keep it out */
   await s.ctx.route("https://example.com/x.js", function (route) { return route.fulfill({ contentType: "text/javascript", body: "window.__outside = 1;" }); });
-  await s.go("index.html"); await s.page.waitForTimeout(600);
+  await s.go("index.html"); await settle(s.page, 600);
   var r = await s.page.evaluate(async function () {
     window.__expectRefusals = true;
     var out = {}, wait = function (ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); };
@@ -1377,8 +1420,8 @@ check("computer: minimizing, dragging, or tucking away one window never hides, c
       var hits = []; on.forEach(function (a, i) { on.slice(i + 1).forEach(function (b) { var x = box(a), y = box(b); if (Math.min(x.right, y.right) - Math.max(x.left, y.left) > 1 && Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top) > 1) if (a === P || b === P || a === M || b === M) hits.push(a.getAttribute("aria-label") + " and " + b.getAttribute("aria-label")); }); });
       return { on: on.map(function (w) { return w.getAttribute("aria-label"); }), projects: P.getClientRects().length > 0, clear: !P.getClientRects().length || (box(P).top >= lead - 1 && box(P).bottom <= bar), where: [lead, box(P).top, box(P).bottom, bar].map(Math.round), hits: hits, message: box(M).height };
     }); };
-    var fresh = async function () { await s.go("index.html"); await s.page.waitForTimeout(800); return look(); };
-    var min = async function (name) { await s.page.click('.desk .win[aria-label="' + name + '"] .x'); await s.page.waitForTimeout(150); };
+    var fresh = async function () { await s.go("index.html"); await settle(s.page, 800); return look(); };
+    var min = async function (name) { await s.page.click('.desk .win[aria-label="' + name + '"] .x'); await settle(s.page, 150); };
     var first = await fresh();
     for (var name of ["Portrait", "Services", "Terminal", "Message"]) {
       await fresh(); await min(name); var f = await look();
@@ -1386,9 +1429,9 @@ check("computer: minimizing, dragging, or tucking away one window never hides, c
       t.ok(f.clear && !f.hits.length, at + "with " + name + " minimized, Projects should sit between the line under the name and the taskbar, over nothing: " + JSON.stringify([f.where, f.hits]));
     }
     first = await fresh();
-    await s.page.click("#showdesk"); await s.page.waitForTimeout(250); var none = await look();
+    await s.page.click("#showdesk"); await settle(s.page, 250); var none = await look();
     t.ok(!none.on.length, at + "Show desktop should put every window away, and left: " + none.on.join(", "));
-    await s.page.click("#showdesk"); await s.page.waitForTimeout(250); var all = await look();
+    await s.page.click("#showdesk"); await settle(s.page, 250); var all = await look();
     t.ok(all.on.slice().sort().join() === first.on.slice().sort().join() && all.clear && !all.hits.length, at + "a second click should bring the same windows back where they fit: " + JSON.stringify([first.on, all.on, all.hits]));
     /* A small Message window the visitor has dragged keeps its size when the others move */
     await fresh(); var tb = await s.page.locator('.desk .win[aria-label="Message"] .tb').boundingBox();
@@ -1401,7 +1444,7 @@ check("computer: minimizing, dragging, or tucking away one window never hides, c
 
 check("computer: with scripts off, the home page's windows keep clear of each other at every height", async function (t) {
   await Promise.all([[1366, 657], [1100, 620], [1440, 790], [1280, 800], [1920, 1080]].map(async function (size) {
-    var s = await open("computer", { noScript: true }); await s.page.setViewportSize({ width: size[0], height: size[1] }); await s.go("index.html"); await s.page.waitForTimeout(700);
+    var s = await open("computer", { noScript: true }); await s.page.setViewportSize({ width: size[0], height: size[1] }); await s.go("index.html"); await settle(s.page, 700);
     var at = size.join(" by ") + ": ", lead = await s.page.locator(".hero .lead").boundingBox(), P = await s.page.locator('.desk .win[aria-label="Projects"]').boundingBox(), M = await s.page.locator('.desk .win[aria-label="Message"]').boundingBox();
     t.ok(P && P.y >= lead.y + lead.height && P.y + P.height <= size[1], at + "Projects should sit between the line under the name and the foot of the screen: " + JSON.stringify([lead, P]));
     t.ok(!M || M.y >= P.y + P.height, at + "Message should sit under Projects or not be there: " + JSON.stringify([P, M]));
@@ -1412,7 +1455,7 @@ check("computer: with scripts off, the home page's windows keep clear of each ot
 check("phone: the note about computers waits for the lock screen and the Menu, and still comes after a trip to another page", async function (t) {
   var note = ".phnote";
   await Promise.all([async function () {
-    var s = await open("phone", { locked: true }); await s.go("index.html"); await s.page.waitForTimeout(500);
+    var s = await open("phone", { locked: true }); await s.go("index.html"); await settle(s.page, 500);
     await s.page.evaluate(function () { document.querySelector("#lkopen").click(); });
     await s.page.waitForFunction(function () { return !document.body.classList.contains("locked"); }, null, { timeout: 4000 });
     await s.page.locator(".lockbtn").tap(); await s.page.waitForTimeout(6800);
@@ -1423,7 +1466,7 @@ check("phone: the note about computers waits for the lock screen and the Menu, a
     await s.go("index.html"); await s.page.waitForTimeout(3000);
     await s.page.locator(".menubtn").tap(); await s.page.waitForTimeout(4500);
     t.ok(await s.page.locator(note).count() === 0, "the note should not cover the open Menu");
-    await s.page.locator('.msheet a[href$="services.html"]').tap(); await s.page.waitForTimeout(900);
+    await s.page.locator('.msheet a[href$="services.html"]').tap(); await settle(s.page, 900);
     await s.go("index.html"); await s.page.waitForSelector(note, { timeout: 8000 }).catch(function () {});
     t.ok(await s.page.locator(note).count() === 1, "a visitor who left before the note came should get it when they return to the home page");
     await s.close();
@@ -1431,12 +1474,12 @@ check("phone: the note about computers waits for the lock screen and the Menu, a
 });
 
 check("design: the viewer's arrow keys keep working from either end", async function (t) {
-  var s = await open("computer"); await s.go("design.html"); await s.page.waitForTimeout(700);
+  var s = await open("computer"); await s.go("design.html"); await settle(s.page, 700);
   var n = await s.page.locator("#gal .tile:not([hidden])").count();
-  await s.page.locator("#gal .tile").nth(n - 2).click(); await s.page.waitForTimeout(250);
-  await s.page.focus("#vnext"); await s.page.keyboard.press("ArrowRight"); await s.page.waitForTimeout(150);
+  await s.page.locator("#gal .tile").nth(n - 2).click(); await settle(s.page, 250);
+  await s.page.focus("#vnext"); await s.page.keyboard.press("ArrowRight"); await settle(s.page, 150);
   var end = await s.page.evaluate(function () { return [document.querySelector("#vcount").textContent, document.querySelector("#viewer").contains(document.activeElement)]; });
-  await s.page.keyboard.press("ArrowLeft"); await s.page.waitForTimeout(150);
+  await s.page.keyboard.press("ArrowLeft"); await settle(s.page, 150);
   var back = await s.page.locator("#vcount").innerText();
   t.ok(end[0] === n + " of " + n && end[1] && back === (n - 1) + " of " + n, "the right arrow should reach the last piece with the focus still in the viewer, and the left arrow should go back: " + JSON.stringify([end, back]));
   await s.close();
@@ -1444,11 +1487,11 @@ check("design: the viewer's arrow keys keep working from either end", async func
 
 check("contact: a question about a project is acknowledged, on a phone and on a computer", async function (t) {
   var url = "contact.html?about=" + encodeURIComponent("Payment automation rollout");
-  var a = await open("phone"); await a.go(url); await a.page.waitForTimeout(600);
+  var a = await open("phone"); await a.go(url); await settle(a.page, 600);
   var bubs = await a.page.locator(".thread .bub").allInnerTexts();
   t.ok(bubs.length === 2 && /Payment automation rollout/.test(bubs[1]), "Kwame's second message should name the project: " + JSON.stringify(bubs));
   t.ok(await a.page.locator(".thread .tail").count() === 1, "only the last message should have a tail"); await a.close();
-  var b = await open("computer"); await b.go(url); await b.page.waitForTimeout(600);
+  var b = await open("computer"); await b.go(url); await settle(b.page, 600);
   var hint = await b.page.getAttribute("#message", "placeholder");
   t.ok(/know about it/.test(hint), "the message box should ask what they want to know: " + hint); await b.close();
 });
@@ -1456,8 +1499,8 @@ check("contact: a question about a project is acknowledged, on a phone and on a 
 check("computer: with a reader's own wide text spacing, no window covers the name", async function (t) {
   /* The spacing WCAG 2.2 says a page must bear (1.4.12), put on after the page is drawn, as a browser extension does */
   for (var z of [[1280, 800], [1440, 900], [1100, 720]]) {
-    var s = await open("computer", { still: true }); await s.page.setViewportSize({ width: z[0], height: z[1] }); await s.go("index.html"); await s.page.waitForTimeout(500);
-    await s.page.addStyleTag({ content: "* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important }" }); await s.page.waitForTimeout(300);
+    var s = await open("computer", { still: true }); await s.page.setViewportSize({ width: z[0], height: z[1] }); await s.go("index.html"); await settle(s.page, 500);
+    await s.page.addStyleTag({ content: "* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important }" }); await settle(s.page, 300);
     var over = await s.page.evaluate(function () {
       var words = [].slice.call(document.querySelectorAll(".hero h1, .hero .lead")).map(function (e) { var r = document.createRange(); r.selectNodeContents(e); return [].slice.call(r.getClientRects()); }).reduce(function (a, b) { return a.concat(b); }, []);
       return [].slice.call(document.querySelectorAll(".desk .win")).filter(function (w) {
@@ -1476,34 +1519,34 @@ check("motion: Pause motion stops the phrase and the orbit, lasts for the visit,
   var spots = function (s) { return s.page.evaluate(function () { return [].map.call(document.querySelectorAll(".planet"), function (a) { return a.style.transform; }).join(); }); };
   /* The phone's turn runs beside the computer's, since each has to wait out the phrase */
   var phoneToo = (async function () {
-    var p = await open("phone"); await p.go("index.html"); await p.page.waitForTimeout(500);
-    await p.page.click(".menubtn"); await p.page.waitForTimeout(300); await p.page.click(".mmotion");
+    var p = await open("phone"); await p.go("index.html"); await settle(p.page, 500);
+    await p.page.click(".menubtn"); await settle(p.page, 300); await p.page.click(".mmotion");
     var was = await phrase(p); await p.page.waitForTimeout(3600); t.ok(await phrase(p) === was && await p.page.locator(".mmotion").textContent() === "Play motion", "the phone's Menu should pause the phrase too"); await p.close();
   })();
-  var s = await open("computer"); await s.go("index.html"); await s.page.waitForTimeout(500);
+  var s = await open("computer"); await s.go("index.html"); await settle(s.page, 500);
   var first = await phrase(s); await s.page.waitForTimeout(3600); t.ok(await phrase(s) !== first, "the phrase should change by itself");
-  await s.page.click("#startbtn"); await s.page.click("#motion"); await s.page.waitForTimeout(450);
+  await s.page.click("#startbtn"); await s.page.click("#motion"); await settle(s.page, 450);
   var held = await phrase(s); await s.page.waitForTimeout(3600); t.ok(await phrase(s) === held, "after Pause motion the phrase should stay as it is");
   t.ok(await s.page.locator("#motion").textContent() === "Play motion", "the button should then offer to play");
-  await s.go("404.html"); await s.page.waitForTimeout(500);
-  var at = await spots(s); await s.page.waitForTimeout(500); t.ok(at && await spots(s) === at, "the orbit should stand still for the rest of the visit");
-  await s.page.click("#motion"); await s.page.waitForTimeout(500); t.ok(await spots(s) !== at, "Play motion should set the orbit going");
-  await s.page.click("#motion"); at = await spots(s); await s.page.waitForTimeout(400); t.ok(await spots(s) === at, "and Pause motion should stop it again");
+  await s.go("404.html"); await settle(s.page, 500);
+  var at = await spots(s); await settle(s.page, 500); t.ok(at && await spots(s) === at, "the orbit should stand still for the rest of the visit");
+  await s.page.click("#motion"); await settle(s.page, 500); t.ok(await spots(s) !== at, "Play motion should set the orbit going");
+  await s.page.click("#motion"); at = await spots(s); await settle(s.page, 400); t.ok(await spots(s) === at, "and Pause motion should stop it again");
   t.ok(!s.errors.length, s.errors.join("; ")); await s.close();
   await phoneToo;
-  var r = await open("computer", { still: true }); await r.go("index.html"); await r.page.waitForTimeout(300); await r.page.click("#startbtn");
+  var r = await open("computer", { still: true }); await r.go("index.html"); await settle(r.page, 300); await r.page.click("#startbtn");
   t.ok(!(await r.page.locator("#motion").isVisible()), "with reduced motion set on the device there is nothing to pause, so no button"); await r.close();
 });
 
 check("phone: Projects opens out into the whole list, and choosing one closes it", async function (t) {
-  var p = await open("phone"); await p.go("projects.html"); await p.page.waitForTimeout(300);
+  var p = await open("phone"); await p.go("projects.html"); await settle(p.page, 300);
   var look = function () { return p.page.evaluate(function () { var q = function (x) { return document.querySelector(x); }, b = [].map.call(document.querySelectorAll("#plist button"), function (e) { return e.getBoundingClientRect(); });
     return { open: q("#pall").getAttribute("aria-expanded"), text: q("#pall").textContent, heads: [].filter.call(document.querySelectorAll("#plist h2"), function (h) { return h.offsetParent; }).length, rows: b.filter(function (r, i) { return !i || r.top > b[i - 1].top; }).length, short: b.filter(function (r) { return r.height < 44; }).length, fits: document.documentElement.scrollWidth <= innerWidth, seen: q("#plist .cur").getBoundingClientRect().left >= q("#pall").getBoundingClientRect().right, name: q("#pname").innerText, top: Math.round(q(".panes").getBoundingClientRect().top) }; }); };
   var a = await look(); t.ok(a.open === "false" && a.text === "All " + PROJECTS && a.rows === 1 && a.heads === 0 && a.seen, "the list should start as one row after a button that says how many there are: " + JSON.stringify(a));
-  await p.page.locator("#pall").tap(); await p.page.waitForTimeout(150);
+  await p.page.locator("#pall").tap(); await settle(p.page, 150);
   var b = await look(); t.ok(b.open === "true" && b.rows === PROJECTS && b.heads === 3 && !b.short && b.fits, "opened, every project should have its own line under three headings: " + JSON.stringify(b));
   await shot(p.page, "projects phone whole list");
-  await p.page.locator("#plist button", { hasText: "SpotiScry" }).tap(); await p.page.waitForTimeout(200);
+  await p.page.locator("#plist button", { hasText: "SpotiScry" }).tap(); await settle(p.page, 200);
   var c = await look(); t.ok(c.open === "false" && c.rows === 1 && c.name === "SpotiScry" && c.top > 0 && c.top < 200 && c.seen, "choosing one should close the list and show it from its top: " + JSON.stringify(c));
   t.ok(!p.errors.length, p.errors.join("; ")); await p.close();
   var s = await open("computer"); await s.go("projects.html"); t.ok(!(await s.page.locator("#pall").isVisible()), "on a computer the list is always whole, so there is no button"); await s.close();
@@ -1512,10 +1555,10 @@ check("phone: Projects opens out into the whole list, and choosing one closes it
 check("case studies: reached from Projects, each says where it belongs, and every number reads on a phone", async function (t) {
   var s = await open("computer"); await s.go("projects.html#usaid-morocco-compliance-recovery");
   var studies = await s.page.evaluate(function () { return SITE.projects.filter(function (p) { return p.study; }).map(function (p) { return p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"); }); });
-  t.ok(/^Read the case study/.test(await s.page.locator("#pgo .cta").innerText()), "a project with a case study should offer it first"); await s.page.locator("#pgo .cta").click(); await s.page.waitForURL(/usaid-morocco-compliance-recovery\.html$/); await s.page.waitForTimeout(400);
+  t.ok(/^Read the case study/.test(await s.page.locator("#pgo .cta").innerText()), "a project with a case study should offer it first"); await s.page.locator("#pgo .cta").click(); await s.page.waitForURL(/usaid-morocco-compliance-recovery\.html$/); await settle(s.page, 400);
   var c = await s.page.evaluate(function () { return { h1: document.querySelector("h1").textContent, lit: [].map.call(document.querySelectorAll(".bar nav [aria-current]"), function (a) { return a.textContent + "=" + a.getAttribute("aria-current"); }).join(), heads: [].map.call(document.querySelectorAll("main h2"), function (h) { return h.textContent; }).join("|"), more: document.querySelectorAll('[aria-label="More case studies"] a').length, where: document.querySelector(".glance dd").textContent }; });
   t.ok(c.h1 === "USAID Morocco compliance recovery" && c.lit === "Projects=true" && c.heads === "The problem|What I did|The result" && c.more === studies.length && c.where === "GiveDirectly", "the page should have its parts, with Projects lit in the bar: " + JSON.stringify(c));
-  await s.page.locator(".case .cta").click(); await s.page.waitForURL(/contact/); await s.page.waitForTimeout(400); t.ok(/USAID Morocco/.test(await s.page.inputValue("#subject")), "Ask about this project should fill the subject"); await s.close();
+  await s.page.locator(".case .cta").click(); await s.page.waitForURL(/contact/); await settle(s.page, 400); t.ok(/USAID Morocco/.test(await s.page.inputValue("#subject")), "Ask about this project should fill the subject"); await s.close();
   /* Three numbers side by side everywhere but a phone, with no empty cell, on a tablet and on paper */
   var b = await open("tablet"); await b.go("payment-automation-rollout.html");
   for (var on of ["screen", "print"]) { await b.page.emulateMedia({ media: on }); var tops = await b.page.evaluate(function () { return [].map.call(document.querySelectorAll(".nums li"), function (li) { return Math.round(li.getBoundingClientRect().top); }); }); t.ok(tops.length === 3 && tops[0] === tops[2], "on " + on + " the three numbers should share a row: " + tops.join(", ")); }
@@ -1535,7 +1578,7 @@ check("keyboard: wherever Tab stops, the control is in view and marked with a li
   var pages = ["index.html", "services.html", "projects.html", "design.html", "about.html", "contact.html", "404.html", "this-website.html", "payment-automation-rollout.html"], jobs = [];
   runs.forEach(function (r) { pages.forEach(function (p) { jobs.push([r, p]); }); });
   var one = async function (r, name) {
-    var s = await open(r[0], { scheme: r[3], still: true }); await s.page.setViewportSize({ width: r[1], height: r[2] }); await s.go(name); await s.page.waitForTimeout(700);
+    var s = await open(r[0], { scheme: r[3], still: true }); await s.page.setViewportSize({ width: r[1], height: r[2] }); await s.go(name); await settle(s.page, 700);
     var at = name + " at " + r[1] + " by " + r[2] + " (" + r[3] + "): ", hidden = {}, faint = {};
     for (var dir of ["Tab", "Shift+Tab"]) for (var i = 0; i < 70; i++) {
       await s.page.keyboard.press(dir);
@@ -1555,7 +1598,7 @@ check("keyboard: wherever Tab stops, the control is in view and marked with a li
         return { who: (e.getAttribute("aria-label") || e.textContent || e.id || e.tagName).trim().replace(/\s+/g, " ").slice(0, 40), seen: seen / n, over: (function () { var h = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return (h ? h.tagName.toLowerCase() + (h.className ? "." + h.className : "") : "nothing") + " at " + Math.round(b.left) + "," + Math.round(b.top) + ", page scrolled " + Math.round(scrollY); })(), ratio: ratio, own: e.id === "message" || e.id === "ti" || e.type === "range" };
       }); };
       /* The browser brings the control into view just after the key is pressed, later on a slow machine, so one that seems covered gets a second look */
-      var f = await look(); if (f && f.seen < .5) { await s.page.waitForTimeout(250); f = await look(); }
+      var f = await look(); if (f && f.seen < .5) { await settle(s.page, 250); f = await look(); }
       if (!f) break;
       if (f.seen < .5) hidden[f.who] = Math.round(f.seen * 100) + "%, " + f.over + " is there";
       if (f.ratio < 3 && !f.own) faint[f.who] = Math.round(f.ratio * 10) / 10;
@@ -1568,54 +1611,54 @@ check("keyboard: wherever Tab stops, the control is in view and marked with a li
 });
 
 check("keyboard: a notice moves aside for the control the keyboard is on", async function (t) {
-  var s = await open("computer"); await s.page.setViewportSize({ width: 960, height: 600 }); await s.go("about.html"); await s.page.waitForTimeout(500);
+  var s = await open("computer"); await s.page.setViewportSize({ width: 960, height: 600 }); await s.go("about.html"); await settle(s.page, 500);
   var covered = function () { return s.page.evaluate(function () { var e = document.activeElement, b = e.getBoundingClientRect(), h = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return [e.textContent.trim().slice(0, 30), !(e === h || e.contains(h))]; }); };
   /* A link placed where notices appear, reached with the keyboard: first with the notice already there, then with the notice arriving second */
   await s.page.evaluate(function () { var a = document.createElement("a"); a.id = "under"; a.href = "#"; a.textContent = "Under the notice"; a.style.cssText = "position:fixed;top:62px;right:60px;z-index:5"; document.querySelector(".foot").after(a); window.PAGE_KIT.toast("A notice long enough to reach over the link."); });
-  await s.page.waitForTimeout(300); await s.page.locator(".foot a").last().focus(); await s.page.keyboard.press("Tab"); await s.page.waitForTimeout(300);
+  await settle(s.page, 300); await s.page.locator(".foot a").last().focus(); await s.page.keyboard.press("Tab"); await settle(s.page, 300);
   var a = await covered(); t.ok(a[0] === "Under the notice" && !a[1], "a notice already showing should move off the control: " + a.join(", "));
-  await s.page.evaluate(function () { window.PAGE_KIT.toast("And a second notice, which arrives while the keyboard is there."); }); await s.page.waitForTimeout(300);
+  await s.page.evaluate(function () { window.PAGE_KIT.toast("And a second notice, which arrives while the keyboard is there."); }); await settle(s.page, 300);
   var b = await covered(); t.ok(b[0] === "Under the notice" && !b[1], "a notice that arrives later should not cover it: " + b.join(", "));
   await s.close();
 });
 
 check("phone: with the Menu or the Control Center open, the keyboard stays in it, and the lock screen hands it on", async function (t) {
-  var s = await open("phone"); await s.go("index.html"); await s.page.waitForTimeout(600);
+  var s = await open("phone"); await s.go("index.html"); await settle(s.page, 600);
   var stray = async function (box) {
     var out = {};
     for (var i = 0; i < 24; i++) { await s.page.keyboard.press("Tab"); var w = await s.page.evaluate(function (q) { var e = document.activeElement; return !e || e === document.body || e.closest(q) ? "" : (e.textContent || e.className).trim().slice(0, 30); }, box); if (w) out[w] = 1; }
     return Object.keys(out);
   };
-  await s.page.evaluate(function () { document.querySelector(".menubtn").click(); }); await s.page.waitForTimeout(300);
+  await s.page.evaluate(function () { document.querySelector(".menubtn").click(); }); await settle(s.page, 300);
   var a = await stray(".msheet, .bar"); t.ok(!a.length, "with the Menu open, Tab reached the page behind it: " + a.join("; "));
-  await s.page.keyboard.press("Escape"); await s.page.waitForTimeout(200);
+  await s.page.keyboard.press("Escape"); await settle(s.page, 200);
   t.ok(!(await s.page.evaluate(function () { return document.querySelector("main").inert || document.querySelectorAll("[data-behind]").length; })), "closing the Menu should give the page back");
   var bar = await s.page.locator(".bar").boundingBox();
-  await s.page.mouse.move(300, bar.y + 10); await s.page.mouse.down(); await s.page.mouse.move(300, bar.y + 90, { steps: 20 }); await s.page.mouse.up(); await s.page.waitForTimeout(400);
+  await s.page.mouse.move(300, bar.y + 10); await s.page.mouse.down(); await s.page.mouse.move(300, bar.y + 90, { steps: 20 }); await s.page.mouse.up(); await settle(s.page, 400);
   t.ok(await s.page.locator("#cc.on").count() === 1, "pulling down on the right of the bar should open the Control Center");
   var b = await stray("#cc"); t.ok(!b.length, "with the Control Center open, Tab reached the page behind it: " + b.join("; "));
-  await s.page.keyboard.press("Escape"); await s.page.waitForTimeout(200);
+  await s.page.keyboard.press("Escape"); await settle(s.page, 200);
   /* Locked from the Menu: the Menu is gone, Escape opens nothing, and unlocking leaves a page that works */
-  await s.page.evaluate(function () { document.querySelector(".menubtn").click(); }); await s.page.waitForTimeout(200);
-  await s.page.evaluate(function () { document.querySelector(".lockbtn").click(); }); await s.page.waitForTimeout(200); await s.page.keyboard.press("Escape"); await s.page.waitForTimeout(200);
+  await s.page.evaluate(function () { document.querySelector(".menubtn").click(); }); await settle(s.page, 200);
+  await s.page.evaluate(function () { document.querySelector(".lockbtn").click(); }); await settle(s.page, 200); await s.page.keyboard.press("Escape"); await settle(s.page, 200);
   var lo = await stray(".lockscr"); t.ok(!lo.length && await s.page.locator(".msheet.on").count() === 0, "locked from the Menu, Tab reached the page behind the lock screen: " + lo.join("; "));
-  await s.page.evaluate(function () { document.querySelector("#lkopen").click(); }); await s.page.waitForTimeout(500);
+  await s.page.evaluate(function () { document.querySelector("#lkopen").click(); }); await settle(s.page, 500);
   t.ok(await s.page.evaluate(function () { return !document.querySelector("main").inert && document.querySelector(".msheet").inert && !document.querySelectorAll("[data-behind]").length; }), "unlocking should give the page back and leave the Menu closed");
   await s.close();
-  var l = await open("phone", { locked: true }); await l.go("index.html"); await l.page.waitForTimeout(500);
-  await l.page.focus("#lkopen"); await l.page.keyboard.press("Enter"); await l.page.waitForTimeout(500);
+  var l = await open("phone", { locked: true }); await l.go("index.html"); await settle(l.page, 500);
+  await l.page.focus("#lkopen"); await l.page.keyboard.press("Enter"); await settle(l.page, 500);
   t.ok(await l.page.evaluate(function () { return document.activeElement.tagName; }) === "H1", "unlocking by keyboard should put the keyboard at the top of the page"); await l.close();
 });
 
 check("computer: the Start menu stays over the windows, Play motion replays nothing, and Show desktop says what is so", async function (t) {
-  var s = await open("computer"); await s.go("index.html"); await s.page.waitForTimeout(900);
+  var s = await open("computer"); await s.go("index.html"); await settle(s.page, 900);
   for (var i = 0; i < 130; i++) await s.page.keyboard.press("Tab");
   for (i = 0; i < 30; i++) await s.page.locator('.desk .win[aria-label="Terminal"] .tb').first().click({ position: { x: 90, y: 8 } });
   await s.page.click("#startbtn", { timeout: 4000 });
   var under = await s.page.evaluate(function () { return [].filter.call(document.querySelectorAll(".startmenu a, .startmenu button"), function (e) { var r = e.getBoundingClientRect(), on = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !on || !e.contains(on); }).map(function (e) { return e.textContent; }); });
   t.ok(!under.length, "after a lot of use, windows cover these in the Start menu: " + under.join(", "));
   /* Pause, then play: what has already arrived stays put. Only what keeps moving starts again. */
-  await s.page.evaluate(function () { document.querySelector("#motion").click(); }); await s.page.waitForTimeout(200);
+  await s.page.evaluate(function () { document.querySelector("#motion").click(); }); await settle(s.page, 200);
   var gone = await s.page.evaluate(async function () {
     document.querySelector("#motion").click(); await new Promise(requestAnimationFrame);
     return [].filter.call(document.querySelectorAll(".desk .win:not(.min)"), function (w) { return w.offsetParent && +getComputedStyle(w).opacity < 1; }).length + document.getAnimations().filter(function (a) { return a.playState === "running" && a.effect.getComputedTiming().iterations !== Infinity; }).length;
@@ -1627,7 +1670,7 @@ check("computer: the Start menu stays over the windows, Play motion replays noth
   await down.click(); t.ok(await s.page.locator("#dock button").count() > 3, "and its next press should put them away again"); await s.close();
   /* A phone held sideways, as narrow as they come: every line of the Start menu can be reached */
   var w = await open("sideways"); for (var size of [[844, 390], [740, 340]]) {
-    await w.page.setViewportSize({ width: size[0], height: size[1] }); await w.go("index.html"); await w.page.waitForTimeout(300); await w.page.click("#startbtn");
+    await w.page.setViewportSize({ width: size[0], height: size[1] }); await w.go("index.html"); await settle(w.page, 300); await w.page.click("#startbtn");
     var lost = await w.page.evaluate(function () { return [].filter.call(document.querySelectorAll(".startmenu a, .startmenu button"), function (e) { e.scrollIntoView({ block: "nearest" }); var r = e.getBoundingClientRect(); return r.top < 0 || r.bottom > innerHeight; }).map(function (e) { return e.textContent; }); });
     t.ok(!lost.length, "at " + size.join("x") + " these lines of the Start menu are off the screen: " + lost.join(", "));
   }
@@ -1641,13 +1684,13 @@ check("motion: paused, a page opens with nothing moving, and a chosen orbit link
     window.__moved = 0;
     addEventListener("pagereveal", function (e) { if (e.viewTransition) { window.__crossed = true; e.viewTransition.ready.then(function () { window.__moved = document.getAnimations().filter(function (a) { return a.effect && /view-transition/.test(a.effect.pseudoElement || ""); }).length; }); } });
   });
-  await s.go("index.html"); await s.page.evaluate(function () { location.href = "services.html"; }); await s.page.waitForURL(/services/); await s.page.waitForTimeout(400);
+  await s.go("index.html"); await s.page.evaluate(function () { location.href = "services.html"; }); await s.page.waitForURL(/services/); await settle(s.page, 400);
   var m = await s.page.evaluate(function () { return { moved: window.__moved, crossed: !!window.__crossed }; });
   t.ok(m.moved === 0 && (m.crossed || ENGINE !== "chromium"), "with motion paused, going to another page should not animate: " + JSON.stringify(m));
   await s.ctx.route("**/assets/js/*", async function (route) { await new Promise(function (ok) { setTimeout(ok, 700); }); await route.continue(); });
   await s.page.goto(BASE + "/index.html", { waitUntil: "commit" }); await s.page.waitForSelector(".desk .win");
   t.ok(await s.page.evaluate(function () { return document.documentElement.classList.contains("still"); }), "the page should be still before its scripts arrive"); await s.ctx.unroute("**/assets/js/*");
-  await s.go("404.html"); await s.page.focus('.planet[href="/contact.html"]'); await s.page.waitForTimeout(150);
+  await s.go("404.html"); await s.page.focus('.planet[href="/contact.html"]'); await settle(s.page, 150);
   t.ok(await s.page.evaluate(function () { return document.activeElement.style.zIndex; }) === "40", "with motion paused, a link the keyboard is on should come in front of the others"); await s.close();
 });
 
@@ -1675,14 +1718,14 @@ check("phone: lock screen", async function (t) {
   var locked = function () { return s.page.evaluate(function () { return document.body.classList.contains("locked"); }); };
   t.ok(await locked(), "a first visit on a phone should start on the lock screen");
   t.ok(await s.page.evaluate(function () { return document.querySelector(".bar").inert && document.querySelector(".desk").inert; }), "the page behind the lock screen should not take the keyboard");
-  await s.page.locator(".lockscr .nt").nth(1).tap(); await s.page.waitForTimeout(300);
+  await s.page.locator(".lockscr .nt").nth(1).tap(); await settle(s.page, 300);
   t.ok(await s.page.locator(".lockscr .nt.open").count() === 1, "a notification did not open");
   await shot(s.page, "phone lock screen");
   /* swipe a notification sideways to clear it; a short nudge leaves it alone */
   var notes = function () { return s.page.locator(".lockscr .nt:not([hidden])").count(); }, had = await notes();
   var swipe = async function (far) {
     var r = await s.page.locator(".lockscr .nt:not([hidden])").first().boundingBox(), x = r.x + r.width / 2, y = r.y + 16;
-    await s.page.mouse.move(x, y); await s.page.mouse.down(); await s.page.mouse.move(x - far, y + 3, { steps: 8 }); await s.page.mouse.up(); await s.page.waitForTimeout(450);
+    await s.page.mouse.move(x, y); await s.page.mouse.down(); await s.page.mouse.move(x - far, y + 3, { steps: 8 }); await s.page.mouse.up(); await settle(s.page, 450);
   };
   await swipe(36);
   t.ok(await notes() === had && await locked() && /index\.html$/.test(s.page.url()), "a short nudge should leave the notification where it was");
@@ -1690,7 +1733,7 @@ check("phone: lock screen", async function (t) {
   t.ok(await notes() === had - 1 && await locked() && /index\.html$/.test(s.page.url()), "a long swipe should clear one notification and nothing else");
   await s.page.evaluate(function () { document.querySelector("#lkopen").click(); }); await s.page.waitForTimeout(1300);
   t.ok(!(await locked()), "the lock screen did not unlock");
-  await s.page.locator(".lockbtn").tap(); await s.page.waitForTimeout(500);
+  await s.page.locator(".lockbtn").tap(); await settle(s.page, 500);
   t.ok(await locked(), "the lock button did not lock the phone again");
   t.ok(await notes() === had, "locking again should bring the cleared notification back");
   t.ok(!s.errors.length, s.errors.join("; "));
@@ -1702,7 +1745,7 @@ check("phone: every app opens as a sheet and Back closes it", async function (t)
   for (var i = 0; i < names.length; i++) {
     await toy(s.page, names[i][0]);
     t.ok(await s.page.locator('.win.sheet[aria-label="' + names[i][1] + '"]').count() === 1, names[i][0] + " did not open");
-    await s.page.evaluate(function () { history.back(); }); await s.page.waitForTimeout(500);
+    await s.page.evaluate(function () { history.back(); }); await settle(s.page, 500);
     t.ok(await s.page.locator(".win.sheet").count() === 0, names[i][0] + " did not close on Back");
   }
   t.ok(!s.errors.length, s.errors.join("; "));
@@ -1714,21 +1757,21 @@ check("phone: terminal questions and its own keyboard", async function (t) {
   var last = function () { return s.page.evaluate(function () { return document.querySelector("#tout").lastElementChild.textContent; }); };
   t.ok(await css(s.page, "#asks", "display") === "flex", "the question buttons are missing on the phone");
   t.ok(/mono/i.test(await css(s.page, "#asks button", "fontFamily")), "the question buttons should be set in the terminal's typeface");
-  await s.page.locator("#asks button").first().tap(); await s.page.waitForTimeout(300);
+  await s.page.locator("#asks button").first().tap(); await settle(s.page, 300);
   t.ok(/program manager/i.test(await last()), "tapping a question did not answer it");
   var tall = function () { return s.page.evaluate(function () { return document.querySelector(".termwin").offsetHeight; }); };
   t.ok(await css(s.page, ".osk", "display") !== "none", "the terminal's own keyboard should already be open when the terminal opens");
   t.ok(await s.page.evaluate(function () { return document.activeElement.id !== "ti"; }), "opening the terminal should not focus the input, which would raise the phone's keyboard");
   var before = await tall();
-  await s.page.tap("#tout"); await s.page.waitForTimeout(300);
+  await s.page.tap("#tout"); await settle(s.page, 300);
   t.ok(await tall() === before, "tapping the terminal should not change its height: " + before + " then " + await tall());
-  await s.page.tap('.osk button[data-k="hide"]'); await s.page.waitForTimeout(600);
+  await s.page.tap('.osk button[data-k="hide"]'); await s.page.waitForTimeout(600); /* real time: for 450 ms a tap is taken as part of the one that hid it */
   t.ok(await css(s.page, ".osk", "display") === "none", "the hide key should still put the keyboard away");
-  await s.page.tap("#tout"); await s.page.waitForTimeout(300);
+  await s.page.tap("#tout"); await settle(s.page, 300);
   t.ok(await css(s.page, ".osk", "display") !== "none", "tapping the terminal should bring the keyboard back");
   var keys = ["l", "s", "return"];
   for (var i = 0; i < keys.length; i++) await s.page.tap('.osk button[data-k="' + keys[i] + '"]');
-  await s.page.waitForTimeout(300);
+  await settle(s.page, 300);
   t.ok(/services\.html/.test(await last()), "typing ls on the terminal's keyboard did not list the pages");
   var line = function () { return s.page.evaluate(function () { return document.querySelector("#ti").value; }); };
   await s.page.tap('.osk button[data-k="up"]');
@@ -1745,10 +1788,10 @@ check("phone: terminal questions and its own keyboard", async function (t) {
 });
 check("phone: menu", async function (t) {
   var s = await open("phone"); await s.go("about.html");
-  await s.page.locator(".menubtn").tap(); await s.page.waitForTimeout(400);
+  await s.page.locator(".menubtn").tap(); await settle(s.page, 400);
   t.ok(await s.page.locator("#msheet.on nav a").count() === 6, "the menu should list six pages");
   t.ok(await s.page.locator('#msheet nav a[aria-current="page"]').textContent().then(function (x) { return /About/.test(x); }), "the menu should mark the page you are on");
-  await s.page.keyboard.press("Escape"); await s.page.waitForTimeout(300);
+  await s.page.keyboard.press("Escape"); await settle(s.page, 300);
   t.ok(await s.page.locator("#msheet.on").count() === 0, "Escape did not close the menu");
   await s.close();
 });
@@ -1788,25 +1831,25 @@ check("phone: rounded on the home screen, square once something is opened", asyn
 check("phone: App Library", async function (t) {
   var s = await open("phone"); await s.go("index.html");
   var sheets = function () { return s.page.locator(".desk .win.sheet").count(); }, count = function () { return s.page.textContent("#libn"); };
-  await s.page.locator("#allapps").tap(); await s.page.waitForTimeout(500);
+  await s.page.locator("#allapps").tap(); await settle(s.page, 500);
   t.ok(await s.page.locator('.win[aria-label="App Library"].sheet').count() === 1, "All apps did not open the App Library");
   await shot(s.page, "phone app library");
   t.ok(/0 of \d+ hidden found/.test(await count()), "a new visitor should have found no hidden commands, got: " + await count());
   t.ok(await s.page.locator("#lib a").count() === 5 && await s.page.locator("#lib button[data-app]").count() === await s.page.locator(".phome > .ic").count(), "the library should list the five pages and every extra on the home screen");
-  await s.page.locator("#lib button", { hasText: "Maps" }).tap(); await s.page.waitForTimeout(500);
+  await s.page.locator("#lib button", { hasText: "Maps" }).tap(); await settle(s.page, 500);
   t.ok(await s.page.locator('.win[aria-label="Maps"].sheet .pin').isVisible() && /Remote-friendly\. Kwame is open to remote work/.test(await s.page.textContent(".maps .cap")) && /\d:\d\d [AP]M there now/.test(await s.page.textContent("#maptime")), "Maps should show the pin, the Los Angeles time, and what the site says about remote work");
   t.ok(await css(s.page, '.win[aria-label="Maps"]', "borderTopLeftRadius") === "0px", "Maps is an opened app, so it should be square");
   await shot(s.page, "phone maps");
-  await s.page.goBack(); await s.page.waitForTimeout(500);
+  await s.page.goBack(); await settle(s.page, 500);
   t.ok(await sheets() === 1, "Back from Maps should return to the library");
-  await s.page.locator("#lib button[data-app]").first().tap(); await s.page.waitForTimeout(500);
+  await s.page.locator("#lib button[data-app]").first().tap(); await settle(s.page, 500);
   t.ok(await sheets() === 2 && await s.page.locator(".termwin.sheet").count() === 1, "picking Terminal in the library should open it on top");
   t.ok(/TROGDOR/.test(await say(s.page, "trogdor")), "trogdor did not run");
-  await s.page.goBack(); await s.page.waitForTimeout(500); await s.page.goBack(); await s.page.waitForTimeout(500);
+  await s.page.goBack(); await settle(s.page, 500); await s.page.goBack(); await settle(s.page, 500);
   t.ok(await sheets() === 0, "Back twice should return to the home screen");
-  await s.page.locator("#allapps").tap(); await s.page.waitForTimeout(500);
+  await s.page.locator("#allapps").tap(); await settle(s.page, 500);
   t.ok(/1 of \d+ hidden found/.test(await count()) && await s.page.locator('#lib button[data-run="trogdor"]').count() === 1, "a hidden command that was typed should show as found, got: " + await count());
-  await s.page.locator('#lib button[data-run="trogdor"]').tap(); await s.page.waitForTimeout(500);
+  await s.page.locator('#lib button[data-run="trogdor"]').tap(); await settle(s.page, 500);
   t.ok(await s.page.locator(".termwin.sheet").count() === 1 && /TROGDOR/.test(await s.page.evaluate(function () { return document.querySelector("#tout").lastElementChild.textContent; })), "tapping a found command should run it in the terminal");
   t.ok(!s.errors.length, s.errors.join("; "));
   await s.close();
@@ -1823,25 +1866,25 @@ check("phone: Control Center", async function (t) {
   var cdp = await s.ctx.newCDPSession(s.page);
   var pull = async function (x, from, to) {
     await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: x, y: from }] });
-    for (var i = 1; i <= 6; i++) { await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x, y: from + (to - from) * i / 6 }] }); await s.page.waitForTimeout(16); }
-    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await s.page.waitForTimeout(450);
+    for (var i = 1; i <= 6; i++) { await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x, y: from + (to - from) * i / 6 }] }); await settle(s.page, 16); }
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await settle(s.page, 450);
   };
   var isOpen = function () { return s.page.evaluate(function () { return document.querySelector("#cc").classList.contains("on"); }); };
   await pull(100, 20, 140);
   t.ok(!(await isOpen()), "a pull on the left half of the bar should not open it");
   await pull(340, 20, 140);
   t.ok(await isOpen(), "pulling down from the top right corner did not open it");
-  await s.page.locator("#ccdark").tap(); await s.page.waitForTimeout(300);
+  await s.page.locator("#ccdark").tap(); await settle(s.page, 300);
   t.ok(await s.page.evaluate(function () { return document.documentElement.dataset.theme; }) === "dark", "the Dark tile did not switch to dark mode");
-  await s.page.locator("#ccsnow").tap(); await s.page.waitForTimeout(300);
+  await s.page.locator("#ccsnow").tap(); await settle(s.page, 300);
   t.ok(await s.page.locator("body.snowing").count() === 1, "the Snow tile did not start the snow");
-  await s.page.locator(".ccsw button").nth(2).tap(); await s.page.waitForTimeout(200);
+  await s.page.locator(".ccsw button").nth(2).tap(); await settle(s.page, 200);
   t.ok(await s.page.evaluate(function () { return getComputedStyle(document.documentElement).getPropertyValue("--sel").trim(); }) === "#a9c8ee", "an accent color did not apply");
-  await s.page.keyboard.press("Escape"); await s.page.waitForTimeout(300);
+  await s.page.keyboard.press("Escape"); await settle(s.page, 300);
   t.ok(!(await isOpen()), "Escape did not close it");
   await pull(300, 20, 140); await pull(300, 200, 110);
   t.ok(!(await isOpen()), "pushing it back up did not close it");
-  await s.page.locator(".menubtn").tap(); await s.page.waitForTimeout(400);
+  await s.page.locator(".menubtn").tap(); await settle(s.page, 400);
   t.ok(await s.page.locator("#msheet.on").count() === 1, "the Menu button should still open the menu on a tap");
   t.ok(!s.errors.length, s.errors.join("; "));
   await s.close();
@@ -1857,10 +1900,10 @@ check("phone: Control Center", async function (t) {
     await s.page.fill("#name", "Test Person"); await s.page.fill("#email", "nope"); await s.page.fill("#message", "Hello there"); await s.page.locator("#send").click();
     t.ok(/email/i.test(await status()) && s.form.posts === 0, "a bad email address should be stopped with a message");
     await s.page.fill("#email", "someone@example.com");
-    s.form.answer = "error"; await s.page.locator("#send").click(); await s.page.waitForTimeout(500);
+    s.form.answer = "error"; await s.page.locator("#send").click(); await settle(s.page, 500);
     t.ok(/did not send/i.test(await status()), "a failed send should say so");
     t.ok(await s.page.inputValue("#message") === "Hello there", "a failed send should keep the message");
-    await s.ctx.setOffline(true); await s.page.locator("#send").click(); await s.page.waitForTimeout(500);
+    await s.ctx.setOffline(true); await s.page.locator("#send").click(); await settle(s.page, 500);
     t.ok(/offline/i.test(await status()), "sending with no signal should say so");
     await s.ctx.setOffline(false);
     s.form.answer = "ok"; await s.page.locator("#send").click();
@@ -1897,7 +1940,7 @@ check("snow: only December 22 through 29, or on request", async function (t) {
 check("confetti: December 31 and January 1, or on request", async function (t) {
   var days = [["2026-12-30T23:30:00-08:00", false], ["2026-12-31T00:30:00-08:00", true], ["2027-01-01T23:30:00-08:00", true], ["2027-01-02T00:30:00-08:00", false]];
   for (var i = 0; i < days.length; i++) {
-    var d = await open("computer", { date: days[i][0] }); await d.go("index.html"); await d.ctx.clock.runFor(900); await d.page.waitForTimeout(200);
+    var d = await open("computer", { date: days[i][0] }); await d.go("index.html"); await d.ctx.clock.runFor(900); await settle(d.page, 200);
     t.ok((await d.page.locator(".confetti i").count() > 100) === days[i][1], "on " + days[i][0].slice(0, 10) + " the confetti should be " + (days[i][1] ? "thrown" : "left alone"));
     if (i === 1) {
       await shot(d.page, "computer confetti");
@@ -1910,7 +1953,7 @@ check("confetti: December 31 and January 1, or on request", async function (t) {
   var s = await open("phone"); await s.go("index.html");
   await toy(s.page, "Terminal");
   t.ok(/No occasion needed/.test(await say(s.page, "confetti")) && await s.page.locator(".confetti i").count() > 60, "the confetti command should throw confetti on any day");
-  await s.ctx.clock.runFor(9000); await s.page.waitForTimeout(200);
+  await s.ctx.clock.runFor(9000); await settle(s.page, 200);
   t.ok(await s.page.locator(".confetti").count() === 0, "the confetti should clear itself away");
   t.ok(!s.errors.length, s.errors.join("; "));
   await s.close();
@@ -1931,7 +1974,7 @@ check("more contrast: gray text goes darker when the device asks", async functio
     var s = await open("computer", { scheme: scheme });
     await s.go("about.html");
     var plain = await css(s.page, ".foot", "color");
-    await s.page.emulateMedia({ contrast: "more", colorScheme: scheme }); await s.page.waitForTimeout(100);
+    await s.page.emulateMedia({ contrast: "more", colorScheme: scheme }); await settle(s.page, 100);
     var more = await css(s.page, ".foot", "color");
     t.ok(more === want[scheme] && more !== plain, scheme + ": the footer text should change to " + want[scheme] + " and was " + more);
     await s.close();
@@ -2009,7 +2052,7 @@ check("not found: the small terminal answers and opens pages", async function (t
     t.ok(box.y >= link.y + link.height, size + ": the terminal covers the link back home");
     t.ok(await s.page.evaluate(function () { return document.documentElement.scrollWidth <= innerWidth; }), size + ": the page spills sideways");
     await s.page.evaluate(function () { document.querySelector("#ti").value = "open services"; document.querySelector("#tf").requestSubmit(); });
-    await s.page.waitForTimeout(700);
+    await settle(s.page, 700);
     t.ok(/\/services\.html$/.test(s.page.url()), size + ": open services went to " + s.page.url());
     t.ok(!s.errors.length, s.errors.join("; "));
     await s.close();
