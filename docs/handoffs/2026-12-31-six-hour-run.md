@@ -26,7 +26,7 @@ Each is its own commit. `IDEAS.md`, "Built", December 31, 2026 has the detail.
 
 Drafted from the resume and the site. Each is on the branch and none is confirmed.
 
-1. `services.html`, the ninth service, "Smart home automation setup": its line and three inclusions are drafted with no source. The page's opening words (teams, small businesses) and the "remote by default" answer may not fit it.
+1. `services.html`, the ninth service, "Smart home automation setup": its line and three inclusions are new, and the page's opening words and the "remote by default" answer were written before it.
 2. `services.html`, "How a project works" (all eight steps, and which are the client's) and "Questions": all eight answers. They promise a written scope, a price in writing with a payment schedule before work starts, private files, remote work by default, and named file formats. The terminal repeats them in its own voice (`content.js`, facts `rates` to `notlisted`).
 3. `projects.html`, Resume Tailoring Pipeline: a new entry, written from the resume.
 4. `projects.html`, Queue Tip: marked in progress, its dead link removed, its screens drawn from made-up data.
