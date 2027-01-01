@@ -172,6 +172,15 @@ check("computer: every command the terminal knows gets its own answer", async fu
   await s.close();
 });
 
+check("computer: the terminal points to a case study and opens it", async function (t) {
+  var s = await open("computer"); await s.go("index.html");
+  await say(s.page, "tell me about payments");
+  t.ok(await s.page.locator('#tout a[href="payment-automation-rollout.html"]').count() === 1, "an answer about payments should link to its case study: " + await s.page.locator("#tout").innerText());
+  await s.page.fill("#ti", "open this-w"); await s.page.press("#ti", "Tab"); t.ok((await s.page.inputValue("#ti")).trim() === "open this-website", "Tab should finish a case study's name");
+  await s.page.press("#ti", "Enter"); await s.page.waitForURL(/this-website\.html$/); t.ok(!s.errors.length, s.errors.join("; ")); await s.close();
+  var n = await open("computer"); await n.go("not-a-page-here"); await n.page.fill("#ti", "open ai-prompt-library"); await n.page.press("#ti", "Enter"); await n.page.waitForURL(/ai-prompt-library\.html$/); await n.close();
+});
+
 check("computer: the terminal works like a shell: history, arrows, and Tab", async function (t) {
   var s = await open("computer"); await s.go("index.html");
   var val = function () { return s.page.evaluate(function () { return document.querySelector("#ti").value; }); };

@@ -40,9 +40,12 @@
   }
   /* The inner pages, in the order of the menu. Everything that lists them reads this one list. */
   var PAGES = ["services", "projects", "design", "about", "contact"];
+  /* Case studies, by address: projects marked study in content.js */
+  function studiesOf(projects) { return (projects || []).filter(function (p) { return p.study; }).map(function (p) { return slug(p.name); }); }
+  var STUDIES = studiesOf(typeof window === "undefined" ? [] : (window.SITE || {}).projects);
   /* A terminal answer made safe, with each "open services" in it turned into a link to that page.
      from is "" on a page at the site's root and "/" on the Not found page, which can show at any depth. */
-  function openLinks(t, from) { return esc(t).replace(new RegExp("\\bopen (" + PAGES.join("|") + ")\\b", "g"), '<a href="' + from + '$1.html">open $1</a>'); }
+  function openLinks(t, from) { return esc(t).replace(new RegExp("\\bopen (" + PAGES.concat(STUDIES).join("|") + ")\\b", "g"), '<a href="' + from + '$1.html">open $1</a>'); }
   /* ===== End of the small functions ===== */
 
   /* A small notice in the corner that goes away by itself. With stay it waits to be removed or dismissed. */
@@ -803,7 +806,7 @@
   /* The small terminal on the Not found and No signal pages: questions, ls, and open. The tricks and
      games stay on the home page. */
   if ((page === "404" || page === "offline") && S.facts && $("#tf")) {
-    var mout = $("#tout"), min = $("#ti"), mpages = PAGES;
+    var mout = $("#tout"), min = $("#ti"), mpages = PAGES, mopen = PAGES.concat(STUDIES);
     var msay = function (t) { var p = document.createElement("p"); p.innerHTML = t; mout.appendChild(p); mout.scrollTop = 1e6; };
     var mlinked = function (t) { return openLinks(t, "/"); };
     $("#tf").addEventListener("submit", function (e) {
@@ -816,7 +819,7 @@
       else if (w[0] === "ls") msay("index.html  " + mpages.map(function (p) { return p + ".html"; }).join("  "));
       else if (w[0] === "clear") mout.innerHTML = "";
       else if (w[0] === "home" || w[0] === "exit" || w[0] === "quit" || /^(index|home|desktop|~|\/|\.\.)$/.test(to)) { msay("Going home..."); location.href = "/index.html"; }
-      else if (mpages.indexOf(to) > -1) { msay("Opening " + to + "..."); location.href = "/" + to + ".html"; }
+      else if (mopen.indexOf(to) > -1) { msay("Opening " + to + "..."); location.href = "/" + to + ".html"; }
       else if (w[0] === "open" || w[0] === "cd") msay("No page called " + esc(w[1] || "") + ". Try ls.");
       else if ((S.secrets || []).indexOf(v.toLowerCase()) > -1) msay('That one runs in the terminal on the home page. Type <a href="/index.html">home</a> to go there.');
       else msay(mlinked(answer(v)));
@@ -900,7 +903,7 @@
   /* What home.js uses from this file. home.js runs next, on the home page only. Nothing else may reach in here:
      a name home.js needs is added to this list, and a value that changes is handed over as a function. */
   if (page === "home") window.HOME_KIT = {
-    S: S, $: $, $$: $$, still: still, slug: slug, projectPage: projectPage, esc: esc, edits: edits, PAGES: PAGES, openLinks: openLinks, answer: answer, text: text,
+    S: S, $: $, $$: $$, still: still, slug: slug, projectPage: projectPage, esc: esc, edits: edits, PAGES: PAGES, STUDIES: STUDIES, openLinks: openLinks, answer: answer, text: text,
     toast: toast, releaseToasts: releaseToasts, award: award, badgeList: badgeList, isDark: isDark, tint: tint, themeBtn: themeBtn, accentNow: accentNow, setAccent: setAccent,
     portraitTag: portraitTag, arrowList: arrowList, cards: cards, fsEnter: fsEnter, fsOn: fsOn, fsToggle: fsToggle, phone: phone, stacked: stacked, bar: bar, dockIcons: dockIcons, makeDock: makeDock, behind: behind,
     onBadge: function (draw) { badgeDraw = draw; }   /* called each time an achievement is earned */

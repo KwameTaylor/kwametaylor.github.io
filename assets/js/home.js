@@ -6,7 +6,7 @@
   var K = window.HOME_KIT;
   /* One of the scripts before this one did not load: leave the page in its plain form */
   if (!K || !K.S.facts) { document.documentElement.className = ""; return; }
-  var S = K.S, $ = K.$, $$ = K.$$, still = K.still, slug = K.slug, projectPage = K.projectPage, esc = K.esc, edits = K.edits, PAGES = K.PAGES, openLinks = K.openLinks, answer = K.answer, text = K.text,
+  var S = K.S, $ = K.$, $$ = K.$$, still = K.still, slug = K.slug, projectPage = K.projectPage, esc = K.esc, edits = K.edits, PAGES = K.PAGES, STUDIES = K.STUDIES, openLinks = K.openLinks, answer = K.answer, text = K.text,
     toast = K.toast, releaseToasts = K.releaseToasts, award = K.award, badgeList = K.badgeList, isDark = K.isDark, tint = K.tint, themeBtn = K.themeBtn, accentNow = K.accentNow, setAccent = K.setAccent,
     portraitTag = K.portraitTag, arrowList = K.arrowList, cards = K.cards, fsEnter = K.fsEnter, fsOn = K.fsOn, fsToggle = K.fsToggle, phone = K.phone, stacked = K.stacked, bar = K.bar, dockIcons = K.dockIcons, makeDock = K.makeDock, behind = K.behind;
 
@@ -68,7 +68,7 @@
   });
 
   /* Terminal */
-  var tout = $("#tout"), ti = $("#ti"), pages = PAGES;
+  var tout = $("#tout"), ti = $("#ti"), pages = PAGES, opens = PAGES.concat(STUDIES);
   /* On a phone the terminal says so, and it leads with question buttons instead of a hint. */
   var place = function () { return phone.matches ? "phone" : "desktop"; };
   var tip = function () {
@@ -144,9 +144,9 @@
         .catch(function () { say(reader + ": humans.txt: it is there, but it would not open just now. Try again in a moment."); });
     }
     else if (w[0] === "cat") say(reader + ": " + esc(w[1] || "") + ": No such file. Try ls -a.");
-    else if (w[0] === "open" && pages.indexOf(w[1]) > -1) { say("Opening " + w[1] + "..."); location.href = w[1] + ".html"; }
+    else if (w[0] === "open" && opens.indexOf((w[1] || "").replace(/\.html$/, "")) > -1) { var goTo = w[1].replace(/\.html$/, ""); say("Opening " + goTo + "..."); location.href = goTo + ".html"; }
     else if (w[0] === "open") say("No page called " + esc(w[1] || "") + ". Try ls.");
-    else if (w[0] === "cd" && pages.indexOf((w[1] || "").replace(/^\.?\//, "").replace(/(\.html|\/)$/, "")) > -1) { var dir = w[1].replace(/^\.?\//, "").replace(/(\.html|\/)$/, ""); say("Opening " + dir + "..."); location.href = dir + ".html"; }
+    else if (w[0] === "cd" && opens.indexOf((w[1] || "").replace(/^\.?\//, "").replace(/(\.html|\/)$/, "")) > -1) { var dir = w[1].replace(/^\.?\//, "").replace(/(\.html|\/)$/, ""); say("Opening " + dir + "..."); location.href = dir + ".html"; }
     else if (w[0] === "cd" && (!w[1] || /^(\.\.?\/?|~\/?|\/|home)$/.test(w[1]))) say("You're already home.");
     else if (w[0] === "cd") say("cd: " + esc(w[1]) + ": No such page. Try ls.");
     else if (v.toLowerCase() === "pwd") say("/");
@@ -172,7 +172,7 @@
   var finish = function (v) {
     var parts = v.split(/\s+/), first = parts[0].toLowerCase(), last = parts[parts.length - 1].toLowerCase(), pool;
     if (parts.length === 1) pool = ["help", "ls", "open", "cd", "cat", "clear", "history", "pwd", "date", "cal", "tree", "theme", "env", "color", "achievements", "secret"].concat(foundList());
-    else if (parts.length === 2 && (first === "open" || first === "cd")) pool = pages;
+    else if (parts.length === 2 && (first === "open" || first === "cd")) pool = opens;
     else if (parts.length === 2 && first === "theme") pool = ["dark", "light"];
     else if (parts.length === 2 && first === "color") pool = ["yellow", "lavender", "sky", "orchid", "clay", "silver", "reset"];
     else if (parts.length === 2 && first === "ls") pool = ["projects"];
