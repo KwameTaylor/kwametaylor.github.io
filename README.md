@@ -21,7 +21,7 @@ Kwame sets the design, the priorities, and the standards, and directs an AI codi
 | `index.html` | Home page: the name, tagline, and the desktop windows. Each window is a `<section class="win">`; its position is the `--x`, `--y`, and `--w` values on it. |
 | `about.html` | About text, work history, and training, written directly in the page. |
 | `services.html`, `projects.html`, `design.html`, `contact.html` | The other pages. The lists of services, projects, and design pieces come from `content.js`: `tests/check.js --stamp` writes them into the pages, and `site.js` builds the same thing in the browser. See "Search engines" below. |
-| `one-million-households.html`, `payment-automation-rollout.html`, `usaid-morocco-compliance-recovery.html`, `signature-policy-rollout.html`, `ai-prompt-library.html`, `offline-field-surveys.html` | The case studies: the problem, what Kwame did, and the result, one page a project. See "Add a case study" under "Common edits". |
+| `one-million-households.html`, `payment-automation-rollout.html`, `usaid-morocco-compliance-recovery.html`, `signature-policy-rollout.html`, `ai-prompt-library.html`, `offline-field-surveys.html`, `this-website.html` | The case studies: the problem, what Kwame did, and the result, one page a project. See "Add a case study" under "Common edits". |
 | `404.html` | Shown for addresses that do not exist. It has a small terminal: questions about Kwame, `ls`, `open <page>`, `home`, and `clear`. The tricks and games stay on the home page. |
 | `offline.html` | "No signal." Shown when a visitor has no connection and asks for a page their device has not saved. |
 | `humans.txt` | Credits: who made the site and with what. The terminal prints it with `cat humans.txt`. Edit it like any text file. |
@@ -65,6 +65,8 @@ All of these are in `assets/js/content.js`, apart from what the terminal says, w
 1. Copy an existing case study, and write its title, description, words, numbers, and steps by hand in the new page. The employer, years, tools, and the links to the other case studies are written in from `content.js`.
 2. Add the page to `sitemap.xml`, to the `PAGES` list in `sw.js`, and to the page list at the top of `tests/browser/run.js`.
 3. Run `node tests/share.js` for its link preview picture, then `node tests/check.js --stamp`.
+
+The pictures on `this-website.html` are of the site itself (`assets/img/projects/this-website-*.webp`: the home page at 1360 by 850, and a phone at 390 by 844). Take new ones when the home page changes its look.
 
 The checks fail when a marked project has no page, when the page's title is not the project's name, when the project's headline number is missing from it, or when the sitemap leaves it out.
 

@@ -194,7 +194,7 @@ function study(S, text, name) {
   return {
     ld: '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, "\\u003c") + "</script>",
     kicker: esc(["Case study", p.status, p.year].filter(Boolean).join(" \u00b7 ")),
-    glance: [["Where", p.status], ["When", p.year], ["Tools", p.stack]].filter(function (r) { return r[1]; }).map(function (r) { return "<div><dt>" + r[0] + "</dt><dd>" + esc(r[1]) + "</dd></div>"; }).join(""),
+    glance: [[p.group === "Work" ? "Where" : "Status", p.status], ["When", p.year], ["Tools", p.stack]].filter(function (r) { return r[1]; }).map(function (r) { return "<div><dt>" + r[0] + "</dt><dd>" + esc(r[1]) + "</dd></div>"; }).join(""),
     more: all.filter(function (x) { return x !== p; }).map(function (x) { return '<li><a href="' + slug(x.name) + '.html"><span>' + esc(x.name) + '</span><span aria-hidden="true">' + AR + "</span></a></li>"; }).join("") +
       '<li><a href="projects.html"><span>All projects</span><span aria-hidden="true">' + AR + "</span></a></li>"
   };

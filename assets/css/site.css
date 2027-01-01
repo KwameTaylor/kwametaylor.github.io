@@ -319,6 +319,8 @@ input[type="range"] { width: 100%; accent-color: var(--ink); margin: 0; }
 .proof { margin: 24px 0 0; border: 1.5px solid var(--line); } .proof img { display: block; width: 100%; height: auto; }
 .proof figcaption { padding: 9px 14px; border-top: 1.5px solid var(--line); font-size: 15px; color: var(--win-mute); } .proof a { color: var(--win-ink); text-decoration: underline; }
 .view .cta + .link { display: inline-block; margin: 14px 0 0 18px; }
+.trio > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5px; background: var(--line); }
+.case .body p a:not(.cta) { color: var(--win-ink); text-decoration: underline; }
 .case .ask { margin-top: 1.8em; }
 @media (max-width: 700px) { /* the numbers one to a line, each beside what it counts */
   .view .cta + .link { margin-left: 0; }

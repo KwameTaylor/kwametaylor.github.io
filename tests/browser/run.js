@@ -43,7 +43,7 @@ var server = http.createServer(function (req, res) {
   fs.createReadStream(full).pipe(res);
 });
 
-var PAGES = ["index", "services", "projects", "design", "about", "contact", "thanks", "404", "offline", "one-million-households", "payment-automation-rollout", "usaid-morocco-compliance-recovery", "signature-policy-rollout", "ai-prompt-library", "offline-field-surveys"];
+var PAGES = ["index", "services", "projects", "design", "about", "contact", "thanks", "404", "offline", "one-million-households", "payment-automation-rollout", "usaid-morocco-compliance-recovery", "signature-policy-rollout", "ai-prompt-library", "offline-field-surveys", "this-website"];
 var NO_SNOW = "2026-11-10T18:30:00-08:00"; /* an ordinary day, so the snow only shows when a check asks for it */
 var SIZES = {
   computer: { viewport: { width: 1280, height: 800 } },

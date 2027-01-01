@@ -297,9 +297,9 @@ var SITE = window.SITE = {
       link: "", note: "Internal work, so there is nothing public to link.", image: "",
       fig: { kind: "stats", items: [{ value: "No ID", label: "identity safeguards that work without government papers" }, { value: "No phone", label: "phones in the program's budget" }, { value: "Far away", label: "home visits for disabled and remote recipients, or pickup by a proxy" }] } },
     /* The number of checks named here is held to the real number by tests/check.js */
-    { name: "This website", group: "Building now", status: "Live", year: "2026", stack: "HTML, CSS, JavaScript, GitHub Actions, Claude Code",
+    { name: "This website", study: true, group: "Building now", status: "Live", year: "2026", stack: "HTML, CSS, JavaScript, GitHub Actions, Claude Code",
       text: "The site you're on, run like a program. I set the design, the backlog, and the written standards, and direct the AI agent that writes the code. Every change is its own commit and has to pass 70+ checks in a real browser, on computer, tablet, and phone sizes, before I review it and put it live. Every page also works with a keyboard alone. The standards, the backlog, and the full history are public.",
-      link: "https://github.com/KwameTaylor/kwametaylor.github.io", image: "",
+      link: "https://github.com/KwameTaylor/kwametaylor.github.io", image: "assets/img/projects/this-website-desktop.webp", alt: "The home page on a computer: Kwame's name in large type beside a portrait window, with windows for services, projects, a terminal, and a message, and a taskbar along the bottom.", credit: "The home page on a computer.",
       fig: { kind: "steps", label: "How a change goes live", items: ["The work comes from a backlog I have reviewed", "An AI agent builds it to written standards", "70+ checks try it in a real browser", "I review it and put it live"] } },
     { name: "Resume Tailoring Pipeline", group: "Building now", status: "In progress", year: "2026", stack: "Python, pytest, Claude Code",
       text: "A Python pipeline that tailors my master resume to each job posting. I designed it and direct the AI agent that writes the code, under a written spec and test-driven development. So far, 334 working rules have become requirements the pipeline enforces.",

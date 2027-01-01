@@ -452,6 +452,10 @@ if (caseData) {
     var body = read(at);
     if (body.indexOf('<h1 class="h">' + c.p.name + "</h1>") < 0) bad(c.file, 0, "Its title is not the project's name, \"" + c.p.name + "\".");
     if (c.p.stat && body.indexOf(c.p.stat[0]) < 0) bad(c.file, 0, "The project's number, " + c.p.stat[0] + ", is not on the page.");
+    (body.match(/\d+\+ (?:checks|browser checks)|<b>\d+\+<\/b><span>browser checks/g) || []).forEach(function (n) {
+      var real = (read(path.join(ROOT, "tests/browser/run.js")).match(/^\s*check\("/gm) || []).length;
+      if (+/\d+/.exec(n)[0] > real) bad(c.file, 0, "It says " + n.replace(/<[^>]+>/g, " ") + ", and tests/browser/run.js has " + real + ".");
+    });
     if (caseMap.indexOf("/" + c.file + "<") < 0) bad("sitemap.xml", 0, c.file + " is not listed, so search engines may not find it.");
   });
   pages.forEach(function (p) { if (/<body data-page="case">/.test(read(p)) && !studies.some(function (c) { return c.file === path.basename(p); })) bad(rel(p), 0, "No project in content.js is marked study for this page."); });
