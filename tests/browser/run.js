@@ -157,6 +157,8 @@ check("computer: every command the terminal knows gets its own answer", async fu
   code.slice(code.indexOf("/* Hidden commands, in groups"), code.indexOf("/* Snow: December 22")).replace(/\bv === "([^"]+)"/g, function (m, x) { if (!/^(yes|y|no|n)$/.test(x)) names[x] = 1; });
   var list = Object.keys(names); t.ok(list.length > 100, "only " + list.length + " commands were found in home.js");
   var s = await open("computer", { still: true }); await s.go("index.html"); await s.page.waitForTimeout(600);
+  /* Two of them open another page after a moment. A 204 answer keeps the browser where it is. */
+  await s.page.route(/\.html/, function (route) { return route.fulfill({ status: 204, body: "" }); });
   var lost = await s.page.evaluate(function (list) {
     var out = document.querySelector("#tout"), ti = document.querySelector("#ti"), form = document.querySelector("#tf");
     return list.map(function (q) { out.textContent = ""; ti.value = q; form.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true })); return [q, out.children.length < 2, /have that on file|Did you mean/.test(out.textContent)]; });
@@ -1563,6 +1565,18 @@ check("keyboard: wherever Tab stops, the control is in view and marked with a li
     await s.close();
   };
   var next = 0; await Promise.all([0, 1, 2, 3, 4, 5].map(async function () { while (next < jobs.length) { var j = jobs[next++]; await one(j[0], j[1]); } }));
+});
+
+check("keyboard: a notice moves aside for the control the keyboard is on", async function (t) {
+  var s = await open("computer"); await s.page.setViewportSize({ width: 960, height: 600 }); await s.go("about.html"); await s.page.waitForTimeout(500);
+  var covered = function () { return s.page.evaluate(function () { var e = document.activeElement, b = e.getBoundingClientRect(), h = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return [e.textContent.trim().slice(0, 30), !(e === h || e.contains(h))]; }); };
+  /* A link placed where notices appear, reached with the keyboard: first with the notice already there, then with the notice arriving second */
+  await s.page.evaluate(function () { var a = document.createElement("a"); a.id = "under"; a.href = "#"; a.textContent = "Under the notice"; a.style.cssText = "position:fixed;top:62px;right:60px;z-index:5"; document.querySelector(".foot").after(a); window.PAGE_KIT.toast("A notice long enough to reach over the link."); });
+  await s.page.waitForTimeout(300); await s.page.locator(".foot a").last().focus(); await s.page.keyboard.press("Tab"); await s.page.waitForTimeout(300);
+  var a = await covered(); t.ok(a[0] === "Under the notice" && !a[1], "a notice already showing should move off the control: " + a.join(", "));
+  await s.page.evaluate(function () { window.PAGE_KIT.toast("And a second notice, which arrives while the keyboard is there."); }); await s.page.waitForTimeout(300);
+  var b = await covered(); t.ok(b[0] === "Under the notice" && !b[1], "a notice that arrives later should not cover it: " + b.join(", "));
+  await s.close();
 });
 
 check("phone: with the Menu or the Control Center open, the keyboard stays in it, and the lock screen hands it on", async function (t) {

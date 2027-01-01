@@ -52,12 +52,19 @@
   /* A small notice in the corner that goes away by itself. With stay it waits to be removed or dismissed. */
   /* The box they appear in is on the page from the start, empty, so screen readers announce what is added to it */
   var toastHost = document.createElement("div"); toastHost.className = "toasts"; toastHost.setAttribute("role", "status"); toastHost.setAttribute("aria-live", "polite"); document.body.appendChild(toastHost);
+  /* A notice never sits on the control the keyboard is on: it moves to the other side of the screen */
+  var makeWay = function () {
+    var el = document.activeElement; if (!el || el === document.body || toastHost.contains(el) || !el.matches(":focus-visible")) return;
+    var a = el.getBoundingClientRect(), b = toastHost.getBoundingClientRect();
+    if (b.height && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top) toastHost.classList.toggle("aside");
+  };
   var toast = function (text, stay) {
     var t = document.createElement("div"); t.className = "toast";
     t.innerHTML = '<span></span><button type="button" aria-label="Dismiss">\u00d7</button>';
     t.firstChild.textContent = text;
     t.lastChild.addEventListener("click", function () { t.remove(); });
-    toastHost.appendChild(t);
+    if (!toastHost.firstChild) toastHost.classList.remove("aside");
+    toastHost.appendChild(t); makeWay();
     if (!stay) setTimeout(function () { t.remove(); }, 5000);
     return t;
   };
@@ -509,14 +516,16 @@
 
   /* Keyboard: a browser leaves a control alone when any part of it shows, even if most of it is cut off by the edge of a row
      or sits under a bar. Bring the whole control into view. (On the home page, home.js lifts the window it is in.) */
-  if (page !== "home") document.addEventListener("focusin", function (e) {
+  document.addEventListener("focusin", function (e) {
     var el = e.target; if (!el.matches || !el.matches("a:focus-visible, button:focus-visible")) return;
     requestAnimationFrame(function () {
       if (document.activeElement !== el) return; /* the keyboard has already moved on */
+      if (page === "home") { makeWay(); return; }
       var r = el.getBoundingClientRect(), row = el.closest(".side"), box = row && row.scrollWidth > row.clientWidth ? row.getBoundingClientRect() : { left: 0, right: innerWidth };
       var dock = $(".phdock.tabs"), top = el.closest(".bar, .phdock, .msheet") || !bar ? 0 : bar.getBoundingClientRect().bottom, end = top && dock && dock.offsetHeight ? dock.getBoundingClientRect().top : innerHeight;
       var across = r.left < box.left || r.right > box.right, down = r.top < top || r.bottom > end;
       if (across || down) el.scrollIntoView({ block: down ? "center" : "nearest", inline: across ? "center" : "nearest" });
+      makeWay();
     });
   });
 
