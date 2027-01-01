@@ -623,6 +623,22 @@ start("Fonts");
   });
 })();
 
+/* ---------- Search results ---------- */
+/* A search result shows about 60 characters of a page's title and 160 of its description, and cuts the rest. Each page a search
+   engine may list has its own, and a shared link shows the same description. */
+start("Search results");
+(function () {
+  var seen = {};
+  pages.forEach(function (f) {
+    var text = read(f), name = rel(f); if (/name="robots" content="noindex"/.test(text) || name === "404.html") return; looked();
+    var said = (/<meta name="description" content="([^"]*)"/.exec(text) || [])[1] || "", shared = (/<meta property="og:description" content="([^"]*)"/.exec(text) || [])[1] || "", title = (/<title>([^<]*)<\/title>/.exec(text) || [])[1] || "";
+    if (said.length < 70 || said.length > 160) bad(name, 0, "Its description is " + said.length + " characters. Search results show about 160, so keep it between 70 and 160.");
+    if (shared !== said) bad(name, 0, "The description a shared link shows (og:description) is not the page's own.");
+    if (title.length > 70) bad(name, 0, "Its title is " + title.length + " characters. Search results cut it after about 60, so put what matters first and keep it under 70.");
+    [said, title].forEach(function (x) { if (seen[x]) bad(name, 0, "It has the same title or description as " + seen[x] + "."); seen[x] = name; });
+  });
+})();
+
 /* ---------- Documents ---------- */
 /* A file named in the README, CLAUDE.md, a skill, a workflow, or a comment is there, and a list said to be "in content.js" or
    "in answers.js" is in that one. Handoffs and IDEAS.md record what was true on their day, so they are left out. Names that
