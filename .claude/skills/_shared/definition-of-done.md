@@ -47,7 +47,7 @@ The standing bar every change clears before it counts as done. It is the same ev
 
 - [ ] Worked to the stated end without stopping for answers.
 - [ ] Each piece of work names the goal it serves and its `IDEAS.md` item.
-- [ ] The full check set passes on the last commit, and GitHub Actions is green for it. The `safari`, `markup`, `lint`, and `pictures` jobs only report, so a green run can hide a failure in them: read those four jobs by name.
+- [ ] The full check set passes on the last commit, and GitHub Actions is green for it. The `safari`, `firefox`, `markup`, `lint`, and `pictures` jobs only report, so a green run can hide a failure in them: read those four jobs by name.
 - [ ] One review list for Kwame: every drafted claim, every decision made for them, everything not tested.
 - [ ] `handoff` written and pushed.
 

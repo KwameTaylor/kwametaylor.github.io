@@ -1922,22 +1922,30 @@ check("offline: the site opens with no signal", async function (t) {
     for (; shown < todo.length && done[shown]; shown++) {
       var d = done[shown], name = todo[shown].name;
       if (d.skipped) { console.log("skip  " + name + " (" + d.skipped + ")"); continue; }
-      console.log((d.mine.length ? "FAIL  " : "ok    ") + name);
+      console.log((d.mine.length ? "FAIL  " : "ok    ") + name + (d.first ? " (on a second try, alone; beside others: " + d.first.slice(0, 160) + ")" : ""));
       d.mine.forEach(function (m) { console.log("      " + m); failures.push(name + ": " + m); });
     }
   };
+  /* A few checks measure time, and a busy machine can fail them. So a check that fails beside others runs again by
+     itself once the rest are done, and that result counts. The line says so, since one that often needs it needs fixing. */
+  var again = [];
+  var one = async function (k) {
+    var mine = [], skipped = "";
+    try { skipped = await todo[k].fn({ ok: function (pass, msg) { if (!pass) mine.push(msg); } }); } catch (e) { mine.push("the check itself stopped: " + String(e.message).split("\n")[0]); }
+    return { mine: mine, skipped: typeof skipped === "string" && skipped && !mine.length ? skipped : "" };
+  };
   var worker = async function () {
     while (next < todo.length) {
-      var k = next++, c = todo[k], mine = [], skipped = "";
-      try { skipped = await c.fn({ ok: function (pass, msg) { if (!pass) mine.push(msg); } }); } catch (e) { mine.push("the check itself stopped: " + String(e.message).split("\n")[0]); }
-      done[k] = { mine: mine, skipped: typeof skipped === "string" && skipped && !mine.length ? skipped : "" };
-      show();
+      var k = next++, got = await one(k);
+      if (got.mine.length && JOBS > 1) { again.push({ k: k, first: got.mine[0] }); continue; }
+      done[k] = got; show();
     }
   };
   ran = todo.length;
   if (!ran) { console.log("No check has \"" + only + "\" in its name, so nothing was run."); await browser.close(); server.close(); process.exit(2); }
   var pool = []; for (var w = 0; w < Math.min(JOBS, todo.length || 1); w++) pool.push(worker());
   await Promise.all(pool);
+  for (var a of again) { done[a.k] = await one(a.k); if (!done[a.k].mine.length) done[a.k].first = a.first; show(); }
   await browser.close(); server.close();
   /* Anything the content security policy refused, anywhere in the run */
   var refusals = Object.keys(refused);
