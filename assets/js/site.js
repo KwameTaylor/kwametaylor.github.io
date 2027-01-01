@@ -281,6 +281,16 @@
   /* Stacked windows instead of a desktop: tablets, and phones held sideways */
   var stackMq = matchMedia("(max-width: 900px), (max-height: 500px) and (pointer: coarse)");
   var stacked = function () { return stackMq.matches; };
+  /* While something covers the page (the lock screen, the phone's Menu or Control Center), everything else in the body is
+     out of the keyboard's reach. Afterward only what this took is given back: a closed menu is out of reach for its own
+     reasons and stays that way. Notices stay readable. */
+  var behind = function (front, on) {
+    [].forEach.call(document.body.children, function (c) {
+      if (c === front || c === toastHost || c.tagName === "SCRIPT") return;
+      if (on) { if (!c.inert) { c.inert = true; c.setAttribute("data-behind", ""); } }
+      else if (c.hasAttribute("data-behind")) { c.inert = false; c.removeAttribute("data-behind"); }
+    });
+  };
   var bar = $(".bar");
   if (bar) {
     var mb = document.createElement("button");
@@ -300,13 +310,16 @@
     var mtLabel = function () { mt.textContent = isDark() ? "Light mode" : "Dark mode"; };
     mtLabel();
     var setSheet = function (on) {
+      if (on === sh.classList.contains("on")) return;
       sh.classList.toggle("on", on); sh.inert = !on; mb.setAttribute("aria-expanded", on);
+      behind(sh, on); if (on && bar.parentNode === document.body) bar.inert = false; /* the Menu button, in the bar, also closes it */
       if (on) { mtLabel(); $("nav a", sh).focus(); }
     };
     mb.addEventListener("click", function () { setSheet(!sh.classList.contains("on")); });
     sh.addEventListener("click", function (e) { if (e.target === sh) setSheet(false); });
     mt.addEventListener("click", function () { if (themeBtn) themeBtn.click(); mtLabel(); });
     addEventListener("keydown", function (e) { if (e.key === "Escape" && sh.classList.contains("on")) { setSheet(false); mb.focus(); } });
+    if (phone.addEventListener) phone.addEventListener("change", function () { setSheet(false); });
   }
 
 
@@ -331,6 +344,7 @@
     var setMenu = function (open) { sm.hidden = !open; sb.setAttribute("aria-expanded", open); };
     sb.addEventListener("click", function (e) { e.stopPropagation(); setMenu(sm.hidden); if (!sm.hidden) $("a", sm).focus(); });
     document.addEventListener("click", function (e) { if (!e.target.closest(".start")) setMenu(false); });
+    sm.parentNode.addEventListener("focusout", function (e) { if (e.relatedTarget && !sm.parentNode.contains(e.relatedTarget)) setMenu(false); });
     addEventListener("keydown", function (e) { if (e.key === "Escape" && !sm.hidden) { setMenu(false); sb.focus(); } });
     /* Keyboard shortcuts: a list in a dialog, from the Start menu or the ? key. Add a row here when a shortcut is added. */
     var keysDlg = null, keysBack = null;
@@ -640,6 +654,7 @@
       var all = shownTiles(), t = all[vnow + by], had = document.activeElement; if (!t) return;
       view(t);
       if (had && had.disabled) (had.id === "vprev" ? $("#vnext") : $("#vprev")).focus();
+      $("#vsaid").textContent = $("#vtitle").textContent + ", " + $("#vcount").textContent;
     };
     gal.addEventListener("click", function (e) {
       var t = e.target.closest(".tile"); if (!t || !dlg.showModal) return;
@@ -649,6 +664,7 @@
     $("#vnext").addEventListener("click", function () { step(1); });
     dlg.addEventListener("keydown", function (e) { if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); });
     $("#vclose").addEventListener("click", function () { dlg.close(); });
+    dlg.addEventListener("close", function () { $("#vsaid").textContent = ""; var t = shownTiles()[vnow]; if (t) t.focus(); });
     dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
   }
 
@@ -715,7 +731,7 @@
         if (!reduce) o.t += dt * o.sp * 2 * Math.PI / o.b[5];
         var x = W / 2 + A * Math.cos(o.t) - o.b[1] / 2, y = H * .48 + Bb * Math.sin(o.t) - o.b[1] / 2;
         o.a.style.transform = "translate(" + x + "px," + y + "px)";
-        o.a.style.zIndex = Math.sin(o.t) > 0 ? 20 : 5;
+        o.a.style.zIndex = o.hold ? 40 : Math.sin(o.t) > 0 ? 20 : 5;
       });
       if (!reduce) requestAnimationFrame(frame);
     };
@@ -800,9 +816,9 @@
         else if (el.type === "email" && !el.checkValidity()) bad = [el, "That email address does not look right. Check it so my reply reaches you."];
         return !!bad;
       });
-      $$("[aria-invalid]", form).forEach(function (el) { el.removeAttribute("aria-invalid"); });
+      $$("[aria-invalid]", form).forEach(function (el) { el.removeAttribute("aria-invalid"); el.removeAttribute("aria-describedby"); });
       fstat.classList.toggle("err", !!bad);
-      if (bad) { fstat.textContent = bad[1]; bad[0].setAttribute("aria-invalid", "true"); bad[0].focus(); return; }
+      if (bad) { fstat.textContent = bad[1]; bad[0].setAttribute("aria-invalid", "true"); bad[0].setAttribute("aria-describedby", "fstatus"); bad[0].focus(); return; }
       send.disabled = true; fstat.textContent = "Sending.";
       fetch(S.formEndpoint, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } })
         .then(function (r) {
@@ -826,7 +842,7 @@
   if (page === "home") window.HOME_KIT = {
     S: S, $: $, $$: $$, reduce: reduce, slug: slug, esc: esc, edits: edits, PAGES: PAGES, openLinks: openLinks, answer: answer, text: text,
     toast: toast, releaseToasts: releaseToasts, award: award, badgeList: badgeList, isDark: isDark, tint: tint, themeBtn: themeBtn, accentNow: accentNow, setAccent: setAccent,
-    portraitTag: portraitTag, arrowList: arrowList, cards: cards, fsEnter: fsEnter, fsOn: fsOn, fsToggle: fsToggle, phone: phone, stacked: stacked, bar: bar, dockIcons: dockIcons, makeDock: makeDock,
+    portraitTag: portraitTag, arrowList: arrowList, cards: cards, fsEnter: fsEnter, fsOn: fsOn, fsToggle: fsToggle, phone: phone, stacked: stacked, bar: bar, dockIcons: dockIcons, makeDock: makeDock, behind: behind,
     onBadge: function (draw) { badgeDraw = draw; }   /* called each time an achievement is earned */
   };
 })();

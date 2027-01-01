@@ -8,7 +8,7 @@
   if (!K || !K.S.facts) { document.documentElement.className = ""; return; }
   var S = K.S, $ = K.$, $$ = K.$$, reduce = K.reduce, slug = K.slug, esc = K.esc, edits = K.edits, PAGES = K.PAGES, openLinks = K.openLinks, answer = K.answer, text = K.text,
     toast = K.toast, releaseToasts = K.releaseToasts, award = K.award, badgeList = K.badgeList, isDark = K.isDark, tint = K.tint, themeBtn = K.themeBtn, accentNow = K.accentNow, setAccent = K.setAccent,
-    portraitTag = K.portraitTag, arrowList = K.arrowList, cards = K.cards, fsEnter = K.fsEnter, fsOn = K.fsOn, fsToggle = K.fsToggle, phone = K.phone, stacked = K.stacked, bar = K.bar, dockIcons = K.dockIcons, makeDock = K.makeDock;
+    portraitTag = K.portraitTag, arrowList = K.arrowList, cards = K.cards, fsEnter = K.fsEnter, fsOn = K.fsOn, fsToggle = K.fsToggle, phone = K.phone, stacked = K.stacked, bar = K.bar, dockIcons = K.dockIcons, makeDock = K.makeDock, behind = K.behind;
 
   /* The services picked for the home page, falling back to the first four */
   var homeSvc = (function () {
@@ -374,6 +374,8 @@
   $$(".desk .win").forEach(function (w) {
     dragify(w, $(".tb", w));
     w.addEventListener("pointerdown", function () { if (!w.classList.contains("termwin") || w.classList.contains("sheet")) return; w.style.zIndex = ++z; });
+    /* A window the keyboard moves into comes to the front, so what it is on is never under another window */
+    w.addEventListener("focusin", function (e) { if (!stacked() && !w.classList.contains("sheet") && e.target.matches(":focus-visible")) w.style.zIndex = ++z; });
     var x = $(".x", w), title = $(".tb span", w).textContent;
     var minimize = function (focusTab) {
       w.classList.add("min");
@@ -616,29 +618,22 @@
   tick2(); setInterval(tick2, 15000);
   var unlocked = false; try { unlocked = sessionStorage.getItem("unlocked") === "1"; } catch (e) {}
   /* While locked, nothing behind the lock screen takes the keyboard or a screen reader */
-  /* Put the page out of reach while the lock screen is up, and give back only what this took: the closed menu and
-     the closed Control Center are out of reach for their own reasons and stay that way. */
-  var behind = function (on) {
-    [].forEach.call(document.body.children, function (c) {
-      if (c === lk || c.tagName === "SCRIPT") return;
-      if (on) { if (!c.inert) { c.inert = true; c.setAttribute("data-behind", ""); } }
-      else if (c.hasAttribute("data-behind")) { c.inert = false; c.removeAttribute("data-behind"); }
-    });
-  };
   var unlock = function () {
     /* a short buzz where the phone can make one (Android; iPhones stay silent) */
     if (navigator.vibrate && document.body.classList.contains("locked")) try { navigator.vibrate(12); } catch (e) {}
     try { sessionStorage.setItem("unlocked", "1"); } catch (e) {}
     if (document.body.classList.contains("locked")) award("phone");
     lk.style.transform = ""; document.body.classList.remove("locked"); tint();
-    lk.setAttribute("aria-hidden", "true"); lk.inert = true; behind(false);
+    var held = lk.contains(document.activeElement), name = $(".hero h1");
+    lk.setAttribute("aria-hidden", "true"); lk.inert = true; behind(lk, false);
+    if (held && name) { name.tabIndex = -1; name.focus({ preventScroll: true }); } /* the keyboard was on the lock screen: it goes to the top of the page */
     /* the first unlock is followed by the note about computers; a notice earned while locked comes after it.
        The note waits six seconds: it covers the name, and a first visitor should read the name first. */
     var noteDue = false; try { noteDue = phone.matches && sessionStorage.getItem("deskNote") !== "1"; } catch (e) {}
     if (!noteDue) releaseToasts();
     noteIn(6000);
   };
-  if (phone.matches && !unlocked) { document.body.classList.add("locked"); tint(); behind(true); }
+  if (phone.matches && !unlocked) { document.body.classList.add("locked"); tint(); behind(lk, true); }
   else { lk.setAttribute("aria-hidden", "true"); lk.inert = true; noteIn(6000); } /* back from another page before the note had its turn */
   /* The lock screen is drawn, so the plain ground that stood in for it (set by the small script in the <head>) can go */
   document.documentElement.classList.remove("prelock");
@@ -688,7 +683,7 @@
     closeAll();
     $$(".nt", lk).forEach(function (o) { o.classList.remove("open"); o.hidden = false; }); cleared();
     lk.removeAttribute("aria-hidden"); lk.inert = false; lk.style.transform = "";
-    document.body.classList.add("locked"); tint(); behind(true);
+    document.body.classList.add("locked"); tint(); behind(lk, true);
     var first = $("#lkopen"); if (first) first.focus();
     try { sessionStorage.removeItem("unlocked"); } catch (e) {}
   };
@@ -714,7 +709,7 @@
   addEventListener("keydown", function (e) { if (e.key === "Escape" && sheets.length && phone.matches) sheetBack(); });
   if (phone.addEventListener) phone.addEventListener("change", function () {
     closeAll();
-    if (!phone.matches) { document.body.classList.remove("locked"); behind(false); lk.setAttribute("aria-hidden", "true"); lk.inert = true; tint(); }
+    if (!phone.matches) { document.body.classList.remove("locked"); behind(lk, false); lk.setAttribute("aria-hidden", "true"); lk.inert = true; tint(); }
   });
   /* Coming back to the home screen from another page: the sheet that was open is open again, so Back closes it */
   if (phone.matches && history.state && history.state.sheet) {
@@ -1436,7 +1431,7 @@
   var ccSet = function (on) {
     if (on === cc.classList.contains("on")) return;
     if (on && (!phone.matches || document.body.classList.contains("locked"))) return;
-    cc.classList.toggle("on", on); cc.inert = !on;
+    cc.classList.toggle("on", on); cc.inert = !on; behind(cc, on);
     if (on) { ccBack = document.activeElement; ccSync(); $("#ccdark").focus(); }
     else if (ccBack && ccBack.focus) ccBack.focus();
   };

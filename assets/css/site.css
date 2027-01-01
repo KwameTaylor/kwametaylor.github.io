@@ -77,6 +77,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 h1, h2, h3, p { margin: 0; }
 ul { margin: 0; padding: 0; list-style: none; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+/* Controls that turn to the accent color when pointed at: the color alone is too close to white to show where the keyboard is, so a line goes inside them too */
+:is(.startmenu a, .startmenu button, .dock button, .vnav button, .fsbtn, .nudge .ghost, .term .again):focus-visible { outline: 2px solid currentColor !important; outline-offset: -4px; }
+#tout:focus-visible, #tout a:focus-visible { outline-color: var(--sel); outline-offset: -2px; } /* the terminal is dark in both themes */
+/* A page scrolled to the control in use stops short of the bar at the top and, where there is one, the dock or taskbar at the foot */
+html { scroll-padding: 58px 0 12px; }
 ::selection { background: var(--sel); color: var(--on-sel); }
 .skip { position: absolute; left: -999px; top: 8px; background: var(--sel); color: var(--on-sel); padding: 6px 10px; z-index: 100; }
 .skip:focus { left: 8px; }
@@ -227,6 +232,7 @@ input[type="range"] { width: 100%; accent-color: var(--ink); margin: 0; }
 /* Before and after */
 .ba { position: relative; font: 13px/1.9 ui-monospace, "SF Mono", Menlo, Consolas, monospace; border-bottom: 1.5px solid var(--line); overflow: hidden; }
 .ba pre { margin: 0; padding: 10px 14px; white-space: pre; overflow: hidden; }
+@media (max-width: 350px) { .ba { font-size: 11.5px; } }
 .ba .after { position: absolute; inset: 0; background: var(--sel); color: var(--on-sel); clip-path: inset(0 calc(100% - var(--p, 50) * 1%) 0 0); }
 /* A table printed by the terminal's SQL commands: rows never wrap, and a wide one scrolls inside its own box */
 .tbl { display: block; white-space: pre; overflow-x: auto; }
@@ -268,7 +274,7 @@ input[type="range"] { width: 100%; accent-color: var(--ink); margin: 0; }
 .split .l { display: flex; flex-direction: column; justify-content: space-between; gap: 28px; }
 
 /* Services */
-.rows > li { border-top: 1.5px solid var(--line); scroll-margin-top: 58px; }
+.rows > li { border-top: 1.5px solid var(--line); }
 .rows > li:last-child { border-bottom: 1.5px solid var(--line); }
 .rows button { display: grid; grid-template-columns: 2.2em minmax(0, 1fr) auto; gap: 12px; align-items: baseline; width: 100%; text-align: left; border: 0; background: none; padding: clamp(8px, 1.2vh, 14px) 10px; cursor: pointer; }
 .rows b { font-weight: 400; font-size: clamp(22px, 2.1vw, 30px); line-height: 1.05; letter-spacing: -.02em; display: block; }
@@ -380,7 +386,7 @@ dialog .big img { position: absolute; inset: 0; width: 100%; height: 100%; objec
 .cols { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 32px; align-items: start; }
 .sidecol { display: grid; grid-template-columns: minmax(0, 1fr); gap: 30px; }
 /* Services: how a project works, as a map with a lane for each side, and the questions clients ask */
-.cols.below { margin-top: 32px; scroll-margin-top: 58px; }
+.cols.below { margin-top: 32px; }
 .h2 { font-weight: 400; font-size: clamp(30px, 3.4vw, 50px); line-height: 1; letter-spacing: -.03em; }
 .below .intro { max-width: 22.2em; margin-bottom: 22px; }
 .next { margin-top: 12px; font-size: 16px; }
@@ -427,8 +433,8 @@ dialog .big img { position: absolute; inset: 0; width: 100%; height: 100%; objec
 .compose input { border: 0; padding: 10px 8px; background: none; min-width: 0; width: 100%; }
 .compose textarea { display: block; width: 100%; border: 0; padding: 14px; min-height: 200px; resize: vertical; background: none; }
 .compose input::placeholder, .compose textarea::placeholder { color: var(--mute); opacity: 1; }
-/* The accent alone is too pale to mark the current field on a light window, so a dark bar goes with it */
-.compose input:focus-visible, .compose textarea:focus-visible { outline: 2px solid var(--sel); outline-offset: -2px; box-shadow: inset 3px 0 0 var(--win-ink); }
+/* The accent alone is too pale to mark the current field on a light window, so it sits inside a dark line */
+.compose input:focus-visible, .compose textarea:focus-visible { outline: 2px solid var(--win-ink); outline-offset: -2px; box-shadow: inset 0 0 0 4px var(--sel); }
 .compose .st { align-items: center; }
 .compose .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .btn { border: 1.5px solid var(--on-sel); background: var(--sel); color: var(--on-sel); padding: 4px 16px; cursor: pointer; font-size: 18px; }
@@ -460,6 +466,7 @@ dialog .big img { position: absolute; inset: 0; width: 100%; height: 100%; objec
 /* Tablet and phone: windows stack in reading order */
 /* Stacked windows instead of a desktop: tablets, and phones held sideways */
 @media (max-width: 900px), (max-height: 500px) and (pointer: coarse) {
+  html { scroll-padding-bottom: 72px; }
   body[data-page="home"] .desk { overflow: visible; }
   .desk { display: flex; flex-direction: column; gap: 20px; padding: 20px var(--gut) 28px; min-height: 0; }
   .hero { position: static; margin-bottom: 4px; }
@@ -650,7 +657,7 @@ body:not(.locked) .lockscr .flakes { display: none; }
 .tmood { margin: 0; font-style: italic; font-size: 19px; }
 .trow { display: flex; gap: 10px; align-items: center; }
 .trow input { flex: 1; min-width: 0; border: 1.5px solid var(--line); background: var(--win); color: var(--ink); padding: 4px 8px; font: 16px/1.2 var(--serif); }
-.trow input:focus-visible { outline: 2px solid var(--sel); outline-offset: 0; }
+.trow input:focus-visible { outline: 2px solid var(--ink); outline-offset: 0; }
 
 /* Business card: the redacted email */
 .redact { position: absolute; left: 30.1%; top: 74.2%; width: 22.6%; height: 7.6%; z-index: 2; }
@@ -785,7 +792,7 @@ html:not(.js) .nojs { display: block; }
   .compose .f:has(#name) { margin-top: 10px; border-top: 1px solid var(--rule); }
   .compose .f label { padding-left: 2px; }
   .compose textarea { min-height: 112px; width: 100%; margin: 0; padding: 11.5px 15.5px; border: 0; border-radius: 19px; background: none; color: var(--on-sel); resize: none; }
-  .compose textarea::placeholder { color: var(--on-sel); opacity: .6; }
+  .compose textarea::placeholder { color: var(--on-sel); opacity: .8; } /* readable on every accent, the darkest (Clay) included */
   .compose textarea:focus-visible { outline: 0; box-shadow: none; }
   .mine:focus-within .skin rect, .mine:focus-within .skin .ts { stroke-width: 3px; } /* the outline doubles in weight; a ring outside would cut across the tail */
   .page .compose .st { border-top: 0; align-items: center; padding: 6px 14px 14px; flex-wrap: nowrap; }
@@ -794,6 +801,7 @@ html:not(.js) .nojs { display: block; }
   /* While the visitor types, the dock steps aside so it never covers the field above the keyboard */
   body:has(.page input:not([type="range"]):focus, .page textarea:focus, .miniterm input:focus) .phdock.tabs { display: none; }
   .foot { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+  html:has(body[data-page="home"]) { scroll-padding-bottom: 116px; }
   body[data-page="home"] .foot { padding-bottom: 0; }
   /* Services: a tap opens a row, so only the open row is highlighted */
   .rows li.cur:not(.open) > button:not(:hover) { background: none; color: inherit; }
@@ -824,6 +832,7 @@ html:not(.js) .nojs { display: block; }
   .pnext button b { margin-left: auto; font-weight: 400; }
   .pnext button:active { background: var(--sel); color: var(--on-sel); }
   #pname:focus { outline: 0; }
+  .hero h1:focus { outline: 0; }
   /* The window's title bar already says Projects */
   body[data-page="projects"] .page > .h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .svcpage .l .k { font-size: 15px; line-height: 1.4; }
@@ -842,7 +851,7 @@ html:not(.js) .nojs { display: block; }
 
   /* Widgets and toys */
   .phome { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px 12px; margin-top: 11px; }
-  .wdg { display: block; border: 1.5px solid var(--line); border-radius: 22px; box-shadow: 4px 4px 0 var(--shadow); background: var(--win); color: var(--win-ink); overflow: hidden; position: relative; }
+  .wdg { display: block; border: 1.5px solid var(--line); border-radius: 22px; box-shadow: 4px 4px 0 var(--shadow); background: var(--win); color: var(--win-ink); --ink: var(--win-ink); overflow: hidden; position: relative; }
   .wdg:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--shadow); }
   .wdg h2 { margin: 0 0 6px; font: 600 11px/1 var(--serif); letter-spacing: .14em; text-transform: uppercase; color: var(--win-mute); }
   /* The portrait shares the name card and opens About */
@@ -853,6 +862,9 @@ html:not(.js) .nojs { display: block; }
   .hphoto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; display: block; }
   .hphoto span { position: absolute; right: 8px; bottom: 8px; background: var(--win); color: var(--win-ink); border: 1.5px solid var(--line); border-radius: 99px; font: 600 13px/1 var(--serif); padding: 5px 10px; }
   .hphoto:active span { background: var(--sel); color: var(--on-sel); }
+  /* Over a photo no single color stands out, so the line goes around the label, on a plain ground of its own */
+  .hphoto:focus-visible { outline: 0; }
+  .hphoto:focus-visible span { background: var(--sel); color: var(--on-sel); box-shadow: 0 0 0 6px var(--win); outline: 2px solid var(--win-ink); outline-offset: 2px; }
   /* Services: four whole names, two by two. Projects: three whole names. */
   .wdg h2 { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
   .wdg h2 a, .wdg h2 span + span { font: italic 400 13px/1 var(--serif); letter-spacing: 0; text-transform: none; padding: 6px 0 6px 12px; margin: -6px 0; }
@@ -911,7 +923,7 @@ html:not(.js) .nojs { display: block; }
   .ic.i-sw > i { background: linear-gradient(90deg, #ffe24a 0 25%, #c9b3ec 25% 50%, #a9c8ee 50% 75%, #d99a6c 75%); }
 
   /* Dock: the pages */
-  .phdock { display: flex; justify-content: space-around; position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 30; padding: 10px 6px 8px; background: var(--win); border: 1.5px solid var(--line); border-radius: 28px; box-shadow: 4px 4px 0 var(--shadow); }
+  .phdock { display: flex; justify-content: space-around; position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 30; padding: 10px 6px 8px; background: var(--win); --ink: var(--win-ink); border: 1.5px solid var(--line); border-radius: 28px; box-shadow: 4px 4px 0 var(--shadow); }
   .phdock .ic { color: var(--win-ink); font-size: 12px; }
   .phdock .ic > i { width: 52px; height: 52px; border-radius: 14px; box-shadow: 2px 2px 0 var(--shadow); font-size: 22px; }
   /* On an opened page the dock becomes a square tab bar across the bottom edge, like the taskbar */
@@ -933,6 +945,8 @@ html:not(.js) .nojs { display: block; }
     .phdock.tabs .ic > i { height: 22px; }
     .phdock .ic > i svg, .phdock.tabs .ic > i svg { width: 20px; height: 20px; }
   }
+  /* Short and narrow at once (a laptop zoomed to 400%): the names alone, so all of them fit */
+  @media (max-height: 440px) and (max-width: 440px) { .phdock .ic > i { display: none !important; } .phdock.tabs .ic { padding: 9px 0; } .phdock:not(.tabs) { left: 8px; right: 8px; } }
   @media (max-width: 360px) { .w-proj p { font-size: 13px; } .w-svc a.s { font-size: 13.5px; } }
 
   .hero { position: relative; left: auto; top: auto; }
@@ -1107,7 +1121,7 @@ html:not(.js) .nojs { display: block; }
 /* ===== Notices =====
    Small boxes in the top corner: a hidden command found, the end of a sprint. They leave by themselves. */
 .toasts { position: fixed; z-index: 150; top: 54px; right: var(--gut); display: grid; gap: 8px; justify-items: end; width: min(400px, calc(100vw - 20px)); pointer-events: none; }
-.toast { pointer-events: auto; display: flex; align-items: baseline; gap: 10px; padding: 9px 4px 6px 12px; background: var(--win); color: var(--win-ink); border: 1.5px solid var(--line); box-shadow: 4px 4px 0 var(--shadow); font-size: 15px; line-height: 1.25; }
+.toast { pointer-events: auto; display: flex; align-items: baseline; gap: 10px; padding: 9px 4px 6px 12px; background: var(--win); color: var(--win-ink); --ink: var(--win-ink); border: 1.5px solid var(--line); box-shadow: 4px 4px 0 var(--shadow); font-size: 15px; line-height: 1.25; }
 .toast::before { content: ""; flex: none; align-self: center; width: 9px; height: 9px; margin-top: -3px; background: var(--sel); border: 1.5px solid var(--line); }
 .toast span { flex: 1; min-width: 0; font-variant-numeric: tabular-nums; }
 .toast button { flex: none; align-self: center; width: 28px; height: 28px; margin: -6px 0 -3px; border: 0; background: none; color: inherit; font-size: 20px; line-height: 1; cursor: pointer; }
@@ -1234,6 +1248,8 @@ html:not(.js) .nojs { display: block; }
    with its accent color, would vanish. These states take the system's own highlight colors there. Nothing else changes.
    The colors are marked important because hover rules elsewhere are more specific than these. */
 @media (forced-colors: active) {
+  /* A swatch is its color; without it the six are the same white square */
+  :is(.sw button, .ccsw button, .ic.i-sw > i) { forced-color-adjust: none; }
   :is(.bar nav a[aria-current="page"], .msheet nav a[aria-current="page"], .phdock.tabs .ic[aria-current="page"],
       .files a.cur, .side button.cur, .rows li.cur > button, .slot.on,
       .chips button[aria-pressed="true"], .batabs button[aria-pressed="true"], .cct[aria-pressed="true"], .fsbtn[aria-pressed="true"],

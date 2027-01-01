@@ -1411,6 +1411,63 @@ check("contact: a question about a project is acknowledged, on a phone and on a 
   t.ok(/know about it/.test(hint), "the message box should ask what they want to know: " + hint); await b.close();
 });
 
+check("keyboard: wherever Tab stops, the control is in view and marked with a line that stands out", async function (t) {
+  /* Every stop, forward and then back, in the layouts where a bar, the dock, the taskbar, or another window can cover one */
+  var runs = [["phone", 390, 844, "dark"], ["tablet", 820, 1180, "light"], ["computer", 960, 600, "light"], ["computer", 1280, 800, "dark"]];
+  var pages = ["index.html", "services.html", "projects.html", "design.html", "contact.html", "404.html"], jobs = [];
+  runs.forEach(function (r) { pages.forEach(function (p) { jobs.push([r, p]); }); });
+  var one = async function (r, name) {
+    var s = await open(r[0], { scheme: r[3], still: true }); await s.page.setViewportSize({ width: r[1], height: r[2] }); await s.go(name); await s.page.waitForTimeout(700);
+    var at = name + " at " + r[1] + " by " + r[2] + " (" + r[3] + "): ", hidden = {}, faint = {};
+    for (var dir of ["Tab", "Shift+Tab"]) for (var i = 0; i < 70; i++) {
+      await s.page.keyboard.press(dir);
+      var f = await s.page.evaluate(function () {
+        var e = document.activeElement; if (!e || e === document.body) return null;
+        var b = e.getBoundingClientRect(), seen = 0, n = 0;
+        for (var x = 1; x < 8; x++) for (var y = 1; y < 4; y++) { n++; var h = document.elementFromPoint(b.left + b.width * x / 8, b.top + b.height * y / 4); if (h && (e.contains(h) || h.contains(e) && h.closest("a, button, .mine, .f") )) seen++; }
+        var lum = function (c) { var v = c.map(function (q) { q /= 255; return q <= .03928 ? q / 12.92 : Math.pow((q + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+        var rgb = function (c) { var m = (c.match(/[\d.]+/g) || []).map(Number); return m.length > 3 && m[3] === 0 ? null : m.slice(0, 3); };
+        /* the line may be on the control or on its icon; it is read against the ground it is drawn on */
+        var line = [e].concat([].slice.call(e.children)).map(function (q) { var c = getComputedStyle(q); return c.outlineStyle !== "none" && parseFloat(c.outlineWidth) >= 2 ? [q, c] : null; }).filter(Boolean)[0], ratio = 0;
+        if (line) {
+          var g = parseFloat(line[1].outlineOffset) < 0 ? line[0] : line[0].parentElement, ground = null;
+          for (; g && !ground; g = g.parentElement) ground = rgb(getComputedStyle(g).backgroundColor);
+          var A = lum(rgb(line[1].outlineColor)), B = lum(ground || [255, 255, 255]); ratio = (Math.max(A, B) + .05) / (Math.min(A, B) + .05);
+        }
+        return { who: (e.getAttribute("aria-label") || e.textContent || e.id || e.tagName).trim().replace(/\s+/g, " ").slice(0, 40), seen: seen / n, ratio: ratio, own: e.id === "message" || e.id === "ti" || e.type === "range" };
+      });
+      if (!f) break;
+      if (f.seen === 0) hidden[f.who] = 1;
+      if (f.ratio < 3 && !f.own) faint[f.who] = Math.round(f.ratio * 10) / 10;
+    }
+    t.ok(!Object.keys(hidden).length, at + "these are covered while the keyboard is on them: " + Object.keys(hidden).join("; "));
+    t.ok(!Object.keys(faint).length, at + "these show no line, or one under 3 to 1, while the keyboard is on them: " + JSON.stringify(faint));
+    await s.close();
+  };
+  var next = 0; await Promise.all([0, 1, 2, 3, 4, 5].map(async function () { while (next < jobs.length) { var j = jobs[next++]; await one(j[0], j[1]); } }));
+});
+
+check("phone: with the Menu or the Control Center open, the keyboard stays in it, and the lock screen hands it on", async function (t) {
+  var s = await open("phone"); await s.go("index.html"); await s.page.waitForTimeout(600);
+  var stray = async function (box) {
+    var out = {};
+    for (var i = 0; i < 24; i++) { await s.page.keyboard.press("Tab"); var w = await s.page.evaluate(function (q) { var e = document.activeElement; return !e || e === document.body || e.closest(q) ? "" : (e.textContent || e.className).trim().slice(0, 30); }, box); if (w) out[w] = 1; }
+    return Object.keys(out);
+  };
+  await s.page.evaluate(function () { document.querySelector(".menubtn").click(); }); await s.page.waitForTimeout(300);
+  var a = await stray(".msheet, .bar"); t.ok(!a.length, "with the Menu open, Tab reached the page behind it: " + a.join("; "));
+  await s.page.keyboard.press("Escape"); await s.page.waitForTimeout(200);
+  t.ok(!(await s.page.evaluate(function () { return document.querySelector("main").inert || document.querySelectorAll("[data-behind]").length; })), "closing the Menu should give the page back");
+  var bar = await s.page.locator(".bar").boundingBox();
+  await s.page.mouse.move(300, bar.y + 10); await s.page.mouse.down(); await s.page.mouse.move(300, bar.y + 90, { steps: 20 }); await s.page.mouse.up(); await s.page.waitForTimeout(400);
+  t.ok(await s.page.locator("#cc.on").count() === 1, "pulling down on the right of the bar should open the Control Center");
+  var b = await stray("#cc"); t.ok(!b.length, "with the Control Center open, Tab reached the page behind it: " + b.join("; "));
+  await s.close();
+  var l = await open("phone", { locked: true }); await l.go("index.html"); await l.page.waitForTimeout(500);
+  await l.page.focus("#lkopen"); await l.page.keyboard.press("Enter"); await l.page.waitForTimeout(500);
+  t.ok(await l.page.evaluate(function () { return document.activeElement.tagName; }) === "H1", "unlocking by keyboard should put the keyboard at the top of the page"); await l.close();
+});
+
 check("phone: nothing jumps when the scripts arrive late", async function (t) {
   var pages = ["index.html", "services.html", "projects.html", "design.html", "about.html", "contact.html", "thanks.html"];
   await Promise.all(pages.map(async function (name) {
