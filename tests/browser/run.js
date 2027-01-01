@@ -564,6 +564,11 @@ check("services: the Before / After window switches between four examples", asyn
     var s = await open(kind); await s.go("services.html"); await settle(s.page, 700);
     t.ok(await s.page.evaluate(function () { var b = document.querySelector("#ba").getBoundingClientRect(), e = document.querySelectorAll(".baends span"); return e.length === 2 && e[0].textContent === "After" && e[1].textContent === "Before" && e[0].getBoundingClientRect().left < b.left + b.width / 3 && e[1].getBoundingClientRect().right > b.right - b.width / 3; }), kind + ": each side of the comparison should say which it is");
     var tabs = s.page.locator("#batabs button");
+    /* Opening a service turns the window to that service's example */
+    await s.page.locator("#record-deduplication-and-matching > button").click(); await settle(s.page, 300);
+    t.ok(await tabs.filter({ hasText: "Deduplication" }).getAttribute("aria-pressed") === "true" && /merged into/.test(await s.page.locator("#ba pre").nth(1).textContent()), kind + ": opening the deduplication service should show its before and after");
+    t.ok(await s.page.evaluate(function () { return getComputedStyle(document.querySelector(".rows .cur .proof")).borderTopWidth; }) === "0px", kind + ": the related work line should have no box around it");
+    await s.page.locator("#record-deduplication-and-matching > button").click(); await tabs.first().click(); await settle(s.page, 300);
     t.ok(await tabs.count() === 4 && await tabs.first().getAttribute("aria-pressed") === "true", kind + ": there should be four example buttons, the first pressed");
     var tall = await s.page.evaluate(function () { return document.querySelector("#ba").offsetHeight; });
     for (var n = 1; n < 4; n++) {
@@ -1277,7 +1282,7 @@ check("keyboard: what is hidden takes no keys, and the arrow keys still scroll a
   await c.go("index.html"); await settle(c.page, 900);
   await c.page.evaluate(function () { if (document.activeElement) document.activeElement.blur(); });
   await c.page.keyboard.press("ArrowDown"); await c.page.keyboard.press("Enter"); await settle(c.page, 700);
-  t.ok(/projects\.html/.test(c.page.url()), "with the Site window on show, Down then Enter should still open the second page: " + c.page.url());
+  t.ok(/design\.html/.test(c.page.url()), "with the Site window on show, Down then Enter should open the one after Projects, where the list starts: " + c.page.url());
   await c.close();
 });
 

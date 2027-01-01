@@ -95,6 +95,43 @@
   }
   /* ===== End of the page parts ===== */
 
+  /* Services: the Before / After window. showExample(name) turns it to the example for a service, if it has one. */
+  var showExample = function () {};
+  if ($("#bar")) {
+    var baRun = 0, baWait = 0;
+    var baStop = function () { cancelAnimationFrame(baRun); clearTimeout(baWait); };
+    var baSet = function (p) { $("#ba").style.setProperty("--p", p); $("#bar").value = p; };
+    $("#bar").addEventListener("input", function (e) { baStop(); $("#ba").style.setProperty("--p", e.target.value); });
+    /* Examples for other services, from each service's demo in content.js, chosen with the buttons under the slider.
+       The first is the one written in services.html. The others start on "before" and wipe across to "after". */
+    var baPre = $$("#ba pre"), baLink = $("#ba").parentNode.querySelector(".st a"), baTabs = $("#batabs");
+    var demos = [{ name: baLink.textContent, label: "Cleanup", before: baPre[0].textContent, after: baPre[1].textContent, mid: true }];
+    (S.services || []).forEach(function (sv) { if (sv.demo) demos.push({ name: sv.name, label: sv.demo.label, before: sv.demo.before.join("\n"), after: sv.demo.after.join("\n") }); });
+    var baShow = function (n) {
+      var d = demos[n], rows = Math.max(d.before.split("\n").length, d.after.split("\n").length, 4);
+      var pad = function (t) { return t + new Array(rows - t.split("\n").length + 1).join("\n "); };
+      baStop();
+      baPre[0].textContent = pad(d.before); baPre[1].textContent = pad(d.after);
+      baLink.textContent = d.name; baLink.href = "services.html#" + slug(d.name);
+      $$("button", baTabs).forEach(function (b, k) { b.setAttribute("aria-pressed", k === n ? "true" : "false"); });
+      if (d.mid) { baSet(50); return; }
+      baSet(0);
+      if (still()) return;
+      baWait = setTimeout(function () {
+        var t0 = performance.now();
+        var step = function (now) { var k = Math.min(1, (now - t0) / 900); baSet(Math.round(k * 100)); if (k < 1) baRun = requestAnimationFrame(step); };
+        baRun = requestAnimationFrame(step);
+      }, 700);
+    };
+    if (baTabs && demos.length > 1) {
+      baTabs.innerHTML = demos.map(function (d, k) { return '<button type="button" aria-pressed="' + (k ? "false" : "true") + '">' + esc(d.label) + "</button>"; }).join("");
+      baTabs.hidden = false;
+      baTabs.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) baShow($$("button", baTabs).indexOf(b)); });
+    }
+    showExample = function (name) { demos.forEach(function (d, n) { if (d.name === name && baLink.textContent !== name) baShow(n); }); };
+
+  }
+
   /* Services */
   if (page === "services" && S.services) {
     var rows = $("#rows");
@@ -105,6 +142,7 @@
         var open = j === c ? (force === undefined ? !li.classList.contains("open") : force) : false;
         li.classList.toggle("open", open);
         $("button", li).setAttribute("aria-expanded", open);
+        if (open) showExample(S.services[j].name); /* the example beside the list follows what was opened */
       });
     };
     var sl = arrowList(lis.length, function (c, byKey) {

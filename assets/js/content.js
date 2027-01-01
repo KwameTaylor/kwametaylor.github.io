@@ -119,7 +119,7 @@ var SITE = window.SITE = {
 ],
 
   /* The four services shown on the home page (desktop window and phone widget), by name, in order. */
-  homeServices: ["Automation tools and workflows", "Custom AI prompt libraries", "Process mapping and SOPs", "Graphic design and visual identity"],
+  homeServices: ["Spreadsheet cleanup", "Automation tools and workflows", "Process mapping and SOPs", "Graphic design and visual identity"],
 
   /* The four projects in the Projects window on the home page of a computer, by name, in order. */
   homeProjects: ["One million households", "Payment automation rollout", "USAID Morocco compliance recovery", "AI prompt library"],
@@ -136,6 +136,29 @@ var SITE = window.SITE = {
       "A change log", 
       "One round of cleaning"
     ] 
+  },
+  { 
+    name: "Record deduplication and matching", proof: "One million households", 
+    asks: ["dedupe", "deduplication service", "deduplication include", "duplicate records", "duplicated records", "duplicate contacts", "duplicate patients", "entered twice", "listed twice", "listed three times", "different spellings", "appear in both", "two lists", "matching records", "record matching", "merge duplicates", "mailchimp", "duplicates"],
+    line: "The same person listed three times, merged into one reliable record.",
+    includes: [
+      "Custom matching rules for names, dates, and locations", 
+      "Standardized formatting across legacy exports", 
+      "Change log and clean, import-ready files"
+    ],
+    demo: { label: "Deduplication",
+      before: [
+        "id   name           city",
+        "17   Maria Lopez    Van Nuys",
+        "52   Lopez, Maria   van nuys",
+        "88   Maria Lopes    Van Nuys"
+      ],
+      after: [
+        "id   name           city",
+        "17   Maria Lopez    Van Nuys",
+        "     52 merged into 17",
+        "     88 flagged for a person"
+      ] }
   },
   { 
     name: "Data consolidation", proof: "USAID Morocco compliance recovery", 
@@ -159,26 +182,6 @@ var SITE = window.SITE = {
         "1 list from 3 sources, each row",
         "marked with where it came from"
       ] }
-  },
-  { 
-    name: "Business cards with data viz", 
-    asks: ["business card", "card chart", "card graph", "card numbers", "data visualization card", "make cards", "card design", "clever card"],
-    line: "A card that shows your quantified success.",
-    includes: [
-      "Front and back design", 
-      "Charts and graphs from your own data", 
-      "Print-ready files or full-service print management"
-    ] 
-  },
-  { 
-    name: "Graphic design and visual identity", 
-    asks: ["visual identity", "identity package", "logo files", "logo concepts", "logo colors", "colors fonts", "file formats logo", "vector file", "vector files", "vector logo", "brand identity", "need logo"],
-    line: "A cohesive set of logo, color palette, and typography.",
-    includes: [
-      "A variety of directions to choose from", 
-      "Informed color and font choices", 
-      "Files for web and print"
-    ] 
   },
   { 
     name: "Automation tools and workflows", proof: "Payment automation rollout", 
@@ -212,29 +215,6 @@ var SITE = window.SITE = {
       ] }
   },
   { 
-    name: "Record deduplication and matching", proof: "One million households", 
-    asks: ["dedupe", "deduplication service", "deduplication include", "duplicate records", "duplicated records", "duplicate contacts", "duplicate patients", "entered twice", "listed twice", "listed three times", "different spellings", "appear in both", "two lists", "matching records", "record matching", "merge duplicates", "mailchimp", "duplicates"],
-    line: "Years of duplicate, mismatched entries reconciled into one reliable list.",
-    includes: [
-      "Custom matching rules for names, dates, and locations", 
-      "Standardized formatting across legacy exports", 
-      "Change log and clean, import-ready files"
-    ],
-    demo: { label: "Deduplication",
-      before: [
-        "id   name           city",
-        "17   Maria Lopez    Van Nuys",
-        "52   Lopez, Maria   van nuys",
-        "88   Maria Lopes    Van Nuys"
-      ],
-      after: [
-        "id   name           city",
-        "17   Maria Lopez    Van Nuys",
-        "     52 merged into 17",
-        "     88 flagged for a person"
-      ] }
-  },
-  { 
     name: "Process mapping and SOPs", proof: "Signature policy rollout", 
     asks: ["written procedures", "no procedures", "document how", "document process", "flowcharts", "flowchart", "sop look like", "playbook", "in peoples heads", "onboarding process"],
     line: "Messy daily operations turned into clear, repeatable playbooks.",
@@ -242,6 +222,26 @@ var SITE = window.SITE = {
       "Current- and future-state workflow diagrams", 
       "Plain-English Standard Operating Procedures", 
       "Bottleneck and risk audit"
+    ] 
+  },
+  { 
+    name: "Graphic design and visual identity", 
+    asks: ["visual identity", "identity package", "logo files", "logo concepts", "logo colors", "colors fonts", "file formats logo", "vector file", "vector files", "vector logo", "brand identity", "need logo"],
+    line: "A cohesive set of logo, color palette, and typography.",
+    includes: [
+      "A variety of directions to choose from", 
+      "Informed color and font choices", 
+      "Files for web and print"
+    ] 
+  },
+  { 
+    name: "Business cards with data viz", 
+    asks: ["business card", "card chart", "card graph", "card numbers", "data visualization card", "make cards", "card design", "clever card"],
+    line: "A card that shows your quantified success.",
+    includes: [
+      "Front and back design", 
+      "Charts and graphs from your own data", 
+      "Print-ready files or full-service print management"
     ] 
   },
   {
@@ -264,7 +264,7 @@ var SITE = window.SITE = {
     /* The order here is the order on the page. The first one is what a visitor sees on arrival.
        Work projects are written from Kwame's resume. note is shown where a link would go. */
     { name: "One million households", study: true, stat: ["8M+", "records"], group: "Work", status: "GiveDirectly", year: "2021", stack: "Python, pandas",
-      text: "GiveDirectly sent a cash transfer to its one millionth household in 2021. I stepped in after outside contractors could not deliver the dataset. I wrote the rule-based deduplication that isolated unique households across a 15-year, 8M+ record dataset with conflicting names, birthdates, locations, and currencies, and built the anonymized data model behind the public visualization. The visualization helped secure a $50M donation.",
+      text: "GiveDirectly sent a cash transfer to its one millionth household in 2021. I stepped in after outside contractors could not deliver the dataset. I wrote the rule-based deduplication that isolated unique households across a 15-year, 8M+ record dataset with conflicting names, birthdates, locations, and currencies, and built the anonymized data model behind a donor visualization that helped secure a $50M donation.",
       link: "https://www.givedirectly.org/1-million-households", image: "assets/img/projects/one-million-households.webp",
       alt: "A world map titled One Million Households Paid, with dots across the United States and Africa, a count of 1,071,261 households reached, and a line of households over time from 2016 to 2022.",
       credit: "The public visualization, published by GiveDirectly." },

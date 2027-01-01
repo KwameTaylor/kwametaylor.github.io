@@ -88,6 +88,8 @@ resume | can I see your CV
 links | linkedin
 links | github
 rates | what are your rates
+toosmall | Is my project too small?
+toosmall | do you take small jobs
 accomplishment | what's your biggest accomplishment
 hire | why should I hire you
 site | what is this site
