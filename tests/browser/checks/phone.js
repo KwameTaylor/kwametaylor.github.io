@@ -100,7 +100,7 @@ module.exports = function (kit) {
       var late = await look(s.page);
       t.ok(late.locked && !late.cover && late.cls === "js", scheme + ": once drawn, the lock screen should stand alone: " + JSON.stringify(late));
       /* The clock is the first thing a visitor sees, so the 97 KB italic font, which the lock screen has no use for, comes after it */
-      t.ok(order.join() === "load,italic", scheme + ": the italic font should be asked for once the lock screen is up, not before: " + order);
+      t.ok(/^(load,)+italic$/.test(order.join()), /* Firefox counts the blank page before this one as a load too */ scheme + ": the italic font should be asked for once the lock screen is up, not before: " + order);
       await s.close();
     }
     /* unlocked while a picture is still on its way: the words behind are as they should be at once */
