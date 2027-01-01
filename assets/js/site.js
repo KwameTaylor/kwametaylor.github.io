@@ -483,7 +483,7 @@
   /* Keyboard: a browser leaves a control alone when any part of it shows, even if most of it is cut off by the edge of a row
      or sits under a bar. Bring the whole control into view. (On the home page, home.js lifts the window it is in.) */
   document.addEventListener("focusin", function (e) {
-    var el = e.target; if (!el.matches || !el.matches("a:focus-visible, button:focus-visible")) return;
+    var el = e.target; if (!el.matches || !el.matches(":is(a, button, input, textarea, select):focus-visible")) return;
     requestAnimationFrame(function () {
       if (document.activeElement !== el) return; /* the keyboard has already moved on */
       if (page === "home") { makeWay(); return; }

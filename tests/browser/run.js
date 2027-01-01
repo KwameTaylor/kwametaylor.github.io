@@ -1616,6 +1616,15 @@ check("keyboard: wherever Tab stops, the control is in view and marked with a li
   var next = 0; await Promise.all([0, 1, 2, 3, 4, 5].map(async function () { while (next < jobs.length) { var j = jobs[next++]; await one(j[0], j[1]); } }));
 });
 
+check("keyboard: a field under the top bar is brought out", async function (t) {
+  /* Safari leaves a field where it is when the keyboard reaches it, even under the bar. preventScroll makes every browser do the same. */
+  var s = await open("phone"); await s.go("contact.html"); await settle(s.page, 400);
+  await s.page.evaluate(function () { document.querySelector("#message").focus(); scrollTo(0, document.querySelector("#subject").getBoundingClientRect().top + scrollY - 4); }); await settle(s.page, 200);
+  await s.page.evaluate(function () { document.querySelector("#subject").focus({ preventScroll: true }); }); await settle(s.page, 200);
+  t.ok(await s.page.evaluate(function () { return document.querySelector("#subject").getBoundingClientRect().top >= document.querySelector(".bar").getBoundingClientRect().bottom; }), "the subject field should come out from under the top bar");
+  await s.close();
+});
+
 check("keyboard: a notice moves aside for the control the keyboard is on", async function (t) {
   var s = await open("computer"); await s.page.setViewportSize({ width: 960, height: 600 }); await s.go("about.html"); await settle(s.page, 500);
   var covered = function () { return s.page.evaluate(function () { var e = document.activeElement, b = e.getBoundingClientRect(), h = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return [e.textContent.trim().slice(0, 30), !(e === h || e.contains(h))]; }); };
@@ -1972,7 +1981,7 @@ check("layout: every page starts at the same edge, and a tablet's home page is t
   for (var name of ["services.html", "projects.html", "design.html", "about.html", "contact.html", "payment-automation-rollout.html"]) {
     await s.go(name);
     var now = await s.page.evaluate(function () {
-      var h = document.querySelector("h1").getBoundingClientRect(), win = document.querySelector("main .win").getBoundingClientRect();
+      var win = document.querySelector("main .win").getBoundingClientRect();
       return { left: Math.round(win.left), bar: document.querySelector(".bar").offsetHeight, link: Math.round(document.querySelector(".bar .me").getBoundingClientRect().top), size: getComputedStyle(document.querySelector("h1")).fontSize };
     });
     if (!first) first = now;
@@ -2032,6 +2041,7 @@ check("print: a plain document on white, even from dark mode", async function (t
     for (var name of ["payment-automation-rollout.html", "this-website.html", "one-million-households.html"]) {
       await s.go(name); await s.page.evaluate(function () { document.querySelectorAll("img[loading]").forEach(function (i) { i.loading = "eager"; }); }); await settle(s.page, 300);
       var study = await pages(); t.ok(study <= 2, name + " should print on two sheets, and took " + study);
+      if (study > 2 && SHOTS) await s.page.pdf({ path: path.join(SHOTS, "print-" + name.replace(".html", ".pdf")), format: "Letter" });
     }
     await s.go("projects.html");
   }
