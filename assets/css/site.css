@@ -475,7 +475,7 @@ dialog .big img { position: absolute; inset: 0; width: 100%; height: 100%; objec
 .btn[disabled] { opacity: .5; cursor: default; }
 
 /* Not found: the pages orbit the message; a body stops when the pointer is on it */
-.orbit { position: relative; flex: 1; min-height: max(calc(100vh - 84px), 520px); overflow: hidden; }
+.orbit { position: relative; flex: 1; min-height: max(calc(100vh - 84px), 520px); overflow: hidden; overflow: clip; } /* clip: a hidden box can still be scrolled by the keyboard, which would carry the links out of it */
 .orbit .ctr { position: absolute; left: 50%; top: 48%; transform: translate(-50%, -50%); text-align: center; z-index: 10; width: min(90%, 620px); }
 .orbit .ctr .h { font-size: clamp(44px, 7.4vw, 124px); }
 .orbit .ctr p { margin-top: 12px; color: var(--mute); font-size: 13px; letter-spacing: .3em; text-transform: uppercase; }

@@ -1534,12 +1534,12 @@ check("keyboard: wherever Tab stops, the control is in view and marked with a li
           for (; g && !ground; g = g.parentElement) ground = rgb(getComputedStyle(g).backgroundColor);
           var A = lum(rgb(line[1].outlineColor)), B = lum(ground || [255, 255, 255]); ratio = (Math.max(A, B) + .05) / (Math.min(A, B) + .05);
         }
-        return { who: (e.getAttribute("aria-label") || e.textContent || e.id || e.tagName).trim().replace(/\s+/g, " ").slice(0, 40), seen: seen / n, ratio: ratio, own: e.id === "message" || e.id === "ti" || e.type === "range" };
+        return { who: (e.getAttribute("aria-label") || e.textContent || e.id || e.tagName).trim().replace(/\s+/g, " ").slice(0, 40), seen: seen / n, over: (function () { var h = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return (h ? h.tagName.toLowerCase() + (h.className ? "." + h.className : "") : "nothing") + " at " + Math.round(b.left) + "," + Math.round(b.top) + ", page scrolled " + Math.round(scrollY); })(), ratio: ratio, own: e.id === "message" || e.id === "ti" || e.type === "range" };
       }); };
       /* The browser brings the control into view just after the key is pressed, later on a slow machine, so one that seems covered gets a second look */
       var f = await look(); if (f && f.seen < .5) { await s.page.waitForTimeout(250); f = await look(); }
       if (!f) break;
-      if (f.seen < .5) hidden[f.who] = Math.round(f.seen * 100) + "%";
+      if (f.seen < .5) hidden[f.who] = Math.round(f.seen * 100) + "%, " + f.over + " is there";
       if (f.ratio < 3 && !f.own) faint[f.who] = Math.round(f.ratio * 10) / 10;
     }
     t.ok(!Object.keys(hidden).length, at + "less than half of these shows while the keyboard is on them: " + Object.keys(hidden).map(function (k) { return k + " (" + hidden[k] + ")"; }).join("; "));
