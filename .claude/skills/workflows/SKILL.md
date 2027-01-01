@@ -14,6 +14,7 @@ Find the row for the incoming work. Say the chain in one line, then run it in or
 | Words a visitor reads: page copy, project text, terminal answers, link previews, titles | `site-copy`, then `visual-check` where the words sit in a layout, then `site-review` |
 | Bug, or something Kwame says came back | `debugging` (a failing check first), then the fix, then `site-review`, then `retro` |
 | Visual or design feedback from Kwame | `visual-check` before and after the change, then `retro` if it repeats earlier feedback |
+| A review of work already done: a commit, a branch, a whole run | `/code-review` for bugs, then `site-review` |
 | A browser feature, an HTML or ARIA pattern, or a service the site has not used before | `research` before writing code |
 | Splitting a script, moving code between files, or a new module | `codebase-design`, then `incremental`, then `site-review` |
 | Cleaning up code that works: a tangle, a linter finding, dead code | `code-simplification`, then `site-review` |

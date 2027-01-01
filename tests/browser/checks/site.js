@@ -325,6 +325,38 @@ module.exports = function (kit) {
     await b.close();
   });
 
+  check("contrast: every word on every page stands out from what is behind it", async function (t) {
+    /* WCAG AA: 4.5 to 1, or 3 to 1 for large text. The color behind is the nearest solid background, with see-through ones laid over it. */
+    var faint = function () {
+      var parse = function (c) { var m = (c.match(/[\d.]+/g) || []).map(Number), f = /^color\(/.test(c) ? 255 : 1; return [m[0] * f, m[1] * f, m[2] * f, m[3] === undefined ? 1 : m[3]]; };
+      var over = function (a, b) { return [0, 1, 2].map(function (i) { return a[i] * a[3] + b[i] * (1 - a[3]); }).concat(1); };
+      var light = function (c) { var v = c.slice(0, 3).map(function (x) { x /= 255; return x <= .04045 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+      var found = {}, walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n;
+      while ((n = walk.nextNode())) {
+        var el = n.parentElement; if (!/[\w]/.test(n.data) || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || el.closest("[inert], .vh, script, style, noscript, [disabled]")) continue;
+        var r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue;
+        var st = getComputedStyle(el), stack = [], see = 1, pictured = false;
+        for (var e = el; e; e = e.parentElement) { var es = getComputedStyle(e), b = parse(es.backgroundColor); see *= +es.opacity; if (/url\(/.test(es.backgroundImage)) pictured = true; if (b[3]) { stack.push(b); if (b[3] === 1) break; } }
+        if (pictured) continue;
+        var behind = stack.reverse().reduce(function (under, c) { return over(c, under); }, [255, 255, 255, 1]), ink = parse(st.color); ink[3] *= see;
+        var a = light(over(ink, behind)), z = light(behind), ratio = (Math.max(a, z) + .05) / (Math.min(a, z) + .05), px = parseFloat(st.fontSize);
+        if (ratio + .005 < (px >= 24 || (px >= 18.66 && +st.fontWeight >= 700) ? 3 : 4.5)) found["\"" + n.data.trim().slice(0, 40) + "\" in " + (el.className ? "." + String(el.className).split(" ")[0] : el.tagName.toLowerCase()) + ", " + ratio.toFixed(2) + " to 1"] = 1;
+      }
+      return Object.keys(found);
+    };
+    for (var size of ["computer", "phone"]) for (var scheme of ["light", "dark"]) {
+      var s = await open(size, { scheme: scheme, still: true });
+      for (var p of PAGES) {
+        await s.go(p === "404" ? "not-a-page" : p + ".html");
+        /* open what opens, so what it holds is read too */
+        await s.page.evaluate(function () { document.querySelectorAll("details:not([open]) > summary, .svc > button[aria-expanded=false], [aria-controls][aria-expanded=false]:not(.menu):not(.start)").forEach(function (b) { if (b.closest("main") && !b.closest(".phome")) b.click(); }); });
+        await settle(s.page, 300);
+        var bad = await s.page.evaluate(faint);
+        t.ok(!bad.length, size + ", " + scheme + ", " + p + ": too faint: " + bad.slice(0, 6).join("; "));
+      }
+      await s.close();
+    }
+  });
   check("more contrast: gray text goes darker when the device asks", async function (t) {
     var want = { light: "rgb(61, 61, 61)", dark: "rgb(210, 207, 198)" };
     for (var scheme of ["light", "dark"]) {

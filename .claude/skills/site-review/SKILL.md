@@ -9,6 +9,13 @@ Two readings of the diff since a fixed point (a commit, or the start of the sess
 
 Pin the fixed point first and confirm the diff is not empty: `git diff <fixed-point>...HEAD --stat`.
 
+Then run all three check scripts. They find sideways scrolling, controls hidden from sight but not from the keyboard, dead buttons with scripts off, faint text, and stale stamps. Report what they say and spend the reading on what they cannot see:
+
+- a promise or a number that another page or a terminal answer contradicts (search for its key words in every page and in `answers.js`);
+- a claim about Kwame with no source;
+- what the change looks like on paper, and what it pushed out of place beside it;
+- a limit loosened, or new behavior with no check.
+
 ## Reading 1: Standards
 
 Does the diff follow what this repository documents? Sources: `CLAUDE.md`, the README's "Writing style", "Before committing", and "Every terminal command" sections, the `site-copy` skill, and `_shared/coding-standards.md`.
