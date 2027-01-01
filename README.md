@@ -35,7 +35,7 @@ Kwame sets the design, the priorities, and the standards, and directs an AI codi
 | `assets/js/answers.js` | What the terminal says: its answers, tips, and the words behind its commands. The home, Not found, and No signal pages load it. |
 | `tests/site-data.js` | Reads `content.js` and `answers.js` for the tests and scripts. |
 | `assets/img/` | Images. `projects/` holds the project pictures. `card/` holds the business card: the front and seven backs, each as a `.png` and a smaller `.webp` copy. The front also has `front-icon.webp`, 240 pixels wide, for the Card icon on the phone's home screen. The portrait has two `.webp` copies as well (see "Change the portrait"). To change a card image, replace the `.png`, make a new `.webp` from it (any converter works, such as squoosh.app), and run `node tests/check.js --copies`. The checks fail until the copy matches. |
-| `assets/fonts/` | The Newsreader typeface and its license. The site loads it from here, not from Google. |
+| `assets/fonts/` | The Newsreader typeface and its license. The site loads it from here, not from Google. Every page loads `newsreader.woff2` and `newsreader-italic.woff2`, which hold the characters English uses; the other files hold accented letters and load only when a page shows one. |
 | `tests/terminal/` | Visitor questions for the terminal and the script that checks its answers. |
 | `tests/check.js` | Checks the site against the rules in this file, and sets the `?v=` codes. See "Checks" below. |
 | `tests/browser/run.js` | Opens the site in a real browser and uses it like a visitor would. See "Checks" below. |
@@ -48,6 +48,7 @@ Kwame sets the design, the priorities, and the standards, and directs an AI codi
 | `tests/links-issue.sh` | Opens, adds to, or closes the one issue the weekly link check keeps. GitHub runs it after `tests/links.js`. |
 | `tests/links.js` | Asks every outside address the site links to whether it is still there. GitHub runs it once a week. See "Checks" below. |
 | `tests/htmlvalidate.json` | Settings for the HTML validator GitHub runs on every push. |
+| `tests/fonts.py` | Makes the small font files from Google's larger ones. Needed only to change the typeface. |
 | `tests/eslint.config.js` | Rules for the JavaScript linter GitHub runs on every push. |
 | `tests/types/` | What TypeScript's checker needs to know to read the site's scripts: a misspelled field or a call with the wrong thing in it is reported on every push (the "lint" job). The scripts stay plain JavaScript. |
 | `tests/compare.js` | Compares two folders of pictures of the site and lists the pages that look different. GitHub runs it on every push. |

@@ -70,8 +70,8 @@ var selfie = async function (browser, base, c) {
 var page = function (c) {
   var nav = ["Services", "Projects", "Design", "About", "Contact"].map(function (n) { return "<span" + (n === c.nav ? ' class="on"' : "") + ">" + n + "</span>"; }).join("");
   return '<!doctype html><meta charset="utf-8"><style>' +
-    '@font-face { font-family: "Newsreader"; font-style: normal; font-weight: 300 700; src: url("/assets/fonts/newsreader-latin.woff2") format("woff2"); }' +
-    '@font-face { font-family: "Newsreader"; font-style: italic; font-weight: 300 700; src: url("/assets/fonts/newsreader-italic-latin.woff2") format("woff2"); }' +
+    '@font-face { font-family: "Newsreader"; font-style: normal; font-weight: 300 700; src: url("/assets/fonts/newsreader.woff2") format("woff2"); }' +
+    '@font-face { font-family: "Newsreader"; font-style: italic; font-weight: 300 700; src: url("/assets/fonts/newsreader-italic.woff2") format("woff2"); }' +
     "* { box-sizing: border-box; margin: 0; padding: 0; }" +
     'body { width: 1200px; height: 630px; overflow: hidden; font-family: "Newsreader", Georgia, serif; color: #111; background: #fff radial-gradient(#cfcfcf 1.4px, transparent 1.7px) 0 0 / 20px 20px; }' +
     ".bar { height: 58px; padding: 0 44px; display: flex; align-items: center; gap: 30px; background: #fff; border-bottom: 2px solid #111; font-size: 24px; }" +

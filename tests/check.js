@@ -601,6 +601,24 @@ start("Limits");
   });
 })();
 
+/* Every page loads two font files that hold the characters English uses. One accented letter in a page makes a visitor fetch a
+   third, so a new one is added to EVERYDAY in tests/fonts.py instead, and the files are made again. */
+start("Fonts");
+(function () {
+  var sheet = "assets/css/site.css", css = read(path.join(ROOT, sheet)), rangeOf = function (file) {
+    var at = css.split("\n").filter(function (l) { return l.indexOf("fonts/" + file + "\"") > -1; })[0] || "";
+    return (at.match(/U\+[0-9A-F]+(?:-[0-9A-F]+)?/g) || []).map(function (r) { var p = r.slice(2).split("-"); return [parseInt(p[0], 16), parseInt(p[1] || p[0], 16)]; });
+  };
+  var within = function (c, list) { return list.some(function (r) { return c >= r[0] && c <= r[1]; }); };
+  var plain = rangeOf("newsreader.woff2"), rest = rangeOf("newsreader-accents.woff2").concat(rangeOf("newsreader-latin-ext.woff2"));
+  if (!plain.length || !rest.length) return bad(sheet, 0, "Couldn't read the ranges of the font files at its top.");
+  pages.concat(source.files.concat(source.scripts).map(function (f) { return path.join(ROOT, f); })).forEach(function (f) {
+    var text = read(f).replace(/&#(x?)([0-9a-f]+);|\\u([0-9a-f]{4})/gi, function (m, x, n, u) { return String.fromCodePoint(u ? parseInt(u, 16) : parseInt(n, x ? 16 : 10)); });
+    looked();
+    Array.from(text).forEach(function (ch) { var c = ch.codePointAt(0); if (c > 126 && c !== 0xFEFF && within(c, rest) && !within(c, plain)) bad(rel(f), 0, "\"" + ch + "\" is not in the two font files every page loads. Add it to EVERYDAY in tests/fonts.py and make them again, or use another character."); });
+  });
+})();
+
 /* ---------- Documents ---------- */
 /* A file named in the README, CLAUDE.md, a skill, a workflow, or a comment is there, and a list said to be "in content.js" or
    "in answers.js" is in that one. Handoffs and IDEAS.md record what was true on their day, so they are left out. Names that

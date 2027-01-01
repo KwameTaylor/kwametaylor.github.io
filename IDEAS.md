@@ -225,6 +225,7 @@ December 31, 2026:
 - A case study of this site (from "More case study pages"): what it has to do, how the phone was designed as a phone, what was tried and taken out, and how a change goes live, with pictures of the home page on a computer and three phone screens. The Projects page shows the picture too. The Design page links to it from a window of its own, beside the gallery and not in it, since only Kwame picks gallery pieces.
 - The Before / After window on Services says which side is which. The cleaned-up side is on the left and nothing said so, under a title that reads the other way around.
 - The terminal's answers about a project end with its case study, as a link and as a command (`open payment-automation-rollout`), and Tab finishes the name.
+- Smaller fonts, for a faster first visit: every page loaded 279 KB of Newsreader, and now loads 181 KB. Accented letters moved to files that load only when a page shows one. Every letter looks the same as before.
 - A type check of the site's scripts on every push (`tests/types/`), which catches a misspelled field in `content.js` or in the code that reads it. The scripts are still plain JavaScript with no build.
 - The browser checks are in files by subject (`tests/browser/checks/`) instead of one file of 2,178 lines.
 - The home page tagline opens on "programs," "data models," and "processes," the three a hiring manager most needs to see. (Already so; taken off the list.)

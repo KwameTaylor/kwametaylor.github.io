@@ -14,12 +14,12 @@
    The name of the saved set ends in a fingerprint of every page, style, and script. node tests/check.js --stamp
    writes it. When it changes, browsers save a whole new set and drop the old one, so a page saved last month is
    never opened with this month's scripts. */
-var CACHE = "kwame-site-1540bd2c";
+var CACHE = "kwame-site-1b4a7e8b";
 var PAGES = ["/", "/services.html", "/projects.html", "/design.html", "/about.html", "/contact.html", "/one-million-households.html", "/payment-automation-rollout.html", "/usaid-morocco-compliance-recovery.html", "/signature-policy-rollout.html", "/ai-prompt-library.html", "/offline-field-surveys.html", "/this-website.html", "/thanks.html", "/404.html", "/offline.html"];
 var FILES = [
   "/favicon.svg", "/apple-touch-icon.png", "/site.webmanifest", "/humans.txt",
   "/assets/img/icon-192.png", "/assets/img/icon-512.png", "/assets/img/portrait-480.webp", "/assets/img/portrait.webp", "/assets/img/card/front.webp", "/assets/img/card/front-icon.webp",
-  "/assets/fonts/newsreader-latin.woff2", "/assets/fonts/newsreader-italic-latin.woff2"
+  "/assets/fonts/newsreader.woff2", "/assets/fonts/newsreader-italic.woff2"
 ];
 var WAIT = 5000;
 
