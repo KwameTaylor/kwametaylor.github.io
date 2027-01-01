@@ -65,7 +65,7 @@ body[data-page="about"] .xp > li > b, body[data-page="about"] .xp > li > span, b
 .case .lede { font-size: 18px; max-width: none; } .doc.case .acts p, .doc.case .body > p:not(.meta, .lede) { font-size: 16px; line-height: 1.4; max-width: none; }
 .case .body h2 { margin: 15px 0 7px; } .case .body h2 + p { margin-top: 0; }
 .acts li { padding: 5px 0 6px; } .acts h3 { font-size: 16px; }
-.case .proof { border: 0; margin-top: 12px; break-inside: avoid; } .case .proof img { max-height: 1.45in; width: auto; max-width: 100%; border: 1.5px solid var(--line); } .case .proof figcaption { border: 0; padding: 5px 0 0; }
+.case .proof { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: end; border: 0; margin-top: 12px; break-inside: avoid; } .case .proof img { max-height: 1.45in; width: auto; max-width: 100%; border: 1.5px solid var(--line); } .case .proof figcaption { border: 0; padding: 0; }
 .trio > div { display: flex; gap: 12px; background: none; }
 .case + .sidecol { display: block; margin-top: 14px; } .case + .sidecol .win { margin: 0 0 12px; }
 .case + .sidecol .glance { display: flex; } .case + .sidecol .glance div { border: 0; flex: 1 1 0; }
