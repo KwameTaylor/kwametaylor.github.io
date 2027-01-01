@@ -163,6 +163,8 @@ Not typed: the Konami code (up up down down left right left right B A) anywhere 
 
 ## Contact form
 
+On a phone the form reads as a message thread. Kwame's first bubble is in `contact.html`, written there by `tests/static.js`, so the page does not jump when the scripts arrive. A visitor who comes from a service gets a second bubble, added by `site.js`.
+
 GitHub Pages cannot receive form submissions, so the form posts to a form service. [Formspree](https://formspree.io) has a free tier and is what the form is written for.
 
 1. Create a Formspree account with the address messages should go to.

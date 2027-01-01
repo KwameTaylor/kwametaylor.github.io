@@ -2262,16 +2262,14 @@
     var svcAsked = about && (S.services || []).filter(function (s) { return s.name === about; })[0];
     /* On a computer there is no thread, so the message box itself says what would help */
     if (svcAsked) msgBox.placeholder = "A few details about what you have now will help me answer.";
-    $("h1", form).insertAdjacentHTML("afterend", '<div class="thread" aria-hidden="true"><div class="who">' +
-      (S.portrait ? portraitTag("44px", 'alt=""') : "<i>K</i>") + "<span><b>Kwame V. Taylor</b><small>Replies by email</small></span></div>" +
-      '<p class="bub">Hi, I\'m Kwame. Tell me what you\'re working on, or just say hello.</p>' +
-      (svcAsked ? '<p class="bub">You\'re asking about ' + esc(svcAsked.name.charAt(0).toLowerCase() + svcAsked.name.slice(1)) + ". A few details about what you have now will help me answer.</p>" : "") +
-      "</div>");
-    /* Each bubble is drawn as one picture: a rounded outline, and on the last bubble a tail at the lower left.
-       The visitor's side has the same picture, mirrored, in contact.html. */
-    $$(".thread .bub", form).forEach(function (bub, n, all) {
-      bub.insertAdjacentHTML("afterbegin", '<svg class="skin" aria-hidden="true" focusable="false"><rect width="100%" height="100%" rx="18.25"/>' + (n === all.length - 1 ? '<svg y="100%" overflow="visible"><path class="tf" d="M1.75-20V-18.25A16.5 16.5 0 0 0 18.25-1.75H20V0H-10C-3.75-3 0-9 0-20Z"/><path class="ts" d="M0-20C0-9-3.75-3-10 0H20"/></svg>' : "") + "</svg>");
-    });
+    /* The thread is in contact.html (tests/static.js). Coming from a service adds a second bubble, which takes the tail: only the last has one. */
+    var firstBub = $(".thread .bub", form);
+    if (svcAsked && firstBub) {
+      var more = firstBub.cloneNode(true), tail = $(".tail", firstBub);
+      more.lastChild.textContent = "You're asking about " + svcAsked.name.charAt(0).toLowerCase() + svcAsked.name.slice(1) + ". A few details about what you have now will help me answer.";
+      if (tail) tail.remove();
+      firstBub.parentNode.appendChild(more);
+    }
     /* Subject suggestions: every service by name, plus the two other reasons people write */
     $("#topics").innerHTML = (S.services || []).map(function (s) { return s.name; }).concat(["A role or job opportunity", "Something else"]).map(function (t) { return '<option value="' + esc(t) + '">'; }).join("");
     form.noValidate = true;   /* the script checks the fields itself, in the page's own words */

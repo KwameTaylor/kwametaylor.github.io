@@ -160,7 +160,15 @@ function home(S) {
 /* The contact form's own address, so the form still sends when no script is there to send it.
    With scripts, site.js sends it and stays on the site; the browser's own checks of the fields are turned off there. */
 function contact(S) {
-  return { form: '<form id="form" method="post"' + (S.formEndpoint ? ' action="' + esc(S.formEndpoint) + '"' : "") + ">" };
+  return {
+    form: '<form id="form" method="post"' + (S.formEndpoint ? ' action="' + esc(S.formEndpoint) + '"' : "") + ">",
+    /* Phone: Kwame's side of the message thread. It is in the page so nothing below it jumps when the scripts arrive. The
+       bubble's outline and tail are one drawing; site.js adds a second bubble when a visitor comes from a service. */
+    thread: '<div class="thread" aria-hidden="true"><div class="who">' + (S.portrait ? portrait(S, "44px").replace(/alt="[^"]*"/, 'alt="" loading="lazy"') : "<i>K</i>") +
+      "<span><b>Kwame V. Taylor</b><small>Replies by email</small></span></div>" +
+      '<p class="bub"><svg class="skin" aria-hidden="true" focusable="false"><rect width="100%" height="100%" rx="18.25"/><svg class="tail" y="100%" overflow="visible"><path class="tf" d="M1.75-20V-18.25A16.5 16.5 0 0 0 18.25-1.75H20V0H-10C-3.75-3 0-9 0-20Z"/><path class="ts" d="M0-20C0-9-3.75-3-10 0H20"/></svg></svg>' +
+      "Hi, I'm Kwame. Tell me what you're working on, or just say hello.</p></div>"
+  };
 }
 
 function phrase(S) { return (S.phrases || []).map(function (p) { return '<span class="sz" aria-hidden="true">' + esc(p) + "</span>"; }).join("") + '<span class="on">' + esc((S.phrases || [])[0] || "") + "</span>"; }

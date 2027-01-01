@@ -11,7 +11,7 @@
      node tests/browser/run.js contact    run only the checks with "contact" in their name
      BROWSER=webkit node tests/browser/run.js   run in Safari's engine instead of Chrome's (after
                                           npx playwright install webkit). GitHub does this on every push.
-     node tests/browser/run.js --jobs 3   run three checks at a time (about 140 seconds in place of 400)
+     node tests/browser/run.js --jobs 3   run three checks at a time (about 140 seconds in place of 400; five at a time takes about 95 on a machine with four processors)
      node tests/browser/run.js --pictures <folder>   only take a picture of every page, the same way every time,
                                           for tests/compare.js. SITE_ROOT=<path> takes them of another copy of the site.
      node tests/browser/run.js --shots    also save a picture of every page at every size, light and
@@ -1312,6 +1312,25 @@ check("content security policy: a script slipped into a page, a request to somew
   var meta = await s.page.evaluate(function () { var m = document.querySelector('meta[http-equiv="Content-Security-Policy"]'); return m ? m.content : ""; });
   t.ok(/script-src 'self' 'sha256-[A-Za-z0-9+/=]+'(;|$)/.test(meta) && !/script-src[^;]*unsafe/.test(meta), "scripts should be limited to this site's files and the one script in the head: " + meta);
   await s.close();
+});
+
+check("phone: nothing jumps when the scripts arrive late", async function (t) {
+  var pages = ["index.html", "services.html", "projects.html", "design.html", "about.html", "contact.html", "thanks.html"];
+  await Promise.all(pages.map(async function (name) {
+    var s = await open("phone");
+    /* The page is drawn first and its scripts come half a second later, as on a slow connection */
+    await s.ctx.route("**/assets/js/*", async function (route) { await new Promise(function (ok) { setTimeout(ok, 500); }); await route.continue(); });
+    await s.page.addInitScript(function () {
+      window.__moved = [];
+      new PerformanceObserver(function (l) { l.getEntries().forEach(function (e) {
+        window.__moved.push([e.value, (e.sources || []).map(function (x) { var n = x.node; return (n && n.tagName ? n.tagName.toLowerCase() + (n.id ? "#" + n.id : n.className ? "." + String(n.className).split(" ")[0] : "") : "text") + " " + Math.round(x.previousRect.y) + " to " + Math.round(x.currentRect.y); }).slice(0, 3).join(", ")]);
+      }); }).observe({ type: "layout-shift", buffered: true });
+    });
+    await s.go(name); await s.page.waitForTimeout(1200);
+    var moved = await s.page.evaluate(function () { return window.__moved; }), sum = moved.reduce(function (a, m) { return a + m[0]; }, 0);
+    t.ok(sum < .05, name + " moves as its scripts arrive (layout shift " + sum.toFixed(3) + ", and it should stay under 0.05): " + moved.filter(function (m) { return m[0] > .01; }).map(function (m) { return m[1]; }).join("; "));
+    await s.close();
+  }));
 });
 
 check("phone: lock screen", async function (t) {
