@@ -346,7 +346,7 @@
     document.addEventListener("click", function (e) { if (!e.target.closest(".start")) setMenu(false); });
     sm.parentNode.addEventListener("focusout", function (e) { if (e.relatedTarget && !sm.parentNode.contains(e.relatedTarget)) setMenu(false); });
     addEventListener("keydown", function (e) { if (e.key === "Escape" && !sm.hidden) { setMenu(false); sb.focus(); } });
-    /* Keyboard shortcuts: a list in a dialog, from the Start menu or the ? key. Add a row here when a shortcut is added. */
+    /* Keyboard shortcuts: a list in a dialog, from the Start menu or Ctrl and /. Add a row here when a shortcut is added. */
     var keysDlg = null, keysBack = null;
     var showKeys = function () {
       if (!keysDlg) {
@@ -358,7 +358,7 @@
           ["\u2191 \u2193 in the terminal", "Earlier commands."],
           ["Tab in the terminal", "Finish the word being typed."],
           ["Esc", "Close a menu or this list."],
-          ["?", "Show this list."]];
+          ["Ctrl and /", "Show this list."]];
         keysDlg = document.createElement("dialog"); keysDlg.className = "keysdlg"; keysDlg.setAttribute("aria-labelledby", "keystitle");
         keysDlg.innerHTML = '<div class="tb"><span id="keystitle">Keyboard shortcuts</span><button type="button" aria-label="Close">Close \u2715\ufe0e</button></div><dl>' +
           K.map(function (k) { return "<dt>" + k[0].split(" ").map(function (w) { return /^(and|on|in|the|terminal)$/.test(w) ? w : "<kbd>" + w + "</kbd>"; }).join(" ") + "</dt><dd>" + k[1] + "</dd>"; }).join("") +
@@ -375,7 +375,8 @@
     };
     if ($("#keysbtn")) $("#keysbtn").addEventListener("click", showKeys);
     addEventListener("keydown", function (e) {
-      if (e.key !== "?" || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName) || stacked()) return;
+      /* With Ctrl (Command on a Mac), never a bare key: someone who speaks their typing would open it by accident */
+      if (e.key !== "/" || !(e.ctrlKey || e.metaKey) || e.altKey || stacked()) return;
       e.preventDefault(); showKeys();
     });
   }

@@ -344,7 +344,7 @@ check("computer: the save file names a class, and New game starts the visit over
   t.ok(!s.errors.length, s.errors.join("; "));
   await s.close();
 });
-check("computer: the keyboard shortcuts list opens from the Start menu and the ? key", async function (t) {
+check("computer: the keyboard shortcuts list opens from the Start menu and with Ctrl and /", async function (t) {
   var s = await open("computer"); await s.go("index.html"); await s.page.waitForTimeout(900);
   await s.page.click("#startbtn"); await s.page.click("#keysbtn"); await s.page.waitForTimeout(200);
   var dlg = s.page.locator("dialog.keysdlg");
@@ -357,10 +357,10 @@ check("computer: the keyboard shortcuts list opens from the Start menu and the ?
   t.ok(await s.page.evaluate(function () { return document.activeElement.id; }) === "startbtn", "the keyboard should go back to the Start button when the list closes");
   await s.page.locator("body").click({ position: { x: 5, y: 300 } });
   await s.page.keyboard.press("Shift+?"); await s.page.waitForTimeout(150);
-  t.ok(await dlg.evaluate(function (d) { return d.open; }), "the ? key should open the list");
+  t.ok(!(await dlg.evaluate(function (d) { return d.open; })), "a bare key should open nothing");
+  await s.page.keyboard.press("Control+/"); await s.page.waitForTimeout(150);
+  t.ok(await dlg.evaluate(function (d) { return d.open; }), "Ctrl and / should open the list");
   await dlg.locator(".tb button").click();
-  await s.page.focus("#ti"); await s.page.keyboard.type("why?"); await s.page.waitForTimeout(150);
-  t.ok(!(await dlg.evaluate(function (d) { return d.open; })) && await s.page.inputValue("#ti") === "why?", "a ? typed in the terminal should stay in the terminal");
   t.ok(!s.errors.length, s.errors.join("; "));
   await s.close();
 });
@@ -1409,6 +1409,24 @@ check("contact: a question about a project is acknowledged, on a phone and on a 
   var b = await open("computer"); await b.go(url); await b.page.waitForTimeout(600);
   var hint = await b.page.getAttribute("#message", "placeholder");
   t.ok(/know about it/.test(hint), "the message box should ask what they want to know: " + hint); await b.close();
+});
+
+check("computer: with a reader's own wide text spacing, no window covers the name", async function (t) {
+  /* The spacing WCAG 2.2 says a page must bear (1.4.12), put on after the page is drawn, as a browser extension does */
+  for (var z of [[1280, 800], [1440, 900], [1100, 720]]) {
+    var s = await open("computer", { still: true }); await s.page.setViewportSize({ width: z[0], height: z[1] }); await s.go("index.html"); await s.page.waitForTimeout(500);
+    await s.page.addStyleTag({ content: "* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important }" }); await s.page.waitForTimeout(300);
+    var over = await s.page.evaluate(function () {
+      var words = [].slice.call(document.querySelectorAll(".hero h1, .hero .lead")).map(function (e) { var r = document.createRange(); r.selectNodeContents(e); return [].slice.call(r.getClientRects()); }).reduce(function (a, b) { return a.concat(b); }, []);
+      return [].slice.call(document.querySelectorAll(".desk .win")).filter(function (w) {
+        var b = w.getBoundingClientRect(); if (!b.width || getComputedStyle(w).visibility === "hidden") return false;
+        /* the last letters' own spacing (and the PMP after the name) may reach a few pixels under a window; a covered word may not */
+        return words.some(function (q) { return Math.min(q.right, b.right) - Math.max(q.left, b.left) > 24 && Math.min(q.bottom, b.bottom) - Math.max(q.top, b.top) > 10; });
+      }).map(function (w) { return w.getAttribute("aria-label"); });
+    });
+    t.ok(!over.length, "at " + z.join(" by ") + " these windows cover the name or the line under it: " + over.join(", "));
+    await s.close();
+  }
 });
 
 check("keyboard: wherever Tab stops, the control is in view and marked with a line that stands out", async function (t) {

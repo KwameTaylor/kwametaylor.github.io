@@ -60,7 +60,7 @@ demo: { label: "Prompts",
 
 Each side is up to four lines of 36 characters or fewer, so nothing is cut off on a phone. The checks enforce that.
 
-**Keyboard shortcuts.** On a computer, "Keyboard shortcuts" in the Start menu, or the ? key, opens a list of them. The rows are in `site.js` (search for `showKeys`); add one when a shortcut is added.
+**Keyboard shortcuts.** On a computer, "Keyboard shortcuts" in the Start menu, or Ctrl and / (Command and / on a Mac), opens a list of them. The rows are in `site.js` (search for `showKeys`); add one when a shortcut is added.
 
 **The terminal's data commands.** `select * from services` reads the real `services` and `projects` lists from `content.js` as if they were database tables, so the rows change when the lists do. `grep` searches the same lists plus the terminal's answers. `git log` prints the few commits listed under `gitlog` in `answers.js`; swap in newer ones now and then.
 

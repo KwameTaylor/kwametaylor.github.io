@@ -328,7 +328,7 @@
     if (!colP || !colM) return;
     var free = function (w) { return !w.classList.contains("min") && !w.hasAttribute("data-moved"); };
     if (!colP.hasAttribute("data-moved")) { colP.style.top = ""; colP.classList.remove("short", "away"); }
-    if (!colM.hasAttribute("data-moved")) { colM.style.top = colM.style.left = colM.style.width = ""; colM.classList.remove("slim"); }
+    if (!colM.hasAttribute("data-moved")) { colM.style.top = colM.style.left = colM.style.width = ""; colM.classList.remove("slim", "away"); }
     if (stacked() || !free(colP)) return;
     var dt = desk.getBoundingClientRect().top, bar = $(".taskbar"), room = (bar ? bar.getBoundingClientRect().top : innerHeight) - dt - 28;
     var from = $(".hero .lead").getBoundingClientRect().bottom - dt + 14, own = Math.max(colP.offsetTop, from);
@@ -352,6 +352,7 @@
     } else {
       /* No room for the small Message either: it keeps the foot of the column, over three rows of Projects if they fit, alone if not */
       colP.classList.add("short"); mt = room - colM.offsetHeight; colM.style.top = mt + "px"; placeP(mt, mt - 12);
+      if (mt < from - 14) colM.classList.add("away"); /* a name this tall (wide text spacing) leaves no column at all */
     }
   };
   var fitAll = function () { column(); $$(".desk .win").forEach(fit); };
@@ -426,6 +427,8 @@
   });
   fitAll();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
+  /* The name can grow after the page is drawn (a reader's own text spacing, a browser's text size), and the windows under it move down to suit */
+  if (window.ResizeObserver) new ResizeObserver(function () { fitAll(); }).observe($(".hero"));
 
 
   /* ===== Phones: a lock screen, then a widget home screen. Toys open as bottom sheets. ===== */
